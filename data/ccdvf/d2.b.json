@@ -1,0 +1,1674 @@
+{
+  "questions": [
+    {
+      "id": "d2-q47",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A logistics company's monorepo keeps its organization-wide rules (\"money values are integer cents\", \"run <code>make lint</code> before committing\") in <code>services/billing/CLAUDE.md</code>. A GitHub Actions job starts Claude Code at the repository root and asks it to fix a bug in <code>services/shipping/</code>. The resulting PR uses floats and skips lint. Nobody changed the billing file, and the root has no CLAUDE.md. What is the most likely cause, and the right fix?",
+        "vi": "Monorepo của một công ty logistics đặt các quy tắc chung toàn tổ chức (\"giá trị tiền là số nguyên tính bằng cent\", \"chạy <code>make lint</code> trước khi commit\") trong <code>services/billing/CLAUDE.md</code>. Một job GitHub Actions khởi động Claude Code ở thư mục gốc repo và yêu cầu sửa lỗi trong <code>services/shipping/</code>. PR tạo ra dùng số thực và bỏ qua lint. Không ai sửa file billing, và thư mục gốc không có CLAUDE.md. Nguyên nhân khả dĩ nhất và cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "The action ignores every CLAUDE.md in CI runs, so pass the rules through <code>--append-system-prompt</code> in <code>claude_args</code>.",
+          "vi": "Action bỏ qua mọi CLAUDE.md khi chạy CI, nên hãy truyền quy tắc qua <code>--append-system-prompt</code> trong <code>claude_args</code>."
+        },
+        {
+          "en": "A subdirectory CLAUDE.md loads only when Claude works with files in that subdirectory; move the shared rules to a root CLAUDE.md.",
+          "vi": "CLAUDE.md ở thư mục con chỉ được nạp khi Claude làm việc với file trong thư mục đó; chuyển quy tắc chung lên CLAUDE.md ở gốc."
+        },
+        {
+          "en": "CLAUDE.md files apply only to interactive sessions, so turn the rules into a skill that the workflow's prompt input invokes by name.",
+          "vi": "CLAUDE.md chỉ áp dụng cho phiên tương tác, nên hãy biến quy tắc thành một skill để prompt của workflow gọi theo tên."
+        },
+        {
+          "en": "The runner's user-level <code>~/.claude/CLAUDE.md</code> outranked the billing file; delete that user memory file on the runner.",
+          "vi": "File <code>~/.claude/CLAUDE.md</code> cấp user trên runner đã lấn át file billing; hãy xoá file memory đó trên runner."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: Claude Code loads CLAUDE.md files from the working directory and its ancestors at launch, but a CLAUDE.md in a subdirectory loads only when Claude reads, writes or edits a file in that subdirectory. Work in <code>shipping/</code> never touches <code>billing/</code>, so the rules never entered context. Rules meant for the whole repo belong in the root CLAUDE.md. <b>A</b> and <b>C</b> are false: the action respects CLAUDE.md (the docs recommend a root CLAUDE.md for CI standards). <b>D</b> is wrong: CLAUDE.md files are concatenated, not overridden, and the billing file was simply never loaded.",
+        "vi": "<b>B</b> đúng: Claude Code nạp CLAUDE.md ở thư mục làm việc và các thư mục cha khi khởi động, còn CLAUDE.md ở thư mục con chỉ nạp khi Claude đọc, ghi hoặc sửa file trong thư mục đó. Làm việc ở <code>shipping/</code> không đụng tới <code>billing/</code>, nên quy tắc không bao giờ vào context. Quy tắc cho cả repo phải nằm ở CLAUDE.md gốc. <b>A</b> và <b>C</b> sai: action vẫn tôn trọng CLAUDE.md (tài liệu khuyên đặt CLAUDE.md ở gốc cho tiêu chuẩn CI). <b>D</b> sai: các CLAUDE.md được nối lại chứ không ghi đè nhau, và file billing đơn giản là chưa từng được nạp."
+      }
+    },
+    {
+      "id": "d2-q48",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A fintech team's CLAUDE.md says \"NEVER run <code>terraform apply</code>\". In a headless CI run (<code>claude -p</code>) where Bash is broadly allowed, Claude ran <code>terraform apply</code> after the task prompt claimed the plan was already approved. The security lead wants this command to be impossible in every environment that uses the repository's configuration, whatever the prompt says. Which change best meets the requirement?",
+        "vi": "CLAUDE.md của một nhóm fintech ghi \"KHÔNG BAO GIỜ chạy <code>terraform apply</code>\". Trong một lần chạy CI headless (<code>claude -p</code>) với Bash được cho phép rộng, Claude đã chạy <code>terraform apply</code> sau khi prompt nhiệm vụ nói plan đã được duyệt. Trưởng nhóm bảo mật muốn lệnh này không thể chạy trong mọi môi trường dùng cấu hình của repo, bất kể prompt nói gì. Thay đổi nào đáp ứng yêu cầu tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Move the sentence to the top of CLAUDE.md in capitals and repeat it inside the workflow's prompt input as well.",
+          "vi": "Đưa câu đó lên đầu CLAUDE.md, viết hoa, và lặp lại nó trong input prompt của workflow."
+        },
+        {
+          "en": "Put the rule in CLAUDE.local.md so it is read last and therefore overrides any conflicting instruction from the task prompt.",
+          "vi": "Đặt quy tắc trong CLAUDE.local.md để nó được đọc cuối cùng và vì thế ghi đè mọi chỉ dẫn mâu thuẫn từ prompt nhiệm vụ."
+        },
+        {
+          "en": "Pin the model to a full snapshot ID so its instruction-following stops changing between CI runs.",
+          "vi": "Ghim model vào một snapshot ID đầy đủ để khả năng làm theo chỉ dẫn không thay đổi giữa các lần chạy CI."
+        },
+        {
+          "en": "Add a deny rule such as <code>Bash(terraform apply *)</code> to the committed <code>.claude/settings.json</code>, or a blocking PreToolUse hook.",
+          "vi": "Thêm rule deny như <code>Bash(terraform apply *)</code> vào <code>.claude/settings.json</code> đã commit, hoặc một hook PreToolUse chặn lệnh."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: CLAUDE.md is context, not enforced configuration, so a persuasive prompt can still lead Claude to run the command. A permissions deny rule (or a PreToolUse hook that blocks the call) is enforced by the client regardless of what Claude decides, and deny rules in a committed project settings file apply immediately for everyone who uses the repo. <b>A</b> only strengthens wording that remains advisory. <b>B</b> is wrong twice: CLAUDE.local.md is personal and uncommitted, and it is still just context. <b>C</b> keeps behavior stable but does not make the action impossible.",
+        "vi": "<b>D</b> đúng: CLAUDE.md là context, không phải cấu hình được cưỡng chế, nên một prompt thuyết phục vẫn có thể khiến Claude chạy lệnh. Rule deny trong permissions (hoặc hook PreToolUse chặn lời gọi) được client cưỡng chế bất kể Claude quyết định gì, và rule deny trong file settings dự án đã commit có hiệu lực ngay cho mọi người dùng repo. <b>A</b> chỉ làm câu chữ mạnh hơn nhưng vẫn mang tính khuyến nghị. <b>B</b> sai hai lần: CLAUDE.local.md là cá nhân, không commit, và vẫn chỉ là context. <b>C</b> giữ hành vi ổn định nhưng không khiến hành động trở nên bất khả."
+      }
+    },
+    {
+      "id": "d2-q49",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A developer added \"Use my sandbox at <code>https://dev-ana.internal:8443</code> with test account <code>ana-test</code>\" to the project's CLAUDE.md. After the merge, teammates' sessions and the CI review job start calling Ana's sandbox. Ana still wants Claude to know about her sandbox when she works locally in this project. What should she do?",
+        "vi": "Một developer thêm dòng \"Dùng sandbox của tôi tại <code>https://dev-ana.internal:8443</code> với tài khoản test <code>ana-test</code>\" vào CLAUDE.md của dự án. Sau khi merge, phiên của đồng đội và job review trên CI bắt đầu gọi vào sandbox của Ana. Ana vẫn muốn Claude biết sandbox của cô khi làm việc local trong dự án này. Cô nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Move the line into a <code>CLAUDE.local.md</code> at the project root, kept out of git, which loads only in her sessions.",
+          "vi": "Chuyển dòng đó sang <code>CLAUDE.local.md</code> ở gốc dự án, không đưa vào git, file này chỉ nạp trong phiên của cô."
+        },
+        {
+          "en": "Keep the line in CLAUDE.md but wrap the URL in backticks so that other people's sessions skip it.",
+          "vi": "Giữ dòng trong CLAUDE.md nhưng bọc URL trong backtick để phiên của người khác bỏ qua nó."
+        },
+        {
+          "en": "Move the line into the <code>env</code> block of the shared <code>.claude/settings.json</code> so it only affects her machine.",
+          "vi": "Chuyển dòng đó vào khối <code>env</code> của <code>.claude/settings.json</code> dùng chung để nó chỉ ảnh hưởng máy của cô."
+        },
+        {
+          "en": "Add the project CLAUDE.md path to <code>claudeMdExcludes</code> in the shared project settings file for everyone.",
+          "vi": "Thêm đường dẫn CLAUDE.md của dự án vào <code>claudeMdExcludes</code> trong file settings dự án dùng chung cho mọi người."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: CLAUDE.local.md is the documented place for personal, project-specific notes such as sandbox URLs and test data; it loads alongside CLAUDE.md and should be gitignored, so only Ana gets it. <b>B</b> is wrong: backticks only stop <code>@path</code> import parsing; the text is still read by everyone. <b>C</b> is wrong: the shared settings file is committed (so it reaches everyone), and <code>env</code> sets environment variables, not instructions. <b>D</b> would strip the whole team CLAUDE.md from every session, removing the team's real instructions to fix one personal line.",
+        "vi": "<b>A</b> đúng: CLAUDE.local.md là nơi được tài liệu hoá cho ghi chú cá nhân theo dự án như URL sandbox và dữ liệu test; nó nạp cùng CLAUDE.md và nên được gitignore, nên chỉ Ana nhận được. <b>B</b> sai: backtick chỉ ngăn việc phân tích import <code>@path</code>; nội dung vẫn được mọi người đọc. <b>C</b> sai: file settings dùng chung được commit (nên tới tay mọi người), và <code>env</code> đặt biến môi trường chứ không phải chỉ dẫn. <b>D</b> sẽ loại bỏ toàn bộ CLAUDE.md của nhóm khỏi mọi phiên, mất các chỉ dẫn thật của nhóm chỉ để sửa một dòng cá nhân."
+      }
+    },
+    {
+      "id": "d2-q50",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "The committed <code>.claude/settings.json</code> in a healthcare repository sets <code>\"model\": \"claude-sonnet-5-5\"</code>. A developer's <code>~/.claude/settings.json</code> sets <code>\"model\": \"claude-opus-5-5\"</code>, but her sessions in that repository start on Sonnet. She wants Opus in this repository only, without changing what her teammates get. What should she do?",
+        "vi": "File <code>.claude/settings.json</code> đã commit trong một repo y tế đặt <code>\"model\": \"claude-sonnet-5-5\"</code>. File <code>~/.claude/settings.json</code> của một developer đặt <code>\"model\": \"claude-opus-5-5\"</code>, nhưng phiên của cô trong repo đó vẫn khởi động bằng Sonnet. Cô muốn dùng Opus chỉ trong repo này mà không thay đổi những gì đồng đội nhận được. Cô nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Ask an administrator, because only managed policy can override a value from the shared project settings file.",
+          "vi": "Nhờ quản trị viên, vì chỉ managed policy mới ghi đè được giá trị từ file settings dự án dùng chung."
+        },
+        {
+          "en": "Add <code>\"priority\": \"high\"</code> to her user settings file so it ranks above the shared project file.",
+          "vi": "Thêm <code>\"priority\": \"high\"</code> vào file settings user của cô để nó xếp trên file dự án dùng chung."
+        },
+        {
+          "en": "Set <code>\"model\": \"claude-opus-5-5\"</code> in <code>.claude/settings.local.json</code>, which sits above shared project settings.",
+          "vi": "Đặt <code>\"model\": \"claude-opus-5-5\"</code> trong <code>.claude/settings.local.json</code>, file này đứng trên settings dự án dùng chung."
+        },
+        {
+          "en": "Edit the committed project file and push, because the most recently written value applies to everyone.",
+          "vi": "Sửa file dự án đã commit rồi push, vì giá trị được ghi gần nhất sẽ áp dụng cho mọi người."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: settings precedence (highest first) is managed, command line, project local, shared project, user. The shared project file beats her user file, which is why Sonnet wins; her own <code>.claude/settings.local.json</code> sits above the shared file and stays out of git, so only her sessions change. <b>A</b> is wrong: project-local settings can override shared project settings without an admin. <b>B</b> invents a key; precedence comes from the file's scope, not a field. <b>D</b> works technically but changes the model for every teammate, which she explicitly wants to avoid.",
+        "vi": "<b>C</b> đúng: thứ tự ưu tiên settings (cao nhất trước) là managed, command line, project local, shared project, user. File dự án dùng chung thắng file user, nên Sonnet được dùng; file <code>.claude/settings.local.json</code> của cô đứng trên file dùng chung và không vào git, nên chỉ phiên của cô thay đổi. <b>A</b> sai: settings project local ghi đè được settings dự án dùng chung mà không cần admin. <b>B</b> bịa ra một key; độ ưu tiên đến từ scope của file, không phải từ một trường. <b>D</b> chạy được nhưng đổi model cho mọi đồng đội, điều cô muốn tránh."
+      }
+    },
+    {
+      "id": "d2-q51",
+      "skill": "d2s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "In a trusted folder, the committed <code>.claude/settings.json</code> has <code>\"allow\": [\"Bash(npm run test *)\"]</code> and <code>\"deny\": [\"Read(./.env)\"]</code>. A developer's <code>.claude/settings.local.json</code> has <code>\"allow\": [\"Read(./.env)\", \"Bash(npm run lint)\"]</code>. No managed settings apply, and she runs Claude Code from the repository root. Which TWO statements describe the effective behavior in her sessions? (Choose TWO.)",
+        "vi": "Trong một thư mục đã được trust, file <code>.claude/settings.json</code> đã commit có <code>\"allow\": [\"Bash(npm run test *)\"]</code> và <code>\"deny\": [\"Read(./.env)\"]</code>. File <code>.claude/settings.local.json</code> của một developer có <code>\"allow\": [\"Read(./.env)\", \"Bash(npm run lint)\"]</code>. Không có managed settings nào áp dụng, và cô chạy Claude Code từ thư mục gốc repo. HAI phát biểu nào mô tả đúng hành vi thực tế trong phiên của cô? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Claude can run both <code>npm run test</code> and <code>npm run lint</code> without prompting, because allow lists from both files are combined.",
+          "vi": "Claude chạy được cả <code>npm run test</code> và <code>npm run lint</code> không cần hỏi, vì danh sách allow của hai file được gộp lại."
+        },
+        {
+          "en": "Claude can read <code>.env</code>, because project-local settings outrank shared project settings for the same rule.",
+          "vi": "Claude đọc được <code>.env</code>, vì settings project local xếp trên settings dự án dùng chung với cùng một rule."
+        },
+        {
+          "en": "Only her local allow list applies, because a higher-precedence file replaces the whole <code>permissions</code> object.",
+          "vi": "Chỉ danh sách allow local của cô có hiệu lực, vì file ưu tiên cao hơn thay thế toàn bộ object <code>permissions</code>."
+        },
+        {
+          "en": "Claude cannot read <code>.env</code>, because a deny rule wins over an allow rule that matches the same action.",
+          "vi": "Claude không đọc được <code>.env</code>, vì rule deny thắng rule allow khớp cùng một hành động."
+        },
+        {
+          "en": "The deny rule takes effect only after she re-trusts the folder, so <code>.env</code> stays readable until then.",
+          "vi": "Rule deny chỉ có hiệu lực sau khi cô trust lại thư mục, nên <code>.env</code> vẫn đọc được cho tới lúc đó."
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "<b>A</b> and <b>D</b> are correct. List keys such as <code>permissions.allow</code> merge across settings files instead of replacing each other, so both commands are pre-approved (the folder is trusted, so the project allow rule is active). When rules conflict, deny beats allow regardless of which file the allow came from, so <code>.env</code> stays unreadable. <b>B</b> applies single-value precedence to permission rules, which combine differently. <b>C</b> is wrong because lists merge rather than override. <b>E</b> is wrong: deny and ask rules apply right away; only project allow rules and some other keys wait for workspace trust.",
+        "vi": "<b>A</b> và <b>D</b> đúng. Các key dạng danh sách như <code>permissions.allow</code> được gộp giữa các file settings chứ không thay thế nhau, nên cả hai lệnh đều được duyệt sẵn (thư mục đã trust, nên rule allow của dự án có hiệu lực). Khi rule xung đột, deny thắng allow bất kể allow đến từ file nào, nên <code>.env</code> vẫn không đọc được. <b>B</b> áp quy tắc ưu tiên của giá trị đơn cho rule quyền, vốn kết hợp theo cách khác. <b>C</b> sai vì danh sách được gộp chứ không ghi đè. <b>E</b> sai: rule deny và ask áp dụng ngay; chỉ rule allow của dự án và một số key khác mới chờ workspace trust."
+      }
+    },
+    {
+      "id": "d2-q52",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A claims-processing team runs the Claude Code GitHub Action with <code>claude_args: \"--model opus\"</code>. Their regression set of review comments was stable for months. One week, review tone and length shifted noticeably, although nobody touched the repository, the workflow file or the prompt. What is the most likely cause, and which change prevents a repeat?",
+        "vi": "Một nhóm xử lý bồi thường chạy Claude Code GitHub Action với <code>claude_args: \"--model opus\"</code>. Bộ regression các bình luận review của họ ổn định nhiều tháng. Một tuần nọ, giọng văn và độ dài review thay đổi rõ, dù không ai đụng tới repo, file workflow hay prompt. Nguyên nhân khả dĩ nhất là gì, và thay đổi nào ngăn tái diễn?"
+      },
+      "options": [
+        {
+          "en": "The runner's prompt cache expired between runs; add a warm-up step that sends the prompt once before the action starts.",
+          "vi": "Prompt cache của runner hết hạn giữa các lần chạy; thêm bước warm-up gửi prompt một lần trước khi action chạy."
+        },
+        {
+          "en": "GitHub updated the hosted runner image underneath; pin <code>ubuntu-latest</code> to a fixed image version in the workflow.",
+          "vi": "GitHub đã cập nhật image runner bên dưới; ghim <code>ubuntu-latest</code> vào một phiên bản image cố định trong workflow."
+        },
+        {
+          "en": "The <code>opus</code> alias moves to the newly recommended model; pass a full ID such as <code>claude-opus-5-5</code>.",
+          "vi": "Alias <code>opus</code> chuyển sang model được khuyến nghị mới; hãy truyền ID đầy đủ như <code>claude-opus-5-5</code>."
+        },
+        {
+          "en": "Any <code>--model</code> value makes the action float to the newest model; remove the flag so it keeps a fixed default.",
+          "vi": "Bất kỳ giá trị <code>--model</code> nào cũng khiến action trôi theo model mới nhất; bỏ cờ để giữ một mặc định cố định."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: in Claude Code, aliases such as <code>opus</code> point to the recommended version for your provider and update over time. To pin, use the full model name (or set <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code>), and change it deliberately after evals. <b>A</b> is wrong: caching affects cost and latency, not which model answers. <b>B</b> is plausible infrastructure drift, but the runner OS does not change review style. <b>D</b> reverses the truth: without <code>--model</code> the action uses Claude Code's default model, which also moves; a full model ID is what pins it.",
+        "vi": "<b>C</b> đúng: trong Claude Code, alias như <code>opus</code> trỏ tới phiên bản được khuyến nghị cho provider của bạn và cập nhật theo thời gian. Để ghim, dùng tên model đầy đủ (hoặc đặt <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code>) và chỉ đổi có chủ đích sau khi chạy eval. <b>A</b> sai: caching ảnh hưởng chi phí và độ trễ, không quyết định model nào trả lời. <b>B</b> là thay đổi hạ tầng hợp lý nhưng hệ điều hành runner không đổi văn phong review. <b>D</b> ngược sự thật: không có <code>--model</code> thì action dùng model mặc định của Claude Code, cũng thay đổi theo thời gian; ID đầy đủ mới là thứ ghim model."
+      }
+    },
+    {
+      "id": "d2-q53",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A travel-booking API reads its model from <code>MODEL_ID</code>. Staging sets it to <code>claude-sonnet-5-5</code> from the app's config repo; production's Helm chart, owned by another team, hardcodes <code>claude-sonnet-5</code> from last year. Evals pass in staging, yet production users get differently structured itineraries. What is the best fix?",
+        "vi": "Một API đặt tour đọc model từ <code>MODEL_ID</code>. Staging đặt giá trị <code>claude-sonnet-5-5</code> từ repo cấu hình của ứng dụng; Helm chart của production, do nhóm khác quản lý, hardcode <code>claude-sonnet-5</code> từ năm ngoái. Eval pass ở staging, nhưng người dùng production nhận lịch trình có cấu trúc khác. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Keep model ID and prompt version in one versioned config, promoted unchanged from staging to production; fail startup if missing.",
+          "vi": "Giữ model ID và phiên bản prompt trong một cấu hình có version, được promote nguyên vẹn từ staging lên production, và dừng khởi động nếu thiếu giá trị."
+        },
+        {
+          "en": "Have every environment query the Models API at startup and use whichever model was released most recently, so all of them always agree.",
+          "vi": "Cho mọi môi trường gọi Models API khi khởi động và dùng model phát hành gần nhất, để tất cả luôn thống nhất với nhau."
+        },
+        {
+          "en": "Raise temperature slightly in production only, so that the outputs there drift less from what the staging evals observed.",
+          "vi": "Tăng nhẹ temperature chỉ ở production, để đầu ra ở đó ít lệch hơn so với những gì eval ở staging quan sát được."
+        },
+        {
+          "en": "Add a line to the production system prompt that tells Claude to follow the itinerary format used in staging.",
+          "vi": "Thêm một dòng vào system prompt của production bảo Claude làm theo định dạng lịch trình đang dùng ở staging."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: the defect is configuration drift, where two environments run different model snapshots, so staging evals say nothing about production. A single versioned source for model ID (and prompt version), promoted as-is through environments and validated at startup, makes what you tested what you ship. <b>B</b> removes pinning and lets an unevaluated release reach production. <b>C</b> changes sampling, not the model, and may increase variance. <b>D</b> patches a symptom in the prompt while the environments keep running different models.",
+        "vi": "<b>A</b> đúng: lỗi là lệch cấu hình, hai môi trường chạy hai snapshot model khác nhau, nên eval ở staging không nói được gì về production. Một nguồn duy nhất có version cho model ID (và phiên bản prompt), được promote nguyên vẹn qua các môi trường và kiểm tra khi khởi động, đảm bảo thứ đã test chính là thứ được phát hành. <b>B</b> bỏ việc ghim và để một bản phát hành chưa được đánh giá chạy ở production. <b>C</b> thay đổi sampling chứ không đổi model, và có thể tăng độ dao động. <b>D</b> vá triệu chứng trong prompt trong khi các môi trường vẫn chạy model khác nhau."
+      }
+    },
+    {
+      "id": "d2-q54",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurance chatbot's system prompt lives in a database row that product managers edit in place through an admin page. After a Tuesday edit, refusal rates rise. Nobody can tell which wording was live during a given conversation, and rolling back means retyping from memory. What should the team implement?",
+        "vi": "System prompt của một chatbot bảo hiểm nằm trong một dòng database mà các product manager sửa trực tiếp qua trang admin. Sau một lần sửa hôm thứ Ba, tỷ lệ từ chối tăng. Không ai biết phiên bản câu chữ nào đang chạy trong một cuộc hội thoại cụ thể, và rollback nghĩa là gõ lại theo trí nhớ. Nhóm nên triển khai gì?"
+      },
+      "options": [
+        {
+          "en": "Lock the database row and allow edits only after approval in a weekly change-advisory meeting attended by all the product owners.",
+          "vi": "Khoá dòng database và chỉ cho sửa sau khi được duyệt trong buổi họp change-advisory hàng tuần có mặt tất cả product owner."
+        },
+        {
+          "en": "Ask Claude to repeat its full system prompt at the start of every conversation so the wording is captured in transcripts.",
+          "vi": "Yêu cầu Claude nhắc lại toàn bộ system prompt ở đầu mỗi cuộc hội thoại để câu chữ được lưu trong transcript."
+        },
+        {
+          "en": "Move the system prompt into the repository's CLAUDE.md so that Claude Code tracks its edit history automatically.",
+          "vi": "Chuyển system prompt vào CLAUDE.md của repo để Claude Code tự động theo dõi lịch sử chỉnh sửa."
+        },
+        {
+          "en": "Keep prompts as versioned files, deploy by version ID, log <code>prompt_version</code> per request, and gate changes on a CI regression eval.",
+          "vi": "Lưu prompt thành file có version, deploy theo version ID, ghi <code>prompt_version</code> cho từng request, và chặn thay đổi bằng eval regression trong CI."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: treating prompts like code gives history and diffs, a version ID makes each deployment reproducible and reversible, logging the version per request ties any conversation to the exact wording, and an eval gate catches regressions such as rising refusals before release. <b>A</b> slows changes but still loses history and traceability. <b>B</b> wastes tokens, leaks the prompt into transcripts and is unreliable as an audit record. <b>C</b> confuses Claude Code project memory with an application's runtime prompt; CLAUDE.md is not read by the production chatbot.",
+        "vi": "<b>D</b> đúng: đối xử với prompt như code cho ta lịch sử và diff, version ID giúp mỗi lần deploy tái lập và đảo ngược được, ghi version theo từng request gắn mọi cuộc hội thoại với đúng câu chữ, và cổng eval bắt được regression như tỷ lệ từ chối tăng trước khi phát hành. <b>A</b> làm chậm thay đổi nhưng vẫn mất lịch sử và khả năng truy vết. <b>B</b> tốn token, làm lộ prompt trong transcript và không đáng tin làm hồ sơ kiểm toán. <b>C</b> nhầm memory dự án của Claude Code với prompt runtime của ứng dụng; chatbot production không đọc CLAUDE.md."
+      }
+    },
+    {
+      "id": "d2-q55",
+      "skill": "d2s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A team plans to move a contract-extraction service from <code>claude-sonnet-5</code> to <code>claude-sonnet-5-5</code> by changing one line in <code>config/models.yaml</code>. Dev, staging and production all read this file from the release branch. Which TWO practices best control the risk of this change? (Choose TWO.)",
+        "vi": "Một nhóm định chuyển dịch vụ trích xuất hợp đồng từ <code>claude-sonnet-5</code> sang <code>claude-sonnet-5-5</code> bằng cách sửa một dòng trong <code>config/models.yaml</code>. Dev, staging và production đều đọc file này từ nhánh release. HAI thực hành nào kiểm soát rủi ro của thay đổi này tốt nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Merge straight to the release branch so all three environments switch at the same moment and never disagree.",
+          "vi": "Merge thẳng vào nhánh release để cả ba môi trường cùng chuyển một lúc và không bao giờ khác nhau."
+        },
+        {
+          "en": "Run the golden-set regression eval against the new model ID in CI and block the merge if extraction accuracy drops.",
+          "vi": "Chạy eval regression trên golden set với model ID mới trong CI và chặn merge nếu độ chính xác trích xuất giảm."
+        },
+        {
+          "en": "Skip the evals, since both IDs are pinned snapshots and a pinned snapshot cannot change the service's behavior over time.",
+          "vi": "Bỏ qua eval, vì cả hai ID đều là snapshot được ghim và snapshot được ghim không thể làm đổi hành vi dịch vụ."
+        },
+        {
+          "en": "Raise <code>max_tokens</code> for the new model so that any differences in output format are absorbed automatically.",
+          "vi": "Tăng <code>max_tokens</code> cho model mới để mọi khác biệt về định dạng đầu ra được hấp thụ tự động."
+        },
+        {
+          "en": "Roll out via staging or a canary slice of production first, keeping the previous model ID as a one-line rollback.",
+          "vi": "Triển khai qua staging hoặc một phần canary của production trước, giữ model ID cũ làm phương án rollback một dòng."
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "<b>B</b> and <b>E</b> are correct. A model change is a behavior change: a regression eval on a golden set gives evidence before merge, and a staged or canary rollout with an instant rollback limits blast radius if production traffic reveals something the eval missed. <b>A</b> maximizes blast radius by switching every environment at once with no observation period. <b>C</b> misreads pinning: a pinned ID guarantees the same model each call, but a different pinned ID is a different model whose behavior must be measured. <b>D</b> does not address format or accuracy differences.",
+        "vi": "<b>B</b> và <b>E</b> đúng. Đổi model là đổi hành vi: eval regression trên golden set cho bằng chứng trước khi merge, và triển khai theo giai đoạn hoặc canary với rollback tức thì giới hạn phạm vi ảnh hưởng nếu traffic thật lộ ra điều eval bỏ sót. <b>A</b> tối đa hoá phạm vi ảnh hưởng vì chuyển mọi môi trường cùng lúc, không có thời gian quan sát. <b>C</b> hiểu sai việc ghim: ID được ghim bảo đảm cùng một model ở mỗi lần gọi, nhưng một ID ghim khác là model khác, hành vi phải được đo lại. <b>D</b> không giải quyết khác biệt về định dạng hay độ chính xác."
+      }
+    },
+    {
+      "id": "d2-q56",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "After changing a scheduled workflow from <code>anthropics/claude-code-action@beta</code> to <code>@v1</code>, the run log warns that the inputs <code>direct_prompt</code>, <code>max_turns</code> and <code>model</code> are unexpected, and Claude now sits waiting for an <code>@claude</code> mention instead of running the nightly task. What is the correct fix?",
+        "vi": "Sau khi đổi một workflow chạy theo lịch từ <code>anthropics/claude-code-action@beta</code> sang <code>@v1</code>, log cảnh báo các input <code>direct_prompt</code>, <code>max_turns</code> và <code>model</code> không được nhận, và Claude giờ ngồi chờ lời nhắc <code>@claude</code> thay vì chạy tác vụ hằng đêm. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Rename <code>direct_prompt</code> to <code>prompt</code> and move the other two into <code>claude_args: \"--max-turns 5 --model claude-sonnet-5-5\"</code>.",
+          "vi": "Đổi <code>direct_prompt</code> thành <code>prompt</code> và chuyển hai input kia vào <code>claude_args: \"--max-turns 5 --model claude-sonnet-5-5\"</code>."
+        },
+        {
+          "en": "Add <code>mode: agent</code> under <code>with:</code> so that v1 knows to run the task without waiting for a trigger phrase.",
+          "vi": "Thêm <code>mode: agent</code> dưới <code>with:</code> để v1 biết chạy tác vụ mà không chờ trigger phrase."
+        },
+        {
+          "en": "Pin the workflow back to <code>@beta</code> for good, because v1 does not support workflows that are started by a schedule trigger at all.",
+          "vi": "Ghim workflow về <code>@beta</code> vĩnh viễn, vì v1 không hỗ trợ workflow được khởi chạy bởi trigger schedule."
+        },
+        {
+          "en": "Rename the inputs to <code>DIRECT_PROMPT</code>, <code>MAX_TURNS</code> and <code>MODEL</code>, because v1 reads uppercase input names.",
+          "vi": "Đổi tên input thành <code>DIRECT_PROMPT</code>, <code>MAX_TURNS</code> và <code>MODEL</code>, vì v1 đọc tên input viết hoa."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: the v1 upgrade replaces <code>direct_prompt</code> with <code>prompt</code> and moves CLI options such as max turns and model into <code>claude_args</code>. With no <code>prompt</code> input, v1 runs in interactive mode and waits for the trigger phrase, which explains the symptom. <b>B</b> is wrong: v1 removed the <code>mode</code> input and detects the mode automatically from whether <code>prompt</code> is set. <b>C</b> is false; the docs show v1 running on a <code>schedule</code> trigger. <b>D</b> invents a naming convention; uppercase names are still unknown inputs.",
+        "vi": "<b>A</b> đúng: khi nâng lên v1, <code>direct_prompt</code> được thay bằng <code>prompt</code> và các tuỳ chọn CLI như max turns, model chuyển vào <code>claude_args</code>. Không có input <code>prompt</code> thì v1 chạy ở chế độ tương tác và chờ trigger phrase, đúng triệu chứng đang thấy. <b>B</b> sai: v1 đã bỏ input <code>mode</code> và tự nhận diện chế độ dựa vào việc có <code>prompt</code> hay không. <b>C</b> sai; tài liệu có ví dụ v1 chạy với trigger <code>schedule</code>. <b>D</b> bịa ra quy ước đặt tên; tên viết hoa vẫn là input không hợp lệ."
+      }
+    },
+    {
+      "id": "d2-q57",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A workflow passes <code>github_token: ${{ secrets.GITHUB_TOKEN }}</code> to <code>anthropics/claude-code-action@v1</code>. Claude pushes fixes to pull-request branches correctly, but the repository's required test workflow never starts on those commits, so the PRs stay blocked. What is the most likely cause and fix?",
+        "vi": "Một workflow truyền <code>github_token: ${{ secrets.GITHUB_TOKEN }}</code> cho <code>anthropics/claude-code-action@v1</code>. Claude push bản sửa lên nhánh pull request đúng, nhưng workflow test bắt buộc của repo không bao giờ chạy trên các commit đó, nên PR bị chặn mãi. Nguyên nhân khả dĩ nhất và cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Claude's commits lack a Signed-off-by trailer, so add a sign-off flag to <code>claude_args</code> to unblock the checks.",
+          "vi": "Commit của Claude thiếu dòng Signed-off-by, nên thêm cờ sign-off vào <code>claude_args</code> để mở khoá các check."
+        },
+        {
+          "en": "The test workflow lacks a <code>workflow_dispatch</code> trigger, so add one and have Claude start it manually from the job after each push it makes.",
+          "vi": "Workflow test thiếu trigger <code>workflow_dispatch</code>, nên thêm vào và để Claude tự khởi động nó từ job sau mỗi lần push."
+        },
+        {
+          "en": "The action force-pushed the branch, which GitHub ignores for checks, so pass a no-force option in <code>claude_args</code>.",
+          "vi": "Action đã force-push nhánh, điều GitHub bỏ qua khi chạy check, nên truyền tuỳ chọn no-force trong <code>claude_args</code>."
+        },
+        {
+          "en": "Commits made with the default <code>GITHUB_TOKEN</code> don't trigger workflows; drop that input so the action uses the Claude GitHub App.",
+          "vi": "Commit tạo bằng <code>GITHUB_TOKEN</code> mặc định không kích hoạt workflow; bỏ input đó để action dùng Claude GitHub App."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: GitHub does not trigger workflows on commits made with the default <code>GITHUB_TOKEN</code>. The docs' fix is to remove that input so the action authenticates as the Claude GitHub App, or to pass a custom app token; also confirm the CI triggers include <code>push</code> or <code>pull_request</code>. <b>A</b> and <b>C</b> invent causes unrelated to how GitHub decides whether to start workflows. <b>B</b> adds a manual workaround that still leaves the required check unrun on normal pushes and does not address the token behavior.",
+        "vi": "<b>D</b> đúng: GitHub không kích hoạt workflow cho commit tạo bằng <code>GITHUB_TOKEN</code> mặc định. Cách sửa trong tài liệu là bỏ input đó để action xác thực bằng Claude GitHub App, hoặc truyền token của một app tuỳ chỉnh; đồng thời kiểm tra trigger CI có <code>push</code> hoặc <code>pull_request</code>. <b>A</b> và <b>C</b> bịa ra nguyên nhân không liên quan tới cách GitHub quyết định chạy workflow. <b>B</b> là cách vòng thủ công, vẫn để check bắt buộc không chạy khi push bình thường và không xử lý hành vi của token."
+      }
+    },
+    {
+      "id": "d2-q58",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A bank's policy forbids long-lived model API keys in GitHub and requires all inference to go through its own Amazon Bedrock account. A developer's draft workflow stores an AWS access-key pair as repository secrets and also sets <code>anthropic_api_key</code> on the Claude Code action step. Which configuration best meets the policy?",
+        "vi": "Chính sách của một ngân hàng cấm lưu API key model dài hạn trên GitHub và yêu cầu mọi lời gọi inference đi qua tài khoản Amazon Bedrock của chính ngân hàng. Bản nháp workflow của một developer lưu cặp AWS access key làm secret của repo và còn đặt <code>anthropic_api_key</code> ở bước Claude Code action. Cấu hình nào đáp ứng chính sách tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Keep <code>anthropic_api_key</code> next to the AWS secrets, since the action picks Bedrock automatically when it finds both.",
+          "vi": "Giữ <code>anthropic_api_key</code> cạnh các secret AWS, vì action tự chọn Bedrock khi thấy cả hai."
+        },
+        {
+          "en": "Set <code>use_bedrock: \"true\"</code>, assume an AWS role through GitHub OIDC (<code>id-token: write</code>), and drop both static credentials.",
+          "vi": "Đặt <code>use_bedrock: \"true\"</code>, assume một AWS role qua GitHub OIDC (<code>id-token: write</code>), và bỏ cả hai loại credential tĩnh."
+        },
+        {
+          "en": "Run the <code>claude</code> CLI in a plain <code>run:</code> step with the AWS keys exported, so the action's checks are skipped.",
+          "vi": "Chạy CLI <code>claude</code> trong một bước <code>run:</code> thường với AWS key được export, để bỏ qua các kiểm tra của action."
+        },
+        {
+          "en": "Store the AWS keys under a Credentials heading in CLAUDE.md, so that only Claude reads them during the run.",
+          "vi": "Lưu AWS key dưới mục Credentials trong CLAUDE.md, để chỉ Claude đọc chúng trong lúc chạy."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: the action routes inference through Bedrock with <code>use_bedrock: \"true\"</code>, and with cloud providers you authenticate through OIDC identity federation, so the workflow stores no static cloud credentials and no Claude API key. The <code>id-token: write</code> permission lets the job mint the OIDC token. <b>A</b> keeps the forbidden long-lived key and invents automatic provider selection. <b>C</b> still relies on static keys and throws away the action's safeguards. <b>D</b> commits secrets into a file every clone and every model call can see.",
+        "vi": "<b>B</b> đúng: action chuyển inference qua Bedrock bằng <code>use_bedrock: \"true\"</code>, và với các nhà cung cấp cloud bạn xác thực qua OIDC identity federation, nên workflow không lưu credential cloud tĩnh lẫn Claude API key. Quyền <code>id-token: write</code> cho phép job tạo OIDC token. <b>A</b> giữ lại key dài hạn bị cấm và bịa ra cơ chế tự chọn provider. <b>C</b> vẫn dựa vào key tĩnh và bỏ đi các biện pháp bảo vệ của action. <b>D</b> commit bí mật vào file mà mọi bản clone và mọi lời gọi model đều thấy."
+      }
+    },
+    {
+      "id": "d2-q59",
+      "skill": "d2s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 1,
+      "stem": {
+        "en": "A media company's PR-review workflow has <code>anthropic_api_key: sk-ant-api03-...</code> written literally in the YAML, no job timeout, and no limit on agent turns. Last week one run on a very large PR lasted two hours. Which TWO changes should the reviewer require before approving the workflow? (Choose TWO.)",
+        "vi": "Workflow review PR của một công ty truyền thông có <code>anthropic_api_key: sk-ant-api03-...</code> viết thẳng trong YAML, không có timeout cho job và không giới hạn số lượt của agent. Tuần trước một lần chạy trên PR rất lớn kéo dài hai giờ. HAI thay đổi nào người review nên yêu cầu trước khi duyệt workflow? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Move the key into the repository's CLAUDE.md so it is loaded as context instead of sitting in the YAML.",
+          "vi": "Chuyển key vào CLAUDE.md của repo để nó được nạp làm context thay vì nằm trong YAML."
+        },
+        {
+          "en": "Replace the API key with an OAuth token committed in <code>.claude/settings.json</code> for the whole team.",
+          "vi": "Thay API key bằng một OAuth token commit trong <code>.claude/settings.json</code> cho cả nhóm."
+        },
+        {
+          "en": "Reference the key as <code>${{ secrets.ANTHROPIC_API_KEY }}</code> and rotate the key that was exposed.",
+          "vi": "Tham chiếu key bằng <code>${{ secrets.ANTHROPIC_API_KEY }}</code> và xoay vòng key đã bị lộ."
+        },
+        {
+          "en": "Remove the <code>actions/checkout</code> step so that Claude has less code to read on each run.",
+          "vi": "Bỏ bước <code>actions/checkout</code> để Claude có ít code phải đọc hơn mỗi lần chạy."
+        },
+        {
+          "en": "Cap work with <code>--max-turns</code> in <code>claude_args</code> plus a job-level <code>timeout-minutes</code>.",
+          "vi": "Giới hạn khối lượng bằng <code>--max-turns</code> trong <code>claude_args</code> cùng <code>timeout-minutes</code> ở cấp job."
+        }
+      ],
+      "answer": [
+        2,
+        4
+      ],
+      "explanation": {
+        "en": "<b>C</b> and <b>E</b> are correct. Keys must never be committed; store them as GitHub secrets and reference them, and rotate any key that already reached the repository history. The docs' cost controls include <code>--max-turns</code> in <code>claude_args</code> and workflow timeouts to stop runaway jobs. <b>A</b> and <b>B</b> still commit credentials to the repository, just in different files. <b>D</b> removes the code Claude needs to review the PR, which breaks the job rather than bounding it.",
+        "vi": "<b>C</b> và <b>E</b> đúng. Không bao giờ commit key; hãy lưu làm GitHub secret rồi tham chiếu, và xoay vòng mọi key đã lọt vào lịch sử repo. Các biện pháp kiểm soát chi phí trong tài liệu gồm <code>--max-turns</code> trong <code>claude_args</code> và timeout của workflow để dừng job chạy mất kiểm soát. <b>A</b> và <b>B</b> vẫn commit credential vào repo, chỉ là ở file khác. <b>D</b> bỏ đi phần code Claude cần để review PR, làm hỏng job thay vì giới hạn nó."
+      }
+    },
+    {
+      "id": "d2-q60",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An internal plugin, <code>release-tools</code>, has a skill that calls <code>/secrets-vault:fetch</code>, a command provided by another plugin from the same team marketplace. Engineers who install only <code>release-tools</code> get unknown-command errors in the middle of releases. How should the plugin author make installs self-consistent?",
+        "vi": "Một plugin nội bộ, <code>release-tools</code>, có skill gọi <code>/secrets-vault:fetch</code>, một command do plugin khác trong cùng marketplace của nhóm cung cấp. Kỹ sư chỉ cài <code>release-tools</code> bị lỗi unknown command giữa chừng khi release. Tác giả plugin nên làm gì để việc cài đặt tự nhất quán?"
+      },
+      "options": [
+        {
+          "en": "Declare <code>\"dependencies\": [\"secrets-vault\"]</code> in the plugin's <code>.claude-plugin/plugin.json</code> so the required plugin is enabled with it.",
+          "vi": "Khai báo <code>\"dependencies\": [\"secrets-vault\"]</code> trong <code>.claude-plugin/plugin.json</code> của plugin để plugin cần thiết được bật cùng."
+        },
+        {
+          "en": "Copy all of secrets-vault's command files into release-tools' <code>commands/</code> folder and keep publishing both plugins.",
+          "vi": "Sao chép toàn bộ file command của secrets-vault vào thư mục <code>commands/</code> của release-tools và tiếp tục phát hành cả hai."
+        },
+        {
+          "en": "Explain in the README that users must install secrets-vault first, and repeat the same note in a CLAUDE.md placed at the plugin root folder.",
+          "vi": "Ghi trong README rằng người dùng phải cài secrets-vault trước, và thêm ghi chú tương tự vào CLAUDE.md ở gốc plugin."
+        },
+        {
+          "en": "List secrets-vault under the plugin's <code>mcpServers</code> field so that it starts automatically as a server process.",
+          "vi": "Liệt kê secrets-vault trong trường <code>mcpServers</code> của plugin để nó tự khởi động như một tiến trình server."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: <code>plugin.json</code> has a <code>dependencies</code> field listing plugins that must be enabled for this one to work; bare names resolve against the plugin's own marketplace, and an entry can also pin a version. <b>B</b> duplicates code, and the copied command would be namespaced under release-tools, so <code>/secrets-vault:fetch</code> still would not exist. <b>C</b> relies on people reading docs, and a CLAUDE.md at a plugin root is not loaded as context. <b>D</b> misuses <code>mcpServers</code>, which configures MCP servers, not other plugins.",
+        "vi": "<b>A</b> đúng: <code>plugin.json</code> có trường <code>dependencies</code> liệt kê các plugin phải được bật để plugin này hoạt động; tên trần được phân giải trong marketplace của chính plugin, và một mục cũng có thể ghim version. <b>B</b> nhân bản code, và command được sao chép sẽ mang namespace của release-tools, nên <code>/secrets-vault:fetch</code> vẫn không tồn tại. <b>C</b> trông chờ người dùng đọc tài liệu, và CLAUDE.md ở gốc plugin không được nạp làm context. <b>D</b> dùng sai <code>mcpServers</code>, trường này cấu hình MCP server chứ không phải plugin khác."
+      }
+    },
+    {
+      "id": "d2-q61",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A platform team ships fixes to its <code>lint-guard</code> plugin by pushing to the marketplace repository several times a week, yet engineers keep running last month's hook script. The plugin's <code>plugin.json</code> still says <code>\"version\": \"1.4.0\"</code>, unchanged since the first release. What explains this behavior?",
+        "vi": "Một nhóm platform phát hành bản sửa cho plugin <code>lint-guard</code> bằng cách push lên repo marketplace vài lần mỗi tuần, nhưng các kỹ sư vẫn chạy script hook của tháng trước. <code>plugin.json</code> của plugin vẫn ghi <code>\"version\": \"1.4.0\"</code>, không đổi từ bản phát hành đầu. Điều gì giải thích hành vi này?"
+      },
+      "options": [
+        {
+          "en": "Plugins refresh only when a user deletes <code>~/.claude</code> entirely and reinstalls Claude Code from scratch.",
+          "vi": "Plugin chỉ làm mới khi người dùng xoá toàn bộ <code>~/.claude</code> và cài lại Claude Code từ đầu."
+        },
+        {
+          "en": "The operating system caches hook scripts, so engineers must reboot their machines to pick up changes.",
+          "vi": "Hệ điều hành cache script hook, nên kỹ sư phải khởi động lại máy để nhận thay đổi."
+        },
+        {
+          "en": "Setting <code>version</code> keeps users on that version until it changes, so each release must bump it.",
+          "vi": "Việc đặt <code>version</code> giữ người dùng ở phiên bản đó tới khi nó đổi, nên mỗi lần phát hành phải tăng nó."
+        },
+        {
+          "en": "The marketplace must be re-declared in <code>extraKnownMarketplaces</code> after every push to the repo.",
+          "vi": "Marketplace phải được khai báo lại trong <code>extraKnownMarketplaces</code> sau mỗi lần push lên repo."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: the plugin manifest reference says setting <code>version</code> pins users to that version until you change it. Pushing new code under the same version string leaves existing installs where they are, so the release process should bump the version with every change (and the team can enforce that in CI). <b>A</b> and <b>B</b> invent heavy-handed refresh mechanisms that do not exist. <b>D</b> misunderstands the setting: declaring a marketplace makes it known once; it does not need re-declaring per push.",
+        "vi": "<b>C</b> đúng: tài liệu manifest plugin nói việc đặt <code>version</code> ghim người dùng vào phiên bản đó cho tới khi bạn đổi nó. Push code mới dưới cùng chuỗi version thì các bản cài hiện có đứng yên, nên quy trình phát hành phải tăng version với mỗi thay đổi (nhóm có thể ép điều này trong CI). <b>A</b> và <b>B</b> bịa ra cơ chế làm mới nặng nề không tồn tại. <b>D</b> hiểu sai setting: khai báo marketplace chỉ cần một lần, không phải khai báo lại sau mỗi lần push."
+      }
+    },
+    {
+      "id": "d2-q62",
+      "skill": "d2s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A plugin's <code>hooks/hooks.json</code> runs <code>\"command\": \"./scripts/check.sh\"</code>, and <code>check.sh</code> writes a cache to <code>./cache/</code> relative to the current directory. It works when the author tests from inside the plugin folder, but users get \"No such file or directory\", and the author's own cache disappears after every plugin update. Which TWO changes fix both problems? (Choose TWO.)",
+        "vi": "<code>hooks/hooks.json</code> của một plugin chạy <code>\"command\": \"./scripts/check.sh\"</code>, và <code>check.sh</code> ghi cache vào <code>./cache/</code> tương đối với thư mục hiện tại. Nó chạy được khi tác giả test từ bên trong thư mục plugin, nhưng người dùng gặp \"No such file or directory\", và cache của chính tác giả biến mất sau mỗi lần cập nhật plugin. HAI thay đổi nào sửa được cả hai vấn đề? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Reference the script as <code>\"${CLAUDE_PLUGIN_ROOT}\"/scripts/check.sh</code> in the hook command.",
+          "vi": "Tham chiếu script bằng <code>\"${CLAUDE_PLUGIN_ROOT}\"/scripts/check.sh</code> trong lệnh hook."
+        },
+        {
+          "en": "Tell users to start Claude Code from inside the plugin's installed directory.",
+          "vi": "Hướng dẫn người dùng khởi động Claude Code từ bên trong thư mục cài đặt của plugin."
+        },
+        {
+          "en": "Write the cache under <code>${CLAUDE_PLUGIN_DATA}</code>, which persists across updates.",
+          "vi": "Ghi cache vào <code>${CLAUDE_PLUGIN_DATA}</code>, thư mục được giữ lại qua các lần cập nhật."
+        },
+        {
+          "en": "Hardcode the author's absolute path to <code>check.sh</code> in <code>hooks.json</code>.",
+          "vi": "Hardcode đường dẫn tuyệt đối tới <code>check.sh</code> trên máy tác giả vào <code>hooks.json</code>."
+        },
+        {
+          "en": "Write the cache inside <code>${CLAUDE_PLUGIN_ROOT}/cache</code> so it ships with the plugin.",
+          "vi": "Ghi cache bên trong <code>${CLAUDE_PLUGIN_ROOT}/cache</code> để nó đi kèm plugin."
+        }
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": {
+        "en": "<b>A</b> and <b>C</b> are correct. Hook commands run in the session's directory, not the plugin's, so bundled scripts must be referenced through <code>${CLAUDE_PLUGIN_ROOT}</code>, quoted in shell form so paths with spaces stay one word. Persistent state belongs in <code>${CLAUDE_PLUGIN_DATA}</code>, which is kept across plugin updates. <b>B</b> breaks normal project work. <b>D</b> only works on the author's machine. <b>E</b> fixes the path but not the vanishing cache, because the <code>${CLAUDE_PLUGIN_ROOT}</code> path changes when the plugin updates.",
+        "vi": "<b>A</b> và <b>C</b> đúng. Lệnh hook chạy ở thư mục của phiên chứ không phải của plugin, nên script đi kèm phải được tham chiếu qua <code>${CLAUDE_PLUGIN_ROOT}</code>, đặt trong ngoặc kép ở dạng shell để đường dẫn có dấu cách vẫn là một từ. Trạng thái lâu dài thuộc về <code>${CLAUDE_PLUGIN_DATA}</code>, được giữ qua các lần cập nhật plugin. <b>B</b> phá vỡ công việc bình thường trong dự án. <b>D</b> chỉ chạy trên máy tác giả. <b>E</b> sửa được đường dẫn nhưng không sửa được cache biến mất, vì đường dẫn <code>${CLAUDE_PLUGIN_ROOT}</code> thay đổi khi plugin cập nhật."
+      }
+    },
+    {
+      "id": "d2-q63",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "To give every engineer who clones a repository the team marketplace and its <code>code-standards</code> plugin, a team adds <code>extraKnownMarketplaces</code> and <code>enabledPlugins</code> to the committed <code>.claude/settings.json</code>. A teammate who opened the repo last week has the plugin. A new hire who just cloned it and started Claude Code reports that nothing loaded. What is the most likely explanation?",
+        "vi": "Để mọi kỹ sư clone repo đều có marketplace của nhóm và plugin <code>code-standards</code>, nhóm thêm <code>extraKnownMarketplaces</code> và <code>enabledPlugins</code> vào <code>.claude/settings.json</code> đã commit. Một đồng đội mở repo tuần trước đã có plugin. Một nhân viên mới vừa clone và khởi động Claude Code báo rằng không có gì được nạp. Giải thích khả dĩ nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "<code>enabledPlugins</code> is honored only when it comes from managed settings, so it is silently ignored in any project-level settings file.",
+          "vi": "<code>enabledPlugins</code> chỉ được tôn trọng khi đến từ managed settings, nên bị âm thầm bỏ qua trong mọi file settings cấp dự án."
+        },
+        {
+          "en": "The plugin needs a CLAUDE.md at its root before Claude Code can discover any of its skills or commands.",
+          "vi": "Plugin cần một CLAUDE.md ở gốc thì Claude Code mới phát hiện được skill hay command của nó."
+        },
+        {
+          "en": "<code>extraKnownMarketplaces</code> is read only from <code>.claude/settings.local.json</code>, never from the shared file.",
+          "vi": "<code>extraKnownMarketplaces</code> chỉ được đọc từ <code>.claude/settings.local.json</code>, không bao giờ từ file dùng chung."
+        },
+        {
+          "en": "A marketplace declared in a project file takes effect only after the developer trusts the folder, which the new hire hasn't done.",
+          "vi": "Marketplace khai báo trong file dự án chỉ có hiệu lực sau khi developer trust thư mục, việc nhân viên mới chưa làm."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: the settings docs list <code>extraKnownMarketplaces</code>, along with project allow rules and most <code>env</code> values, as keys that wait until each teammate trusts the folder; until then they don't get plugins from a marketplace the file declares. The teammate trusted the folder earlier, so it works for them. <b>A</b> and <b>C</b> are false: committing these keys to the shared project file is the documented way to share plugins with a team. <b>B</b> is wrong: a CLAUDE.md at a plugin root is not even loaded; skills and commands come from their own folders.",
+        "vi": "<b>D</b> đúng: tài liệu settings liệt kê <code>extraKnownMarketplaces</code>, cùng rule allow của dự án và phần lớn giá trị <code>env</code>, là các key chờ tới khi từng người trust thư mục; trước đó họ không nhận plugin từ marketplace mà file khai báo. Đồng đội đã trust thư mục từ trước nên chạy được. <b>A</b> và <b>C</b> sai: commit các key này vào file dự án dùng chung là cách được tài liệu hoá để chia sẻ plugin cho nhóm. <b>B</b> sai: CLAUDE.md ở gốc plugin thậm chí không được nạp; skill và command đến từ thư mục riêng của chúng."
+      }
+    },
+    {
+      "id": "d2-q64",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "An enterprise deploys <code>managed-settings.json</code> through MDM to every laptop, with a deny rule for <code>Read(./secrets/**)</code>. Locally, Claude can't read those files. A developer then starts a Claude Code cloud session from claude.ai/code on the same repository, and Claude reads <code>secrets/prod.env</code> without objection. Which explanation and fix are correct?",
+        "vi": "Một doanh nghiệp triển khai <code>managed-settings.json</code> qua MDM tới mọi laptop, với rule deny cho <code>Read(./secrets/**)</code>. Ở local, Claude không đọc được các file đó. Một developer sau đó mở phiên cloud của Claude Code từ claude.ai/code trên cùng repo, và Claude đọc <code>secrets/prod.env</code> mà không bị chặn. Giải thích và cách sửa nào đúng?"
+      },
+      "options": [
+        {
+          "en": "Cloud sessions ignore deny rules by design, so the only option is to keep secret files out of every repository.",
+          "vi": "Phiên cloud bỏ qua rule deny theo thiết kế, nên cách duy nhất là không để file bí mật trong bất kỳ repo nào."
+        },
+        {
+          "en": "Device-level managed settings don't reach cloud sessions; deliver the rule as server-managed settings or commit it in the repo.",
+          "vi": "Managed settings ở cấp thiết bị không tới được phiên cloud; hãy cấp rule qua server-managed settings hoặc commit nó trong repo."
+        },
+        {
+          "en": "Deny rules need a restart, and the cloud session was opened before the MDM profile finished syncing.",
+          "vi": "Rule deny cần khởi động lại, và phiên cloud đã được mở trước khi profile MDM đồng bộ xong."
+        },
+        {
+          "en": "An allow rule in the developer's personal <code>~/.claude/settings.json</code> overrode the managed deny rule for the duration of that cloud session.",
+          "vi": "Một rule allow trong <code>~/.claude/settings.json</code> cá nhân của developer đã ghi đè rule deny managed trong suốt phiên cloud đó."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: a cloud session runs on a fresh clone in a cloud environment. A device's <code>managed-settings.json</code> or MDM profile does not reach it, and user settings stay on the laptop, but the organization's server-managed settings do apply, and a single-repository session reads the committed <code>.claude/settings.json</code>. So the same config change behaves differently per environment. <b>A</b> is false: deny rules work there once delivered. <b>C</b> misplaces the problem; MDM never reaches the cloud machine. <b>D</b> is wrong twice: user settings aren't read in the cloud, and an allow never beats a managed deny.",
+        "vi": "<b>B</b> đúng: phiên cloud chạy trên một bản clone mới trong môi trường cloud. <code>managed-settings.json</code> hay profile MDM của thiết bị không tới được đó, settings user cũng ở lại trên laptop, nhưng server-managed settings của tổ chức thì có áp dụng, và phiên một repo có đọc <code>.claude/settings.json</code> đã commit. Vì vậy cùng một thay đổi cấu hình hành xử khác nhau theo môi trường. <b>A</b> sai: rule deny vẫn hoạt động ở đó khi được cấp đúng cách. <b>C</b> đặt sai vấn đề; MDM không bao giờ tới máy cloud. <b>D</b> sai hai lần: settings user không được đọc trên cloud, và allow không bao giờ thắng deny managed."
+      }
+    },
+    {
+      "id": "d2-q65",
+      "skill": "d2s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "To control cost, an administrator sets <code>\"model\": \"claude-sonnet-5-5\"</code> in managed settings. A month later, billing shows many developers running Fable, which they picked through <code>/model</code>. Which TWO additions to managed settings actually restrict which models developers can use? (Choose TWO.)",
+        "vi": "Để kiểm soát chi phí, một quản trị viên đặt <code>\"model\": \"claude-sonnet-5-5\"</code> trong managed settings. Một tháng sau, hoá đơn cho thấy nhiều developer chạy Fable, chọn qua <code>/model</code>. HAI bổ sung nào vào managed settings thực sự giới hạn model mà developer dùng được? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Also set <code>\"model\": \"claude-sonnet-5-5\"</code> in every repository's committed <code>.claude/settings.json</code>.",
+          "vi": "Đặt thêm <code>\"model\": \"claude-sonnet-5-5\"</code> trong <code>.claude/settings.json</code> đã commit của mọi repo."
+        },
+        {
+          "en": "Add an <code>availableModels</code> allowlist such as <code>[\"sonnet\", \"haiku\"]</code>.",
+          "vi": "Thêm danh sách cho phép <code>availableModels</code> như <code>[\"sonnet\", \"haiku\"]</code>."
+        },
+        {
+          "en": "Add a managed CLAUDE.md line telling Claude to answer only as the Sonnet model.",
+          "vi": "Thêm một dòng vào CLAUDE.md managed bảo Claude chỉ trả lời với tư cách model Sonnet."
+        },
+        {
+          "en": "Set <code>enforceAvailableModels: true</code> so the Default option is held to the allowlist too.",
+          "vi": "Đặt <code>enforceAvailableModels: true</code> để lựa chọn Default cũng bị giới hạn theo danh sách cho phép."
+        },
+        {
+          "en": "Export <code>ANTHROPIC_MODEL</code> in each developer's shell profile through an onboarding script.",
+          "vi": "Export <code>ANTHROPIC_MODEL</code> trong shell profile của từng developer qua một script onboarding."
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "<b>B</b> and <b>D</b> are correct. The <code>model</code> setting is only an initial selection; users can still switch with <code>/model</code>. A managed <code>availableModels</code> list restricts main-session, alias, subagent and fast-mode selections and cannot be extended by user or project files, and <code>enforceAvailableModels: true</code> extends the allowlist to the Default option. <b>A</b> repeats the same non-binding initial selection. <b>C</b> is context only and cannot change which model serves requests. <b>E</b> sets a starting value that users can still change mid-session, and it lives outside managed control.",
+        "vi": "<b>B</b> và <b>D</b> đúng. Setting <code>model</code> chỉ là lựa chọn ban đầu; người dùng vẫn đổi được bằng <code>/model</code>. Danh sách <code>availableModels</code> managed giới hạn lựa chọn cho phiên chính, alias, subagent và fast mode, và file user hay dự án không mở rộng được nó; <code>enforceAvailableModels: true</code> mở rộng giới hạn sang lựa chọn Default. <b>A</b> lặp lại cùng một lựa chọn ban đầu không ràng buộc. <b>C</b> chỉ là context, không thay đổi model nào phục vụ request. <b>E</b> đặt giá trị khởi đầu mà người dùng vẫn đổi được giữa phiên, và nằm ngoài kiểm soát managed."
+      }
+    },
+    {
+      "id": "d2-q66",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A repository's CLAUDE.md contains the line <code>@~/company/standards.md</code>. Engineers who keep that file in their home directory and approved external imports get the standards locally. In the GitHub Actions job, Claude's changes ignore the standards completely. What is the best fix?",
+        "vi": "CLAUDE.md của một repo chứa dòng <code>@~/company/standards.md</code>. Các kỹ sư giữ file đó trong thư mục home và đã duyệt import bên ngoài thì nhận được tiêu chuẩn ở local. Trong job GitHub Actions, các thay đổi của Claude bỏ qua tiêu chuẩn hoàn toàn. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Run the action with permission checks bypassed so that imports from outside the workspace are loaded automatically.",
+          "vi": "Chạy action với kiểm tra quyền bị bỏ qua để các import từ ngoài workspace được nạp tự động."
+        },
+        {
+          "en": "Commit the standards file to the repository and import it by a relative path such as <code>@docs/standards.md</code>.",
+          "vi": "Commit file tiêu chuẩn vào repo và import bằng đường dẫn tương đối như <code>@docs/standards.md</code>."
+        },
+        {
+          "en": "Raise the maximum import depth in settings so that home-directory imports resolve on the CI runner.",
+          "vi": "Tăng độ sâu import tối đa trong settings để các import từ thư mục home được phân giải trên runner CI."
+        },
+        {
+          "en": "Replace the import with the sentence \"see ~/company/standards.md\" so Claude fetches the file itself.",
+          "vi": "Thay import bằng câu \"xem ~/company/standards.md\" để Claude tự đi lấy file."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: the import resolves outside the working directory, so it depends on a file that exists only on some laptops and on a per-project approval given in an interactive session. A fresh CI runner has neither. Committing the file and importing it relatively makes the instructions part of the repository, so every environment, including CI, gets the same context. <b>A</b> confuses tool permissions with memory loading and weakens security. <b>C</b> is unrelated; depth limits concern nested imports, not missing files. <b>D</b> leaves loading to Claude's discretion, and the file still doesn't exist on the runner.",
+        "vi": "<b>B</b> đúng: import này trỏ ra ngoài thư mục làm việc, nên phụ thuộc vào một file chỉ có trên một số laptop và vào việc duyệt theo dự án trong phiên tương tác. Runner CI mới tinh không có cả hai. Commit file và import theo đường dẫn tương đối biến chỉ dẫn thành một phần của repo, nên mọi môi trường, kể cả CI, nhận cùng context. <b>A</b> nhầm quyền công cụ với việc nạp memory và làm yếu bảo mật. <b>C</b> không liên quan; giới hạn độ sâu nói về import lồng nhau, không phải file thiếu. <b>D</b> để việc nạp tuỳ Claude quyết định, và file vẫn không tồn tại trên runner."
+      }
+    },
+    {
+      "id": "d2-q67",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A repository's <code>.claude/settings.json</code> sets <code>\"model\": \"claude-opus-5-5\"</code> for a large code-migration job. In CI, the session header shows Haiku doing the work. The self-hosted runner image exports <code>ANTHROPIC_MODEL=claude-haiku-5-5</code> for an unrelated linting tool. What explains this, and what is the cleanest fix?",
+        "vi": "<code>.claude/settings.json</code> của một repo đặt <code>\"model\": \"claude-opus-5-5\"</code> cho một job chuyển đổi code lớn. Trên CI, phần đầu phiên cho thấy Haiku đang làm việc. Image runner self-hosted export <code>ANTHROPIC_MODEL=claude-haiku-5-5</code> cho một công cụ lint không liên quan. Điều gì giải thích hiện tượng này, và cách sửa gọn nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Settings files are skipped in <code>-p</code> mode, so the model choice should be moved into the repository's CLAUDE.md.",
+          "vi": "File settings bị bỏ qua ở chế độ <code>-p</code>, nên lựa chọn model cần chuyển vào CLAUDE.md của repo."
+        },
+        {
+          "en": "Claude Code falls back to Haiku on runners with little memory, so the job should move to a larger runner type.",
+          "vi": "Claude Code tự lùi về Haiku trên runner ít bộ nhớ, nên job cần chuyển sang loại runner lớn hơn."
+        },
+        {
+          "en": "An exported <code>ANTHROPIC_MODEL</code> applies over the <code>model</code> key; unset it for this job or pass <code>--model</code>.",
+          "vi": "<code>ANTHROPIC_MODEL</code> đã export được áp dụng trên key <code>model</code>; bỏ biến cho job này hoặc truyền <code>--model</code>."
+        },
+        {
+          "en": "User settings outrank project settings, so the model key should be copied into the runner's <code>~/.claude/settings.json</code>.",
+          "vi": "Settings user xếp trên settings dự án, nên cần sao chép key model vào <code>~/.claude/settings.json</code> của runner."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: environment variables aren't a level in the settings stack; for each pair the docs say which wins, and an exported <code>ANTHROPIC_MODEL</code> applies over the <code>model</code> key from any file, while <code>--model</code> overrides both for the session. Scoping the variable away from this job, or passing the model explicitly in <code>claude_args</code>, restores the intended model. <b>A</b> is false: <code>-p</code> runs read settings files. <b>B</b> invents a hardware-based fallback. <b>D</b> reverses precedence: shared project settings already sit above user settings.",
+        "vi": "<b>C</b> đúng: biến môi trường không phải một tầng trong chồng settings; với mỗi cặp, tài liệu nói rõ cái nào thắng, và <code>ANTHROPIC_MODEL</code> đã export được áp dụng trên key <code>model</code> từ bất kỳ file nào, còn <code>--model</code> ghi đè cả hai trong phiên. Bỏ biến khỏi job này, hoặc truyền model tường minh trong <code>claude_args</code>, sẽ khôi phục model mong muốn. <b>A</b> sai: lần chạy <code>-p</code> vẫn đọc file settings. <b>B</b> bịa ra cơ chế lùi theo phần cứng. <b>D</b> đảo ngược thứ tự: settings dự án dùng chung vốn đã đứng trên settings user."
+      }
+    },
+    {
+      "id": "d2-q68",
+      "skill": "d2s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A team adds a PreToolUse hook to <code>.claude/settings.json</code> that blocks edits under <code>migrations/</code>. It works on laptops after they fix a typo locally. In CI (<code>claude -p</code>), Claude edits a migration file anyway. The committed file has a trailing comma, and the job's stderr says <i>\"These settings did not load, so nothing in them is in effect, including hooks...\"</i>. What should the team do?",
+        "vi": "Một nhóm thêm hook PreToolUse vào <code>.claude/settings.json</code> để chặn chỉnh sửa trong <code>migrations/</code>. Nó chạy trên laptop sau khi họ sửa lỗi gõ ở local. Trên CI (<code>claude -p</code>), Claude vẫn sửa một file migration. File đã commit có dấu phẩy thừa ở cuối, và stderr của job ghi <i>\"These settings did not load, so nothing in them is in effect, including hooks...\"</i>. Nhóm nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Nothing in the settings file, because hooks never run in headless mode and CI needs a separate guard.",
+          "vi": "Không cần sửa file settings, vì hook không bao giờ chạy ở chế độ headless và CI cần một cơ chế chặn riêng."
+        },
+        {
+          "en": "Fix the JSON, and make CI fail when a settings file doesn't load, e.g. a strict JSON validation step before the run.",
+          "vi": "Sửa JSON, và cho CI báo lỗi khi file settings không nạp được, ví dụ một bước kiểm tra JSON chặt chẽ trước khi chạy."
+        },
+        {
+          "en": "Move the hook's logic into CLAUDE.md as an instruction, since Markdown cannot break because of JSON syntax.",
+          "vi": "Chuyển logic của hook vào CLAUDE.md dưới dạng chỉ dẫn, vì Markdown không thể hỏng do cú pháp JSON."
+        },
+        {
+          "en": "Add <code>//</code> comments around the hook explaining it, so reviewers notice syntax errors in future PRs.",
+          "vi": "Thêm chú thích <code>//</code> quanh hook để giải thích, giúp người review nhận ra lỗi cú pháp trong PR sau."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: settings files are strict JSON. In a <code>-p</code> run there is no dialog; Claude Code skips the broken file and continues, so the hook silently isn't in effect, as stderr reports. Fixing the syntax restores the hook, and a CI check that fails on invalid settings keeps a guardrail from disappearing quietly again. <b>A</b> is false: hooks run in headless mode once the file loads. <b>C</b> trades deterministic enforcement for advisory context. <b>D</b> makes things worse: a <code>//</code> comment is itself a JSON syntax error.",
+        "vi": "<b>B</b> đúng: file settings là JSON chặt chẽ. Trong lần chạy <code>-p</code> không có hộp thoại; Claude Code bỏ qua file hỏng và tiếp tục, nên hook lặng lẽ mất hiệu lực, đúng như stderr báo. Sửa cú pháp khôi phục hook, và một bước CI báo lỗi khi settings không hợp lệ giúp hàng rào bảo vệ không âm thầm biến mất lần nữa. <b>A</b> sai: hook vẫn chạy ở chế độ headless khi file được nạp. <b>C</b> đổi cưỡng chế xác định lấy context mang tính khuyến nghị. <b>D</b> làm tệ hơn: chú thích <code>//</code> chính là lỗi cú pháp JSON."
+      }
+    },
+    {
+      "id": "d2-q69",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A support-desk app streams responses that include tool calls. Its handler runs <code>json.loads(event.delta.partial_json)</code> on every <code>content_block_delta</code> of a <code>tool_use</code> block and logs <code>JSONDecodeError: Unterminated string</code> for most tool calls, which it then drops. Plain text answers render fine. What is the correct fix?",
+        "vi": "Một ứng dụng helpdesk stream các phản hồi có gọi tool. Handler chạy <code>json.loads(event.delta.partial_json)</code> trên mỗi <code>content_block_delta</code> của block <code>tool_use</code> và ghi log <code>JSONDecodeError: Unterminated string</code> với hầu hết lời gọi tool, rồi bỏ chúng đi. Câu trả lời dạng văn bản hiển thị bình thường. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Set <code>tool_choice</code> to <code>{\"type\": \"any\"}</code> so that Claude emits a complete JSON object in every delta.",
+          "vi": "Đặt <code>tool_choice</code> thành <code>{\"type\": \"any\"}</code> để Claude phát ra object JSON đầy đủ trong mỗi delta."
+        },
+        {
+          "en": "Retry the whole request with exponential backoff until every delta of the tool call parses cleanly.",
+          "vi": "Gửi lại toàn bộ request với exponential backoff tới khi mọi delta của lời gọi tool đều parse được."
+        },
+        {
+          "en": "Concatenate the <code>partial_json</code> strings for that block index and parse once at its <code>content_block_stop</code>.",
+          "vi": "Nối các chuỗi <code>partial_json</code> theo index của block và parse một lần tại <code>content_block_stop</code> của nó."
+        },
+        {
+          "en": "Enable strict mode on the tool's <code>input_schema</code> so that every streamed delta is a valid JSON object.",
+          "vi": "Bật strict mode cho <code>input_schema</code> của tool để mọi delta được stream là một object JSON hợp lệ."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: <code>input_json_delta</code> events carry partial JSON strings; only the accumulated string for a block is valid JSON, and the docs suggest parsing it once the block's <code>content_block_stop</code> arrives (or using the SDK helpers that parse incrementally). <b>A</b> controls whether a tool is called, not how its input is streamed. <b>B</b> treats a deterministic parsing bug as a transient fault and will fail forever. <b>D</b> constrains the final <code>input</code> object to the schema, but the stream still delivers fragments that are not standalone JSON.",
+        "vi": "<b>C</b> đúng: sự kiện <code>input_json_delta</code> mang chuỗi JSON từng phần; chỉ chuỗi đã nối đủ cho một block mới là JSON hợp lệ, và tài liệu gợi ý parse khi <code>content_block_stop</code> của block tới (hoặc dùng helper của SDK để parse dần). <b>A</b> quyết định có gọi tool hay không, không quyết định cách input được stream. <b>B</b> coi lỗi parse mang tính xác định như lỗi tạm thời và sẽ thất bại mãi. <b>D</b> ràng buộc object <code>input</code> cuối cùng theo schema, nhưng stream vẫn gửi các mảnh không phải JSON độc lập."
+      }
+    },
+    {
+      "id": "d2-q70",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A team wrote its own SSE client for the Messages API instead of using an SDK. On some long responses it raises <code>ValueError: unexpected event 'ping'</code> and aborts mid-answer; short responses usually work. Which fix matches the documented streaming contract?",
+        "vi": "Một nhóm tự viết client SSE cho Messages API thay vì dùng SDK. Với một số phản hồi dài, nó ném <code>ValueError: unexpected event 'ping'</code> và dừng giữa câu trả lời; phản hồi ngắn thường chạy được. Cách sửa nào khớp với hợp đồng streaming đã được tài liệu hoá?"
+      },
+      "options": [
+        {
+          "en": "Ignore <code>ping</code> and any unrecognized event types, since pings can appear anywhere and new event types may be added.",
+          "vi": "Bỏ qua <code>ping</code> và mọi loại sự kiện không nhận ra, vì ping có thể xuất hiện bất cứ đâu và loại sự kiện mới có thể được thêm."
+        },
+        {
+          "en": "Send a keep-alive request to the API every few seconds so that the server stops inserting ping events.",
+          "vi": "Gửi một request keep-alive tới API vài giây một lần để server ngừng chèn sự kiện ping."
+        },
+        {
+          "en": "Treat <code>ping</code> as the terminal event and finalize the message as soon as the first one arrives.",
+          "vi": "Coi <code>ping</code> là sự kiện kết thúc và chốt message ngay khi nhận được ping đầu tiên."
+        },
+        {
+          "en": "Switch long responses to non-streaming requests, which never contain ping events or partial output.",
+          "vi": "Chuyển các phản hồi dài sang request không streaming, vốn không bao giờ có sự kiện ping hay đầu ra dở dang."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: the docs say event streams may include any number of <code>ping</code> events, and that under the versioning policy new event types can be added, so clients should handle unknown events gracefully. The terminal event is <code>message_stop</code>. <b>B</b> invents a control mechanism; pings are part of normal streaming. <b>C</b> would truncate answers at the first ping. <b>D</b> hides the defect and creates a worse one: long non-streaming requests risk idle-connection drops and timeouts, which is exactly why streaming is recommended for long outputs.",
+        "vi": "<b>A</b> đúng: tài liệu nói stream có thể chứa số lượng sự kiện <code>ping</code> bất kỳ, và theo chính sách versioning có thể thêm loại sự kiện mới, nên client cần xử lý sự kiện lạ một cách nhẹ nhàng. Sự kiện kết thúc là <code>message_stop</code>. <b>B</b> bịa ra cơ chế điều khiển; ping là một phần bình thường của streaming. <b>C</b> sẽ cắt câu trả lời ở ping đầu tiên. <b>D</b> che giấu lỗi và tạo lỗi tệ hơn: request dài không streaming dễ bị rớt kết nối nhàn rỗi và timeout, chính là lý do streaming được khuyên dùng cho đầu ra dài."
+      }
+    },
+    {
+      "id": "d2-q71",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A translation SaaS computes billed output tokens for each streamed request by adding <code>usage.output_tokens</code> from every <code>message_delta</code> event it receives. Finance notices that a subset of requests is billed noticeably higher than the Usage page in the Claude Console shows for the same period. What is the defect?",
+        "vi": "Một SaaS dịch thuật tính số token đầu ra để tính phí cho mỗi request stream bằng cách cộng <code>usage.output_tokens</code> từ mọi sự kiện <code>message_delta</code> nhận được. Bộ phận tài chính nhận thấy một nhóm request bị tính cao hơn đáng kể so với trang Usage trên Claude Console trong cùng giai đoạn. Lỗi nằm ở đâu?"
+      },
+      "options": [
+        {
+          "en": "The <code>message_start</code> usage block must be ignored, because it always reports zero output tokens.",
+          "vi": "Phải bỏ qua khối usage của <code>message_start</code>, vì nó luôn báo số token đầu ra bằng không."
+        },
+        {
+          "en": "Output tokens should be computed by counting the <code>text_delta</code> events received during the stream.",
+          "vi": "Token đầu ra nên được tính bằng cách đếm số sự kiện <code>text_delta</code> nhận được trong stream."
+        },
+        {
+          "en": "Ping events carry negative usage adjustments that the dashboard must subtract from the running total.",
+          "vi": "Sự kiện ping mang điều chỉnh usage âm mà dashboard phải trừ khỏi tổng đang cộng dồn."
+        },
+        {
+          "en": "The usage counts in <code>message_delta</code> are cumulative, so take the last value rather than summing them.",
+          "vi": "Số liệu usage trong <code>message_delta</code> là luỹ kế, nên hãy lấy giá trị cuối cùng thay vì cộng chúng lại."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: the streaming docs warn that token counts in the <code>usage</code> field of <code>message_delta</code> are cumulative. A stream can contain one or more <code>message_delta</code> events, so summing them double-counts exactly on the requests that emit more than one. <b>A</b> is wrong: <code>message_start</code> reports initial usage, and ignoring it does not explain inflated totals. <b>B</b> is wrong: a delta's chunk size is not one token, so counting events does not measure tokens. <b>C</b> invents a payload; ping events carry no usage.",
+        "vi": "<b>D</b> đúng: tài liệu streaming cảnh báo số token trong trường <code>usage</code> của <code>message_delta</code> là luỹ kế. Một stream có thể có một hoặc nhiều sự kiện <code>message_delta</code>, nên cộng chúng lại sẽ đếm trùng đúng ở những request phát ra nhiều hơn một sự kiện. <b>A</b> sai: <code>message_start</code> báo usage ban đầu, và bỏ qua nó không giải thích được tổng bị thổi phồng. <b>B</b> sai: mỗi mảnh delta không phải một token, nên đếm sự kiện không đo được token. <b>C</b> bịa ra nội dung; sự kiện ping không mang usage."
+      }
+    },
+    {
+      "id": "d2-q72",
+      "skill": "d2s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A legal-drafting app streams with the Python SDK. Under heavy load, users sometimes get half-written clauses saved as final drafts. Logs show the HTTP status was 200, and at the cut-off an <code>APIStatusError</code> whose <code>e.type</code> is <code>overloaded_error</code> was swallowed by a broad <code>except</code>. The team assumed the SDK retries such errors. Which TWO changes are correct? (Choose TWO.)",
+        "vi": "Một ứng dụng soạn thảo pháp lý stream bằng Python SDK. Khi tải cao, người dùng đôi khi nhận điều khoản viết dở được lưu thành bản nháp cuối. Log cho thấy HTTP status là 200, và tại điểm bị cắt có một <code>APIStatusError</code> với <code>e.type</code> là <code>overloaded_error</code> bị một khối <code>except</code> rộng nuốt mất. Nhóm tưởng SDK tự retry lỗi kiểu này. HAI thay đổi nào đúng? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Treat a response as complete only after <code>message_stop</code>; on an error event, discard or resume the partial output.",
+          "vi": "Chỉ coi phản hồi là hoàn tất sau <code>message_stop</code>; khi có sự kiện lỗi, bỏ hoặc tiếp nối phần đầu ra dở dang."
+        },
+        {
+          "en": "Set <code>max_retries=5</code> on the client, because the SDK automatically retries errors that arrive inside an already-open stream.",
+          "vi": "Đặt <code>max_retries=5</code> trên client, vì SDK tự động retry các lỗi xuất hiện bên trong một stream đang mở."
+        },
+        {
+          "en": "Check the response's HTTP status for 529 and retry only when that status code is returned.",
+          "vi": "Kiểm tra HTTP status của phản hồi có phải 529 không và chỉ retry khi nhận mã đó."
+        },
+        {
+          "en": "Catch <code>APIStatusError</code> around the stream, branch on <code>e.type == \"overloaded_error\"</code>, and retry with backoff.",
+          "vi": "Bắt <code>APIStatusError</code> quanh stream, rẽ nhánh theo <code>e.type == \"overloaded_error\"</code>, và retry có backoff."
+        },
+        {
+          "en": "Raise <code>max_tokens</code> so the stream finishes before the overload has a chance to occur.",
+          "vi": "Tăng <code>max_tokens</code> để stream kết thúc trước khi tình trạng quá tải kịp xảy ra."
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "<b>A</b> and <b>D</b> are correct. After a stream starts the API has already returned 200, so an overload arrives as an <code>error</code> event; the SDK ends the stream, raises <code>APIStatusError</code>, and does not retry. Application code must branch on <code>error.type</code> and decide to retry, and the output is only complete once <code>message_stop</code> arrives. <b>B</b> is false: <code>max_retries</code> covers failed requests, not errors inside a stream. <b>C</b> fails because the error event's status is the stream's 200 or missing. <b>E</b> has no effect on server overload.",
+        "vi": "<b>A</b> và <b>D</b> đúng. Khi stream đã bắt đầu, API đã trả 200, nên tình trạng quá tải tới dưới dạng sự kiện <code>error</code>; SDK kết thúc stream, ném <code>APIStatusError</code> và không retry. Code ứng dụng phải rẽ nhánh theo <code>error.type</code> và tự quyết định retry, và đầu ra chỉ hoàn tất khi nhận <code>message_stop</code>. <b>B</b> sai: <code>max_retries</code> áp dụng cho request thất bại, không cho lỗi bên trong stream. <b>C</b> không bắt được vì status của sự kiện lỗi là 200 của stream hoặc không có. <b>E</b> không ảnh hưởng gì tới quá tải phía server."
+      }
+    },
+    {
+      "id": "d2-q73",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A PHP service consumes Messages API streams through a corporate proxy. When the proxy resets the connection mid-response, the read loop simply ends with no exception, and the service stores the partial answer as complete. Which check should the integration add before it marks a response as finished?",
+        "vi": "Một dịch vụ PHP đọc stream của Messages API qua proxy công ty. Khi proxy reset kết nối giữa chừng, vòng lặp đọc chỉ kết thúc mà không có exception, và dịch vụ lưu câu trả lời dở dang như đã hoàn tất. Integration nên thêm kiểm tra nào trước khi đánh dấu phản hồi là xong?"
+      },
+      "options": [
+        {
+          "en": "That the last event received was a <code>content_block_stop</code>, since that event marks the end of the message.",
+          "vi": "Sự kiện cuối nhận được là <code>content_block_stop</code>, vì sự kiện đó đánh dấu kết thúc message."
+        },
+        {
+          "en": "That a <code>message_stop</code> event arrived, reading <code>stop_reason</code> from <code>message_delta</code>; otherwise treat it as interrupted.",
+          "vi": "Đã nhận sự kiện <code>message_stop</code>, đọc <code>stop_reason</code> từ <code>message_delta</code>; nếu không thì coi là bị gián đoạn."
+        },
+        {
+          "en": "That the accumulated text ends with sentence punctuation, since Claude's answers always finish with a full stop.",
+          "vi": "Văn bản tích luỹ kết thúc bằng dấu câu, vì câu trả lời của Claude luôn kết thúc bằng dấu chấm."
+        },
+        {
+          "en": "That the initial HTTP status was 200, since a 200 response guarantees that the stream ran to completion.",
+          "vi": "HTTP status ban đầu là 200, vì phản hồi 200 bảo đảm stream đã chạy tới cuối."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: every stream ends with <code>message_delta</code> (carrying <code>stop_reason</code>) followed by <code>message_stop</code>. The errors docs note that if the server or a proxy closes the connection mid-stream, some clients see the stream end with no error, so you must check that <code>message_stop</code> arrived. <b>A</b> is wrong: <code>content_block_stop</code> ends one block, and more blocks may follow. <b>C</b> is a heuristic that fails on code, lists and other formats. <b>D</b> is wrong: the 200 is sent before generation, so it says nothing about how the stream ended.",
+        "vi": "<b>B</b> đúng: mọi stream kết thúc bằng <code>message_delta</code> (mang <code>stop_reason</code>) rồi tới <code>message_stop</code>. Tài liệu về lỗi lưu ý nếu server hoặc proxy đóng kết nối giữa stream, một số client thấy stream kết thúc mà không có lỗi, nên phải kiểm tra đã nhận <code>message_stop</code>. <b>A</b> sai: <code>content_block_stop</code> chỉ kết thúc một block, và có thể còn block khác theo sau. <b>C</b> là phỏng đoán, hỏng với code, danh sách và định dạng khác. <b>D</b> sai: mã 200 được gửi trước khi sinh nội dung, nên không nói gì về cách stream kết thúc."
+      }
+    },
+    {
+      "id": "d2-q74",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An e-commerce agent wraps every Messages call in <code>for attempt in range(6): try ... except anthropic.APIError: sleep(2 ** attempt)</code>. Logs show one request failing six times in a row over about a minute with <code>400 invalid_request_error: messages.2: tool_use ids were found without tool_result blocks immediately after</code>. What is the right change?",
+        "vi": "Một agent thương mại điện tử bọc mọi lời gọi Messages trong <code>for attempt in range(6): try ... except anthropic.APIError: sleep(2 ** attempt)</code>. Log cho thấy một request thất bại sáu lần liên tiếp trong khoảng một phút với <code>400 invalid_request_error: messages.2: tool_use ids were found without tool_result blocks immediately after</code>. Thay đổi đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Raise the number of attempts to ten and add jitter, so the request eventually gets through on a later try.",
+          "vi": "Tăng số lần thử lên mười và thêm jitter, để request cuối cùng lọt qua ở một lần thử sau."
+        },
+        {
+          "en": "After the sixth failure, fall back to a smaller and cheaper model that is more tolerant of message format issues.",
+          "vi": "Sau lần thất bại thứ sáu, chuyển sang một model nhỏ và rẻ hơn, dễ chấp nhận lỗi định dạng message hơn."
+        },
+        {
+          "en": "Don't retry <code>invalid_request_error</code>; surface it and fix the history so each <code>tool_use</code> is followed by its <code>tool_result</code>.",
+          "vi": "Không retry <code>invalid_request_error</code>; báo lỗi ra và sửa lịch sử để mỗi <code>tool_use</code> được theo sau bởi <code>tool_result</code> của nó."
+        },
+        {
+          "en": "Wait for the <code>retry-after</code> header before each attempt so the API has enough time to accept the request on a later try.",
+          "vi": "Chờ theo header <code>retry-after</code> trước mỗi lần thử để API có đủ thời gian chấp nhận request ở lần sau."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: a 400 <code>invalid_request_error</code> means the request itself is malformed; resending identical bytes will fail identically. The message points to the defect: the assistant turn with <code>tool_use</code> must be followed by a user turn with matching <code>tool_result</code> blocks. Retry only error classes that can succeed later, such as 429, 529, 5xx and timeouts. <b>A</b> and <b>D</b> treat a deterministic error as transient and only delay the failure. <b>B</b> sends the same malformed history to another model, which validates it the same way.",
+        "vi": "<b>C</b> đúng: lỗi 400 <code>invalid_request_error</code> nghĩa là bản thân request sai định dạng; gửi lại đúng nội dung đó sẽ thất bại y hệt. Thông báo chỉ ra lỗi: lượt assistant có <code>tool_use</code> phải được theo sau bởi lượt user chứa các block <code>tool_result</code> tương ứng. Chỉ retry những loại lỗi có thể thành công về sau, như 429, 529, 5xx và timeout. <b>A</b> và <b>D</b> coi lỗi xác định như lỗi tạm thời và chỉ trì hoãn thất bại. <b>B</b> gửi cùng lịch sử sai định dạng sang model khác, nơi nó bị kiểm tra theo cùng một cách."
+      }
+    },
+    {
+      "id": "d2-q75",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A news-summary worker hits <code>429 rate_limit_error</code> during the morning peak. Its retry loop waits a fixed 200 ms and retries up to 20 times, and most retries fail too. The failing responses carry <code>retry-after: 14</code>. What is the best fix?",
+        "vi": "Một worker tóm tắt tin tức gặp <code>429 rate_limit_error</code> vào giờ cao điểm buổi sáng. Vòng retry của nó chờ cố định 200 ms và thử lại tới 20 lần, và phần lớn các lần thử cũng thất bại. Các phản hồi lỗi có header <code>retry-after: 14</code>. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Wait at least the <code>retry-after</code> seconds before retrying, with exponential backoff and jitter when the header is absent.",
+          "vi": "Chờ ít nhất số giây trong <code>retry-after</code> trước khi thử lại, và dùng exponential backoff có jitter khi không có header."
+        },
+        {
+          "en": "Retry immediately with a second API key from another workspace in the same organization to get around the limit.",
+          "vi": "Thử lại ngay bằng API key thứ hai từ workspace khác trong cùng tổ chức để lách qua giới hạn."
+        },
+        {
+          "en": "Lower <code>max_tokens</code> on every request so that the output-tokens-per-minute limit is no longer reached.",
+          "vi": "Giảm <code>max_tokens</code> trên mọi request để không còn chạm giới hạn token đầu ra mỗi phút."
+        },
+        {
+          "en": "Route the 429 into the overload handler used for 529, so both errors share the same aggressive retry path.",
+          "vi": "Chuyển 429 sang handler quá tải dùng cho 529, để cả hai lỗi dùng chung đường retry dồn dập."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: the rate-limit docs say to wait the number of seconds in <code>retry-after</code> before retrying, since earlier retries may fail, and to use backoff with a retry limit otherwise. Fixed 200 ms retries just burn requests against a bucket that has not refilled. <b>B</b> fails because rate limits are set at the organization level and workspace limits cannot raise them. <b>C</b> is wrong: OTPM counts generated tokens, and a higher <code>max_tokens</code> has no rate-limit downside. <b>D</b> keeps the same aggressive behavior under a different label.",
+        "vi": "<b>A</b> đúng: tài liệu rate limit nói hãy chờ số giây trong <code>retry-after</code> trước khi thử lại, vì thử sớm hơn có thể thất bại, và nếu không có header thì dùng backoff với giới hạn số lần. Retry cố định 200 ms chỉ đốt request vào một bucket chưa kịp nạp lại. <b>B</b> không hiệu quả vì rate limit đặt ở cấp tổ chức và giới hạn workspace không nâng được nó. <b>C</b> sai: OTPM tính token được sinh ra, và <code>max_tokens</code> cao không gây bất lợi về rate limit. <b>D</b> giữ nguyên hành vi dồn dập dưới một cái tên khác."
+      }
+    },
+    {
+      "id": "d2-q76",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "On the 24th of the month, an analytics firm's Messages calls start returning 429 with no <code>retry-after</code> header. The body is <code>{\"error\": {\"type\": \"rate_limit_error\", \"details\": {\"error_code\": \"enforced_spend_limit_reached\"}}}</code>. The job's generic 429 handler keeps retrying with backoff for hours. What should the handler do instead?",
+        "vi": "Vào ngày 24 của tháng, các lời gọi Messages của một công ty phân tích bắt đầu trả 429 không kèm header <code>retry-after</code>. Body là <code>{\"error\": {\"type\": \"rate_limit_error\", \"details\": {\"error_code\": \"enforced_spend_limit_reached\"}}}</code>. Handler 429 chung của job cứ retry có backoff hàng giờ liền. Handler nên làm gì thay vào đó?"
+      },
+      "options": [
+        {
+          "en": "Keep retrying with a longer backoff, because the token bucket refills continuously within a few minutes.",
+          "vi": "Tiếp tục retry với backoff dài hơn, vì token bucket được nạp lại liên tục trong vài phút."
+        },
+        {
+          "en": "Spread the requests across more workers and machines so that each worker individually stays below the per-minute request limit.",
+          "vi": "Chia request cho nhiều worker và máy hơn để từng worker riêng lẻ ở dưới giới hạn request mỗi phút."
+        },
+        {
+          "en": "Switch traffic to Haiku, because each model family has its own separate monthly spending cap.",
+          "vi": "Chuyển traffic sang Haiku, vì mỗi dòng model có hạn mức chi tiêu hằng tháng riêng."
+        },
+        {
+          "en": "Detect this error code, stop retrying and alert an owner, since access stays paused until the cap resets or the tier is raised.",
+          "vi": "Nhận diện mã lỗi này, ngừng retry và cảnh báo người phụ trách, vì quyền truy cập bị tạm dừng tới khi hạn mức reset hoặc nâng tier."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: the monthly spend cap returns the same <code>rate_limit_error</code> type as a rate limit, but with <code>error_code: enforced_spend_limit_reached</code> and no <code>retry-after</code>; retrying, including SDK retries, fails until access resumes at the start of next month or the tier is raised. Handlers should branch on the code before the generic 429 path. <b>A</b> and <b>B</b> treat it as a per-minute rate limit, which it is not. <b>C</b> is false: the spend cap applies to the organization's API usage as a whole.",
+        "vi": "<b>D</b> đúng: hạn mức chi tiêu hằng tháng trả về cùng loại <code>rate_limit_error</code> như rate limit, nhưng có <code>error_code: enforced_spend_limit_reached</code> và không có <code>retry-after</code>; retry, kể cả retry của SDK, đều thất bại tới khi quyền truy cập được khôi phục đầu tháng sau hoặc tier được nâng. Handler nên rẽ nhánh theo mã này trước nhánh 429 chung. <b>A</b> và <b>B</b> coi nó như rate limit theo phút, nhưng không phải. <b>C</b> sai: hạn mức chi tiêu áp dụng cho toàn bộ mức dùng API của tổ chức."
+      }
+    },
+    {
+      "id": "d2-q77",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A tutoring app sees bursts of <code>529 overloaded_error</code> during exam weeks. The on-call engineer proposes requesting a higher rate-limit tier. Meanwhile, the app's <code>anthropic-ratelimit-requests-remaining</code> header stays far from zero on successful calls. Product owners want students' requests to keep working through the peak. Which response is most appropriate?",
+        "vi": "Một ứng dụng gia sư gặp các đợt <code>529 overloaded_error</code> trong tuần thi. Kỹ sư trực đề xuất xin nâng tier rate limit. Trong khi đó, header <code>anthropic-ratelimit-requests-remaining</code> của ứng dụng ở các lời gọi thành công vẫn còn xa mức không. Product owner muốn request của học sinh tiếp tục chạy được trong suốt giờ cao điểm. Phản ứng nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Request a tier increase from the Console, because a 529 means the organization exceeded its own requests-per-minute rate limit.",
+          "vi": "Xin nâng tier trên Console, vì 529 nghĩa là tổ chức đã vượt giới hạn request mỗi phút của chính mình."
+        },
+        {
+          "en": "Treat 529 as a transient API-wide overload: retry with backoff and jitter, and optionally fail over or degrade gracefully.",
+          "vi": "Coi 529 là quá tải tạm thời phía API: retry có backoff và jitter, và có thể chuyển dự phòng hoặc giảm cấp dịch vụ nhẹ nhàng."
+        },
+        {
+          "en": "Treat 529 as a permanent client error and show users a failure message without retrying the request.",
+          "vi": "Coi 529 là lỗi client vĩnh viễn và hiển thị thông báo thất bại cho người dùng mà không retry."
+        },
+        {
+          "en": "Shrink the prompt, because a 529 indicates that the request body was too large for the API to accept.",
+          "vi": "Rút gọn prompt, vì 529 cho biết body của request quá lớn để API chấp nhận."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: <code>overloaded_error</code> (529) means the API is temporarily overloaded, which can happen during high traffic across all users; it is not your organization's limit, as the healthy rate-limit headers confirm. Backoff with jitter, plus an optional fallback model or graceful degradation, is the right posture. <b>A</b> confuses 529 with 429; a higher tier won't prevent global overload. <b>C</b> gives up on an error that usually succeeds on retry. <b>D</b> confuses 529 with 413 <code>request_too_large</code>.",
+        "vi": "<b>B</b> đúng: <code>overloaded_error</code> (529) nghĩa là API tạm thời quá tải, có thể xảy ra khi lưu lượng cao trên toàn bộ người dùng; đó không phải giới hạn của tổ chức bạn, như các header rate limit vẫn khoẻ đã xác nhận. Backoff có jitter, cộng thêm model dự phòng hoặc giảm cấp nhẹ nhàng nếu cần, là cách ứng xử đúng. <b>A</b> nhầm 529 với 429; tier cao hơn không ngăn được quá tải toàn cục. <b>C</b> bỏ cuộc với một lỗi thường thành công khi thử lại. <b>D</b> nhầm 529 với 413 <code>request_too_large</code>."
+      }
+    },
+    {
+      "id": "d2-q78",
+      "skill": "d2s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A retailer's nightly ETL starts at 02:00 and fires 6,000 product-classification requests within a few seconds. Many return 429 with <code>error_code: ramp_limit_exceeded</code>, even though per-minute usage is well under the organization's ITPM and OTPM limits. Results aren't needed until 08:00. Which TWO changes fit this situation? (Choose TWO.)",
+        "vi": "ETL hằng đêm của một nhà bán lẻ bắt đầu lúc 02:00 và bắn 6.000 request phân loại sản phẩm trong vài giây. Nhiều request trả 429 với <code>error_code: ramp_limit_exceeded</code>, dù mức dùng mỗi phút còn thấp hơn nhiều so với giới hạn ITPM và OTPM của tổ chức. Kết quả chưa cần trước 08:00. HAI thay đổi nào phù hợp với tình huống này? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Request a higher ITPM limit, since input tokens per minute is the limit being exceeded here.",
+          "vi": "Xin nâng giới hạn ITPM, vì token đầu vào mỗi phút là giới hạn đang bị vượt ở đây."
+        },
+        {
+          "en": "Submit the job through the Message Batches API, which is not subject to ramp limits.",
+          "vi": "Gửi job qua Message Batches API, vốn không chịu ramp limit."
+        },
+        {
+          "en": "Retry every failed request immediately and in parallel so the job finishes sooner.",
+          "vi": "Retry mọi request lỗi ngay lập tức và song song để job xong sớm hơn."
+        },
+        {
+          "en": "Split traffic across three workspaces to multiply the ramp allowance available to the job.",
+          "vi": "Chia traffic cho ba workspace để nhân mức ramp cho phép của job."
+        },
+        {
+          "en": "If it stays on the Messages API, start at a low rate and increase gradually, honoring <code>retry-after</code>.",
+          "vi": "Nếu vẫn dùng Messages API, bắt đầu ở tốc độ thấp rồi tăng dần, tôn trọng <code>retry-after</code>."
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "<b>B</b> and <b>E</b> are correct. A ramp limit caps how fast an organization's usage of a model can grow; a burst within seconds counts as a sharp increase and returns 429 with <code>ramp_limit_exceeded</code> even below ITPM/OTPM. The docs advise starting bulk jobs at a low rate, spreading requests and honoring <code>retry-after</code>, and the Batches API, a natural fit for a job with a six-hour deadline, is not subject to ramp limits. <b>A</b> targets the wrong limit. <b>C</b> makes the spike worse. <b>D</b> fails because the ramp limit applies to the organization's usage of the model.",
+        "vi": "<b>B</b> và <b>E</b> đúng. Ramp limit giới hạn tốc độ tăng mức dùng một model của tổ chức; một đợt bùng trong vài giây được tính là tăng đột ngột và trả 429 với <code>ramp_limit_exceeded</code> ngay cả khi dưới ITPM/OTPM. Tài liệu khuyên bắt đầu job số lượng lớn ở tốc độ thấp, dàn đều request và tôn trọng <code>retry-after</code>; còn Batches API, rất hợp với job có hạn sáu giờ, không chịu ramp limit. <b>A</b> nhắm sai giới hạn. <b>C</b> làm đợt tăng vọt tệ hơn. <b>D</b> không hiệu quả vì ramp limit áp dụng cho mức dùng model của cả tổ chức."
+      }
+    },
+    {
+      "id": "d2-q79",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A report generator calls <code>client.messages.create(model=\"claude-opus-5-5\", max_tokens=100000, ...)</code> without streaming. The Python SDK raises an error before sending anything, saying that streaming is strongly recommended for operations that may take longer than 10 minutes. The team only needs the finished report, not live text. What is the right fix?",
+        "vi": "Một trình tạo báo cáo gọi <code>client.messages.create(model=\"claude-opus-5-5\", max_tokens=100000, ...)</code> không streaming. Python SDK ném lỗi trước khi gửi gì, nói rằng streaming được khuyến nghị mạnh cho thao tác có thể kéo dài hơn 10 phút. Nhóm chỉ cần báo cáo hoàn chỉnh, không cần văn bản trực tiếp. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Raise the client's timeout to sixty minutes and keep the non-streaming call exactly as it is written.",
+          "vi": "Tăng timeout của client lên sáu mươi phút và giữ nguyên lời gọi không streaming như đang viết."
+        },
+        {
+          "en": "Split the work into ten sequential 10,000-token calls and concatenate the ten partial reports afterwards.",
+          "vi": "Chia việc thành mười lời gọi tuần tự 10.000 token rồi nối mười báo cáo dở dang lại với nhau."
+        },
+        {
+          "en": "Use <code>client.messages.stream(...)</code> with <code>get_final_message()</code>, or the Batches API if results can wait.",
+          "vi": "Dùng <code>client.messages.stream(...)</code> với <code>get_final_message()</code>, hoặc Batches API nếu kết quả chờ được."
+        },
+        {
+          "en": "Wrap the call in a retry loop with backoff until the SDK eventually agrees to send the request.",
+          "vi": "Bọc lời gọi trong vòng retry có backoff tới khi SDK chịu gửi request đi."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: the SDK validates that non-streaming requests aren't expected to exceed a 10-minute timeout, because long idle connections can be dropped by networks. The documented pattern is to stream and let the SDK accumulate the events into the same <code>Message</code> a non-streaming call returns; if latency doesn't matter, the Batches API avoids holding a connection at all. <b>A</b> sidesteps the guard but keeps the idle-connection risk. <b>B</b> fragments one coherent report and multiplies context cost. <b>D</b> retries a deterministic client-side check that will fail every time.",
+        "vi": "<b>C</b> đúng: SDK kiểm tra rằng request không streaming không được dự kiến vượt timeout 10 phút, vì kết nối nhàn rỗi lâu có thể bị mạng cắt. Mẫu được tài liệu hoá là stream và để SDK gom các sự kiện thành cùng một <code>Message</code> như lời gọi không streaming; nếu độ trễ không quan trọng, Batches API giúp khỏi phải giữ kết nối. <b>A</b> lách được kiểm tra nhưng vẫn giữ rủi ro kết nối nhàn rỗi. <b>B</b> xé nhỏ một báo cáo liền mạch và nhân chi phí context. <b>D</b> retry một kiểm tra phía client mang tính xác định, sẽ thất bại mọi lần."
+      }
+    },
+    {
+      "id": "d2-q80",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A CRM integration uses the Python SDK with default client settings and wraps each call in a <code>tenacity</code> decorator configured for 5 attempts. During a 529 storm, dashboards show single user actions producing up to 15 API attempts, which adds to the overload. What is the defect, and the fix?",
+        "vi": "Một tích hợp CRM dùng Python SDK với cấu hình client mặc định và bọc mỗi lời gọi trong decorator <code>tenacity</code> cấu hình 5 lần thử. Trong một cơn bão 529, dashboard cho thấy một thao tác của người dùng tạo ra tới 15 lần gọi API, góp thêm vào tình trạng quá tải. Lỗi là gì, và cách sửa?"
+      },
+      "options": [
+        {
+          "en": "The SDK's own retries (two by default) stack under the wrapper's five; keep one layer, e.g. <code>max_retries=0</code> or drop the wrapper.",
+          "vi": "Retry riêng của SDK (mặc định hai lần) chồng lên năm lần của wrapper; chỉ giữ một tầng, ví dụ <code>max_retries=0</code> hoặc bỏ wrapper."
+        },
+        {
+          "en": "The SDK retries 529 responses indefinitely by default, so the client must be capped with <code>max_retries=2</code>.",
+          "vi": "SDK mặc định retry phản hồi 529 vô hạn, nên phải giới hạn client bằng <code>max_retries=2</code>."
+        },
+        {
+          "en": "Tenacity ignores the <code>retry-after</code> header entirely, so the wrapper should switch to a fixed one-second sleep between attempts instead.",
+          "vi": "Tenacity bỏ qua hoàn toàn header <code>retry-after</code>, nên wrapper nên chuyển sang chờ cố định một giây giữa các lần thử."
+        },
+        {
+          "en": "The wrapper should catch only 400 errors, so that 529 responses are never retried by any layer at all.",
+          "vi": "Wrapper chỉ nên bắt lỗi 400, để phản hồi 529 không bao giờ được retry ở bất kỳ tầng nào."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: by default the SDK retries a failed request up to two times (three attempts), including 429 and 5xx such as 529. Under a 5-attempt wrapper that is 5 × 3 = 15 attempts, amplifying load exactly when the API is overloaded. Keep a single, bounded retry layer: set <code>max_retries=0</code> and keep the wrapper, or rely on the SDK. <b>B</b> is false; the default is two retries, which is part of the multiplication. <b>C</b> replaces one naive policy with another. <b>D</b> inverts the classes: 400s should not be retried, while 529s are retryable.",
+        "vi": "<b>A</b> đúng: mặc định SDK retry request thất bại tối đa hai lần (ba lần thử), kể cả 429 và 5xx như 529. Dưới wrapper 5 lần thử, đó là 5 × 3 = 15 lần gọi, khuếch đại tải đúng lúc API đang quá tải. Hãy giữ một tầng retry duy nhất có giới hạn: đặt <code>max_retries=0</code> và giữ wrapper, hoặc dựa vào SDK. <b>B</b> sai; mặc định là hai lần retry, chính là một thừa số của phép nhân. <b>C</b> thay một chính sách ngây thơ bằng một chính sách ngây thơ khác. <b>D</b> đảo ngược các loại lỗi: 400 không nên retry, còn 529 thì retry được."
+      }
+    },
+    {
+      "id": "d2-q81",
+      "skill": "d2s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A ride-share support bot wraps its call as <code>try: return call(model=\"claude-sonnet-5-5\") except Exception: return call(model=\"claude-haiku-5-5\")</code>. Incident reviews show a malformed request and a revoked API key each \"failed twice\" and paged on-call with the Haiku error, hiding the real cause, while genuine overload episodes did benefit from the fallback. Which TWO changes are correct? (Choose TWO.)",
+        "vi": "Một bot hỗ trợ đặt xe bọc lời gọi như sau: <code>try: return call(model=\"claude-sonnet-5-5\") except Exception: return call(model=\"claude-haiku-5-5\")</code>. Báo cáo sự cố cho thấy một request sai định dạng và một API key đã bị thu hồi đều \"thất bại hai lần\" và gọi on-call bằng lỗi của Haiku, che mất nguyên nhân thật, trong khi các đợt quá tải thật thì có lợi nhờ dự phòng. HAI thay đổi nào đúng? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Keep falling back on every exception, but log the original error at DEBUG level before switching models.",
+          "vi": "Vẫn chuyển dự phòng với mọi exception, nhưng ghi lỗi gốc ở mức DEBUG trước khi đổi model."
+        },
+        {
+          "en": "Chain the fallback from Haiku on to Opus as well, so that at least one of the three calls always succeeds.",
+          "vi": "Nối tiếp dự phòng từ Haiku sang cả Opus, để ít nhất một trong ba lời gọi luôn thành công."
+        },
+        {
+          "en": "Raise 400 <code>invalid_request_error</code> and 401 <code>authentication_error</code> at once; another model can't fix them.",
+          "vi": "Ném ngay 400 <code>invalid_request_error</code> và 401 <code>authentication_error</code>; model khác không sửa được chúng."
+        },
+        {
+          "en": "Reserve model fallback for transient capacity errors such as 529 after backoff, and record that a fallback happened.",
+          "vi": "Chỉ dùng dự phòng model cho lỗi năng lực tạm thời như 529 sau khi backoff, và ghi lại việc đã chuyển dự phòng."
+        },
+        {
+          "en": "Catch only <code>APIConnectionError</code> and treat every HTTP error as success with an empty content list.",
+          "vi": "Chỉ bắt <code>APIConnectionError</code> và coi mọi lỗi HTTP là thành công với danh sách content rỗng."
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "<b>C</b> and <b>D</b> are correct. Fallback must distinguish error classes: 400 and 401 are deterministic (bad request shape, bad credential) and fail identically on any model, so they should surface immediately with their request ID. Overload (529) is transient and capacity-related, so retrying with backoff and then switching models is reasonable, and recording the switch keeps quality changes visible. <b>A</b> still masks the root cause in production paths. <b>B</b> multiplies identical failures. <b>E</b> silently converts errors into empty answers, the worst kind of hidden failure.",
+        "vi": "<b>C</b> và <b>D</b> đúng. Dự phòng phải phân biệt loại lỗi: 400 và 401 mang tính xác định (request sai dạng, credential sai) và thất bại y hệt trên mọi model, nên phải báo ra ngay kèm request ID. Quá tải (529) là tạm thời và liên quan năng lực phục vụ, nên retry có backoff rồi đổi model là hợp lý, và ghi lại việc chuyển giúp thay đổi chất lượng luôn được nhìn thấy. <b>A</b> vẫn che nguyên nhân gốc trên luồng production. <b>B</b> nhân bản các lỗi giống hệt nhau. <b>E</b> âm thầm biến lỗi thành câu trả lời rỗng, kiểu lỗi ẩn tệ nhất."
+      }
+    },
+    {
+      "id": "d2-q82",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A pharmacy app occasionally receives <code>500 api_error</code> from the Messages API. When the team opens a support ticket, support asks which specific requests failed, but the app's logs store only the error message text and a timestamp. What should the error handler capture from now on?",
+        "vi": "Một ứng dụng nhà thuốc thỉnh thoảng nhận <code>500 api_error</code> từ Messages API. Khi nhóm mở ticket hỗ trợ, bộ phận hỗ trợ hỏi cụ thể request nào thất bại, nhưng log của ứng dụng chỉ lưu nội dung thông báo lỗi và thời điểm. Handler lỗi nên ghi lại gì từ nay?"
+      },
+      "options": [
+        {
+          "en": "The full prompt including patient data, so that support can replay each failed request on their side.",
+          "vi": "Toàn bộ prompt kể cả dữ liệu bệnh nhân, để bộ phận hỗ trợ phát lại từng request lỗi ở phía họ."
+        },
+        {
+          "en": "Only the HTTP status code, because the message text and error fields may change between API versions.",
+          "vi": "Chỉ mã HTTP status, vì nội dung thông báo và các trường lỗi có thể thay đổi giữa các phiên bản API."
+        },
+        {
+          "en": "The API key used for each call, so that support can look up the failing requests by their key.",
+          "vi": "API key đã dùng cho mỗi lời gọi, để bộ phận hỗ trợ tra các request lỗi theo key."
+        },
+        {
+          "en": "The <code>request_id</code> (also the <code>request-id</code> header), together with the status and <code>error.type</code>.",
+          "vi": "<code>request_id</code> (cũng là header <code>request-id</code>), cùng với status và <code>error.type</code>."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: every API response carries a unique <code>request-id</code> header, and error bodies repeat it as <code>request_id</code>; the docs ask you to include it when contacting support, and the SDK exposes it on the error object. Logging it with the status and <code>error.type</code> makes each failure traceable without exposing content. <b>A</b> leaks sensitive health data and still doesn't identify the server-side request. <b>B</b> drops exactly the identifier support needs. <b>C</b> turns logs into a credential leak.",
+        "vi": "<b>D</b> đúng: mọi phản hồi API mang header <code>request-id</code> duy nhất, và body lỗi lặp lại nó dưới tên <code>request_id</code>; tài liệu yêu cầu đính kèm nó khi liên hệ hỗ trợ, và SDK cung cấp nó trên object lỗi. Ghi nó cùng status và <code>error.type</code> giúp truy vết mọi lỗi mà không lộ nội dung. <b>A</b> làm lộ dữ liệu sức khoẻ nhạy cảm và vẫn không xác định được request phía server. <b>B</b> bỏ đúng mã định danh mà bộ phận hỗ trợ cần. <b>C</b> biến log thành nơi rò rỉ credential."
+      }
+    },
+    {
+      "id": "d2-q83",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "An HR assistant uploads policy files through the Files API and references each one in a <code>document</code> content block by <code>file_id</code>. PDF policies work, but every Word file (.docx) makes the Messages request fail with a 400. What is the correct ingestion fix?",
+        "vi": "Một trợ lý nhân sự tải các file chính sách lên qua Files API và tham chiếu từng file trong block nội dung <code>document</code> bằng <code>file_id</code>. Chính sách dạng PDF chạy tốt, nhưng mọi file Word (.docx) khiến request Messages thất bại với lỗi 400. Cách sửa luồng nạp dữ liệu đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Convert .docx files to plain text, or to PDF when they contain images, because document blocks take PDF and plain text.",
+          "vi": "Chuyển file .docx sang văn bản thuần, hoặc sang PDF khi có hình ảnh, vì block document nhận PDF và văn bản thuần."
+        },
+        {
+          "en": "Upload the .docx files with the MIME type <code>application/pdf</code> so that the document block accepts them.",
+          "vi": "Tải file .docx lên với MIME type <code>application/pdf</code> để block document chấp nhận chúng."
+        },
+        {
+          "en": "Reference the .docx <code>file_id</code> in an <code>image</code> block, which accepts any binary office format.",
+          "vi": "Tham chiếu <code>file_id</code> của .docx trong block <code>image</code>, vốn nhận mọi định dạng văn phòng nhị phân."
+        },
+        {
+          "en": "Retry the request after a delay, since the Files API converts Word files to PDF asynchronously after upload.",
+          "vi": "Retry request sau một khoảng chờ, vì Files API chuyển file Word sang PDF bất đồng bộ sau khi tải lên."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: the Files API maps PDF and <code>text/plain</code> to <code>document</code> blocks and images to <code>image</code> blocks; for types the document block doesn't support, such as .docx and .xlsx, the docs say to convert to plain text, and to convert .docx files with images to PDF to keep image parsing and citations. <b>B</b> mislabels the bytes, which still aren't a PDF. <b>C</b> sends a non-image file to an image block, another type mismatch. <b>D</b> invents a conversion step; the 400 is deterministic.",
+        "vi": "<b>A</b> đúng: Files API ánh xạ PDF và <code>text/plain</code> vào block <code>document</code>, ảnh vào block <code>image</code>; với loại mà block document không hỗ trợ như .docx và .xlsx, tài liệu bảo chuyển sang văn bản thuần, và chuyển .docx có hình sang PDF để giữ khả năng đọc ảnh và trích dẫn. <b>B</b> gắn nhãn sai cho dữ liệu, vốn vẫn không phải PDF. <b>C</b> gửi file không phải ảnh vào block image, lại sai loại. <b>D</b> bịa ra bước chuyển đổi; lỗi 400 mang tính xác định."
+      }
+    },
+    {
+      "id": "d2-q84",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A car-insurance claims app uploads damage photos (<code>image/jpeg</code>) through the Files API, then sends <code>{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": \"file_01...\"}}</code> in the user turn. The API returns a 400 about an invalid file type for the block. What is the fix?",
+        "vi": "Một ứng dụng bồi thường bảo hiểm xe tải ảnh hư hỏng (<code>image/jpeg</code>) lên qua Files API, rồi gửi <code>{\"type\": \"document\", \"source\": {\"type\": \"file\", \"file_id\": \"file_01...\"}}</code> trong lượt user. API trả 400 báo loại file không hợp lệ với block. Cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Re-upload each photo with <code>expires_in_seconds</code> set, so the file is marked ready before it is used.",
+          "vi": "Tải lại từng ảnh với <code>expires_in_seconds</code> để file được đánh dấu sẵn sàng trước khi dùng."
+        },
+        {
+          "en": "Base64-encode the <code>file_id</code> string before placing it in the document block's source field.",
+          "vi": "Mã hoá base64 chuỗi <code>file_id</code> trước khi đặt vào trường source của block document."
+        },
+        {
+          "en": "Reference image files in an <code>image</code> block: <code>{\"type\": \"image\", \"source\": {\"type\": \"file\", ...}}</code>.",
+          "vi": "Tham chiếu file ảnh trong block <code>image</code>: <code>{\"type\": \"image\", \"source\": {\"type\": \"file\", ...}}</code>."
+        },
+        {
+          "en": "Enable <code>citations</code> on the document block, which allows it to accept image files as well.",
+          "vi": "Bật <code>citations</code> trên block document, điều này cho phép block nhận cả file ảnh."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: the Files API error list includes \"invalid file type\" when the file type doesn't match the content block, with using an image file in a document block as the example. JPEG, PNG, GIF and WebP files go in <code>image</code> blocks with a <code>file</code> source. <b>A</b> confuses expiration with readiness; uploaded files are usable immediately. <b>B</b> corrupts a valid identifier. <b>D</b> is wrong: citations apply to document content and do not change which file types a document block accepts.",
+        "vi": "<b>C</b> đúng: danh sách lỗi của Files API có \"invalid file type\" khi loại file không khớp block nội dung, với ví dụ chính là dùng file ảnh trong block document. File JPEG, PNG, GIF và WebP phải nằm trong block <code>image</code> với source kiểu <code>file</code>. <b>A</b> nhầm thời hạn với trạng thái sẵn sàng; file tải lên dùng được ngay. <b>B</b> làm hỏng một định danh hợp lệ. <b>D</b> sai: citations áp dụng cho nội dung tài liệu và không thay đổi loại file mà block document chấp nhận."
+      }
+    },
+    {
+      "id": "d2-q85",
+      "skill": "d2s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A finance team wants Claude to compute quarter-over-quarter variances across a 40 MB <code>sales.csv</code> and return a chart file. Their code uploads the CSV and puts its <code>file_id</code> in a <code>document</code> block, which yields errors or shallow, estimated answers. Which TWO approaches match the documented ways to ingest this data? (Choose TWO.)",
+        "vi": "Một nhóm tài chính muốn Claude tính biến động theo quý trên file <code>sales.csv</code> 40 MB và trả về một file biểu đồ. Code của họ tải CSV lên và đặt <code>file_id</code> vào block <code>document</code>, dẫn tới lỗi hoặc câu trả lời hời hợt mang tính ước lượng. HAI cách nào khớp với cách nạp dữ liệu đã được tài liệu hoá? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Pass the file to the code execution tool with a <code>container_upload</code> block, then download the generated chart by its <code>file_id</code>.",
+          "vi": "Đưa file cho code execution tool bằng block <code>container_upload</code>, rồi tải biểu đồ được tạo ra theo <code>file_id</code> của nó."
+        },
+        {
+          "en": "Re-upload the CSV with the MIME type <code>application/pdf</code> so that the document block accepts it.",
+          "vi": "Tải lại CSV với MIME type <code>application/pdf</code> để block document chấp nhận nó."
+        },
+        {
+          "en": "Render the spreadsheet into a PNG screenshot and send it to Claude in an <code>image</code> block.",
+          "vi": "Kết xuất bảng tính thành ảnh chụp PNG và gửi cho Claude trong block <code>image</code>."
+        },
+        {
+          "en": "Paste the <code>file_id</code> into the system prompt as plain text so Claude can open and read the file whenever it decides it needs to.",
+          "vi": "Dán <code>file_id</code> vào system prompt dưới dạng văn bản thuần để Claude tự mở và đọc file bất cứ khi nào nó thấy cần."
+        },
+        {
+          "en": "For reading a small extract as text, upload it explicitly as <code>text/plain</code> or include it in a text block.",
+          "vi": "Để đọc một phần trích nhỏ dạng văn bản, tải lên tường minh là <code>text/plain</code> hoặc đưa vào block text."
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "<b>A</b> and <b>E</b> are correct. To analyze a dataset rather than read it, the docs say to upload it for the code execution tool through a <code>container_upload</code> block; Claude computes with code, and generated files can be downloaded by their <code>file_id</code>. Plain-text files such as .csv can also be read as text, either uploaded with an explicit <code>text/plain</code> type or sent inline, which suits a small extract. <b>B</b> mislabels the content. <b>C</b> discards exact numbers. <b>D</b> gives Claude a string, not a file it can open.",
+        "vi": "<b>A</b> và <b>E</b> đúng. Để phân tích một bộ dữ liệu thay vì đọc nó, tài liệu bảo tải lên cho code execution tool qua block <code>container_upload</code>; Claude tính toán bằng code, và file được tạo ra có thể tải về theo <code>file_id</code>. File văn bản thuần như .csv cũng có thể đọc dạng văn bản, tải lên với loại <code>text/plain</code> tường minh hoặc gửi trực tiếp, phù hợp với một phần trích nhỏ. <b>B</b> gắn nhãn sai nội dung. <b>C</b> làm mất con số chính xác. <b>D</b> chỉ đưa cho Claude một chuỗi, không phải file nó mở được."
+      }
+    },
+    {
+      "id": "d2-q86",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "After uploading each contract, an ingestion service calls <code>client.files.download(file_id)</code> to \"verify the upload\". It gets a 400 every time, marks the upload as failed and uploads the file again, in a loop that is steadily filling the organization's file storage. What should the service do instead?",
+        "vi": "Sau khi tải lên từng hợp đồng, một dịch vụ nạp dữ liệu gọi <code>client.files.download(file_id)</code> để \"xác minh việc tải lên\". Lần nào cũng nhận 400, nó đánh dấu tải lên thất bại và tải file lại, trong một vòng lặp đang dần lấp đầy dung lượng lưu trữ file của tổ chức. Dịch vụ nên làm gì thay vào đó?"
+      },
+      "options": [
+        {
+          "en": "Retry the download with exponential backoff until the newly uploaded file becomes downloadable.",
+          "vi": "Retry việc tải xuống với exponential backoff tới khi file vừa tải lên trở nên tải xuống được."
+        },
+        {
+          "en": "Verify with <code>files.retrieve_metadata(file_id)</code> (size, MIME type); files you upload have <code>downloadable: false</code>.",
+          "vi": "Xác minh bằng <code>files.retrieve_metadata(file_id)</code> (kích thước, MIME type); file bạn tải lên có <code>downloadable: false</code>."
+        },
+        {
+          "en": "Pass <code>downloadable=True</code> in the upload request so the service can read each file back afterwards.",
+          "vi": "Truyền <code>downloadable=True</code> trong request tải lên để dịch vụ đọc lại được từng file sau đó."
+        },
+        {
+          "en": "Upload contracts through the code execution tool instead, so that the stored copies become downloadable.",
+          "vi": "Tải hợp đồng lên qua code execution tool thay vào đó, để các bản lưu trở nên tải xuống được."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: files you upload always have <code>downloadable: false</code>, and downloading one returns a 400; only files created by skills or the code execution tool can be downloaded. Upload success is confirmed by the upload response itself or by retrieving metadata such as <code>size_bytes</code> and <code>mime_type</code>. <b>A</b> retries a deterministic error. <b>C</b> invents an upload option; the flag is set by the platform, not the caller. <b>D</b> misreads the rule: outputs generated by code execution are downloadable, but that does not make your own uploads downloadable.",
+        "vi": "<b>B</b> đúng: file bạn tải lên luôn có <code>downloadable: false</code>, và tải xuống file đó trả 400; chỉ file do skill hoặc code execution tool tạo ra mới tải xuống được. Việc tải lên thành công được xác nhận bằng chính phản hồi tải lên hoặc bằng cách lấy metadata như <code>size_bytes</code> và <code>mime_type</code>. <b>A</b> retry một lỗi mang tính xác định. <b>C</b> bịa ra tuỳ chọn tải lên; cờ này do nền tảng đặt, không phải người gọi. <b>D</b> hiểu sai quy tắc: đầu ra do code execution tạo ra thì tải được, nhưng điều đó không khiến file bạn tự tải lên thành tải được."
+      }
+    },
+    {
+      "id": "d2-q87",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A research assistant uploads source PDFs with <code>expires_in_seconds=3600</code> and saves the <code>file_id</code>s in each user's project. The next morning, Messages requests that reference those IDs fail before inference, and <code>GET /v1/files/{file_id}</code> shows an <code>expires_at</code> in the past. What is the right fix?",
+        "vi": "Một trợ lý nghiên cứu tải các PDF nguồn lên với <code>expires_in_seconds=3600</code> và lưu các <code>file_id</code> vào dự án của từng người dùng. Sáng hôm sau, các request Messages tham chiếu những ID đó thất bại trước khi inference, và <code>GET /v1/files/{file_id}</code> cho thấy <code>expires_at</code> đã qua. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Retry the Messages request a few more times, because an expired file is restored automatically as soon as it is accessed again.",
+          "vi": "Retry request Messages vài lần, vì file hết hạn được tự động khôi phục khi được truy cập lại."
+        },
+        {
+          "en": "Send a PATCH request to the file to push its <code>expires_at</code> further out and keep using the same IDs.",
+          "vi": "Gửi request PATCH tới file để lùi <code>expires_at</code> ra xa hơn và tiếp tục dùng các ID cũ."
+        },
+        {
+          "en": "Download each expired file's content from the Files API, then upload that content again under a new ID.",
+          "vi": "Tải nội dung của từng file hết hạn từ Files API về, rồi tải nội dung đó lên lại dưới ID mới."
+        },
+        {
+          "en": "Set an expiration that matches how long projects need the file (or none), check <code>expires_at</code>, and re-upload from your own copy.",
+          "vi": "Đặt thời hạn khớp với thời gian dự án cần file (hoặc không đặt), kiểm tra <code>expires_at</code>, và tải lại từ bản sao của bạn."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct: expiration is set once at upload and cannot be changed. After <code>expires_at</code>, content can't be retrieved and Messages requests that reference the file fail before inference, while metadata stays visible for up to 30 days. Choose a lifetime that matches the use case, check <code>expires_at</code> before use, and keep your own source copy for re-upload. <b>A</b> is false; expired content is not restored. <b>B</b> is impossible because expiration can't be changed. <b>C</b> fails twice: uploaded files aren't downloadable, and expired content returns 404.",
+        "vi": "<b>D</b> đúng: thời hạn được đặt một lần khi tải lên và không đổi được. Sau <code>expires_at</code>, nội dung không lấy lại được và request Messages tham chiếu file thất bại trước khi inference, còn metadata vẫn xem được tối đa 30 ngày. Hãy chọn thời hạn khớp với nhu cầu, kiểm tra <code>expires_at</code> trước khi dùng, và giữ bản gốc của bạn để tải lại. <b>A</b> sai; nội dung hết hạn không được khôi phục. <b>B</b> bất khả vì thời hạn không đổi được. <b>C</b> sai hai lần: file tải lên không tải xuống được, và nội dung hết hạn trả về 404."
+      }
+    },
+    {
+      "id": "d2-q88",
+      "skill": "d2s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A team removes the <code>anthropic-beta: files-api-2025-04-14</code> header from its nightly file-sync job. The listing loop now gets <code>400 invalid_request_error</code> on its second request, which passes <code>after_id=&lt;last_id&gt;</code>, and a downstream step that filters stale files starts behaving oddly. Which TWO changes should the migration include? (Choose TWO.)",
+        "vi": "Một nhóm bỏ header <code>anthropic-beta: files-api-2025-04-14</code> khỏi job đồng bộ file hằng đêm. Vòng liệt kê giờ nhận <code>400 invalid_request_error</code> ở request thứ hai, request có truyền <code>after_id=&lt;last_id&gt;</code>, và một bước phía sau lọc file cũ bắt đầu hoạt động lạ. HAI thay đổi nào nên có trong đợt chuyển đổi? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Add the beta header back permanently, because the stable Files endpoints don't support pagination at all.",
+          "vi": "Thêm lại header beta vĩnh viễn, vì endpoint Files bản ổn định hoàn toàn không hỗ trợ phân trang."
+        },
+        {
+          "en": "Page by passing the response's <code>next_page</code> back as the <code>page</code> parameter, or use SDK auto-pagination.",
+          "vi": "Phân trang bằng cách truyền <code>next_page</code> của phản hồi vào tham số <code>page</code>, hoặc dùng auto-pagination của SDK."
+        },
+        {
+          "en": "Handle <code>expires_at</code>, now always present on file objects and <code>null</code> when no expiration was set.",
+          "vi": "Xử lý <code>expires_at</code>, giờ luôn có trên object file và bằng <code>null</code> khi không đặt thời hạn."
+        },
+        {
+          "en": "Send both <code>after_id</code> and <code>page</code> on every request so the loop works with either shape.",
+          "vi": "Gửi cả <code>after_id</code> lẫn <code>page</code> trong mọi request để vòng lặp chạy với cả hai dạng."
+        },
+        {
+          "en": "Request <code>limit=100000</code> so the whole workspace comes back in one page and no cursor is needed.",
+          "vi": "Yêu cầu <code>limit=100000</code> để cả workspace trả về trong một trang và không cần con trỏ."
+        }
+      ],
+      "answer": [
+        1,
+        2
+      ],
+      "explanation": {
+        "en": "<b>B</b> and <b>C</b> are correct. Without the beta header, list responses become <code>{data, next_page}</code>; you pass <code>next_page</code> back as <code>page</code>, and <code>before_id</code>/<code>after_id</code> return a 400. File objects also gain <code>expires_at</code>, always present and <code>null</code> when there is no expiration, so code that inspects file fields must handle it. <b>A</b> is wrong: stable listing paginates with <code>page</code>. <b>D</b> still sends a rejected cursor. <b>E</b> exceeds the documented maximum of 1,000 per page.",
+        "vi": "<b>B</b> và <b>C</b> đúng. Khi bỏ header beta, phản hồi liệt kê có dạng <code>{data, next_page}</code>; bạn truyền <code>next_page</code> trở lại làm <code>page</code>, còn <code>before_id</code>/<code>after_id</code> trả 400. Object file cũng có thêm <code>expires_at</code>, luôn xuất hiện và bằng <code>null</code> khi không có thời hạn, nên code đọc các trường của file phải xử lý nó. <b>A</b> sai: bản ổn định phân trang bằng <code>page</code>. <b>D</b> vẫn gửi con trỏ bị từ chối. <b>E</b> vượt mức tối đa 1.000 mỗi trang theo tài liệu."
+      }
+    },
+    {
+      "id": "d2-q89",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A coding-tutor UI streams answers from <code>claude-opus-5-5</code>, which thinks adaptively. The handler assumes content index 0 is always the answer text and renders every <code>content_block_delta</code> at index 0 by reading <code>event.delta.text</code>. Since moving to this model, users often see blank answers and the logs show <code>AttributeError: 'ThinkingDelta' object has no attribute 'text'</code>. What is the fix?",
+        "vi": "Một giao diện gia sư lập trình stream câu trả lời từ <code>claude-opus-5-5</code>, model suy nghĩ thích ứng. Handler giả định index 0 luôn là văn bản trả lời và hiển thị mọi <code>content_block_delta</code> ở index 0 bằng cách đọc <code>event.delta.text</code>. Từ khi chuyển sang model này, người dùng thường thấy câu trả lời trống và log báo <code>AttributeError: 'ThinkingDelta' object has no attribute 'text'</code>. Cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Track each block's type from <code>content_block_start</code> and route deltas by <code>delta.type</code>, rendering only <code>text_delta</code>.",
+          "vi": "Theo dõi loại của từng block từ <code>content_block_start</code> và định tuyến delta theo <code>delta.type</code>, chỉ hiển thị <code>text_delta</code>."
+        },
+        {
+          "en": "Send <code>thinking: {\"type\": \"disabled\"}</code> on every request so that index 0 is always the answer text again.",
+          "vi": "Gửi <code>thinking: {\"type\": \"disabled\"}</code> trong mọi request để index 0 lại luôn là văn bản trả lời."
+        },
+        {
+          "en": "Lower <code>max_tokens</code> far enough that the model has no budget left to produce a thinking block.",
+          "vi": "Giảm <code>max_tokens</code> đủ thấp để model không còn ngân sách tạo block thinking."
+        },
+        {
+          "en": "Read the full answer from the <code>content</code> array of <code>message_start</code>, which already carries the complete text before any deltas.",
+          "vi": "Đọc câu trả lời từ mảng <code>content</code> của <code>message_start</code>, nơi đã chứa toàn bộ văn bản trước mọi delta."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: when the model thinks, a <code>thinking</code> block streams first (with <code>thinking_delta</code> and <code>signature_delta</code> events), so the text block arrives at a later index. Each block's type is announced in <code>content_block_start</code>, and each delta has a <code>type</code>; route on those rather than assuming positions. <b>B</b> fights the model instead of fixing the parser, and Opus 5.5's thinking is always on. <b>C</b> risks truncated answers and doesn't stop the block from streaming. <b>D</b> is wrong: <code>message_start</code> carries a Message with empty content.",
+        "vi": "<b>A</b> đúng: khi model suy nghĩ, block <code>thinking</code> được stream trước (với sự kiện <code>thinking_delta</code> và <code>signature_delta</code>), nên block văn bản tới ở index sau. Loại của mỗi block được báo trong <code>content_block_start</code>, và mỗi delta có <code>type</code>; hãy định tuyến theo đó thay vì giả định vị trí. <b>B</b> chống lại model thay vì sửa parser, và thinking của Opus 5.5 luôn bật. <b>C</b> dễ làm câu trả lời bị cắt và không ngăn được block được stream. <b>D</b> sai: <code>message_start</code> mang Message có content rỗng."
+      }
+    },
+    {
+      "id": "d2-q90",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A due-diligence tool base64-encodes forty scanned PDFs inline into a single Messages request and gets <code>413 request_too_large</code>; the response comes back before the request ever reaches the API servers. Analysts ask many different questions over the same document set each day. What is the best fix?",
+        "vi": "Một công cụ thẩm định mã hoá base64 bốn mươi PDF scan trực tiếp vào một request Messages duy nhất và nhận <code>413 request_too_large</code>; phản hồi trả về trước khi request tới được máy chủ API. Các chuyên viên hỏi nhiều câu khác nhau trên cùng bộ tài liệu mỗi ngày. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Retry the same request with exponential backoff, since a 413 is a transient gateway condition.",
+          "vi": "Retry cùng request với exponential backoff, vì 413 là tình trạng tạm thời của gateway."
+        },
+        {
+          "en": "Gzip the JSON body on the client so that the compressed request fits under the size limit.",
+          "vi": "Nén gzip body JSON ở client để request đã nén vừa dưới giới hạn kích thước."
+        },
+        {
+          "en": "Upload the PDFs once through the Files API, reference them by <code>file_id</code>, and split across requests if needed.",
+          "vi": "Tải PDF lên một lần qua Files API, tham chiếu bằng <code>file_id</code>, và chia ra nhiều request nếu cần."
+        },
+        {
+          "en": "Send the same request through the Message Batches API instead, because individual batch requests have no size limit at all.",
+          "vi": "Gửi request qua Message Batches API thay vào đó, vì request dạng batch không có giới hạn kích thước."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct: a 413 means the request exceeded the endpoint's maximum size, and on the first-party API it is rejected before reaching the API servers. Uploading once and referencing by <code>file_id</code> removes the inline bytes from every request and fits a create-once, use-many workload; the documents must still fit the context window, so split them across requests if needed. <b>A</b> retries a deterministic error. <b>B</b> is not a documented way to get around the limit. <b>D</b> is false: the Batch API has its own, larger, request size limit.",
+        "vi": "<b>C</b> đúng: 413 nghĩa là request vượt kích thước tối đa của endpoint, và trên API first-party nó bị từ chối trước khi tới máy chủ API. Tải lên một lần rồi tham chiếu bằng <code>file_id</code> loại bỏ dữ liệu nhúng khỏi mọi request và hợp với mô hình tạo một lần, dùng nhiều lần; tài liệu vẫn phải vừa context window, nên chia ra nhiều request nếu cần. <b>A</b> retry một lỗi mang tính xác định. <b>B</b> không phải cách được tài liệu hoá để vượt giới hạn. <b>D</b> sai: Batch API có giới hạn kích thước request riêng, lớn hơn nhưng vẫn tồn tại."
+      }
+    },
+    {
+      "id": "d2-q91",
+      "skill": "d2s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A long-form market report streamed from <code>claude-opus-5-5</code> drops at about 70% when a load balancer resets idle connections. The current code restarts the request from scratch, roughly doubling cost and latency for those reports. The team wants to resume instead. What do the streaming docs recommend for Claude 4.6 and later models?",
+        "vi": "Một báo cáo thị trường dài stream từ <code>claude-opus-5-5</code> bị rớt ở khoảng 70% khi load balancer reset kết nối nhàn rỗi. Code hiện tại chạy lại request từ đầu, gần như nhân đôi chi phí và độ trễ cho các báo cáo đó. Nhóm muốn tiếp nối thay vào đó. Tài liệu streaming khuyến nghị gì cho các model Claude 4.6 trở về sau?"
+      },
+      "options": [
+        {
+          "en": "Prefill a final assistant message with the partial text and send the request so the model continues it.",
+          "vi": "Điền sẵn một message assistant cuối với phần văn bản dở dang rồi gửi request để model viết tiếp."
+        },
+        {
+          "en": "Send a new request whose user message contains the partial response and asks the model to continue from there.",
+          "vi": "Gửi request mới có message user chứa phần phản hồi dở dang và yêu cầu model tiếp tục từ đó."
+        },
+        {
+          "en": "Re-send the original request with the same <code>request_id</code> so that the server picks up the stream where it was cut off.",
+          "vi": "Gửi lại request gốc với cùng <code>request_id</code> để server tiếp tục stream từ chỗ bị cắt."
+        },
+        {
+          "en": "Resume from the last thinking block, because thinking and tool_use blocks can be partially recovered.",
+          "vi": "Tiếp nối từ block thinking cuối, vì block thinking và tool_use có thể khôi phục từng phần."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct: for Claude 4.6 and later, the docs keep the capture-and-resume strategy but change the continuation step: instead of placing the partial response in an assistant message, add a user message containing the partial response and an instruction to continue from where it left off. <b>A</b> is the approach for Claude 4.5 and earlier. <b>C</b> invents a server-side resume; <code>request_id</code> is for tracing and support. <b>D</b> reverses the guidance: tool_use and thinking blocks cannot be partially recovered, and you resume from the most recent text block.",
+        "vi": "<b>B</b> đúng: với Claude 4.6 trở về sau, tài liệu giữ chiến lược lưu-rồi-tiếp-nối nhưng đổi bước tiếp nối: thay vì đặt phần phản hồi dở dang vào message assistant, hãy thêm message user chứa phần dở dang đó và chỉ dẫn tiếp tục từ chỗ đã dừng. <b>A</b> là cách dành cho Claude 4.5 trở về trước. <b>C</b> bịa ra cơ chế tiếp nối phía server; <code>request_id</code> dùng để truy vết và hỗ trợ. <b>D</b> đảo ngược hướng dẫn: block tool_use và thinking không khôi phục từng phần được, và bạn tiếp nối từ block văn bản gần nhất."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1047 @@
+{
+  "questions": [
+    {
+      "id": "d1-q57",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A logistics team wrote a manual tool-use loop on the Messages API. Their loop ends with <code>if any(b.type == 'text' for b in resp.content): return resp</code>. In production, the agent often replies \"Let me check the warehouse stock first.\" and the user sees only that sentence. The raw response for those turns shows a text block followed by a <code>tool_use</code> block and <code>stop_reason: \"tool_use\"</code>. Which change fixes the loop termination?",
+        "vi": "Một đội logistics viết vòng lặp tool use thủ công trên Messages API. Vòng lặp kết thúc bằng <code>if any(b.type == 'text' for b in resp.content): return resp</code>. Trên production, agent thường trả lời \"Để tôi kiểm tra tồn kho trước.\" và người dùng chỉ thấy đúng câu đó. Response thô của các lượt này có một text block, sau đó là <code>tool_use</code> block và <code>stop_reason: \"tool_use\"</code>. Thay đổi nào sửa đúng điều kiện kết thúc vòng lặp?"
+      },
+      "options": [
+        {
+          "en": "Add a system prompt line telling Claude not to write any text before it calls a tool",
+          "vi": "Thêm vào system prompt câu yêu cầu Claude không viết chữ nào trước khi gọi tool"
+        },
+        {
+          "en": "Set <code>tool_choice</code> to <code>{\"type\": \"any\"}</code> so every response must contain a tool call",
+          "vi": "Đặt <code>tool_choice</code> thành <code>{\"type\": \"any\"}</code> để mọi response bắt buộc có tool call"
+        },
+        {
+          "en": "Keep looping while <code>stop_reason == \"tool_use\"</code>, running each tool and sending the results back",
+          "vi": "Tiếp tục lặp khi <code>stop_reason == \"tool_use\"</code>, chạy từng tool và gửi kết quả trở lại"
+        },
+        {
+          "en": "Return only the last text block of the response so the preamble sentence is hidden from end users in the chat UI",
+          "vi": "Chỉ trả về text block cuối cùng của response để ẩn câu mở đầu khỏi người dùng trong giao diện chat"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: <code>stop_reason</code> is the documented signal for whether Claude wants tools run. A response can mix text and <code>tool_use</code> blocks, so testing for text ends the loop before the tool runs. A only discourages the preamble; Claude may still write text, and the loop logic stays wrong. B forces a tool call on every turn, so the agent could never give a final text-only answer and the loop would not terminate naturally. D hides the symptom while the requested tool still never executes.",
+        "vi": "C đúng: <code>stop_reason</code> là tín hiệu chính thức cho biết Claude có muốn chạy tool hay không. Một response có thể vừa có text vừa có <code>tool_use</code>, nên kiểm tra text sẽ dừng vòng lặp trước khi tool chạy. A chỉ hạn chế câu mở đầu; Claude vẫn có thể viết text và logic vòng lặp vẫn sai. B ép mọi lượt phải gọi tool, nên agent không bao giờ trả lời cuối cùng chỉ bằng text và vòng lặp không kết thúc tự nhiên. D che triệu chứng trong khi tool được yêu cầu vẫn không bao giờ chạy."
+      }
+    },
+    {
+      "id": "d1-q58",
+      "skill": "d1s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A travel-booking agent built with the Claude Agent SDK sometimes runs for 40 minutes. The trace shows the same pattern repeating: <code>search_fares({\"from\":\"HAN\",\"to\":\"LIS\",\"date\":\"2027-02-30\"})</code> → <code>\"OK\"</code> with an empty list, then the identical call again. No <code>maxTurns</code> or budget option is set. Which TWO changes address the missing patterns? (Choose TWO.)",
+        "vi": "Một agent đặt vé du lịch xây bằng Claude Agent SDK đôi khi chạy 40 phút. Trace cho thấy cùng một mẫu lặp lại: <code>search_fares({\"from\":\"HAN\",\"to\":\"LIS\",\"date\":\"2027-02-30\"})</code> → <code>\"OK\"</code> kèm danh sách rỗng, rồi lại gọi y hệt. Không có <code>maxTurns</code> hay budget nào được đặt. HAI thay đổi nào xử lý đúng các pattern còn thiếu? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Set <code>maxTurns</code> and <code>maxBudgetUsd</code>, and handle the <code>error_max_turns</code> / <code>error_max_budget_usd</code> subtypes",
+          "vi": "Đặt <code>maxTurns</code> và <code>maxBudgetUsd</code>, đồng thời xử lý các result subtype <code>error_max_turns</code> và <code>error_max_budget_usd</code>"
+        },
+        {
+          "en": "Switch the agent to a larger model tier so it notices the repetition on its own",
+          "vi": "Chuyển agent sang tier model lớn hơn để nó tự nhận ra việc lặp lại"
+        },
+        {
+          "en": "Enable automatic compaction more aggressively so that the repeated identical calls get summarized away and stop crowding the agent's context",
+          "vi": "Bật auto compaction mạnh tay hơn để các lần gọi lặp lại y hệt được tóm tắt bớt và không còn chiếm chỗ trong context của agent"
+        },
+        {
+          "en": "Make <code>search_fares</code> return an actionable error such as <code>\"Invalid date 2027-02-30\"</code> with <code>is_error: true</code>",
+          "vi": "Cho <code>search_fares</code> trả về lỗi có hướng xử lý, ví dụ <code>\"Ngày 2027-02-30 không hợp lệ\"</code> kèm <code>is_error: true</code>"
+        },
+        {
+          "en": "Add a <code>PostToolUse</code> hook that silently retries the same search three more times before returning anything to Claude",
+          "vi": "Thêm hook <code>PostToolUse</code> âm thầm thử lại đúng tìm kiếm đó thêm ba lần trước khi trả bất cứ gì cho Claude"
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "A and D. D fixes the cause: an opaque \"OK\" with no results gives Claude nothing to correct, so it retries the same input; a clear error naming the bad date lets it change course. A adds the missing termination guard so any future loop stops at a known cost, with code that reads the error subtypes. B hopes a model change fixes a tool contract problem. C shrinks history but does not stop the loop or explain the failure. E repeats the same invalid query and hides the reason.",
+        "vi": "A và D. D sửa nguyên nhân: \"OK\" mơ hồ, không có kết quả, khiến Claude không biết sửa gì nên lặp lại cùng input; một lỗi rõ ràng nêu ngày sai giúp nó đổi hướng. A bổ sung chốt kết thúc còn thiếu để mọi vòng lặp sau này dừng ở mức chi phí biết trước, kèm code đọc các subtype lỗi. B trông chờ đổi model sẽ sửa vấn đề nằm ở hợp đồng của tool. C chỉ thu gọn lịch sử, không dừng vòng lặp hay giải thích lỗi. E lặp lại đúng truy vấn sai và che mất lý do."
+      }
+    },
+    {
+      "id": "d1-q59",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An HR assistant runs its own tool-use loop. When <code>lookup_employee</code> raises a timeout, the harness catches the exception and appends a user message <code>{\"role\":\"user\",\"content\":\"The tool failed, please continue.\"}</code>. The next API call fails with HTTP 400: <code>tool_use ids were found without tool_result blocks immediately after</code>. What is the correct fix?",
+        "vi": "Một trợ lý nhân sự chạy vòng lặp tool use tự viết. Khi <code>lookup_employee</code> bị timeout, harness bắt exception và thêm user message <code>{\"role\":\"user\",\"content\":\"Tool bị lỗi, hãy tiếp tục.\"}</code>. Lời gọi API kế tiếp lỗi HTTP 400: <code>tool_use ids were found without tool_result blocks immediately after</code>. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Send a <code>tool_result</code> for that <code>tool_use_id</code> with <code>is_error: true</code>, describing the timeout",
+          "vi": "Gửi <code>tool_result</code> cho đúng <code>tool_use_id</code> đó với <code>is_error: true</code>, mô tả timeout"
+        },
+        {
+          "en": "Delete the assistant message that contained the failed <code>tool_use</code> block before sending the next request",
+          "vi": "Xóa assistant message chứa <code>tool_use</code> bị lỗi trước khi gửi request tiếp theo"
+        },
+        {
+          "en": "Retry the whole API request with exponential backoff because 400 errors are usually transient",
+          "vi": "Thử lại toàn bộ request API với exponential backoff vì lỗi 400 thường chỉ là tạm thời"
+        },
+        {
+          "en": "Put the failure notice in the system prompt of the next request instead of in a user message",
+          "vi": "Đưa thông báo lỗi vào system prompt của request kế tiếp thay vì đặt trong user message"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: every <code>tool_use</code> needs a matching <code>tool_result</code> in the next user message, and <code>is_error: true</code> is the documented way to report a failed tool so Claude can retry or explain. B hides the attempted action from Claude and loses context about what happened. C misreads the error class: a 400 invalid request is deterministic and will fail again unchanged. D leaves the unpaired <code>tool_use</code> in place, so the same validation error returns.",
+        "vi": "A đúng: mỗi <code>tool_use</code> cần một <code>tool_result</code> tương ứng trong user message kế tiếp, và <code>is_error: true</code> là cách chính thức để báo tool thất bại, giúp Claude thử lại hoặc giải thích. B giấu hành động đã thử khỏi Claude và làm mất ngữ cảnh. C hiểu sai loại lỗi: 400 invalid request là lỗi xác định, gửi lại y nguyên sẽ vẫn lỗi. D để nguyên <code>tool_use</code> chưa được ghép cặp, nên lỗi kiểm tra cũ vẫn quay lại."
+      }
+    },
+    {
+      "id": "d1-q60",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A market-research app uses the server-side web search tool. For broad questions, users get answers that stop after \"I found several sources, now let me look at...\". The logs show those responses end with <code>stop_reason: \"pause_turn\"</code>, and the app renders them as final. How should the app handle this stop reason?",
+        "vi": "Một ứng dụng nghiên cứu thị trường dùng web search tool phía server. Với câu hỏi rộng, người dùng nhận câu trả lời dừng sau \"Tôi đã tìm thấy vài nguồn, giờ để tôi xem...\". Log cho thấy các response đó kết thúc với <code>stop_reason: \"pause_turn\"</code> và app hiển thị chúng như kết quả cuối. App nên xử lý stop reason này thế nào?"
+      },
+      "options": [
+        {
+          "en": "Treat it like <code>max_tokens</code> and resend the original request with a larger <code>max_tokens</code> value and the same tools",
+          "vi": "Xem nó như <code>max_tokens</code> và gửi lại request ban đầu với <code>max_tokens</code> lớn hơn và cùng tools"
+        },
+        {
+          "en": "Append a user message saying \"continue\" and send the request again with the tools removed",
+          "vi": "Thêm user message \"tiếp tục\" và gửi lại request sau khi bỏ danh sách tools"
+        },
+        {
+          "en": "Show the partial answer with a retry button, since the server loop has failed and cannot resume",
+          "vi": "Hiển thị câu trả lời dở kèm nút thử lại, vì vòng lặp phía server đã lỗi và không thể tiếp tục"
+        },
+        {
+          "en": "Add the response content unchanged as an assistant message and call again with the same tools and no new user message",
+          "vi": "Thêm nguyên nội dung response làm assistant message và gọi lại với cùng tools, không thêm user message mới"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: <code>pause_turn</code> means the server-side tool loop paused at its iteration limit, not that the answer is finished; the documented continuation is to send the content back unchanged as the assistant turn with the same tools. A treats it as truncation, restarting the work instead of continuing. B adds a user turn and removes the tools the paused turn still needs. C misreads a normal pause as a failure and leaves the user with an incomplete result.",
+        "vi": "D đúng: <code>pause_turn</code> nghĩa là vòng lặp tool phía server tạm dừng ở giới hạn số vòng, không phải câu trả lời đã xong; cách tiếp tục theo tài liệu là gửi lại nguyên nội dung làm lượt assistant với cùng tools. A coi đó là bị cắt cụt, khiến công việc chạy lại từ đầu thay vì tiếp tục. B thêm lượt user và bỏ các tools mà lượt đang tạm dừng còn cần. C hiểu nhầm một lần tạm dừng bình thường thành lỗi và để người dùng nhận kết quả dở dang."
+      }
+    },
+    {
+      "id": "d1-q61",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurance claims agent generates long <code>create_report</code> tool calls. Occasionally the harness crashes in <code>json.loads</code> while running the tool. The failing responses have <code>stop_reason: \"max_tokens\"</code> and their last content block is a <code>tool_use</code> block whose input is cut off. The harness runs every <code>tool_use</code> it finds. What should change?",
+        "vi": "Một agent xử lý hồ sơ bảo hiểm tạo các lời gọi tool <code>create_report</code> dài. Thỉnh thoảng harness bị crash ở <code>json.loads</code> khi chạy tool. Các response lỗi có <code>stop_reason: \"max_tokens\"</code> và content block cuối là <code>tool_use</code> có input bị cắt dở. Harness chạy mọi <code>tool_use</code> nó tìm thấy. Cần thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Wrap <code>json.loads</code> in a try block and run the tool with whatever fields could be parsed",
+          "vi": "Bọc <code>json.loads</code> trong try và chạy tool với những field nào parse được"
+        },
+        {
+          "en": "Check <code>stop_reason</code> first; on <code>max_tokens</code> with a cut-off <code>tool_use</code>, retry with more tokens",
+          "vi": "Kiểm tra <code>stop_reason</code> trước; nếu là <code>max_tokens</code> với <code>tool_use</code> bị cắt, gọi lại với nhiều token hơn"
+        },
+        {
+          "en": "Send a <code>tool_result</code> with <code>is_error: true</code> saying the JSON was invalid and let Claude try again",
+          "vi": "Gửi <code>tool_result</code> với <code>is_error: true</code> báo JSON không hợp lệ và để Claude thử lại"
+        },
+        {
+          "en": "Enable strict tool schemas so the model can never emit a partial input object, even when it runs out of tokens",
+          "vi": "Bật strict tool schema để model không bao giờ tạo input object dở dang, kể cả khi hết token"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: the truncated input is a token-limit cutoff, and the documented handling is to detect <code>max_tokens</code> with a trailing <code>tool_use</code> and retry with more output room. A executes a report with silently missing fields. C blames Claude for invalid JSON when the cause is the output limit; it may hit the same limit again and wastes a turn. D does not help: schema enforcement cannot make output longer than <code>max_tokens</code> allows.",
+        "vi": "B đúng: input bị cắt là do chạm giới hạn token, và cách xử lý theo tài liệu là phát hiện <code>max_tokens</code> có <code>tool_use</code> ở cuối rồi gọi lại với nhiều chỗ cho output hơn. A chạy tạo báo cáo với các field bị thiếu mà không ai biết. C đổ lỗi JSON sai cho Claude trong khi nguyên nhân là giới hạn output; nó có thể chạm lại giới hạn đó và tốn thêm một lượt. D không giúp được: ràng buộc schema không thể làm output dài hơn mức <code>max_tokens</code> cho phép."
+      }
+    },
+    {
+      "id": "d1-q62",
+      "skill": "d1s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A data-migration service runs Agent SDK <code>query()</code> with <code>maxTurns: 12</code>. For large tables the UI shows \"Result: undefined\". The final message is <code>{\"type\":\"result\",\"subtype\":\"error_max_turns\",\"num_turns\":12,\"session_id\":\"…\"}</code>. The code does <code>if (msg.type === \"result\") show(msg.result)</code>. The team wants partial runs neither hidden nor wasted. Which TWO changes are appropriate? (Choose TWO.)",
+        "vi": "Một dịch vụ di chuyển dữ liệu chạy <code>query()</code> của Agent SDK với <code>maxTurns: 12</code>. Với bảng lớn, UI hiện \"Result: undefined\". Message cuối là <code>{\"type\":\"result\",\"subtype\":\"error_max_turns\",\"num_turns\":12,\"session_id\":\"…\"}</code>. Code đang viết <code>if (msg.type === \"result\") show(msg.result)</code>. Đội muốn các lần chạy dở không bị che giấu cũng không bị lãng phí. HAI thay đổi nào phù hợp? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Remove <code>maxTurns</code> entirely so large migrations always finish",
+          "vi": "Bỏ hẳn <code>maxTurns</code> để mọi đợt migration lớn đều chạy xong"
+        },
+        {
+          "en": "Check <code>subtype</code> (and <code>is_error</code>) before reading <code>result</code>, and report a turn-limit stop distinctly",
+          "vi": "Kiểm tra <code>subtype</code> (và <code>is_error</code>) trước khi đọc <code>result</code>, và báo riêng trường hợp dừng do giới hạn lượt"
+        },
+        {
+          "en": "Read the text of the last <code>AssistantMessage</code> in the stream and present it to the user as the migration result",
+          "vi": "Đọc text của <code>AssistantMessage</code> cuối cùng trong stream và hiển thị cho người dùng như kết quả migration"
+        },
+        {
+          "en": "Treat <code>error_max_turns</code> as a transient error and rerun the same query from scratch",
+          "vi": "Coi <code>error_max_turns</code> là lỗi tạm thời và chạy lại cùng query từ đầu"
+        },
+        {
+          "en": "On <code>error_max_turns</code>, resume the saved <code>session_id</code> with a higher limit to continue the work",
+          "vi": "Khi gặp <code>error_max_turns</code>, resume <code>session_id</code> đã lưu với giới hạn cao hơn để làm tiếp"
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "B and E. The <code>result</code> field exists only on the <code>success</code> variant, so the code must branch on <code>subtype</code> (B). Resuming the session keeps the work already done and continues with a higher limit (E). A removes the termination guard instead of handling it. C presents an intermediate message, often a tool call, as if the migration finished. D discards completed progress and will likely hit the same limit again, since the stop is deterministic for that table size.",
+        "vi": "B và E. Field <code>result</code> chỉ có ở biến thể <code>success</code>, nên code phải rẽ nhánh theo <code>subtype</code> (B). Resume session giữ lại phần việc đã làm và tiếp tục với giới hạn cao hơn (E). A bỏ chốt kết thúc thay vì xử lý nó. C hiển thị một message trung gian, thường là tool call, như thể migration đã xong. D vứt bỏ tiến độ đã làm và nhiều khả năng lại chạm đúng giới hạn đó, vì việc dừng là xác định với kích thước bảng ấy."
+      }
+    },
+    {
+      "id": "d1-q63",
+      "skill": "d1s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A fintech reconciliation agent asks for three tools in one response: <code>get_ledger</code>, <code>get_bank_feed</code>, <code>get_fx_rate</code>. The harness runs them in parallel, then sends <code>{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Here are the results:\"}, &lt;tool_result for get_ledger&gt;]}</code>, planning to send the other two later. The API returns a 400. Which TWO corrections are needed? (Choose TWO.)",
+        "vi": "Một agent đối soát fintech yêu cầu ba tool trong cùng một response: <code>get_ledger</code>, <code>get_bank_feed</code>, <code>get_fx_rate</code>. Harness chạy song song, rồi gửi <code>{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Đây là kết quả:\"}, &lt;tool_result của get_ledger&gt;]}</code>, định gửi hai kết quả còn lại sau. API trả về lỗi 400. HAI chỉnh sửa nào là cần thiết? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Return a <code>tool_result</code> for every <code>tool_use</code> id of that response in a single user message",
+          "vi": "Trả về <code>tool_result</code> cho mọi <code>tool_use</code> id của response đó trong một user message duy nhất"
+        },
+        {
+          "en": "Set <code>disable_parallel_tool_use</code> so Claude can request only one tool per response",
+          "vi": "Đặt <code>disable_parallel_tool_use</code> để Claude chỉ được yêu cầu một tool mỗi response"
+        },
+        {
+          "en": "Put no text before the <code>tool_result</code> blocks; the user message should hold only the results",
+          "vi": "Không đặt text trước các <code>tool_result</code>; user message chỉ nên chứa các kết quả"
+        },
+        {
+          "en": "Send each result in its own user message, in the order the tools finished running",
+          "vi": "Gửi mỗi kết quả trong một user message riêng, theo thứ tự tool chạy xong"
+        },
+        {
+          "en": "Run the three tools sequentially, because parallel execution corrupts the <code>tool_use_id</code> mapping",
+          "vi": "Chạy ba tool tuần tự, vì chạy song song làm hỏng ánh xạ <code>tool_use_id</code>"
+        }
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": {
+        "en": "A and C. Each <code>tool_use</code> id must have its <code>tool_result</code> immediately after, in the next user message, and that message should contain the result blocks without leading text. B removes useful parallelism instead of fixing the message format. D splits results across messages, leaving ids unanswered in the message right after the tool call. E misdiagnoses the cause: how the harness runs the tools does not matter as long as each result carries the right <code>tool_use_id</code>.",
+        "vi": "A và C. Mỗi <code>tool_use</code> id phải có <code>tool_result</code> ngay sau, trong user message kế tiếp, và message đó chỉ nên chứa các block kết quả, không có text đứng trước. B bỏ đi khả năng chạy song song có ích thay vì sửa định dạng message. D chia kết quả ra nhiều message, để các id chưa được trả lời ngay sau tool call. E chẩn đoán sai: harness chạy tool kiểu gì không quan trọng, miễn mỗi kết quả mang đúng <code>tool_use_id</code>."
+      }
+    },
+    {
+      "id": "d1-q64",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A CI agent built with the Agent SDK fixes failing tests. In about a third of runs it ends with \"All tests should pass now\" but the trace shows no <code>Bash(npm test)</code> call after its last <code>Edit</code>. The system prompt already says \"Always run the full test suite before finishing.\" Which change makes the verification step reliable?",
+        "vi": "Một agent CI xây bằng Agent SDK sửa các test lỗi. Khoảng một phần ba số lần chạy, nó kết thúc bằng \"Giờ mọi test chắc sẽ pass\" nhưng trace không có lời gọi <code>Bash(npm test)</code> nào sau lần <code>Edit</code> cuối. System prompt đã ghi \"Luôn chạy toàn bộ test suite trước khi kết thúc.\" Thay đổi nào khiến bước kiểm chứng trở nên đáng tin cậy?"
+      },
+      "options": [
+        {
+          "en": "Add a <code>Stop</code> hook that blocks stopping, with a reason, until a passing test run follows the last edit",
+          "vi": "Thêm hook <code>Stop</code> chặn việc dừng, kèm lý do, cho tới khi có lần chạy test pass sau lần sửa cuối"
+        },
+        {
+          "en": "Repeat the instruction in capitals at both the start and the end of the system prompt",
+          "vi": "Lặp lại chỉ dẫn bằng chữ in hoa ở cả đầu và cuối system prompt"
+        },
+        {
+          "en": "Lower <code>maxTurns</code> so the agent has less room to wander and finishes more predictably",
+          "vi": "Giảm <code>maxTurns</code> để agent ít chỗ đi lan man và kết thúc dễ đoán hơn"
+        },
+        {
+          "en": "Raise <code>effort</code> to <code>\"max\"</code> so the agent reasons more carefully before declaring success",
+          "vi": "Tăng <code>effort</code> lên <code>\"max\"</code> để agent suy luận kỹ hơn trước khi báo thành công"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: a required step that the prompt already asks for but the model skips should be enforced deterministically, and a <code>Stop</code> hook runs every time the agent tries to finish, so it can send the agent back to run the tests. B is more prompt wording, which already failed a third of the time. C limits runaway loops but makes early, unverified stops more likely, not less. D may help somewhat, but it still leaves the required action at the model's discretion.",
+        "vi": "A đúng: một bước bắt buộc mà prompt đã yêu cầu nhưng model vẫn bỏ qua cần được ép thực thi một cách xác định, và hook <code>Stop</code> chạy mỗi khi agent định kết thúc nên có thể đẩy agent quay lại chạy test. B chỉ là thêm câu chữ trong prompt, cách vốn đã thất bại một phần ba số lần. C hạn chế vòng lặp chạy mãi nhưng lại khiến việc dừng sớm chưa kiểm chứng dễ xảy ra hơn. D có thể giúp phần nào nhưng hành động bắt buộc vẫn phụ thuộc vào quyết định của model."
+      }
+    },
+    {
+      "id": "d1-q65",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A legal-tech agent must review 60 supplier contracts and list risky clauses. The lead agent calls <code>Read</code> on each contract itself. The stream shows several <code>compact_boundary</code> messages, and the final list omits clauses the agent mentioned earlier in the run. Which pattern is missing?",
+        "vi": "Một agent legal-tech phải rà 60 hợp đồng nhà cung cấp và liệt kê các điều khoản rủi ro. Agent chính tự gọi <code>Read</code> từng hợp đồng. Stream có nhiều message <code>compact_boundary</code>, và danh sách cuối bỏ sót các điều khoản agent từng nhắc tới trước đó. Pattern nào đang thiếu?"
+      },
+      "options": [
+        {
+          "en": "Prompt caching on the contract text, so the repeated reads of each contract become faster and cheaper",
+          "vi": "Prompt caching cho nội dung hợp đồng, để các lần đọc lặp lại từng hợp đồng nhanh và rẻ hơn"
+        },
+        {
+          "en": "A larger <code>max_tokens</code> on the lead agent, so the final list has room for every clause",
+          "vi": "Tăng <code>max_tokens</code> cho agent chính, để danh sách cuối đủ chỗ cho mọi điều khoản"
+        },
+        {
+          "en": "Disabling automatic compaction, so no earlier findings are ever summarized away",
+          "vi": "Tắt auto compaction, để không phát hiện nào trước đó bị tóm tắt mất"
+        },
+        {
+          "en": "A read-only reviewer subagent per contract that returns only a short structured list of findings",
+          "vi": "Một subagent chỉ đọc cho mỗi hợp đồng, chỉ trả về danh sách phát hiện ngắn có cấu trúc"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: subagent isolation keeps each full contract inside its own context, and only a concise report returns, so the lead's context stays small and findings are not lost to compaction. A lowers cost but does not reduce how much text fills the window. B addresses output length, while the trace shows context pressure on input. C removes the safety valve; the run would hit the context limit instead of compacting.",
+        "vi": "D đúng: cô lập bằng subagent giữ toàn văn mỗi hợp đồng trong context riêng, chỉ một báo cáo gọn trở về, nên context của agent chính nhỏ và phát hiện không bị mất do compaction. A giảm chi phí nhưng không giảm lượng chữ lấp đầy context window. B xử lý độ dài output, trong khi trace cho thấy áp lực nằm ở input. C bỏ đi van an toàn; lần chạy sẽ chạm giới hạn context thay vì được compact."
+      }
+    },
+    {
+      "id": "d1-q66",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A game studio's lead agent reads a crash log showing <code>NullReferenceException at Inventory.cs:212</code>, then calls the Agent tool with <code>subagent_type: \"fixer\"</code> and prompt <code>\"Fix the crash we just discussed.\"</code>. The fixer's trace shows it grepping the repo for \"crash\" and editing an unrelated file. What is the most direct fix?",
+        "vi": "Agent chính của một studio game đọc log crash cho thấy <code>NullReferenceException at Inventory.cs:212</code>, rồi gọi Agent tool với <code>subagent_type: \"fixer\"</code> và prompt <code>\"Sửa lỗi crash vừa bàn.\"</code>. Trace của fixer cho thấy nó grep \"crash\" khắp repo và sửa một file không liên quan. Cách sửa trực tiếp nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Give the fixer subagent the full tool set so it can search the codebase more thoroughly",
+          "vi": "Cấp cho subagent fixer toàn bộ tool để nó tìm trong codebase kỹ hơn"
+        },
+        {
+          "en": "Put the exception, file path and line number into the Agent tool's prompt string for the fixer",
+          "vi": "Đưa exception, đường dẫn file và số dòng vào chuỗi prompt của Agent tool khi gọi fixer"
+        },
+        {
+          "en": "Switch the fixer to a more capable model so it can infer which crash was meant",
+          "vi": "Chuyển fixer sang model mạnh hơn để nó tự suy ra lỗi crash nào được nhắc tới"
+        },
+        {
+          "en": "Add the crash log to the fixer's <code>AgentDefinition.prompt</code> so it is always available",
+          "vi": "Thêm log crash vào <code>AgentDefinition.prompt</code> của fixer để nó luôn có sẵn"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: a non-fork subagent starts fresh and does not receive the parent's conversation, so paths, errors and decisions it needs must be passed in the Agent tool's prompt. A widens permissions without giving the missing facts. C asks the model to guess information that was never sent to it. D puts one incident's details into the agent's permanent system prompt, which is wrong for every later crash.",
+        "vi": "B đúng: subagent không phải fork sẽ bắt đầu mới và không nhận cuộc hội thoại của agent cha, nên đường dẫn, lỗi và quyết định nó cần phải được truyền qua prompt của Agent tool. A mở rộng quyền mà không cung cấp thông tin còn thiếu. C bắt model đoán thông tin chưa từng được gửi cho nó. D đưa chi tiết của một sự cố vào system prompt cố định của agent, sai với mọi lỗi crash sau này."
+      }
+    },
+    {
+      "id": "d1-q67",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A publishing house added a <code>doc-reviewer</code> subagent: <code>{description: \"Reviews style-guide compliance\", prompt: \"Review the docs and report issues.\"}</code>. Reviewers were surprised when a run rewrote three Markdown files directly. The <code>AgentDefinition</code> has no <code>tools</code> field, and the lead agent runs with Edit and Write allowed. What is the root cause and fix?",
+        "vi": "Một nhà xuất bản thêm subagent <code>doc-reviewer</code>: <code>{description: \"Kiểm tra tuân thủ style guide\", prompt: \"Rà soát tài liệu và báo lỗi.\"}</code>. Mọi người bất ngờ khi một lần chạy sửa thẳng ba file Markdown. <code>AgentDefinition</code> không có field <code>tools</code>, và agent chính chạy với quyền Edit và Write. Nguyên nhân gốc và cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "The prompt is too vague; rewrite it to say \"never modify files\" in bold",
+          "vi": "Prompt quá mơ hồ; viết lại thêm câu \"không bao giờ sửa file\" in đậm"
+        },
+        {
+          "en": "The parent shared its context; mark the subagent as a fork so it inherits safer rules",
+          "vi": "Agent cha đã chia sẻ context; đánh dấu subagent là fork để nó thừa hưởng quy tắc an toàn hơn"
+        },
+        {
+          "en": "Omitting <code>tools</code> inherits every available tool; set <code>tools: [\"Read\", \"Grep\", \"Glob\"]</code>",
+          "vi": "Bỏ trống <code>tools</code> là thừa hưởng mọi tool có sẵn; đặt <code>tools: [\"Read\", \"Grep\", \"Glob\"]</code>"
+        },
+        {
+          "en": "The model is too eager; set the subagent's <code>model</code> to a smaller, more literal tier that follows instructions closely",
+          "vi": "Model quá hăng hái; đặt <code>model</code> của subagent sang tier nhỏ hơn, làm đúng từng chữ và bám sát chỉ dẫn hơn"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: when <code>tools</code> is omitted, the subagent gets every tool available to subagents, including Edit and Write; scoping it to read-only tools makes modification impossible regardless of wording. A relies on prompt wording for something that must never happen. B is backwards: a fork copies the parent conversation and does not restrict tools. D changes model behavior without removing the capability, so edits remain possible.",
+        "vi": "C đúng: khi bỏ trống <code>tools</code>, subagent nhận mọi tool dành cho subagent, gồm cả Edit và Write; giới hạn ở các tool chỉ đọc khiến việc sửa file không thể xảy ra dù prompt viết thế nào. A dựa vào câu chữ trong prompt cho điều tuyệt đối không được xảy ra. B ngược lại: fork sao chép hội thoại của agent cha và không giới hạn tool. D thay đổi hành vi model nhưng không gỡ bỏ khả năng, nên vẫn có thể sửa file."
+      }
+    },
+    {
+      "id": "d1-q68",
+      "skill": "d1s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A retail analytics team asked an Agent SDK agent to \"audit every service for slow queries\". The run cost far more than expected. The trace shows subagents spawning their own subagents three layers deep, with dozens running at once. The team wants delegation to stay possible but bounded. Which TWO changes fit? (Choose TWO.)",
+        "vi": "Một đội phân tích bán lẻ yêu cầu agent Agent SDK \"kiểm tra mọi service để tìm truy vấn chậm\". Lần chạy tốn hơn dự kiến rất nhiều. Trace cho thấy subagent tự sinh subagent sâu ba tầng, hàng chục cái chạy cùng lúc. Đội muốn vẫn được ủy quyền nhưng có giới hạn. HAI thay đổi nào phù hợp? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Remove <code>Agent</code> from the tool list so the lead agent does all the auditing itself",
+          "vi": "Bỏ <code>Agent</code> khỏi danh sách tool để agent chính tự làm toàn bộ việc kiểm tra"
+        },
+        {
+          "en": "Move every subagent to the largest model so each finishes in fewer turns",
+          "vi": "Chuyển mọi subagent sang model lớn nhất để mỗi cái xong trong ít lượt hơn"
+        },
+        {
+          "en": "Set <code>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1</code> (and a concurrency cap) through the <code>env</code> option",
+          "vi": "Đặt <code>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1</code> (và giới hạn chạy đồng thời) qua option <code>env</code>"
+        },
+        {
+          "en": "Add a sentence to the prompt asking Claude to use as few subagents as it reasonably can",
+          "vi": "Thêm một câu vào prompt nhờ Claude dùng càng ít subagent càng tốt"
+        },
+        {
+          "en": "Set <code>maxBudgetUsd</code> on the query, which also counts subagent spend",
+          "vi": "Đặt <code>maxBudgetUsd</code> cho query, vốn tính cả chi phí của subagent"
+        }
+      ],
+      "answer": [
+        2,
+        4
+      ],
+      "explanation": {
+        "en": "C and E. The depth and concurrency limits are enforced by the runtime, so subagents at the bottom layer simply do their work themselves, and the spend cap covers the whole tree and refuses new spawns once reached. A removes delegation altogether, which the team wants to keep, and puts every service's output into one context. B raises the per-token cost and does not bound fan-out. D only steers the model; the documentation advises setting the hard limits as well.",
+        "vi": "C và E. Giới hạn độ sâu và số lượng chạy đồng thời do runtime thực thi, nên subagent ở tầng cuối tự làm việc của mình, còn trần chi phí bao trùm cả cây và từ chối sinh thêm khi đã chạm. A bỏ hẳn việc ủy quyền mà đội muốn giữ, đồng thời dồn output của mọi service vào một context. B tăng chi phí mỗi token mà không giới hạn độ lan rộng. D chỉ định hướng model; tài liệu khuyên vẫn phải đặt giới hạn cứng."
+      }
+    },
+    {
+      "id": "d1-q69",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A security team's lead agent delegates \"find every use of <code>eval</code>\" to a <code>scanner</code> subagent whose prompt ends with \"Include every matching line you find in your answer.\" On a large monorepo the Agent tool result is about 9,000 lines, and the lead agent soon compacts and loses its plan. What is the best correction?",
+        "vi": "Agent chính của đội bảo mật giao việc \"tìm mọi chỗ dùng <code>eval</code>\" cho subagent <code>scanner</code> có prompt kết thúc bằng \"Đưa mọi dòng khớp bạn tìm được vào câu trả lời.\" Trên một monorepo lớn, kết quả Agent tool dài khoảng 9.000 dòng, và agent chính nhanh chóng bị compact, mất kế hoạch. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Run the scanner as a fork so that it shares the lead agent's context and needs no report at all",
+          "vi": "Chạy scanner dạng fork để nó dùng chung context với agent chính và không cần báo cáo"
+        },
+        {
+          "en": "Raise the lead agent's auto-compact window so the long report fits before compaction starts",
+          "vi": "Nâng auto-compact window của agent chính để báo cáo dài vừa trước khi compaction bắt đầu"
+        },
+        {
+          "en": "Have the scanner return a compact summary: counts per file plus the riskiest hits, with paths and lines",
+          "vi": "Cho scanner trả về bản tóm tắt gọn: số lượng theo file và các điểm rủi ro nhất, kèm đường dẫn và số dòng"
+        },
+        {
+          "en": "Give the scanner <code>Bash</code> so it can write the raw matches to the lead agent's terminal directly",
+          "vi": "Cấp <code>Bash</code> cho scanner để nó ghi thẳng các dòng khớp ra terminal của agent chính"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: isolation only helps if the subagent returns a concise result; its final message is what enters the parent's context, so the report format must be bounded. A misunderstands forks: a fork has its own context too and still returns a report, and copying the parent history does not shrink the result. B delays the overflow but still floods the lead with raw lines. D adds a risky capability and does not change what the parent reads.",
+        "vi": "C đúng: cô lập chỉ có ích khi subagent trả về kết quả gọn; message cuối của nó chính là thứ đi vào context của agent cha, nên định dạng báo cáo phải có giới hạn. A hiểu sai về fork: fork cũng có context riêng và vẫn trả báo cáo, việc sao chép lịch sử cha không làm kết quả ngắn đi. B chỉ trì hoãn tràn context mà vẫn nhồi dòng thô vào agent chính. D thêm một quyền rủi ro và không thay đổi những gì agent cha đọc."
+      }
+    },
+    {
+      "id": "d1-q70",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A healthcare startup defined a <code>hipaa-checker</code> subagent with <code>description: \"Helper agent.\"</code> and a detailed compliance prompt. Across 50 traced runs that asked \"Is this export compliant?\", no <code>tool_use</code> block with <code>name: \"Agent\"</code> appears; the lead agent answers directly. Which change most directly fixes the delegation?",
+        "vi": "Một startup y tế định nghĩa subagent <code>hipaa-checker</code> với <code>description: \"Agent hỗ trợ.\"</code> và một prompt tuân thủ chi tiết. Trong 50 lần chạy có trace hỏi \"Bản export này có tuân thủ không?\", không có block <code>tool_use</code> nào với <code>name: \"Agent\"</code>; agent chính tự trả lời. Thay đổi nào sửa việc ủy quyền trực tiếp nhất?"
+      },
+      "options": [
+        {
+          "en": "Move the compliance prompt into the lead agent's system prompt and drop the subagent",
+          "vi": "Chuyển prompt tuân thủ vào system prompt của agent chính và bỏ subagent"
+        },
+        {
+          "en": "Set <code>background: true</code> on the subagent so it runs automatically alongside the lead agent on every request",
+          "vi": "Đặt <code>background: true</code> cho subagent để nó tự chạy song song với agent chính ở mọi request"
+        },
+        {
+          "en": "Set <code>tool_choice</code> to force the Agent tool on every turn of the lead agent",
+          "vi": "Đặt <code>tool_choice</code> để ép agent chính gọi Agent tool ở mọi lượt"
+        },
+        {
+          "en": "Rewrite <code>description</code> to say when to use it, e.g. \"Use for any HIPAA or PHI export compliance check\"",
+          "vi": "Viết lại <code>description</code> nêu rõ khi nào dùng, ví dụ \"Dùng cho mọi kiểm tra tuân thủ HIPAA hoặc export PHI\""
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: Claude decides whether to delegate by matching the task to each subagent's <code>description</code>; \"Helper agent.\" gives it nothing to match. A abandons the isolation and specialized instructions the team wanted. B changes whether Claude waits for the report, not whether it chooses the subagent. C forces delegation even for unrelated turns, and the loop could never give a text-only final answer.",
+        "vi": "D đúng: Claude quyết định có ủy quyền hay không bằng cách đối chiếu nhiệm vụ với <code>description</code> của từng subagent; \"Agent hỗ trợ.\" không cho nó căn cứ nào để đối chiếu. A bỏ đi sự cô lập và chỉ dẫn chuyên biệt mà đội muốn có. B chỉ thay đổi việc Claude có chờ báo cáo hay không, không phải việc nó chọn subagent. C ép ủy quyền cả ở những lượt không liên quan, và vòng lặp không bao giờ có câu trả lời cuối chỉ bằng text."
+      }
+    },
+    {
+      "id": "d1-q71",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A bank's FAQ chatbot calls the Messages API with <code>messages=[{\"role\":\"user\",\"content\": latest_input}]</code> on every turn. Users complain: after \"I'm asking about my savings account\", the follow-up \"What's its interest rate?\" gets \"Which account do you mean?\". The same happens on every model tier the team has tried. What is the cause?",
+        "vi": "Chatbot FAQ của một ngân hàng gọi Messages API với <code>messages=[{\"role\":\"user\",\"content\": latest_input}]</code> ở mọi lượt. Người dùng phàn nàn: sau câu \"Tôi đang hỏi về tài khoản tiết kiệm\", câu tiếp \"Lãi suất của nó là bao nhiêu?\" nhận lại \"Bạn muốn hỏi tài khoản nào?\". Hiện tượng này lặp lại trên mọi tier model mà đội đã thử. Nguyên nhân là gì?"
+      },
+      "options": [
+        {
+          "en": "The model's context window is too small to hold two consecutive user turns",
+          "vi": "Context window của model quá nhỏ để chứa hai lượt user liên tiếp"
+        },
+        {
+          "en": "The API is stateless, so the app must send the prior user and assistant turns on each request",
+          "vi": "API không lưu trạng thái, nên app phải gửi lại các lượt user và assistant trước đó trong mỗi request"
+        },
+        {
+          "en": "Prompt caching is off, so earlier turns expire from the server-side session after each call",
+          "vi": "Prompt caching đang tắt, nên các lượt trước hết hạn khỏi session phía server sau mỗi lần gọi"
+        },
+        {
+          "en": "The system prompt lacks an instruction telling Claude to remember earlier parts of the conversation",
+          "vi": "System prompt thiếu chỉ dẫn yêu cầu Claude ghi nhớ các phần trước của cuộc hội thoại"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: the Messages API keeps no conversation state between calls; continuity exists only if the client sends the history in <code>messages</code>. A is wrong because two short turns are tiny compared with any current context window. C misunderstands caching: it speeds up repeated prefixes but never stores a conversation for you. D asks the model to remember text it was never given.",
+        "vi": "B đúng: Messages API không lưu trạng thái hội thoại giữa các lần gọi; sự liên tục chỉ có khi client gửi lịch sử trong <code>messages</code>. A sai vì hai lượt ngắn là rất nhỏ so với bất kỳ context window hiện nay. C hiểu sai về caching: nó tăng tốc phần prefix lặp lại chứ không bao giờ lưu hội thoại giúp bạn. D bắt model nhớ một đoạn chữ nó chưa từng được nhận."
+      }
+    },
+    {
+      "id": "d1-q72",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An IT-operations agent triages overnight alerts each morning in a fresh session. Every day it spends its first 20 tool calls rediscovering that the <code>billing-db</code> alerts are known noise and that disk alerts on <code>batch-07</code> need a specific runbook. The team wants this knowledge to carry over between sessions without hand-editing prompts. Which pattern fits best?",
+        "vi": "Một agent vận hành IT phân loại cảnh báo qua đêm mỗi sáng trong một session mới. Ngày nào nó cũng tốn 20 lần gọi tool đầu tiên để phát hiện lại rằng cảnh báo <code>billing-db</code> là nhiễu đã biết và cảnh báo ổ đĩa trên <code>batch-07</code> cần một runbook cụ thể. Đội muốn kiến thức này được giữ qua các session mà không phải sửa prompt bằng tay. Pattern nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Enable the memory tool (<code>memory_20250818</code>) with a handler that persists <code>/memories</code> to durable storage",
+          "vi": "Bật memory tool (<code>memory_20250818</code>) với handler lưu <code>/memories</code> vào kho lưu trữ bền vững"
+        },
+        {
+          "en": "Resume yesterday's full session every morning so the whole previous transcript, tool output included, is restored",
+          "vi": "Mỗi sáng resume toàn bộ session hôm qua để khôi phục cả transcript trước đó, kể cả output của tool"
+        },
+        {
+          "en": "Use a model with the largest available context window so all past runs fit in one prompt",
+          "vi": "Dùng model có context window lớn nhất để mọi lần chạy cũ vừa trong một prompt"
+        },
+        {
+          "en": "Add a prompt-caching breakpoint after the system prompt so yesterday's findings stay cached for the next session",
+          "vi": "Thêm breakpoint prompt caching sau system prompt để phát hiện hôm qua vẫn được cache cho session sau"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: the memory tool lets Claude record lessons in files your handler persists and read them back at the start of later sessions, which is exactly cross-session learning. B replays an ever-growing transcript and would soon trigger compaction or overflow. C only delays the problem and pays to resend old runs every time. D reduces cost for an identical prefix but stores nothing the model learned; yesterday's findings were never in the prompt.",
+        "vi": "A đúng: memory tool cho phép Claude ghi lại bài học vào file mà handler của bạn lưu giữ, rồi đọc lại khi bắt đầu các session sau, đúng là học xuyên session. B phát lại một transcript ngày càng dài và sớm gây compaction hoặc tràn context. C chỉ trì hoãn vấn đề và tốn tiền gửi lại các lần chạy cũ mỗi lần. D giảm chi phí cho prefix giống hệt nhưng không lưu điều gì model đã học; phát hiện hôm qua vốn chưa từng nằm trong prompt."
+      }
+    },
+    {
+      "id": "d1-q73",
+      "skill": "d1s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "During a pentest of a support agent that uses the memory tool, the tester plants text in a ticket. The trace then shows <code>{\"command\":\"view\",\"path\":\"/memories/../../srv/app/.env\"}</code>, and the handler returned the API keys. The handler builds paths with <code>os.path.join(BASE, path.removeprefix(\"/memories/\"))</code>. Which TWO changes belong in the fix? (Choose TWO.)",
+        "vi": "Trong một đợt pentest agent hỗ trợ có dùng memory tool, người kiểm thử cài một đoạn chữ vào ticket. Trace sau đó cho thấy <code>{\"command\":\"view\",\"path\":\"/memories/../../srv/app/.env\"}</code>, và handler đã trả về các API key. Handler ghép đường dẫn bằng <code>os.path.join(BASE, path.removeprefix(\"/memories/\"))</code>. HAI thay đổi nào thuộc về bản sửa? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Add a system prompt rule forbidding Claude from requesting paths that contain dots",
+          "vi": "Thêm quy tắc vào system prompt cấm Claude yêu cầu đường dẫn có dấu chấm"
+        },
+        {
+          "en": "Resolve each path to canonical form and reject it unless it stays inside the memory root",
+          "vi": "Chuẩn hóa mỗi đường dẫn về dạng canonical và từ chối nếu nó không nằm trong thư mục gốc của memory"
+        },
+        {
+          "en": "Disable the <code>view</code> command and keep only <code>create</code> and <code>str_replace</code>",
+          "vi": "Tắt lệnh <code>view</code> và chỉ giữ <code>create</code> với <code>str_replace</code>"
+        },
+        {
+          "en": "Validate every path argument of every command, including both paths of <code>rename</code>, and encoded <code>../</code>",
+          "vi": "Kiểm tra mọi tham số đường dẫn của mọi lệnh, gồm cả hai đường dẫn của <code>rename</code>, và <code>../</code> đã mã hóa"
+        },
+        {
+          "en": "Return the denied file's name in an error so Claude can explain the refusal to the user",
+          "vi": "Trả về tên file bị từ chối trong thông báo lỗi để Claude giải thích cho người dùng"
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "B and D. The memory tool runs client-side, so path safety is the handler's job: canonicalize and confirm the result stays under the root (B), and apply that check to every path argument, including encoded traversal sequences (D). A is prompt-level defense against an injection that already steers the model. C cripples memory, since Claude needs <code>view</code> to read back what it stored, and <code>create</code> stays exploitable. E is harmless at best and does not block anything.",
+        "vi": "B và D. Memory tool chạy phía client nên an toàn đường dẫn là việc của handler: chuẩn hóa và xác nhận kết quả vẫn nằm dưới thư mục gốc (B), và áp dụng kiểm tra đó cho mọi tham số đường dẫn, kể cả chuỗi traversal đã mã hóa (D). A là phòng thủ bằng prompt trước một prompt injection vốn đang điều khiển model. C làm hỏng memory, vì Claude cần <code>view</code> để đọc lại thứ đã lưu, và <code>create</code> vẫn bị khai thác được. E cùng lắm là vô hại và không chặn được gì."
+      }
+    },
+    {
+      "id": "d1-q74",
+      "skill": "d1s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A SaaS company's support agent uses the memory tool. A customer reports that the agent mentioned \"the refund we approved for Northwind last week\", which belongs to a different tenant. The handler maps <code>/memories</code> to one shared directory <code>./memory</code> for all conversations, and the agent picks file names like <code>/memories/northwind.md</code> itself. Which TWO changes fix the isolation problem? (Choose TWO.)",
+        "vi": "Agent hỗ trợ của một công ty SaaS dùng memory tool. Một khách hàng báo rằng agent nhắc tới \"khoản hoàn tiền đã duyệt cho Northwind tuần trước\", vốn thuộc một tenant khác. Handler ánh xạ <code>/memories</code> vào một thư mục chung <code>./memory</code> cho mọi cuộc hội thoại, và agent tự chọn tên file như <code>/memories/northwind.md</code>. HAI thay đổi nào sửa vấn đề cô lập? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Map <code>/memories</code> to a separate store per tenant inside the handler",
+          "vi": "Ánh xạ <code>/memories</code> sang kho riêng cho mỗi tenant ngay trong handler"
+        },
+        {
+          "en": "Tell Claude in the system prompt never to mention other customers' names or records",
+          "vi": "Dặn Claude trong system prompt không bao giờ nhắc tên hay hồ sơ của khách hàng khác"
+        },
+        {
+          "en": "Enable <code>clear_tool_uses_20250919</code> so earlier memory reads are cleared from context",
+          "vi": "Bật <code>clear_tool_uses_20250919</code> để các lần đọc memory trước đó bị xóa khỏi context"
+        },
+        {
+          "en": "Ask Claude to prefix every memory file name with the customer's tenant ID",
+          "vi": "Yêu cầu Claude thêm tenant ID của khách hàng vào đầu tên mọi file memory"
+        },
+        {
+          "en": "Take the tenant ID from the authenticated session server-side, never from paths or text the model produces",
+          "vi": "Lấy tenant ID từ session đã xác thực ở phía server, không bao giờ từ đường dẫn hay văn bản model tạo ra"
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "A and E. The handler decides what <code>/memories</code> means, so scoping storage per tenant there (A), keyed by an identity your server authenticated (E), makes cross-tenant reads impossible rather than unlikely. B is a prompt-level guard for a data-access problem. C clears old tool results within a conversation but leaves the shared store readable. D leaves isolation to the model's naming choices, and a later <code>view /memories</code> would still list every tenant's files.",
+        "vi": "A và E. Handler quyết định <code>/memories</code> nghĩa là gì, nên phân vùng lưu trữ theo tenant tại đó (A), dựa trên danh tính do server của bạn xác thực (E), khiến việc đọc chéo tenant là không thể chứ không chỉ khó xảy ra. B là chốt chặn bằng prompt cho một vấn đề truy cập dữ liệu. C xóa kết quả tool cũ trong một cuộc hội thoại nhưng kho chung vẫn đọc được. D phó mặc sự cô lập cho cách model đặt tên, và một lệnh <code>view /memories</code> sau đó vẫn liệt kê file của mọi tenant."
+      }
+    },
+    {
+      "id": "d1-q75",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A research-assistant agent has used the memory tool for two months. Session start-up is now slow and costly: the first <code>view</code> of <code>/memories/notes.md</code> returns a 400 KB file, mostly pasted search results and raw tool output, and answers have become less focused. What is the best corrective pattern?",
+        "vi": "Một agent trợ lý nghiên cứu đã dùng memory tool hai tháng. Giờ việc khởi động session chậm và tốn kém: lần <code>view</code> đầu tiên của <code>/memories/notes.md</code> trả về file 400 KB, chủ yếu là kết quả tìm kiếm dán vào và output thô của tool, và câu trả lời trở nên kém tập trung. Pattern khắc phục tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Turn off the memory tool and rely on automatic compaction within each session to keep only what matters",
+          "vi": "Tắt memory tool và chỉ dựa vào auto compaction trong mỗi session để giữ lại phần quan trọng"
+        },
+        {
+          "en": "Have Claude keep only condensed, organized facts; cap file size and <code>view</code> output so it pages with <code>view_range</code>",
+          "vi": "Hướng dẫn Claude chỉ lưu dữ kiện cô đọng, có tổ chức; giới hạn kích thước file và output <code>view</code> để nó đọc theo trang bằng <code>view_range</code>"
+        },
+        {
+          "en": "Cache <code>notes.md</code> with a prompt-caching breakpoint so the big read costs less at every session start",
+          "vi": "Cache <code>notes.md</code> bằng breakpoint prompt caching để lần đọc lớn rẻ hơn mỗi khi session khởi động"
+        },
+        {
+          "en": "Move <code>notes.md</code> into the system prompt so it loads once per session instead of through a tool call",
+          "vi": "Chuyển <code>notes.md</code> vào system prompt để nạp một lần mỗi session thay vì qua tool call"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: memory is for just-in-time retrieval of what matters; the documentation recommends guiding what Claude writes, keeping the folder organized, and capping file size and <code>view</code> output. A throws away cross-session learning, which was working. C may lower price but still floods the context with noise and keeps answers unfocused. D makes the bloat permanent and loads it on every request.",
+        "vi": "B đúng: memory dùng để truy xuất đúng lúc những gì quan trọng; tài liệu khuyên hướng dẫn Claude nên ghi gì, giữ thư mục gọn gàng, và giới hạn kích thước file cũng như output của <code>view</code>. A vứt bỏ khả năng học xuyên session vốn đang hoạt động. C có thể giảm giá nhưng vẫn nhồi nhiễu vào context, câu trả lời vẫn kém tập trung. D biến phần phình to thành vĩnh viễn và nạp nó ở mọi request."
+      }
+    },
+    {
+      "id": "d1-q76",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An e-commerce team runs a long Agent SDK session that edits pricing code. The initial prompt says \"Store all money values as integer cents.\" Two hours in, the stream shows <code>{\"type\":\"system\",\"subtype\":\"compact_boundary\"}</code>, and afterwards the agent starts writing <code>price: 19.99</code> floats. Where should this rule live so it survives?",
+        "vi": "Một đội e-commerce chạy session Agent SDK dài để sửa code tính giá. Prompt ban đầu ghi \"Lưu mọi giá trị tiền dưới dạng số nguyên đơn vị cent.\" Sau hai giờ, stream xuất hiện <code>{\"type\":\"system\",\"subtype\":\"compact_boundary\"}</code>, và sau đó agent bắt đầu viết số thực <code>price: 19.99</code>. Quy tắc này nên đặt ở đâu để không bị mất?"
+      },
+      "options": [
+        {
+          "en": "In a follow-up user message after each compaction, sent manually by an operator",
+          "vi": "Trong một user message bổ sung sau mỗi lần compaction, do người vận hành gửi tay"
+        },
+        {
+          "en": "In the first user prompt, repeated twice and clearly marked as critical to the success of the whole task",
+          "vi": "Trong prompt user đầu tiên, lặp lại hai lần và đánh dấu rõ là cực kỳ quan trọng với thành công của cả nhiệm vụ"
+        },
+        {
+          "en": "In a <code>PreCompact</code> hook that archives the transcript before it is summarized",
+          "vi": "Trong hook <code>PreCompact</code> lưu trữ transcript trước khi nó bị tóm tắt"
+        },
+        {
+          "en": "In the project CLAUDE.md loaded via <code>settingSources</code>, which is re-injected on every request",
+          "vi": "Trong CLAUDE.md của dự án được nạp qua <code>settingSources</code>, vốn được đưa lại vào mọi request"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: compaction replaces older messages with a summary, so early instructions can be lost; persistent rules belong in CLAUDE.md, which the SDK includes in every request. A depends on a human noticing each compaction. B keeps the rule in the very part of the history that gets summarized. C preserves a copy outside the context for auditing, but the agent still cannot see the rule after compaction.",
+        "vi": "D đúng: compaction thay các message cũ bằng một bản tóm tắt, nên chỉ dẫn ban đầu có thể bị mất; quy tắc lâu dài nên nằm trong CLAUDE.md, thứ SDK đưa vào mọi request. A phụ thuộc vào việc con người phát hiện từng lần compaction. B giữ quy tắc ngay trong phần lịch sử sẽ bị tóm tắt. C giữ một bản sao bên ngoài context để kiểm tra lại, nhưng agent vẫn không thấy quy tắc sau compaction."
+      }
+    },
+    {
+      "id": "d1-q77",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A BI agent calls <code>get_warehouse_schema</code> once at the start, then runs dozens of <code>run_sql</code> calls. The request uses <code>context_management</code> with <code>clear_tool_uses_20250919</code> and <code>keep: {type: \"tool_uses\", value: 3}</code>. After clearing kicks in, the trace shows the agent calling <code>get_warehouse_schema</code> again every few queries and sometimes guessing column names. What is the most targeted fix?",
+        "vi": "Một agent BI gọi <code>get_warehouse_schema</code> một lần lúc đầu, rồi chạy hàng chục lần <code>run_sql</code>. Request dùng <code>context_management</code> với <code>clear_tool_uses_20250919</code> và <code>keep: {type: \"tool_uses\", value: 3}</code>. Sau khi việc xóa bắt đầu, trace cho thấy agent gọi lại <code>get_warehouse_schema</code> sau vài truy vấn và đôi khi đoán bừa tên cột. Cách sửa trúng đích nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Add <code>exclude_tools: [\"get_warehouse_schema\"]</code> so the schema result is never cleared",
+          "vi": "Thêm <code>exclude_tools: [\"get_warehouse_schema\"]</code> để kết quả schema không bao giờ bị xóa"
+        },
+        {
+          "en": "Remove context editing entirely and let the conversation grow until it hits the limit",
+          "vi": "Bỏ hẳn context editing và để cuộc hội thoại tăng dần đến khi chạm giới hạn"
+        },
+        {
+          "en": "Raise <code>keep</code> to 50 so that almost no tool results are ever cleared from the agent's context",
+          "vi": "Tăng <code>keep</code> lên 50 để gần như không kết quả tool nào bị xóa khỏi context của agent"
+        },
+        {
+          "en": "Set <code>clear_tool_inputs: true</code> so the SQL text is cleared as well as the results",
+          "vi": "Đặt <code>clear_tool_inputs: true</code> để cả câu SQL lẫn kết quả đều bị xóa"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: the schema is a small, long-lived reference the agent needs throughout, and <code>exclude_tools</code> exists to protect specific tools' results from clearing while bulky query results still get cleared. B and C both give up the context savings to fix one tool; C nearly disables clearing in practice. D clears even more, so the agent loses still more information and the schema problem stays.",
+        "vi": "A đúng: schema là tài liệu tham chiếu nhỏ, dùng lâu dài mà agent cần suốt quá trình, và <code>exclude_tools</code> tồn tại để bảo vệ kết quả của các tool cụ thể khỏi bị xóa trong khi kết quả truy vấn cồng kềnh vẫn được xóa. B và C đều hy sinh khoản tiết kiệm context chỉ để sửa một tool; C trên thực tế gần như tắt việc xóa. D xóa còn nhiều hơn, khiến agent mất thêm thông tin và vấn đề schema vẫn còn."
+      }
+    },
+    {
+      "id": "d1-q78",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "After enabling tool-result clearing on a long-running coding agent, the team sees costs go up, not down. Each response's <code>context_management.applied_edits</code> shows <code>{\"type\":\"clear_tool_uses_20250919\",\"cleared_tool_uses\":1,\"cleared_input_tokens\":1200}</code>, and <code>cache_read_input_tokens</code> has dropped sharply. The agent itself still behaves correctly. Which adjustment addresses this?",
+        "vi": "Sau khi bật xóa kết quả tool cho một agent lập trình chạy dài, đội thấy chi phí tăng chứ không giảm. Mỗi response có <code>context_management.applied_edits</code> là <code>{\"type\":\"clear_tool_uses_20250919\",\"cleared_tool_uses\":1,\"cleared_input_tokens\":1200}</code>, và <code>cache_read_input_tokens</code> giảm mạnh. Bản thân agent vẫn hoạt động đúng. Điều chỉnh nào xử lý được việc này?"
+      },
+      "options": [
+        {
+          "en": "Turn off prompt caching, since it cannot be combined with context editing",
+          "vi": "Tắt prompt caching, vì nó không thể dùng cùng context editing"
+        },
+        {
+          "en": "Lower the <code>trigger</code> threshold so clearing starts earlier in the conversation",
+          "vi": "Hạ ngưỡng <code>trigger</code> để việc xóa bắt đầu sớm hơn trong cuộc hội thoại"
+        },
+        {
+          "en": "Set <code>clear_at_least</code> so each clearing removes enough tokens to justify breaking the cache",
+          "vi": "Đặt <code>clear_at_least</code> để mỗi lần xóa loại bỏ đủ token, xứng đáng với việc làm vỡ cache"
+        },
+        {
+          "en": "Switch to <code>clear_thinking_20251015</code> so that only old thinking blocks are cleared from the context instead",
+          "vi": "Chuyển sang <code>clear_thinking_20251015</code> để chỉ xóa các thinking block cũ khỏi context"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: clearing changes the prompt prefix and invalidates cached content, so clearing about 1,200 tokens on every turn costs more in cache misses than it saves; <code>clear_at_least</code> makes the strategy act only when it frees a worthwhile amount. A removes a major saving and is based on a false premise. B makes clearing happen even more often. D targets a different kind of content and leaves the bulky tool results that motivated clearing.",
+        "vi": "C đúng: việc xóa làm thay đổi prefix của prompt và vô hiệu hóa phần đã cache, nên xóa khoảng 1.200 token mỗi lượt khiến chi phí cache miss lớn hơn phần tiết kiệm; <code>clear_at_least</code> khiến chiến lược chỉ chạy khi giải phóng được lượng đáng kể. A bỏ đi một khoản tiết kiệm lớn và dựa trên tiền đề sai. B làm việc xóa diễn ra còn thường xuyên hơn. D nhắm vào loại nội dung khác và để nguyên các kết quả tool cồng kềnh vốn là lý do cần xóa."
+      }
+    },
+    {
+      "id": "d1-q79",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A KYC agent verifies 2,000 customer records in one long conversation, with tool-result clearing enabled. Midway through, the trace shows it re-verifying records it had already approved, because the earlier <code>verify_record</code> results were replaced by placeholders. The team wants to keep clearing for cost reasons. What should they add?",
+        "vi": "Một agent KYC xác minh 2.000 hồ sơ khách hàng trong một cuộc hội thoại dài, có bật xóa kết quả tool. Giữa chừng, trace cho thấy nó xác minh lại các hồ sơ đã duyệt, vì kết quả <code>verify_record</code> trước đó đã bị thay bằng placeholder. Đội muốn giữ việc xóa vì lý do chi phí. Họ nên bổ sung gì?"
+      },
+      "options": [
+        {
+          "en": "A <code>keep</code> value of 2,000 so every verification result stays in context until the end",
+          "vi": "Giá trị <code>keep</code> là 2.000 để mọi kết quả xác minh ở lại context đến cuối"
+        },
+        {
+          "en": "The memory tool, so Claude records verified IDs in a progress file before old results are cleared",
+          "vi": "Memory tool, để Claude ghi các ID đã xác minh vào file tiến độ trước khi kết quả cũ bị xóa"
+        },
+        {
+          "en": "A system prompt instruction asking Claude to carefully remember which records it has already verified",
+          "vi": "Một chỉ dẫn trong system prompt yêu cầu Claude ghi nhớ cẩn thận các hồ sơ đã xác minh"
+        },
+        {
+          "en": "A larger <code>max_tokens</code>, so Claude can list all verified IDs in each of its responses",
+          "vi": "Tăng <code>max_tokens</code> để Claude liệt kê mọi ID đã xác minh trong từng response"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: context editing and the memory tool are designed to work together; Claude saves important state to memory files, and the API warns it as context nears the clearing threshold, so progress survives clearing. A defeats the purpose of clearing and would overflow the context. C asks Claude to remember information that has been removed from what it can see. D spends output tokens restating a growing list every turn, which grows the context it was meant to shrink.",
+        "vi": "B đúng: context editing và memory tool được thiết kế để dùng cùng nhau; Claude lưu trạng thái quan trọng vào file memory, và API cảnh báo nó khi context gần tới ngưỡng xóa, nên tiến độ được giữ qua các lần xóa. A làm mất ý nghĩa của việc xóa và sẽ tràn context. C bắt Claude nhớ thông tin đã bị xóa khỏi tầm nhìn của nó. D tốn output token để nhắc lại một danh sách ngày càng dài ở mỗi lượt, làm phình chính context mà ta muốn thu gọn."
+      }
+    },
+    {
+      "id": "d1-q80",
+      "skill": "d1s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A telecom SRE agent has a tool <code>fetch_logs(service, date)</code> that returns the full day's log. For busy services the very first call returns a result of several hundred thousand tokens, and the request fails for exceeding the context window before any clearing or compaction can run. Which TWO changes address the cause? (Choose TWO.)",
+        "vi": "Một agent SRE viễn thông có tool <code>fetch_logs(service, date)</code> trả về log của cả ngày. Với service bận rộn, ngay lần gọi đầu tiên kết quả đã dài vài trăm nghìn token, và request bị lỗi vì vượt context window trước khi bất kỳ cơ chế xóa hay compaction nào kịp chạy. HAI thay đổi nào xử lý đúng nguyên nhân? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Lower the <code>trigger</code> of <code>clear_tool_uses_20250919</code> so large results are cleared sooner",
+          "vi": "Hạ <code>trigger</code> của <code>clear_tool_uses_20250919</code> để kết quả lớn bị xóa sớm hơn"
+        },
+        {
+          "en": "Move the agent to the model with the largest context window that the team can access",
+          "vi": "Chuyển agent sang model có context window lớn nhất mà đội dùng được"
+        },
+        {
+          "en": "Redesign the tool with filters and paging (time range, level, <code>limit</code>, cursor) and a short summary by default",
+          "vi": "Thiết kế lại tool có bộ lọc và phân trang (khoảng thời gian, mức log, <code>limit</code>, cursor) và mặc định trả tóm tắt ngắn"
+        },
+        {
+          "en": "Delegate log digging to a subagent so raw lines stay in its context and only findings return",
+          "vi": "Giao việc đào log cho subagent để dòng log thô nằm trong context của nó và chỉ phát hiện được trả về"
+        },
+        {
+          "en": "Enable server-side compaction so the oversized log is summarized automatically",
+          "vi": "Bật compaction phía server để log quá khổ được tự động tóm tắt"
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "C and D. The cause is an unbounded tool result: shaping the tool so it returns filtered, paged, summary-first output (C) fixes it at the source, and a subagent keeps any remaining raw volume out of the lead agent's context (D); the subagent then uses the paged tool. A and E act on history that is already in the conversation; neither helps when a single result is too large to send at all. B postpones the failure to a slightly larger log and raises cost.",
+        "vi": "C và D. Nguyên nhân là kết quả tool không có giới hạn: thiết kế lại để tool trả output đã lọc, phân trang, ưu tiên tóm tắt (C) sửa tận gốc, còn subagent giữ phần dữ liệu thô còn lại bên ngoài context của agent chính (D), và subagent dùng tool đã phân trang đó. A và E tác động lên lịch sử đã có trong hội thoại; cả hai đều vô ích khi chỉ một kết quả đã quá lớn để gửi đi. B chỉ lùi lỗi đến một file log lớn hơn chút và tăng chi phí."
+      }
+    },
+    {
+      "id": "d1-q81",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A legal-drafting product runs the Agent SDK in serverless containers. It saves <code>session_id</code> from the <code>ResultMessage</code> and passes <code>resume: sessionId</code> on the user's next message. Most follow-ups behave as if the agent has never seen the draft, because the request lands on a new container. Which pattern is missing?",
+        "vi": "Một sản phẩm soạn thảo pháp lý chạy Agent SDK trong container serverless. Nó lưu <code>session_id</code> từ <code>ResultMessage</code> và truyền <code>resume: sessionId</code> khi người dùng gửi tin tiếp theo. Phần lớn câu hỏi tiếp theo được xử lý như thể agent chưa từng thấy bản nháp, vì request rơi vào một container mới. Pattern nào đang thiếu?"
+      },
+      "options": [
+        {
+          "en": "Forking the session on every message so each container gets its own branch of the transcript",
+          "vi": "Fork session ở mỗi tin nhắn để mỗi container có nhánh transcript riêng"
+        },
+        {
+          "en": "Raising <code>maxTurns</code> so the whole drafting conversation fits in one <code>query()</code> call",
+          "vi": "Tăng <code>maxTurns</code> để cả cuộc hội thoại soạn thảo nằm gọn trong một lời gọi <code>query()</code>"
+        },
+        {
+          "en": "Prompt caching with a one-hour TTL, so the earlier conversation stays available on the server side between requests",
+          "vi": "Prompt caching với TTL một giờ, để cuộc hội thoại trước đó vẫn còn ở phía server giữa các request"
+        },
+        {
+          "en": "A <code>sessionStore</code> adapter that mirrors transcripts to shared storage so another host can resume them",
+          "vi": "Một adapter <code>sessionStore</code> sao chép transcript sang kho lưu trữ chung để host khác có thể resume"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: by default, session transcripts are written to the local disk of the process that ran them, so a fresh container has nothing to resume; a <code>sessionStore</code> adapter mirrors them to your backend. A still needs the original transcript, which the new container does not have. B cannot hold a conversation that spans separate user messages and requests. C confuses caching with state: a cache only speeds up prefixes you resend, it never stores the conversation for you.",
+        "vi": "D đúng: mặc định transcript của session được ghi vào ổ đĩa cục bộ của tiến trình đã chạy nó, nên container mới không có gì để resume; adapter <code>sessionStore</code> sao chép chúng sang backend của bạn. A vẫn cần transcript gốc, thứ container mới không có. B không thể chứa một cuộc hội thoại trải qua nhiều tin nhắn và request riêng biệt. C nhầm caching với trạng thái: cache chỉ tăng tốc prefix bạn gửi lại, không bao giờ lưu hội thoại giúp bạn."
+      }
+    },
+    {
+      "id": "d1-q82",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A marketing-ops agent connects to nine MCP servers. After someone turned off tool search to \"make tools more reliable\", the first request of every session already uses a large share of the context before the user's task, and the agent sometimes picks a similarly named tool from the wrong server. Which corrective pattern fits best?",
+        "vi": "Một agent marketing-ops kết nối chín MCP server. Sau khi có người tắt tool search để \"tool chạy ổn định hơn\", request đầu tiên của mỗi session đã chiếm một phần lớn context trước cả nhiệm vụ của người dùng, và agent đôi khi chọn nhầm một tool cùng tên ở server khác. Pattern khắc phục nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Merge all nine servers into one MCP server so there is only a single connection and tool list to load",
+          "vi": "Gộp cả chín server thành một MCP server để chỉ có một kết nối và một danh sách tool cần nạp"
+        },
+        {
+          "en": "Enable automatic compaction earlier so the tool definitions are summarized after the first turn",
+          "vi": "Bật auto compaction sớm hơn để các định nghĩa tool được tóm tắt sau lượt đầu"
+        },
+        {
+          "en": "Re-enable tool search so MCP schemas load on demand, and scope subagents to the servers they need",
+          "vi": "Bật lại tool search để schema MCP được nạp khi cần, và giới hạn mỗi subagent vào các server nó cần"
+        },
+        {
+          "en": "Shorten every tool description to a few words so that the schemas take up less space",
+          "vi": "Rút gọn mọi mô tả tool còn vài chữ để schema chiếm ít chỗ hơn"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: with tool search off, every MCP server's full schemas load upfront on each request; deferring them and scoping subagents' tools cuts context use and reduces confusion between similar tools. A keeps the same number of tool schemas and adds maintenance work. B does not apply: tool definitions are sent with every request rather than being part of the history that gets summarized. D saves space at the expense of the descriptions Claude relies on to choose tools correctly, which makes wrong picks more likely.",
+        "vi": "C đúng: khi tắt tool search, toàn bộ schema của mọi MCP server được nạp sẵn ở mỗi request; trì hoãn việc nạp và giới hạn tool cho từng subagent giúp giảm context và bớt nhầm lẫn giữa các tool giống nhau. A giữ nguyên số schema tool và thêm việc bảo trì. B không áp dụng được: định nghĩa tool được gửi kèm mọi request chứ không thuộc phần lịch sử bị tóm tắt. D tiết kiệm chỗ nhưng hy sinh chính phần mô tả Claude dựa vào để chọn đúng tool, khiến chọn nhầm dễ xảy ra hơn."
+      }
+    },
+    {
+      "id": "d1-q83",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A procurement agent's lead asks a <code>price-benchmark</code> subagent for market prices, then immediately writes its final recommendation: \"Benchmark results are still pending; recommend approving at the quoted price.\" The Agent tool result in the trace shows <code>status: \"async_launched\"</code>, and the report arrives after the run has ended. What is the most direct fix?",
+        "vi": "Agent chính của một hệ thống mua sắm nhờ subagent <code>price-benchmark</code> lấy giá thị trường, rồi viết ngay khuyến nghị cuối: \"Kết quả benchmark vẫn đang chờ; đề xuất duyệt theo giá báo.\" Kết quả Agent tool trong trace là <code>status: \"async_launched\"</code>, và báo cáo đến sau khi lần chạy đã kết thúc. Cách sửa trực tiếp nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Instruct the lead to run the benchmark subagent and wait for its report before recommending",
+          "vi": "Chỉ dẫn agent chính chạy subagent benchmark và chờ báo cáo của nó trước khi đưa khuyến nghị"
+        },
+        {
+          "en": "Set <code>background: true</code> on the benchmark agent so its report is delivered sooner",
+          "vi": "Đặt <code>background: true</code> cho agent benchmark để báo cáo được gửi sớm hơn"
+        },
+        {
+          "en": "Raise the lead's <code>maxTurns</code> so the run lasts long enough for the report to arrive",
+          "vi": "Tăng <code>maxTurns</code> của agent chính để lần chạy kéo dài đủ cho báo cáo kịp đến"
+        },
+        {
+          "en": "Move the benchmark logic into the lead agent's system prompt and remove the subagent entirely",
+          "vi": "Chuyển logic benchmark vào system prompt của agent chính và bỏ hẳn subagent"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: subagents run in the background by default, and Claude waits only when its next action needs the report; asking it to wait makes the call block and return <code>status: \"completed\"</code>. B does the opposite: it keeps that agent in the background. C does not change the decision to finish early; the lead ended with turns to spare. D throws away isolation to fix an ordering problem.",
+        "vi": "A đúng: subagent mặc định chạy nền, và Claude chỉ chờ khi hành động kế tiếp của nó cần đến báo cáo; yêu cầu nó chờ sẽ khiến lời gọi bị chặn và trả về <code>status: \"completed\"</code>. B làm ngược lại: nó giữ agent đó chạy nền. C không thay đổi quyết định kết thúc sớm; agent chính đã dừng khi vẫn còn dư lượt. D vứt bỏ sự cô lập chỉ để sửa một vấn đề thứ tự."
+      }
+    },
+    {
+      "id": "d1-q84",
+      "skill": "d1s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A pharma QA lead agent delegates \"check all 14 batch records\" to an <code>auditor</code> subagent defined with <code>maxTurns: 10</code>. The final report to the user says all records passed, but the auditor's trace shows it reviewed only 6 records before stopping, and the Agent tool result is marked as partial. Which corrective pattern is most appropriate?",
+        "vi": "Agent chính QA của một công ty dược giao việc \"kiểm tra cả 14 hồ sơ lô\" cho subagent <code>auditor</code> được định nghĩa với <code>maxTurns: 10</code>. Báo cáo cuối gửi người dùng nói mọi hồ sơ đạt, nhưng trace của auditor cho thấy nó chỉ xem 6 hồ sơ rồi dừng, và kết quả Agent tool được đánh dấu là partial. Pattern khắc phục nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Remove <code>maxTurns</code> from the auditor definition so that it can never stop before it has finished every record",
+          "vi": "Bỏ <code>maxTurns</code> khỏi định nghĩa auditor để nó không bao giờ dừng trước khi xong mọi hồ sơ"
+        },
+        {
+          "en": "Have the auditor return \"PASS\" or \"FAIL\" only, so the lead agent's report is shorter",
+          "vi": "Cho auditor chỉ trả \"PASS\" hoặc \"FAIL\" để báo cáo của agent chính ngắn hơn"
+        },
+        {
+          "en": "Treat a partial result as unfinished: resume that subagent by its agent ID, or split the batch across runs",
+          "vi": "Coi kết quả partial là chưa xong: resume subagent đó theo agent ID, hoặc chia lô ra nhiều lần chạy"
+        },
+        {
+          "en": "Switch the auditor to a faster model so it reviews more records within ten turns",
+          "vi": "Chuyển auditor sang model nhanh hơn để nó xem được nhiều hồ sơ hơn trong mười lượt"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: the turn cap did its job, but the orchestrator ignored the partial marker; resuming keeps the auditor's history and continues, and smaller batches fit the limit. A removes the runaway guard instead of handling its signal. B hides even more about what was checked, making the false pass harder to detect. D changes speed, not turn count, and still leaves no handling for partial results.",
+        "vi": "C đúng: giới hạn lượt đã làm đúng việc, nhưng agent điều phối bỏ qua dấu hiệu partial; resume giữ lịch sử của auditor và làm tiếp, còn chia lô nhỏ hơn thì vừa giới hạn. A bỏ chốt chống chạy mãi thay vì xử lý tín hiệu của nó. B che giấu thêm việc đã kiểm tra những gì, khiến kết quả đạt giả càng khó phát hiện. D thay đổi tốc độ chứ không thay đổi số lượt, và vẫn không xử lý kết quả partial."
+      }
+    }
+  ]
+}

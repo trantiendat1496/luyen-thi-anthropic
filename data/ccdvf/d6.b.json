@@ -1,0 +1,1417 @@
+{
+  "questions": [
+    {
+      "id": "d6-q40",
+      "skill": "d6s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "An accounts-payable service extracts invoice fields with <code>output_config.format</code> on a model that has thinking enabled, and <code>max_tokens</code> is set to 1024. About 3% of responses fail <code>json.loads</code> with an unterminated string. Every failing response has <code>stop_reason: \"max_tokens\"</code>; the code parses <code>content[0].text</code> without looking at the stop reason. Which TWO changes fix the defect? (Choose TWO.)",
+        "vi": "Một dịch vụ kế toán phải trả trích xuất các trường hóa đơn bằng <code>output_config.format</code> trên một model đang bật thinking, và <code>max_tokens</code> đặt là 1024. Khoảng 3% response lỗi <code>json.loads</code> vì chuỗi chưa đóng. Mọi response lỗi đều có <code>stop_reason: \"max_tokens\"</code>; code parse <code>content[0].text</code> mà không xem stop reason. HAI thay đổi nào sửa đúng lỗi? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Parse the JSON only when <code>stop_reason</code> is <code>end_turn</code>, and send every other stop reason down an explicit handling path",
+          "vi": "Chỉ parse JSON khi <code>stop_reason</code> là <code>end_turn</code>, và đưa mọi stop reason khác vào một nhánh xử lý riêng, tường minh"
+        },
+        {
+          "en": "Add \"keep the JSON as short as possible\" to the system prompt and retry the identical request whenever parsing fails",
+          "vi": "Thêm \"giữ JSON ngắn nhất có thể\" vào system prompt và gửi lại y nguyên request mỗi khi parse thất bại"
+        },
+        {
+          "en": "Prefill the assistant turn with <code>{</code> so Claude starts the object at once and spends fewer tokens",
+          "vi": "Prefill lượt assistant bằng <code>{</code> để Claude bắt đầu object ngay và tốn ít token hơn"
+        },
+        {
+          "en": "Raise <code>max_tokens</code> so that both the thinking and the complete JSON object fit inside the limit",
+          "vi": "Tăng <code>max_tokens</code> để cả phần thinking lẫn toàn bộ object JSON đều nằm trong giới hạn"
+        },
+        {
+          "en": "Catch the parse error and fill the missing fields with the values from the vendor's previous invoice",
+          "vi": "Bắt lỗi parse và điền các trường thiếu bằng giá trị lấy từ hóa đơn trước đó của nhà cung cấp"
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "A and D are correct. The docs say to parse JSON output only when the stop reason is <code>end_turn</code>; a <code>max_tokens</code> stop can return truncated output that does not match the schema, so A makes the code detect it. Thinking tokens count toward <code>max_tokens</code>, so D removes the cause by leaving room for both. B retries a deterministic truncation and relies on wording. C is not allowed: prefill cannot be combined with JSON outputs. E invents data from another document and hides the failure.",
+        "vi": "A và D đúng. Tài liệu nói chỉ parse JSON khi stop reason là <code>end_turn</code>; khi dừng vì <code>max_tokens</code>, output có thể bị cắt và không khớp schema, nên A giúp code phát hiện trường hợp này. Token thinking được tính vào <code>max_tokens</code>, nên D xử lý tận gốc bằng cách chừa đủ chỗ cho cả hai. B retry một lỗi cắt cụt mang tính tất định và chỉ dựa vào lời nhắc. C không được phép: prefill không dùng chung được với JSON outputs. E bịa dữ liệu từ tài liệu khác và che giấu lỗi."
+      }
+    },
+    {
+      "id": "d6-q41",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A social platform labels flagged posts with structured outputs: <code>{label, severity}</code>. A few times a day the worker crashes because <code>response.content[0].text</code> is a short sentence instead of JSON. The HTTP status is 200 and the logs show <code>stop_reason: \"refusal\"</code> on every crash. What should the team change?",
+        "vi": "Một mạng xã hội gán nhãn bài viết bị báo cáo bằng structured outputs: <code>{label, severity}</code>. Vài lần mỗi ngày worker bị crash vì <code>response.content[0].text</code> là một câu ngắn thay vì JSON. HTTP status là 200 và log cho thấy <code>stop_reason: \"refusal\"</code> ở mọi lần crash. Nhóm nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Move the schema into a strict tool so the grammar forces a valid tool input even when Claude declines",
+          "vi": "Chuyển schema thành một strict tool để grammar buộc tool input hợp lệ ngay cả khi Claude từ chối"
+        },
+        {
+          "en": "Check <code>stop_reason</code> before parsing and send refusals to a defined path, such as human review",
+          "vi": "Kiểm tra <code>stop_reason</code> trước khi parse và đưa các refusal vào một nhánh xác định, ví dụ người duyệt"
+        },
+        {
+          "en": "Retry the same request with exponential backoff until a response passes schema validation",
+          "vi": "Retry cùng request với exponential backoff cho đến khi có response vượt qua kiểm tra schema"
+        },
+        {
+          "en": "Add an <code>\"error\"</code> value to the <code>label</code> enum so a refusal can still be written as valid JSON",
+          "vi": "Thêm giá trị <code>\"error\"</code> vào enum <code>label</code> để refusal vẫn được ghi thành JSON hợp lệ"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. When Claude refuses under structured outputs, the response still returns 200 with <code>stop_reason: \"refusal\"</code>, and the refusal message takes precedence over the schema, so the text may not be JSON. The parser must branch on the stop reason first and route refusals to a defined outcome. A is wrong: strict tool use shares the same pipeline and a refusal still wins over the schema. C treats a deliberate refusal as a transient error and pays for each repeat. D does not help, because the refusal is not produced through the schema.",
+        "vi": "B đúng. Khi Claude từ chối trong lúc dùng structured outputs, response vẫn trả 200 với <code>stop_reason: \"refusal\"</code>, và nội dung từ chối được ưu tiên hơn schema, nên text có thể không phải JSON. Parser phải rẽ nhánh theo stop reason trước, rồi đưa refusal tới một kết quả xác định. A sai: strict tool use dùng chung pipeline và refusal vẫn thắng schema. C coi một lần từ chối có chủ ý là lỗi tạm thời và trả tiền cho mỗi lần lặp. D vô ích vì refusal không được sinh ra qua schema."
+      }
+    },
+    {
+      "id": "d6-q42",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A help desk routes tickets with a JSON output schema whose <code>queue</code> field is an enum: <code>[\"Login problem\", \"Billing question\", \"Shipping delay\"]</code>. The router does an exact dictionary lookup on the value. Roughly once in 500 tickets it raises <code>KeyError: 'Shipping Delay'</code>. The response finished with <code>end_turn</code> and no API error. What is the most appropriate fix?",
+        "vi": "Một help desk định tuyến ticket bằng JSON output schema có trường <code>queue</code> là enum: <code>[\"Login problem\", \"Billing question\", \"Shipping delay\"]</code>. Bộ định tuyến tra cứu dictionary chính xác theo giá trị. Khoảng 1/500 ticket gây <code>KeyError: 'Shipping Delay'</code>. Response kết thúc với <code>end_turn</code> và không có lỗi API. Cách sửa phù hợp nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Add \"match the capitalization of the enum exactly\" to the <code>queue</code> field description",
+          "vi": "Thêm \"viết hoa đúng y như enum\" vào description của trường <code>queue</code>"
+        },
+        {
+          "en": "Treat the value as a schema violation and retry the same request until the returned casing matches the enum exactly",
+          "vi": "Coi giá trị đó là vi phạm schema và retry request đến khi chữ hoa/thường khớp hoàn toàn"
+        },
+        {
+          "en": "Map the value case-insensitively and avoid enum values that differ from each other only in capitalization",
+          "vi": "So khớp giá trị không phân biệt hoa/thường và tránh các giá trị enum chỉ khác nhau ở chữ hoa"
+        },
+        {
+          "en": "Set the temperature to 0 so the model always reproduces the enum string with identical casing",
+          "vi": "Đặt temperature về 0 để model luôn tái tạo chuỗi enum với chữ hoa giống hệt"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Structured outputs do not guarantee the capitalization of string <code>enum</code> and <code>const</code> values; a value can differ only in case, often the first letter after a space, with no error and a normal stop reason. The documented guidance is to compare enum values case-insensitively and not to rely on values that differ only in case. A is just wording and gives no guarantee. B spends retries on something the docs say is expected behavior. D does not make sampling deterministic and does not address the casing behavior.",
+        "vi": "C đúng. Structured outputs không bảo đảm chữ hoa/thường của giá trị <code>enum</code> và <code>const</code> kiểu string; một giá trị có thể chỉ khác ở chữ hoa, thường là chữ cái đầu sau dấu cách, mà không có lỗi và stop reason vẫn bình thường. Hướng dẫn chính thức là so sánh enum không phân biệt hoa/thường và tránh các giá trị chỉ khác nhau ở chữ hoa. A chỉ là lời nhắc, không có bảo đảm. B tốn retry cho một hành vi tài liệu đã nói là có thể xảy ra. D không làm sampling trở nên tất định và không giải quyết chuyện chữ hoa."
+      }
+    },
+    {
+      "id": "d6-q43",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A furniture retailer extracts product specs with <code>client.messages.parse()</code> and this Pydantic model: <code>class Product(BaseModel): name: str; attributes: dict[str, str]</code>. Specs vary per product (width, wood type, finish, load rating...), so the keys are not known in advance. Every response returns <code>\"attributes\": {}</code> even when the source text lists many specs. What should the developer change?",
+        "vi": "Một nhà bán lẻ nội thất trích xuất thông số sản phẩm bằng <code>client.messages.parse()</code> với Pydantic model: <code>class Product(BaseModel): name: str; attributes: dict[str, str]</code>. Thông số khác nhau theo sản phẩm (chiều rộng, loại gỗ, lớp phủ, tải trọng...), nên không biết trước các key. Mọi response đều trả <code>\"attributes\": {}</code> dù văn bản nguồn liệt kê nhiều thông số. Developer nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Set <code>additionalProperties: true</code> on the <code>attributes</code> object so Claude may add any key",
+          "vi": "Đặt <code>additionalProperties: true</code> cho object <code>attributes</code> để Claude được thêm key tùy ý"
+        },
+        {
+          "en": "Make <code>attributes</code> an optional field so Claude fills it only for products that have specs",
+          "vi": "Biến <code>attributes</code> thành trường optional để Claude chỉ điền khi sản phẩm có thông số"
+        },
+        {
+          "en": "List the typical spec names in the field description and keep the <code>dict[str, str]</code> type",
+          "vi": "Liệt kê các tên thông số thường gặp trong description của trường và giữ kiểu <code>dict[str, str]</code>"
+        },
+        {
+          "en": "Change <code>attributes</code> to a list of objects that each have required <code>key</code> and <code>value</code> strings",
+          "vi": "Đổi <code>attributes</code> thành list các object, mỗi object có hai string bắt buộc <code>key</code> và <code>value</code>"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Structured outputs require <code>additionalProperties: false</code>, so Claude can only return keys the schema lists. A <code>dict</code> field is sent as an object with empty <code>properties</code>, which means the only valid output is <code>{}</code>. When keys are unknown, the docs recommend an array of <code>{key, value}</code> items. A is rejected: <code>additionalProperties</code> other than <code>false</code> returns a 400. B still leaves no listed keys. C changes only the description; the grammar still allows no keys.",
+        "vi": "D đúng. Structured outputs yêu cầu <code>additionalProperties: false</code>, nên Claude chỉ trả được các key mà schema liệt kê. Trường <code>dict</code> được gửi thành object có <code>properties</code> rỗng, nên output hợp lệ duy nhất là <code>{}</code>. Khi không biết trước key, tài liệu khuyên dùng mảng các phần tử <code>{key, value}</code>. A bị từ chối: <code>additionalProperties</code> khác <code>false</code> trả lỗi 400. B vẫn không có key nào được liệt kê. C chỉ đổi description; grammar vẫn không cho phép key nào."
+      }
+    },
+    {
+      "id": "d6-q44",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A travel startup sends a hand-written JSON schema in <code>output_config.format</code> for hotel reviews. The schema includes <code>\"rating\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5}</code> and <code>\"summary\": {\"type\": \"string\", \"maxLength\": 280}</code>. Every request now fails with HTTP 400 that names these keywords. The product owner insists the range and length rules must still be enforced. What is the best approach?",
+        "vi": "Một startup du lịch gửi JSON schema viết tay trong <code>output_config.format</code> cho đánh giá khách sạn. Schema có <code>\"rating\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5}</code> và <code>\"summary\": {\"type\": \"string\", \"maxLength\": 280}</code>. Giờ mọi request đều lỗi HTTP 400 nêu đúng các keyword này. Product owner nhất quyết phải giữ quy tắc về khoảng giá trị và độ dài. Cách tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Use an SDK helper such as <code>messages.parse()</code> with those constraints on the model, and handle its validation errors",
+          "vi": "Dùng SDK helper như <code>messages.parse()</code> với các ràng buộc đó trên model, và xử lý lỗi validation của nó"
+        },
+        {
+          "en": "Wrap each constrained field in <code>oneOf</code> with an unconstrained branch so the API accepts the schema",
+          "vi": "Bọc mỗi trường có ràng buộc trong <code>oneOf</code> với một nhánh không ràng buộc để API chấp nhận schema"
+        },
+        {
+          "en": "Delete the constraints and rely on the compiled grammar alone, since structured outputs already guarantee valid responses",
+          "vi": "Xóa các ràng buộc và dựa vào grammar, vì structured outputs đã bảo đảm response hợp lệ"
+        },
+        {
+          "en": "Set <code>additionalProperties: true</code> at the root so the API ignores keywords it does not support",
+          "vi": "Đặt <code>additionalProperties: true</code> ở gốc để API bỏ qua các keyword nó không hỗ trợ"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Numeric constraints like <code>minimum</code>/<code>maximum</code> and string constraints like <code>maxLength</code> are unsupported and return 400. SDK helpers remove them from the sent schema, append them to the field description, and validate the response against the original constraints, so the rules are still enforced in code; the app must handle a failed validation. B is wrong: <code>oneOf</code> is itself unsupported. C keeps the schema valid but drops the business rules. D is rejected because <code>additionalProperties</code> must be <code>false</code>.",
+        "vi": "A đúng. Ràng buộc số như <code>minimum</code>/<code>maximum</code> và ràng buộc chuỗi như <code>maxLength</code> không được hỗ trợ và trả 400. SDK helper gỡ chúng khỏi schema gửi đi, thêm chúng vào description của trường, rồi validate response theo ràng buộc gốc, nên quy tắc vẫn được thực thi trong code; ứng dụng phải xử lý trường hợp validation thất bại. B sai: bản thân <code>oneOf</code> cũng không được hỗ trợ. C giữ schema hợp lệ nhưng bỏ mất quy tắc nghiệp vụ. D bị từ chối vì <code>additionalProperties</code> phải là <code>false</code>."
+      }
+    },
+    {
+      "id": "d6-q45",
+      "skill": "d6s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A property-management agent sends 18 tools, all with <code>strict: true</code>, plus a JSON output schema for its final summary. Most tools have several optional parameters, and a few use <code>\"type\": [\"string\", \"null\"]</code>. Requests now fail with HTTP 400: <code>Schema is too complex for compilation.</code> Which TWO changes should the team try first? (Choose TWO.)",
+        "vi": "Một agent quản lý bất động sản gửi 18 tool, tất cả đều <code>strict: true</code>, cùng một JSON output schema cho bản tóm tắt cuối. Phần lớn tool có nhiều tham số optional, và vài tool dùng <code>\"type\": [\"string\", \"null\"]</code>. Giờ request lỗi HTTP 400: <code>Schema is too complex for compilation.</code> HAI thay đổi nào nhóm nên thử trước? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Replace the <code>anyOf</code> and type-array unions with <code>oneOf</code>, which compiles to a smaller grammar",
+          "vi": "Thay các union <code>anyOf</code> và type-array bằng <code>oneOf</code>, vốn biên dịch ra grammar nhỏ hơn"
+        },
+        {
+          "en": "Keep <code>strict: true</code> only on the tools where a schema violation would cause real downstream damage",
+          "vi": "Chỉ giữ <code>strict: true</code> trên những tool mà vi phạm schema sẽ gây hại thật cho bước sau"
+        },
+        {
+          "en": "Increase <code>max_tokens</code> so the API has more room to build the grammar for the request",
+          "vi": "Tăng <code>max_tokens</code> để API có thêm chỗ dựng grammar cho request"
+        },
+        {
+          "en": "Group related optional parameters into deeper nested objects so each tool has fewer top-level fields",
+          "vi": "Gom các tham số optional liên quan vào object lồng sâu hơn để mỗi tool có ít trường cấp cao nhất hơn"
+        },
+        {
+          "en": "Make parameters <code>required</code> where a sensible default exists, and have Claude supply that default",
+          "vi": "Chuyển tham số thành <code>required</code> khi có giá trị mặc định hợp lý, và để Claude tự điền giá trị đó"
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "B and E are correct; they are the first two strategies in the troubleshooting guide. Limits apply to the combined total across all strict schemas in a request, so reserving strict mode for critical tools shrinks the grammar, and each optional parameter roughly doubles part of the grammar's state space, so making parameters required helps a lot. A is wrong: <code>oneOf</code> is unsupported and returns 400. C is unrelated: compilation complexity does not depend on <code>max_tokens</code>. D goes the wrong way: deeply nested objects with optional fields compound complexity; the guide says to flatten.",
+        "vi": "B và E đúng; đây là hai chiến lược đầu tiên trong hướng dẫn troubleshooting. Giới hạn áp dụng cho tổng cộng mọi strict schema trong một request, nên chỉ dùng strict cho tool quan trọng sẽ thu nhỏ grammar; mỗi tham số optional làm gần gấp đôi một phần không gian trạng thái của grammar, nên chuyển sang required giúp nhiều. A sai: <code>oneOf</code> không được hỗ trợ và trả 400. C không liên quan: độ phức tạp biên dịch không phụ thuộc <code>max_tokens</code>. D đi ngược: object lồng sâu với trường optional làm độ phức tạp tăng thêm; hướng dẫn bảo làm phẳng."
+      }
+    },
+    {
+      "id": "d6-q46",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A freight company's agent books shipments through a <code>create_shipment</code> tool whose <code>input_schema</code> declares <code>weight_kg</code> as a number. Occasionally Claude calls the tool with <code>\"weight_kg\": \"12kg\"</code>, and the carrier API rejects the booking. The agent's final prose answers are fine. Which change most directly guarantees valid tool inputs?",
+        "vi": "Agent của một công ty vận tải đặt lô hàng qua tool <code>create_shipment</code>, có <code>input_schema</code> khai báo <code>weight_kg</code> là number. Thỉnh thoảng Claude gọi tool với <code>\"weight_kg\": \"12kg\"</code>, và API của hãng vận chuyển từ chối đơn. Câu trả lời văn xuôi cuối cùng của agent vẫn ổn. Thay đổi nào bảo đảm trực tiếp nhất tool input hợp lệ?"
+      },
+      "options": [
+        {
+          "en": "Add <code>output_config.format</code> with the shipment schema so every part of the response must match it",
+          "vi": "Thêm <code>output_config.format</code> với schema lô hàng để mọi phần của response đều phải khớp"
+        },
+        {
+          "en": "Set <code>strict: true</code> on the <code>create_shipment</code> tool definition",
+          "vi": "Đặt <code>strict: true</code> trong định nghĩa tool <code>create_shipment</code>"
+        },
+        {
+          "en": "Force the call with <code>tool_choice</code> set to <code>create_shipment</code> on every booking turn",
+          "vi": "Ép gọi tool bằng <code>tool_choice</code> chỉ định <code>create_shipment</code> ở mọi lượt đặt hàng"
+        },
+        {
+          "en": "Strip unit suffixes with a regex in the tool handler before calling the carrier API",
+          "vi": "Dùng regex trong tool handler để bỏ hậu tố đơn vị trước khi gọi API của hãng vận chuyển"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Strict tool use (<code>strict: true</code>) guarantees that tool names and inputs follow the tool's <code>input_schema</code>, which is exactly the failure here. A is wrong: the JSON output schema applies only to Claude's direct output, not to tool calls, and the prose answer is not the problem. C makes the call happen but does nothing about argument types. D patches one symptom in the handler; other malformed values would still get through and the schema is still not enforced.",
+        "vi": "B đúng. Strict tool use (<code>strict: true</code>) bảo đảm tên tool và input tuân theo <code>input_schema</code> của tool, đúng với lỗi ở đây. A sai: JSON output schema chỉ áp dụng cho output trực tiếp của Claude, không áp dụng cho tool call, và câu trả lời văn xuôi không phải vấn đề. C khiến tool được gọi nhưng không làm gì với kiểu của tham số. D vá một triệu chứng trong handler; các giá trị sai dạng khác vẫn lọt qua và schema vẫn không được thực thi."
+      }
+    },
+    {
+      "id": "d6-q47",
+      "skill": "d6s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A procurement team extracts <code>renewal_date</code>, <code>notice_period</code> and <code>liability_cap</code> from supplier contracts and needs a source citation for each value. They enabled <code>citations</code> on the contract <code>document</code> blocks and also set <code>output_config.format</code> with a schema for the three fields. Every request returns HTTP 400. Which TWO steps should they take? (Choose TWO.)",
+        "vi": "Một nhóm mua hàng trích xuất <code>renewal_date</code>, <code>notice_period</code> và <code>liability_cap</code> từ hợp đồng nhà cung cấp và cần trích nguồn cho từng giá trị. Họ bật <code>citations</code> trên các block <code>document</code> hợp đồng và đồng thời đặt <code>output_config.format</code> với schema cho ba trường. Mọi request đều trả HTTP 400. HAI bước nào họ nên làm? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Keep the schema and enable citations on only some of the contract documents in each request",
+          "vi": "Giữ schema và chỉ bật citations trên một vài tài liệu hợp đồng trong mỗi request"
+        },
+        {
+          "en": "Send the schema through the deprecated <code>output_format</code> field with its beta header instead",
+          "vi": "Gửi schema qua trường <code>output_format</code> đã deprecated kèm beta header của nó"
+        },
+        {
+          "en": "Drop <code>output_config.format</code>, ask for one <code>field: value</code> line per field with a citation, and parse the lines in code",
+          "vi": "Bỏ <code>output_config.format</code>, yêu cầu mỗi trường một dòng <code>field: value</code> có trích dẫn, rồi parse các dòng trong code"
+        },
+        {
+          "en": "In the parser, check that every field has a value and at least one citation, and flag any that do not",
+          "vi": "Trong parser, kiểm tra mỗi trường có giá trị và ít nhất một trích dẫn, và đánh dấu trường nào thiếu"
+        },
+        {
+          "en": "Add the instruction \"Return only a JSON object, no other text\" so the cited values arrive already structured as JSON",
+          "vi": "Thêm chỉ dẫn \"Chỉ trả về một object JSON, không thêm chữ nào\" để các giá trị có trích dẫn về sẵn dạng JSON"
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "C and D are correct. Citations interleave citation blocks with text, which conflicts with strict JSON constraints, so combining them with <code>output_config.format</code> (or <code>output_format</code>) returns 400. The documented pattern is one <code>field: value</code> line per field, cited, parsed in code; the API guarantees neither a value nor a citation per field, so D's check is required. A does not help: documents in a request cannot mix enabled and disabled citations, and the schema still conflicts. B returns the same 400. E succeeds but the docs warn that JSON-only prompts can yield few or no citations.",
+        "vi": "C và D đúng. Citations xen kẽ block trích dẫn với text, xung đột với ràng buộc JSON nghiêm ngặt, nên dùng chung với <code>output_config.format</code> (hay <code>output_format</code>) sẽ trả 400. Mẫu chính thức là mỗi trường một dòng <code>field: value</code> có trích dẫn rồi parse trong code; API không bảo đảm mỗi trường có giá trị hay trích dẫn, nên bước kiểm tra ở D là bắt buộc. A không giúp: một request không được trộn tài liệu bật và tắt citations, và schema vẫn xung đột. B cũng trả 400. E chạy được nhưng tài liệu cảnh báo prompt chỉ đòi JSON có thể cho rất ít hoặc không có trích dẫn."
+      }
+    },
+    {
+      "id": "d6-q48",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A bank's reconciliation job asks for JSON with this schema order: <code>notes</code>, <code>txn_id</code>, <code>amount</code>, <code>currency</code>. Only <code>txn_id</code>, <code>amount</code> and <code>currency</code> are in <code>required</code>. The job writes CSV rows with <code>list(obj.values())</code> under a fixed header <code>notes,txn_id,amount,currency</code>. Auditors find transaction IDs sitting in the notes column. What is the right fix?",
+        "vi": "Job đối soát của một ngân hàng yêu cầu JSON với thứ tự schema: <code>notes</code>, <code>txn_id</code>, <code>amount</code>, <code>currency</code>. Chỉ <code>txn_id</code>, <code>amount</code> và <code>currency</code> nằm trong <code>required</code>. Job ghi dòng CSV bằng <code>list(obj.values())</code> dưới header cố định <code>notes,txn_id,amount,currency</code>. Kiểm toán thấy mã giao dịch nằm trong cột notes. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Move <code>notes</code> to the end of <code>properties</code> so the schema order matches the header",
+          "vi": "Chuyển <code>notes</code> xuống cuối <code>properties</code> để thứ tự schema khớp với header"
+        },
+        {
+          "en": "Add \"output the properties in exactly the schema order\" to the description of the root object",
+          "vi": "Thêm \"xuất các property đúng theo thứ tự schema\" vào description của object gốc"
+        },
+        {
+          "en": "Build each row by looking up fields by name against the header's column list",
+          "vi": "Dựng mỗi dòng bằng cách tra từng trường theo tên dựa trên danh sách cột của header"
+        },
+        {
+          "en": "Retry any response whose first key is not <code>notes</code> until the order comes back right",
+          "vi": "Retry mọi response có key đầu tiên không phải <code>notes</code> cho đến khi thứ tự đúng"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Structured outputs keep schema order with one caveat: required properties come first, then optional ones. So <code>notes</code>, being optional, appears last, and positional parsing shifts columns. Reading fields by name removes the dependency on order (marking every property required would also work). A does not help: <code>notes</code> is optional, so it still comes last, which never matches a header that starts with notes, and positional parsing stays fragile. B is wording the documented ordering rule does not follow. D wastes calls: the order is a documented, repeatable behavior, not a random glitch.",
+        "vi": "C đúng. Structured outputs giữ thứ tự của schema với một lưu ý: property required đứng trước, rồi mới tới optional. Vì vậy <code>notes</code> là optional nên xuất hiện cuối, và parse theo vị trí làm lệch cột. Đọc trường theo tên loại bỏ sự phụ thuộc vào thứ tự (đánh dấu mọi property là required cũng được). A không giúp được: <code>notes</code> là optional nên vẫn đứng cuối, không bao giờ khớp header bắt đầu bằng notes, và parse theo vị trí vẫn dễ vỡ. B là lời nhắc mà quy tắc sắp xếp đã được ghi rõ sẽ không theo. D tốn lượt gọi: thứ tự là hành vi có tài liệu và lặp lại được, không phải lỗi ngẫu nhiên."
+      }
+    },
+    {
+      "id": "d6-q49",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A legacy script forced JSON by prefilling the assistant turn with <code>{</code> and then prepending <code>{</code> to the reply. The team moves the same request to structured outputs by adding <code>output_config.format</code>, but keeps the prefilled assistant message. Every request now returns HTTP 400. What should they do?",
+        "vi": "Một script cũ ép JSON bằng cách prefill lượt assistant với <code>{</code> rồi ghép <code>{</code> vào đầu câu trả lời. Nhóm chuyển cùng request đó sang structured outputs bằng cách thêm <code>output_config.format</code>, nhưng vẫn giữ assistant message đã prefill. Giờ mọi request trả HTTP 400. Họ nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Change the prefill to <code>```json</code> so the assistant turn opens as a fenced code block instead of a bare brace",
+          "vi": "Đổi prefill thành <code>```json</code> để lượt assistant trông như một khối code có rào"
+        },
+        {
+          "en": "Keep the prefill and add the <code>structured-outputs-2025-11-13</code> beta header to the request",
+          "vi": "Giữ prefill và thêm beta header <code>structured-outputs-2025-11-13</code> vào request"
+        },
+        {
+          "en": "Pin an older model version that still accepts prefill together with a JSON output schema",
+          "vi": "Ghim một phiên bản model cũ hơn vẫn chấp nhận prefill cùng với JSON output schema"
+        },
+        {
+          "en": "Remove the prefilled assistant message and parse the full text block that the API returns",
+          "vi": "Bỏ assistant message đã prefill và parse toàn bộ text block mà API trả về"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Message prefilling cannot be used in a request that uses JSON outputs; the schema already makes the response a complete, valid JSON object in the text block, so the prefill hack and the string concatenation both go away. A is still a prefill and adds fences that would break parsing. B does not help: the beta header is only for the deprecated <code>output_format</code> field and does not lift the prefill restriction. C is wrong: structured outputs are available on every model, and the restriction is about the feature combination, not the model.",
+        "vi": "D đúng. Không thể dùng prefill trong request dùng JSON outputs; schema đã bảo đảm response là một object JSON đầy đủ, hợp lệ trong text block, nên mẹo prefill và việc ghép chuỗi đều bỏ được. A vẫn là prefill và còn thêm rào code làm hỏng việc parse. B không giúp: beta header chỉ dành cho trường <code>output_format</code> đã deprecated và không gỡ hạn chế về prefill. C sai: structured outputs có trên mọi model, và hạn chế nằm ở việc kết hợp tính năng, không phải ở model."
+      }
+    },
+    {
+      "id": "d6-q50",
+      "skill": "d6s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurer extracts claim data with structured outputs. Every response parses and matches the schema, yet the claims team finds records where <code>incident_date</code> is later than <code>report_date</code>, and line items whose amounts do not add up to <code>total_amount</code>. These records flow straight into payment. Which TWO changes should the developer make? (Choose TWO.)",
+        "vi": "Một công ty bảo hiểm trích xuất dữ liệu bồi thường bằng structured outputs. Mọi response đều parse được và khớp schema, nhưng nhóm bồi thường thấy có bản ghi mà <code>incident_date</code> muộn hơn <code>report_date</code>, và các dòng chi tiết cộng lại không bằng <code>total_amount</code>. Những bản ghi này đi thẳng vào khâu thanh toán. HAI thay đổi nào developer nên làm? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Run business-rule checks in code after parsing (date order, line totals) and treat failures as invalid",
+          "vi": "Chạy kiểm tra quy tắc nghiệp vụ trong code sau khi parse, như thứ tự ngày và tổng dòng chi tiết, và coi lỗi là không hợp lệ"
+        },
+        {
+          "en": "Add <code>minimum</code> and <code>maximum</code> to the amount fields so the compiled grammar itself enforces dates and totals that agree",
+          "vi": "Thêm <code>minimum</code> và <code>maximum</code> cho các trường số tiền để chính grammar đã biên dịch buộc ngày và tổng tiền phải khớp nhau"
+        },
+        {
+          "en": "On a failed check, re-ask once quoting the error, then route the claim to human review if it still fails",
+          "vi": "Khi kiểm tra thất bại, hỏi lại một lần kèm lỗi cụ thể, rồi chuyển hồ sơ cho người duyệt nếu vẫn sai"
+        },
+        {
+          "en": "Skip further checks, because a schema-valid response is guaranteed to be a correct response",
+          "vi": "Bỏ qua kiểm tra thêm, vì response hợp lệ theo schema chắc chắn là response đúng"
+        },
+        {
+          "en": "Switch the extraction to strict tool use, which validates cross-field business rules before the response is returned",
+          "vi": "Chuyển việc trích xuất sang strict tool use, vốn kiểm tra quy tắc liên trường trước khi trả về"
+        }
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": {
+        "en": "A and C are correct. Structured outputs guarantee shape and types, not semantic correctness, so cross-field rules must be checked in code after parsing. When a check fails, a bounded retry that tells Claude exactly what was wrong fixes many cases, and a human-review fallback keeps bad data out of payment. B is wrong: numeric constraints are unsupported in the sent schema, and they could not express a cross-field sum anyway. D confuses validity with correctness. E is wrong: strict tool use enforces the schema only and has no cross-field logic.",
+        "vi": "A và C đúng. Structured outputs bảo đảm hình dạng và kiểu dữ liệu, không bảo đảm đúng về ngữ nghĩa, nên quy tắc liên trường phải được kiểm tra trong code sau khi parse. Khi kiểm tra thất bại, một lần hỏi lại có giới hạn, nói rõ sai ở đâu, sửa được nhiều trường hợp, và nhánh người duyệt giữ dữ liệu sai khỏi khâu thanh toán. B sai: ràng buộc số không được hỗ trợ trong schema gửi đi, và cũng không diễn đạt được tổng liên trường. D nhầm hợp lệ với đúng. E sai: strict tool use chỉ thực thi schema, không có logic liên trường."
+      }
+    },
+    {
+      "id": "d6-q51",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A market-research firm runs a long research agent on Claude Managed Agents. A dashboard needs the agent's final report as JSON with fixed fields. Structured outputs are not available for Managed Agents, so the final report arrives as free text in the agent's last message. Which parsing approach is most robust?",
+        "vi": "Một công ty nghiên cứu thị trường chạy một research agent dài hơi trên Claude Managed Agents. Dashboard cần báo cáo cuối của agent dưới dạng JSON với các trường cố định. Managed Agents không hỗ trợ structured outputs, nên báo cáo cuối về dưới dạng văn bản tự do trong message cuối của agent. Cách parse nào vững nhất?"
+      },
+      "options": [
+        {
+          "en": "Ask for JSON in <code>&lt;result&gt;</code> tags, extract and validate it, send back errors, cap retries, then dead-letter",
+          "vi": "Yêu cầu JSON trong thẻ <code>&lt;result&gt;</code>, trích và validate, gửi lại lỗi, giới hạn retry, rồi đưa vào dead-letter"
+        },
+        {
+          "en": "Use a greedy regex for the first <code>{...}</code> span in the message and load whatever it captures into the dashboard",
+          "vi": "Dùng regex tham lam lấy đoạn <code>{...}</code> đầu tiên trong message và nạp mọi thứ bắt được vào dashboard"
+        },
+        {
+          "en": "Tell the agent to \"return only valid JSON\" and call <code>json.loads</code> directly, failing the whole job on any exception",
+          "vi": "Bảo agent \"chỉ trả về JSON hợp lệ\" rồi gọi thẳng <code>json.loads</code>, cho cả job thất bại nếu có bất kỳ exception nào"
+        },
+        {
+          "en": "Set <code>output_config.format</code> on the agent definition so the platform enforces the schema on the agent's final message",
+          "vi": "Đặt <code>output_config.format</code> trong định nghĩa agent để nền tảng thực thi schema trên message cuối"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. When the output cannot be grammar-constrained, defensive parsing means a clear delimiter to extract from, schema validation of the extracted object, a corrective follow-up that quotes the validation error, a bounded number of attempts, and a dead-letter path so bad data never reaches the dashboard. B is fragile: a greedy match grabs the wrong span and nothing is validated. C has no extraction step and no recovery, so one stray sentence fails a long, expensive run. D relies on a feature the docs list as not available for Managed Agents.",
+        "vi": "A đúng. Khi output không thể bị grammar ràng buộc, parse phòng thủ nghĩa là có dấu phân cách rõ ràng để trích, validate object trích được theo schema, gửi tin nhắn sửa lỗi có trích nguyên lỗi validation, giới hạn số lần thử, và có nhánh dead-letter để dữ liệu sai không vào dashboard. B dễ vỡ: regex tham lam bắt nhầm đoạn và không có gì được validate. C không có bước trích và không có phục hồi, nên một câu thừa cũng làm hỏng cả một lần chạy dài, tốn kém. D dựa vào tính năng mà tài liệu ghi là không có cho Managed Agents."
+      }
+    },
+    {
+      "id": "d6-q52",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A multi-tenant CRM builds a new JSON output schema on every request, turning each tenant's custom fields into named <code>properties</code>. Tenants edit their custom fields many times a day. Latency dashboards show frequent slow requests that line up with these edits and with first requests from each tenant. Which change best reduces this latency while keeping the output parseable?",
+        "vi": "Một CRM đa tenant dựng JSON output schema mới cho mỗi request, biến các trường tùy chỉnh của từng tenant thành <code>properties</code> có tên. Các tenant sửa trường tùy chỉnh nhiều lần mỗi ngày. Dashboard độ trễ cho thấy nhiều request chậm trùng với các lần sửa này và với request đầu tiên của mỗi tenant. Thay đổi nào giảm độ trễ này tốt nhất mà vẫn giữ output parse được?"
+      },
+      "options": [
+        {
+          "en": "Change only each field's <code>description</code> per request so the compiled grammar is rebuilt with fresher guidance",
+          "vi": "Mỗi request chỉ đổi <code>description</code> của trường để grammar được biên dịch lại với hướng dẫn mới hơn"
+        },
+        {
+          "en": "Use one stable schema with custom fields as an array of <code>{key, value}</code> items, validated in code per tenant",
+          "vi": "Dùng một schema ổn định với trường tùy chỉnh là mảng các phần tử <code>{key, value}</code>, validate trong code theo tenant"
+        },
+        {
+          "en": "Disable thinking on these requests, since thinking time is what makes schema compilation slow",
+          "vi": "Tắt thinking cho các request này, vì thời gian thinking là thứ làm việc biên dịch schema chậm"
+        },
+        {
+          "en": "Call the token counting endpoint with the new schema first so the grammar is compiled ahead of time",
+          "vi": "Gọi endpoint token counting với schema mới trước để grammar được biên dịch sẵn"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. The API compiles each schema into a grammar, adds latency the first time a schema is used, and caches the grammar; changing the schema's structure invalidates that cache. A stable schema with a key/value array is compiled once and reused, and the per-tenant field list is enforced in code. A is irrelevant: changing only <code>description</code> neither invalidates nor helps the grammar cache. C is wrong: compilation latency is separate from thinking. D does not work: token counting counts tokens without compiling the schema.",
+        "vi": "B đúng. API biên dịch mỗi schema thành grammar, thêm độ trễ ở lần đầu dùng schema đó, và cache grammar lại; đổi cấu trúc schema làm cache mất hiệu lực. Một schema ổn định với mảng key/value chỉ biên dịch một lần rồi dùng lại, còn danh sách trường của từng tenant được kiểm tra trong code. A không liên quan: chỉ đổi <code>description</code> không làm mất hiệu lực và cũng không giúp gì cho cache grammar. C sai: độ trễ biên dịch tách biệt với thinking. D không được: token counting đếm token mà không biên dịch schema."
+      }
+    },
+    {
+      "id": "d6-q53",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A legal-intake chat assistant uses prompt caching on a long system prompt. Most turns are prose, but every fifth turn the app adds <code>output_config.format</code> to get a JSON case summary in the same conversation, then removes it for the next prose turn. Usage logs show <code>cache_read_input_tokens</code> dropping to zero on the turns after each summary. What is the best fix?",
+        "vi": "Một trợ lý chat tiếp nhận hồ sơ pháp lý dùng prompt caching cho system prompt dài. Phần lớn lượt là văn xuôi, nhưng cứ lượt thứ năm ứng dụng lại thêm <code>output_config.format</code> để lấy bản tóm tắt vụ việc dạng JSON trong cùng hội thoại, rồi bỏ nó ở lượt văn xuôi tiếp theo. Log cho thấy <code>cache_read_input_tokens</code> về 0 ở các lượt sau mỗi bản tóm tắt. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Move the <code>cache_control</code> breakpoint after the latest user turn so more of the prompt is cached",
+          "vi": "Dời breakpoint <code>cache_control</code> ra sau lượt user mới nhất để cache được nhiều prompt hơn"
+        },
+        {
+          "en": "Switch the cache to the 1-hour TTL so entries survive the summary turns",
+          "vi": "Chuyển cache sang TTL 1 giờ để các entry sống sót qua các lượt tóm tắt"
+        },
+        {
+          "en": "Keep the chat thread's format constant and produce the JSON summary in a separate request",
+          "vi": "Giữ nguyên format của luồng chat và tạo bản tóm tắt JSON trong một request riêng"
+        },
+        {
+          "en": "Paste the JSON schema into the system prompt text on summary turns instead of using the parameter",
+          "vi": "Dán JSON schema vào system prompt ở các lượt tóm tắt thay vì dùng tham số"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. The docs state that changing <code>output_config.format</code> invalidates any prompt cache for that conversation thread, so toggling it every few turns throws the cache away. Keeping the chat's format stable and running the summary as its own request preserves cache reads. A does not address the invalidation. B is about expiry, but the entries are not expiring, they are being invalidated. D edits the system prompt on those turns, which changes the cached prefix itself and also loses the schema guarantee.",
+        "vi": "C đúng. Tài liệu nói đổi <code>output_config.format</code> làm mất hiệu lực mọi prompt cache của luồng hội thoại đó, nên bật tắt nó vài lượt một lần là vứt bỏ cache. Giữ format của luồng chat ổn định và chạy bản tóm tắt thành request riêng giúp giữ được cache read. A không giải quyết việc mất hiệu lực. B nói về hết hạn, nhưng entry không hết hạn mà bị vô hiệu hóa. D sửa system prompt ở các lượt đó, làm thay đổi chính phần prefix đã cache và còn mất luôn bảo đảm của schema."
+      }
+    },
+    {
+      "id": "d6-q54",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A recipe app streams a structured-output response so users see progress. The front end appends each <code>text_delta</code> to a buffer and calls <code>JSON.parse(buffer)</code> after every event, catching exceptions to show a spinner. Users see flicker, and some saved recipes are missing the last ingredients. What should the developer change?",
+        "vi": "Một ứng dụng công thức nấu ăn stream response structured output để người dùng thấy tiến độ. Front end nối từng <code>text_delta</code> vào buffer và gọi <code>JSON.parse(buffer)</code> sau mỗi event, bắt exception để hiện spinner. Người dùng thấy giao diện nhấp nháy, và vài công thức đã lưu bị thiếu các nguyên liệu cuối. Developer nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Turn off streaming so the full JSON object always arrives in a single, complete, already-validated response",
+          "vi": "Tắt streaming để toàn bộ object JSON luôn về trong một response duy nhất, đầy đủ, đã được validate"
+        },
+        {
+          "en": "Save the recipe at the first <code>content_block_stop</code> event, which marks the end of the JSON",
+          "vi": "Lưu công thức ở event <code>content_block_stop</code> đầu tiên, vốn đánh dấu hết JSON"
+        },
+        {
+          "en": "Retry the stream from the start whenever <code>JSON.parse</code> throws partway through",
+          "vi": "Stream lại từ đầu mỗi khi <code>JSON.parse</code> ném lỗi giữa chừng"
+        },
+        {
+          "en": "Parse once after <code>message_stop</code>, and save only if the <code>message_delta</code> stop reason is <code>end_turn</code>",
+          "vi": "Parse một lần sau <code>message_stop</code>, và chỉ lưu nếu stop reason trong <code>message_delta</code> là <code>end_turn</code>"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Structured outputs stream like normal responses, so partial buffers are not valid JSON until the message ends. Parse after the terminal <code>message_stop</code> event and check the stop reason delivered in <code>message_delta</code>; a <code>max_tokens</code> stop explains the truncated recipes and must not be saved as complete. A hides progress without adding the stop-reason check. B uses a block event as the end of the message and still ignores the stop reason. C treats normal partial data as an error and restarts the stream for nothing.",
+        "vi": "D đúng. Structured outputs stream giống response thường, nên buffer dở dang chưa phải JSON hợp lệ cho đến khi message kết thúc. Parse sau event kết thúc <code>message_stop</code> và kiểm tra stop reason trong <code>message_delta</code>; dừng vì <code>max_tokens</code> giải thích các công thức bị cụt và không được lưu như bản đầy đủ. A làm mất tiến độ mà không thêm bước kiểm tra stop reason. B coi event của một block là hết message và vẫn bỏ qua stop reason. C coi dữ liệu dở dang bình thường là lỗi và stream lại vô ích."
+      }
+    },
+    {
+      "id": "d6-q55",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A fintech onboarding flow extracts fields from scanned application forms. Its schema lists <code>tax_id</code> as a required <code>string</code>. QA finds that when a form has no tax ID, the output still contains a plausible-looking number that appears nowhere on the form. What is the best schema-level fix?",
+        "vi": "Luồng mở tài khoản của một fintech trích xuất trường từ đơn đăng ký được scan. Schema khai báo <code>tax_id</code> là <code>string</code> bắt buộc. QA phát hiện khi đơn không có mã số thuế, output vẫn chứa một con số trông hợp lý mà không hề có trên đơn. Cách sửa ở mức schema tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Type <code>tax_id</code> as <code>[\"string\", \"null\"]</code>, describe null as \"not on the form\", and treat null as missing downstream",
+          "vi": "Đặt kiểu <code>tax_id</code> là <code>[\"string\", \"null\"]</code>, mô tả null là \"không có trên đơn\", và coi null là thiếu ở bước sau"
+        },
+        {
+          "en": "Add a <code>pattern</code> for the national tax-ID format so that only correctly shaped tax numbers can ever be returned",
+          "vi": "Thêm <code>pattern</code> theo định dạng mã số thuế quốc gia để chỉ trả về được số đúng hình dạng"
+        },
+        {
+          "en": "Give the field a <code>default</code> of <code>\"000-00-0000\"</code> so missing IDs come back as a recognizable placeholder",
+          "vi": "Đặt <code>default</code> cho trường là <code>\"000-00-0000\"</code> để mã thiếu trả về thành giá trị giữ chỗ dễ nhận ra"
+        },
+        {
+          "en": "Keep the schema as it is and add \"never invent values\" to the system prompt",
+          "vi": "Giữ nguyên schema và thêm \"không bao giờ bịa giá trị\" vào system prompt"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. A required non-null string forces the grammar to emit some string, so when the form has nothing the model fills the slot. Allowing <code>null</code> gives an honest way to say \"absent\", and treating null as missing keeps fabricated IDs out of the pipeline. B makes fabricated values look even more valid. C uses an in-band sentinel that can collide with real data and still lets the model write a guessed value. D helps a little but leaves the schema demanding a string for every form.",
+        "vi": "A đúng. String bắt buộc không cho null buộc grammar phải sinh ra một chuỗi nào đó, nên khi đơn trống model sẽ lấp chỗ trống. Cho phép <code>null</code> tạo cách trung thực để nói \"không có\", và coi null là thiếu giúp mã bịa không lọt vào pipeline. B làm giá trị bịa trông càng hợp lệ hơn. C dùng giá trị canh trong dữ liệu, có thể trùng dữ liệu thật và vẫn để model ghi giá trị đoán. D giúp được chút ít nhưng schema vẫn đòi một chuỗi cho mọi đơn."
+      }
+    },
+    {
+      "id": "d6-q56",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A hospital's referral app, covered by HIPAA, asks Claude to match a referral letter to one of today's scheduled patients. To make the match exact, the developer builds the JSON output schema with an <code>enum</code> of the full names of today's patients. A compliance reviewer blocks the release. What should the developer do instead?",
+        "vi": "Ứng dụng chuyển tuyến của một bệnh viện, thuộc phạm vi HIPAA, nhờ Claude khớp thư chuyển tuyến với một trong các bệnh nhân có lịch hôm nay. Để khớp chính xác, developer dựng JSON output schema với <code>enum</code> chứa họ tên đầy đủ của bệnh nhân hôm nay. Người duyệt compliance chặn bản phát hành. Developer nên làm gì thay vào đó?"
+      },
+      "options": [
+        {
+          "en": "Nothing needs to change: structured outputs are HIPAA eligible, so every part of the request gets the same protections",
+          "vi": "Không cần thay đổi gì: structured outputs đủ điều kiện HIPAA, nên mọi phần của request đều được bảo vệ như nhau"
+        },
+        {
+          "en": "Use a generic <code>patient_ref</code> string, list candidates in the message, and check the returned ID in code",
+          "vi": "Giữ schema chung chung với string <code>patient_ref</code>, liệt kê ứng viên trong message, và kiểm tra ID trả về trong code"
+        },
+        {
+          "en": "Replace the enum with a <code>pattern</code> regex built from the patient names joined with <code>|</code>",
+          "vi": "Thay enum bằng regex <code>pattern</code> dựng từ tên bệnh nhân nối bằng <code>|</code>"
+        },
+        {
+          "en": "Shorten the grammar cache for these requests so the patient names are dropped from the cache sooner",
+          "vi": "Rút ngắn thời gian cache grammar cho các request này để tên bệnh nhân bị xóa khỏi cache sớm hơn"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Schemas are compiled into grammars that are cached separately from message content, and those cached schemas do not get the same PHI protections as prompts and responses. The docs say not to put PHI in property names, <code>enum</code> or <code>const</code> values, or <code>pattern</code> expressions; PHI belongs in message content. A misreads eligibility: it covers content, not schema definitions. C just moves the names into a <code>pattern</code>, which is equally prohibited. D describes a control the API does not offer, and the names would still be in the schema.",
+        "vi": "B đúng. Schema được biên dịch thành grammar và cache tách biệt với nội dung message, và schema đã cache không được bảo vệ PHI như prompt và response. Tài liệu bảo không đặt PHI trong tên property, giá trị <code>enum</code> hay <code>const</code>, hoặc biểu thức <code>pattern</code>; PHI phải nằm trong nội dung message. A hiểu sai điều kiện HIPAA: nó áp dụng cho nội dung, không cho định nghĩa schema. C chỉ dời tên sang <code>pattern</code>, cũng bị cấm như vậy. D mô tả một tùy chọn API không có, và tên vẫn nằm trong schema."
+      }
+    },
+    {
+      "id": "d6-q57",
+      "skill": "d6s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A nightly job on an old pipeline prompts \"Respond in JSON\" to tag 40,000 support transcripts. About 2% of replies start with \"Here is the JSON:\" or wrap the object in markdown fences, and <code>json.loads</code> fails. Migration to structured outputs is planned for next sprint. Which TWO parser changes reduce failures now without letting bad data in? (Choose TWO.)",
+        "vi": "Một job chạy đêm trên pipeline cũ prompt \"Respond in JSON\" để gắn thẻ 40.000 bản ghi hỗ trợ. Khoảng 2% câu trả lời mở đầu bằng \"Here is the JSON:\" hoặc bọc object trong rào markdown, và <code>json.loads</code> thất bại. Việc chuyển sang structured outputs đã lên kế hoạch cho sprint sau. HAI thay đổi parser nào giảm lỗi ngay mà không để dữ liệu xấu lọt vào? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Fall back to Python <code>eval()</code> on the reply text, which tolerates more formats than <code>json.loads</code>",
+          "vi": "Chuyển sang dùng Python <code>eval()</code> trên câu trả lời, vốn chịu được nhiều định dạng hơn <code>json.loads</code>"
+        },
+        {
+          "en": "Ask for the object inside <code>&lt;json&gt;</code> tags, extract that span or strip fences, then call <code>json.loads</code> in a try block",
+          "vi": "Yêu cầu object nằm trong thẻ <code>&lt;json&gt;</code>, trích đoạn đó hoặc gỡ rào code, rồi gọi <code>json.loads</code> trong khối try"
+        },
+        {
+          "en": "When parsing fails, regex each field out of the raw text and set any field it cannot find to null",
+          "vi": "Khi parse thất bại, dùng regex lấy từng trường từ văn bản thô và đặt null cho trường nào không tìm thấy"
+        },
+        {
+          "en": "Validate each parsed object against the schema and send failures to a retry-then-quarantine queue",
+          "vi": "Validate từng object đã parse theo schema và đưa các object lỗi vào hàng đợi retry rồi cách ly"
+        },
+        {
+          "en": "Drop transcripts that fail to parse and record only the daily count of dropped records",
+          "vi": "Bỏ các bản ghi parse lỗi và chỉ ghi lại số lượng bản ghi bị bỏ mỗi ngày"
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "B and D are correct. A defensive parser for free text needs an explicit delimiter to extract from (plus tolerant handling of fences and preambles), then schema validation of what it extracted, with failures retried and quarantined instead of silently accepted. A is dangerous: <code>eval()</code> executes model-generated text as code. C quietly turns parse failures into partially null records that look valid downstream. E loses data with no recovery path. The real fix remains moving to structured outputs, which removes this class of error.",
+        "vi": "B và D đúng. Parser phòng thủ cho văn bản tự do cần một dấu phân cách rõ ràng để trích (kèm xử lý mềm dẻo rào code và lời mở đầu), sau đó validate theo schema những gì trích được, lỗi thì retry và cách ly thay vì âm thầm chấp nhận. A nguy hiểm: <code>eval()</code> thực thi văn bản do model sinh như code. C lặng lẽ biến lỗi parse thành bản ghi null một phần trông hợp lệ ở bước sau. E làm mất dữ liệu mà không có đường phục hồi. Cách sửa thật vẫn là chuyển sang structured outputs, loại bỏ hẳn nhóm lỗi này."
+      }
+    },
+    {
+      "id": "d6-q58",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "An edtech grader uses <code>client.messages.parse()</code> with a Pydantic model whose <code>score</code> field is <code>Field(ge=0, le=100)</code>. The API returns 200 with <code>stop_reason: \"end_turn\"</code>, but a few calls a day raise a validation error because <code>score</code> is 120. The developer assumed the grammar enforces the range. What is the correct understanding and fix?",
+        "vi": "Một hệ chấm điểm edtech dùng <code>client.messages.parse()</code> với Pydantic model có trường <code>score</code> là <code>Field(ge=0, le=100)</code>. API trả 200 với <code>stop_reason: \"end_turn\"</code>, nhưng vài lần mỗi ngày phát sinh lỗi validation vì <code>score</code> bằng 120. Developer tưởng grammar đã thực thi khoảng giá trị. Hiểu đúng và cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "It is an SDK regression; pin the previous SDK version, which sent the range to the API",
+          "vi": "Đây là lỗi hồi quy của SDK; ghim phiên bản SDK trước, vốn gửi khoảng giá trị lên API"
+        },
+        {
+          "en": "Put <code>minimum</code> and <code>maximum</code> in a raw schema instead so the API itself enforces them",
+          "vi": "Đưa <code>minimum</code> và <code>maximum</code> vào schema thô thay vào đó để chính API thực thi"
+        },
+        {
+          "en": "The SDK sent the range only as description text and checks it locally; handle the error with a bounded retry",
+          "vi": "SDK chỉ gửi khoảng giá trị dưới dạng description và kiểm tra cục bộ; xử lý lỗi bằng retry có giới hạn"
+        },
+        {
+          "en": "Turn off response validation in the helper so that every response parses cleanly without raising an exception",
+          "vi": "Tắt validation response trong helper để mọi response đều parse được mà không ném lỗi"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Numeric constraints are unsupported by the grammar, so the SDK removes them from the sent schema, appends them to the field description, and validates the response against the original constraints. Claude sees the range only as guidance, so an out-of-range value is possible and the validation error is the designed signal; handle it with a bounded retry that includes the error, or route it for review. A is wrong: this is documented behavior. B returns 400 because those keywords are unsupported. D lets invalid scores into grade records.",
+        "vi": "C đúng. Grammar không hỗ trợ ràng buộc số, nên SDK gỡ chúng khỏi schema gửi đi, thêm vào description của trường, rồi validate response theo ràng buộc gốc. Claude chỉ thấy khoảng giá trị như một hướng dẫn, nên vẫn có thể ra giá trị ngoài khoảng, và lỗi validation chính là tín hiệu được thiết kế; xử lý bằng retry có giới hạn kèm thông báo lỗi, hoặc chuyển người duyệt. A sai: đây là hành vi có tài liệu. B trả 400 vì các keyword đó không được hỗ trợ. D để điểm không hợp lệ lọt vào sổ điểm."
+      }
+    },
+    {
+      "id": "d6-q59",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A retail chain's HR assistant answers staff questions from the employee handbook, which is included in every request. When asked about topics the handbook does not cover, such as a new sabbatical program, it gives confident, plausible answers that HR never approved. The product team wants these cases to show a \"Contact HR\" button instead. What is the best change?",
+        "vi": "Trợ lý HR của một chuỗi bán lẻ trả lời câu hỏi nhân viên dựa trên sổ tay nhân viên, được đưa vào mọi request. Khi được hỏi về chủ đề sổ tay không đề cập, như một chương trình nghỉ dài hạn mới, nó trả lời tự tin, nghe hợp lý nhưng HR chưa từng phê duyệt. Nhóm sản phẩm muốn các trường hợp này hiện nút \"Liên hệ HR\". Thay đổi nào tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Lower the temperature so the assistant gives more conservative answers to uncovered questions",
+          "vi": "Giảm temperature để trợ lý trả lời thận trọng hơn với các câu hỏi không được đề cập"
+        },
+        {
+          "en": "Move the assistant to a larger model tier, which knows more about common HR policies",
+          "vi": "Chuyển trợ lý sang tier model lớn hơn, vốn biết nhiều hơn về các chính sách HR phổ biến"
+        },
+        {
+          "en": "Add more HR documents to the context so that every possible question has some answer",
+          "vi": "Thêm nhiều tài liệu HR vào context để câu hỏi nào cũng có câu trả lời nào đó"
+        },
+        {
+          "en": "Allow \"not found\": answer only from the handbook, otherwise reply with a fixed marker the app detects",
+          "vi": "Cho phép \"không tìm thấy\": chỉ trả lời từ sổ tay, nếu không thì trả một marker cố định để ứng dụng nhận diện"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Explicitly allowing Claude to say it does not know, and restricting it to the supplied documents, are the basic hallucination-reduction techniques in the docs. A fixed marker such as <code>NOT_IN_HANDBOOK</code> gives the app a deterministic signal to show the button, and unanswerable questions should be added to the eval set. A does not remove the incentive to answer. B brings more general knowledge, which is exactly the ungrounded content to avoid. C cannot cover every question and adds unapproved material.",
+        "vi": "D đúng. Cho phép Claude nói không biết một cách tường minh và giới hạn nó vào tài liệu được cung cấp là các kỹ thuật cơ bản giảm hallucination trong tài liệu. Một marker cố định như <code>NOT_IN_HANDBOOK</code> cho ứng dụng tín hiệu tất định để hiện nút, và nên thêm câu hỏi không trả lời được vào bộ eval. A không loại bỏ xu hướng cố trả lời. B mang thêm kiến thức chung, chính là nội dung không có căn cứ cần tránh. C không thể bao hết mọi câu hỏi và còn thêm tài liệu chưa được duyệt."
+      }
+    },
+    {
+      "id": "d6-q60",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A law firm's research tool sends court opinions as text and prompts Claude to put supporting quotes in square brackets after each claim. An audit finds that about 4% of bracketed \"quotes\" do not appear verbatim in any opinion, and output token costs are high because of the long quotes. Which change addresses both problems?",
+        "vi": "Công cụ nghiên cứu của một hãng luật gửi các bản án dạng text và prompt Claude đặt trích dẫn hỗ trợ trong ngoặc vuông sau mỗi nhận định. Kiểm toán thấy khoảng 4% \"trích dẫn\" trong ngoặc không xuất hiện nguyên văn ở bản án nào, và chi phí output token cao vì trích dẫn dài. Thay đổi nào giải quyết cả hai vấn đề?"
+      },
+      "options": [
+        {
+          "en": "Send the opinions as <code>document</code> blocks with citations enabled and show the API's <code>cited_text</code>",
+          "vi": "Gửi bản án dưới dạng block <code>document</code> có bật citations và hiển thị <code>cited_text</code> của API"
+        },
+        {
+          "en": "Add \"QUOTES MUST BE EXACT, NEVER PARAPHRASE\" to the system prompt and repeat it in the user turn",
+          "vi": "Thêm \"TRÍCH DẪN PHẢI CHÍNH XÁC, KHÔNG BAO GIỜ DIỄN GIẢI\" vào system prompt và lặp lại ở lượt user"
+        },
+        {
+          "en": "Fuzzy-match each bracketed quote against the opinions and silently swap in the closest real sentence",
+          "vi": "So khớp mờ từng trích dẫn trong ngoặc với bản án và âm thầm thay bằng câu thật gần nhất"
+        },
+        {
+          "en": "Use structured outputs with a <code>quotes</code> array so every claim carries its quote in a typed field",
+          "vi": "Dùng structured outputs với mảng <code>quotes</code> để mỗi nhận định mang trích dẫn trong một trường có kiểu"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. With the citations feature, the API parses citations and extracts <code>cited_text</code> directly, so citations are guaranteed to be valid pointers to the provided documents, and <code>cited_text</code> does not count toward output tokens. Anthropic also reports better citation relevance than prompt-based quoting. B is wording only and keeps the token cost. C hides fabrication by attaching a sentence the model never relied on. D types the field but does nothing to prove the text is verbatim, and JSON outputs cannot be combined with citations.",
+        "vi": "A đúng. Với tính năng citations, API tự parse trích dẫn và trích <code>cited_text</code> trực tiếp, nên trích dẫn được bảo đảm là con trỏ hợp lệ tới tài liệu đã cung cấp, và <code>cited_text</code> không tính vào output token. Anthropic cũng cho biết trích dẫn liên quan hơn so với cách prompt yêu cầu trích. B chỉ là lời nhắc và vẫn tốn token. C che giấu việc bịa bằng cách gắn một câu mà model chưa hề dựa vào. D chỉ gán kiểu cho trường, không chứng minh được nguyên văn, và JSON outputs không dùng chung được với citations."
+      }
+    },
+    {
+      "id": "d6-q61",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A real-estate app sends two <code>document</code> blocks: the signed lease with <code>\"citations\": {\"enabled\": true}</code>, and the company's standard lease template without a <code>citations</code> field, so the template is never cited back to tenants. The lease itself must stay citable. Every request now fails validation. What is the correct fix?",
+        "vi": "Một ứng dụng bất động sản gửi hai block <code>document</code>: hợp đồng thuê đã ký với <code>\"citations\": {\"enabled\": true}</code>, và mẫu hợp đồng chuẩn của công ty không có trường <code>citations</code>, để mẫu không bao giờ bị trích lại cho người thuê. Bản thân hợp đồng thuê vẫn phải trích dẫn được. Giờ mọi request đều lỗi validation. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Place the template in an earlier assistant turn so that it falls outside the citation consistency check",
+          "vi": "Đặt mẫu hợp đồng vào một lượt assistant trước đó để nó nằm ngoài phần kiểm tra tính nhất quán của citation"
+        },
+        {
+          "en": "Use the same citations setting on every document, and pass the template as a plain text block instead",
+          "vi": "Dùng cùng một thiết lập citations cho mọi document, và truyền mẫu hợp đồng thành text block thường"
+        },
+        {
+          "en": "Move the citations setting to the top level of the request so it applies globally",
+          "vi": "Chuyển thiết lập citations lên cấp cao nhất của request để áp dụng cho toàn bộ"
+        },
+        {
+          "en": "Remove the <code>title</code> field from the template document so the API treats it as uncitable",
+          "vi": "Bỏ trường <code>title</code> khỏi document mẫu để API coi nó là không thể trích"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. A request cannot mix documents that have citations enabled with documents that do not, so every <code>document</code> block must share the setting. Sending the template as an ordinary text block keeps it available as context while it is not a citable document. A is wrong: document blocks belong in user content, and moving content around does not change the mixing rule. C is not how the API works; citations are configured per document. D does nothing: <code>title</code> is never cited anyway, and the setting mismatch remains.",
+        "vi": "B đúng. Một request không được trộn document bật citations với document không bật, nên mọi block <code>document</code> phải cùng thiết lập. Gửi mẫu hợp đồng thành text block thường vẫn giữ nó làm ngữ cảnh mà không phải là tài liệu có thể trích. A sai: block document thuộc nội dung user, và dời nội dung đi đâu cũng không đổi quy tắc trộn. C không phải cách API hoạt động; citations cấu hình theo từng document. D vô tác dụng: <code>title</code> vốn không bao giờ được trích, và sự lệch thiết lập vẫn còn."
+      }
+    },
+    {
+      "id": "d6-q62",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurer sends claim forms as PDF <code>document</code> blocks with citations enabled. Answers about typed PDFs include <code>page_location</code> citations, but answers about older forms, which are scanned images saved as PDF, come back with no citations at all even though the content is answered correctly. What should the team do?",
+        "vi": "Một công ty bảo hiểm gửi đơn bồi thường dưới dạng block <code>document</code> PDF có bật citations. Câu trả lời về PDF đánh máy có citation <code>page_location</code>, nhưng câu trả lời về các đơn cũ, vốn là ảnh scan lưu thành PDF, hoàn toàn không có citation dù nội dung được trả lời đúng. Nhóm nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Increase <code>max_tokens</code> so Claude has room to emit citations for the longer scanned forms",
+          "vi": "Tăng <code>max_tokens</code> để Claude có chỗ sinh citation cho các đơn scan dài hơn"
+        },
+        {
+          "en": "Convert the scans to PNG and send them as image blocks with citations enabled on each image",
+          "vi": "Chuyển bản scan sang PNG và gửi thành image block với citations bật trên từng ảnh"
+        },
+        {
+          "en": "OCR the scans and send the text, for example one custom content block per page to keep page mapping",
+          "vi": "OCR bản scan và gửi phần text, ví dụ mỗi trang một block custom content để giữ ánh xạ trang"
+        },
+        {
+          "en": "Prompt Claude to state the page number in parentheses after every claim it takes from a scanned form",
+          "vi": "Prompt Claude ghi số trang trong ngoặc sau mỗi nhận định lấy từ đơn scan"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Citations work on extracted text; Claude can read images but cannot cite them, so a scanned PDF with no extractable text yields no citations. Running OCR and sending the text makes it citable, and a custom content document with one block per page lets each <code>content_block_location</code> map back to a page. A is unrelated to citability. B fails for the same reason: images are not citable. D returns to prompt-based references that the API does not verify and that may be wrong.",
+        "vi": "C đúng. Citations hoạt động trên text được trích; Claude đọc được ảnh nhưng không trích dẫn được ảnh, nên PDF scan không có text trích được sẽ không có citation. Chạy OCR và gửi text giúp nội dung trích dẫn được, và custom content document với mỗi trang một block cho phép mỗi <code>content_block_location</code> ánh xạ ngược về trang. A không liên quan đến khả năng trích dẫn. B thất bại vì cùng lý do: ảnh không trích dẫn được. D quay lại kiểu tham chiếu qua prompt mà API không kiểm chứng và có thể sai."
+      }
+    },
+    {
+      "id": "d6-q63",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A telecom's QA tool summarizes call transcripts with citations. Transcripts are sent as plain text documents, so the API chunks them into sentences; citations often cover half a speaker turn and lose who was speaking. Reviewers want each citation to be exactly one complete speaker turn. Which change achieves this?",
+        "vi": "Công cụ QA của một nhà mạng tóm tắt bản ghi cuộc gọi kèm citations. Bản ghi được gửi dưới dạng plain text document, nên API chia chúng theo câu; citation thường chỉ phủ nửa lượt nói và mất thông tin ai đang nói. Người duyệt muốn mỗi citation là đúng một lượt nói trọn vẹn. Thay đổi nào đạt được điều này?"
+      },
+      "options": [
+        {
+          "en": "Convert each transcript to PDF so the citations come back as page ranges",
+          "vi": "Chuyển mỗi bản ghi sang PDF để citation trả về dạng khoảng trang"
+        },
+        {
+          "en": "Store the speaker names in each document's <code>context</code> field so citations include them",
+          "vi": "Lưu tên người nói trong trường <code>context</code> của mỗi document để citation có kèm tên"
+        },
+        {
+          "en": "Ask Claude in the system prompt to always cite complete speaker turns rather than single sentences",
+          "vi": "Yêu cầu Claude trong system prompt luôn trích nguyên lượt nói thay vì từng câu"
+        },
+        {
+          "en": "Send a custom content document with one text block per speaker turn, prefixed with the speaker",
+          "vi": "Gửi custom content document với mỗi lượt nói là một text block, có tên người nói ở đầu"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. For custom content documents the API does no further chunking: each text block you provide is the smallest citable unit, and citations return <code>content_block_location</code> indices. One block per turn, with the speaker label in the text, makes every citation a whole turn. A still chunks by sentence and adds page numbers that mean nothing for a call. B fails because <code>context</code> is passed to the model but is never cited. C cannot override the chunk boundaries that plain text documents use.",
+        "vi": "D đúng. Với custom content document, API không chia nhỏ thêm: mỗi text block bạn cung cấp là đơn vị nhỏ nhất có thể trích, và citation trả về chỉ số <code>content_block_location</code>. Mỗi lượt nói một block, có nhãn người nói trong text, khiến mọi citation là trọn một lượt. A vẫn chia theo câu và thêm số trang vô nghĩa với cuộc gọi. B thất bại vì <code>context</code> được truyền cho model nhưng không bao giờ được trích. C không thể vượt qua ranh giới chunk mà plain text document sử dụng."
+      }
+    },
+    {
+      "id": "d6-q64",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A SaaS company's support agent has a <code>search_kb</code> tool that returns <code>search_result</code> blocks with <code>source</code> values like <code>kb://article-4417</code>, a <code>title</code>, and text content. Answers are accurate, but no response ever contains citations, so the UI cannot show source links. What is the most likely fix?",
+        "vi": "Agent hỗ trợ của một công ty SaaS có tool <code>search_kb</code> trả về block <code>search_result</code> với <code>source</code> dạng <code>kb://article-4417</code>, một <code>title</code> và nội dung text. Câu trả lời chính xác, nhưng không response nào có citation, nên UI không hiện được link nguồn. Cách sửa khả dĩ nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Set <code>\"citations\": {\"enabled\": true}</code> on every <code>search_result</code> block the tool returns",
+          "vi": "Đặt <code>\"citations\": {\"enabled\": true}</code> trên mọi block <code>search_result</code> mà tool trả về"
+        },
+        {
+          "en": "Add \"always cite your sources with links\" to the agent's system prompt",
+          "vi": "Thêm \"luôn trích nguồn kèm link\" vào system prompt của agent"
+        },
+        {
+          "en": "Change <code>source</code> to full <code>https://</code> URLs, because internal identifiers cannot be cited",
+          "vi": "Đổi <code>source</code> thành URL <code>https://</code> đầy đủ, vì định danh nội bộ không thể được trích"
+        },
+        {
+          "en": "Return the search results in the assistant message instead of inside the tool result",
+          "vi": "Trả kết quả tìm kiếm trong message của assistant thay vì bên trong tool result"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Citations are disabled by default for search results; each <code>search_result</code> block must set <code>citations.enabled</code> to <code>true</code>, and all search results in a request must use the same setting. Once enabled, citations of type <code>search_result_location</code> carry the source and title without special prompting. B is wording that cannot switch on a disabled feature. C is wrong: any stable string, including an internal identifier, works as <code>source</code>. D is rejected: search results may appear only in user messages, including tool results.",
+        "vi": "A đúng. Citations mặc định bị tắt với search result; mỗi block <code>search_result</code> phải đặt <code>citations.enabled</code> là <code>true</code>, và mọi search result trong một request phải cùng thiết lập. Khi đã bật, citation kiểu <code>search_result_location</code> mang theo source và title mà không cần prompt đặc biệt. B là lời nhắc, không bật được tính năng đang tắt. C sai: bất kỳ chuỗi ổn định nào, kể cả định danh nội bộ, đều dùng được làm <code>source</code>. D bị từ chối: search result chỉ được nằm trong message của user, kể cả tool result."
+      }
+    },
+    {
+      "id": "d6-q65",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A pension fund's assistant calls a <code>search_policies</code> tool. The handler returns a <code>tool_result</code> whose content is three <code>search_result</code> blocks followed by a text block: \"Results filtered to policies effective in 2026.\" The API rejects the request with a validation error. How should the developer return the note?",
+        "vi": "Trợ lý của một quỹ hưu trí gọi tool <code>search_policies</code>. Handler trả về <code>tool_result</code> có nội dung là ba block <code>search_result</code> theo sau là một text block: \"Kết quả đã lọc theo chính sách hiệu lực năm 2026.\" API từ chối request với lỗi validation. Developer nên trả ghi chú đó như thế nào?"
+      },
+      "options": [
+        {
+          "en": "Put the text block first in the array, ahead of the search results, so it reads as a header",
+          "vi": "Đặt text block lên đầu mảng, trước các search result, để nó đóng vai trò tiêu đề"
+        },
+        {
+          "en": "Add the note as a text block inside the <code>content</code> array of one of the search results",
+          "vi": "Thêm ghi chú thành một text block bên trong mảng <code>content</code> của một trong các search result"
+        },
+        {
+          "en": "Mark the tool result with <code>is_error: true</code> so the mixed content is accepted",
+          "vi": "Đánh dấu tool result bằng <code>is_error: true</code> để nội dung trộn được chấp nhận"
+        },
+        {
+          "en": "Disable citations on the search results, because mixing block types is allowed without them",
+          "vi": "Tắt citations trên các search result, vì khi không có citations thì được trộn loại block"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Tool results are strict: if any block in a <code>tool_result</code> content array is a <code>search_result</code>, every block must be one. The documented way to return supporting text is to include it as a text block inside a search result's <code>content</code>, where it also becomes citable. A only reorders the same invalid mix. C misuses <code>is_error</code>, which signals a failed tool call, and does not relax the rule. D is wrong: the all-search-results rule applies regardless of the citation setting.",
+        "vi": "B đúng. Tool result rất chặt: nếu có block nào trong mảng content của <code>tool_result</code> là <code>search_result</code> thì mọi block đều phải là loại này. Cách chính thức để trả kèm văn bản là đưa nó thành text block bên trong <code>content</code> của một search result, nơi nó cũng trở nên trích dẫn được. A chỉ đổi thứ tự của cùng một tổ hợp không hợp lệ. C dùng sai <code>is_error</code>, vốn báo tool call thất bại, và không nới lỏng quy tắc. D sai: quy tắc toàn bộ phải là search result áp dụng bất kể thiết lập citations."
+      }
+    },
+    {
+      "id": "d6-q66",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A municipal services chatbot uses a <code>search_permits</code> tool that returns <code>search_result</code> blocks. When a query matches nothing, the handler raises an exception, the agent loop aborts, and the resident sees a generic error page. The team wants the bot to explain that nothing was found and keep the conversation going. What should the handler return?",
+        "vi": "Chatbot dịch vụ đô thị dùng tool <code>search_permits</code> trả về block <code>search_result</code>. Khi truy vấn không khớp gì, handler ném exception, vòng lặp agent dừng, và người dân thấy trang lỗi chung chung. Nhóm muốn bot giải thích là không tìm thấy và tiếp tục cuộc hội thoại. Handler nên trả về gì?"
+      },
+      "options": [
+        {
+          "en": "A <code>search_result</code> block whose <code>content</code> array is empty, so the result list stays well-formed",
+          "vi": "Một block <code>search_result</code> có mảng <code>content</code> rỗng, để danh sách kết quả vẫn đúng định dạng"
+        },
+        {
+          "en": "Nothing until it has retried the same search with the raw user message five more times",
+          "vi": "Chưa trả gì cho đến khi đã tìm lại cùng truy vấn với nguyên văn tin nhắn người dùng thêm năm lần"
+        },
+        {
+          "en": "A plain text block such as \"No results found.\" so Claude can tell the resident and continue",
+          "vi": "Một text block thường như \"No results found.\" để Claude báo cho người dân và tiếp tục"
+        },
+        {
+          "en": "A note telling Claude to answer from its general knowledge of permit rules when retrieval is empty",
+          "vi": "Một ghi chú bảo Claude trả lời bằng kiến thức chung về quy định giấy phép khi truy xuất rỗng"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. The search results guide recommends handling a failed or empty search by returning a plain text block describing the outcome, for example \"No results found.\", instead of raising an error: Claude explains the empty result and the conversation continues. A is invalid because each content item must be a text block with a non-empty string. B adds latency and cost and still has no plan for a genuine no-match. D swaps a grounded \"not found\" for ungrounded answers about local rules, which is exactly what grounding should prevent.",
+        "vi": "C đúng. Hướng dẫn về search result khuyên khi tìm kiếm thất bại hoặc rỗng thì trả một text block thường mô tả kết quả, ví dụ \"No results found.\", thay vì ném lỗi: Claude giải thích kết quả rỗng và hội thoại tiếp tục. A không hợp lệ vì mỗi phần tử content phải là text block với chuỗi không rỗng. B tăng độ trễ và chi phí mà vẫn không xử lý trường hợp thật sự không khớp. D đổi một câu \"không tìm thấy\" có căn cứ thành câu trả lời không căn cứ về quy định địa phương, đúng thứ mà grounding phải ngăn."
+      }
+    },
+    {
+      "id": "d6-q67",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A bike-sharing company is building a rider-support assistant. All answers must come from one rider handbook of about 40 pages (roughly 30,000 tokens), which changes once a quarter. Traffic is steady at thousands of chats a day. An engineer proposes a vector database with 200-token chunks and top-3 retrieval. What is the better design?",
+        "vi": "Một công ty xe đạp công cộng đang xây trợ lý hỗ trợ người dùng. Mọi câu trả lời phải lấy từ một sổ tay người dùng khoảng 40 trang (chừng 30.000 token), thay đổi mỗi quý một lần. Lưu lượng ổn định ở mức hàng nghìn cuộc chat mỗi ngày. Một kỹ sư đề xuất vector database với chunk 200 token và lấy top-3. Thiết kế nào tốt hơn?"
+      },
+      "options": [
+        {
+          "en": "Build the proposed vector index, because retrieval is always cheaper than sending the full handbook",
+          "vi": "Xây vector index như đề xuất, vì truy xuất luôn rẻ hơn gửi toàn bộ sổ tay"
+        },
+        {
+          "en": "Fine-tune a model on the handbook so it no longer has to be sent with each request",
+          "vi": "Fine-tune một model trên sổ tay để không còn phải gửi nó kèm mỗi request"
+        },
+        {
+          "en": "Paste the full handbook into every user turn as text without any caching",
+          "vi": "Dán toàn bộ sổ tay vào mọi lượt user dưới dạng text mà không dùng cache nào"
+        },
+        {
+          "en": "Send the full handbook as a cached document block, and refresh it when a new version is published",
+          "vi": "Gửi toàn bộ sổ tay thành document block có cache, và làm mới khi có phiên bản mới"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. A small, stable corpus fits comfortably in the context window, so sending it whole avoids retrieval misses where the answer sits in a chunk that was not retrieved. Prompt caching makes the repeated prefix cheap at this volume, and refreshing on each quarterly version keeps it current. A adds a new failure mode for little benefit; with caching the full document is not necessarily more expensive. B is not a grounding approach and cannot cite or update easily. C works but pays the full input price on every request.",
+        "vi": "D đúng. Một kho tài liệu nhỏ, ổn định nằm gọn trong context window, nên gửi trọn vẹn tránh được lỗi truy xuất sót khi câu trả lời nằm trong chunk không được lấy. Prompt caching làm phần prefix lặp lại trở nên rẻ ở lưu lượng này, và làm mới theo mỗi phiên bản hằng quý giữ nội dung luôn cập nhật. A thêm một kiểu lỗi mới mà lợi ích ít; có cache thì gửi trọn tài liệu chưa chắc đắt hơn. B không phải cách grounding và khó trích dẫn hay cập nhật. C chạy được nhưng trả giá input đầy đủ cho mọi request."
+      }
+    },
+    {
+      "id": "d6-q68",
+      "skill": "d6s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A news publisher wants an assistant that answers readers' questions from its archive of about 3 million articles, with roughly 5,000 new articles published every day. Many questions concern events from the past few hours, and every answer must cite the articles it relies on. Which TWO design choices fit these requirements? (Choose TWO.)",
+        "vi": "Một nhà xuất bản tin tức muốn có trợ lý trả lời câu hỏi độc giả từ kho lưu trữ khoảng 3 triệu bài viết, với chừng 5.000 bài mới mỗi ngày. Nhiều câu hỏi liên quan tới sự kiện trong vài giờ qua, và mọi câu trả lời phải trích các bài viết mà nó dựa vào. HAI lựa chọn thiết kế nào phù hợp? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Retrieve the most relevant passages per question from a continuously updated index and pass them as cited <code>search_result</code> blocks",
+          "vi": "Truy xuất các đoạn liên quan nhất cho mỗi câu hỏi từ index cập nhật liên tục và truyền chúng thành block <code>search_result</code> có citation"
+        },
+        {
+          "en": "Load the entire archive into the context of every request, using the largest available context window",
+          "vi": "Nạp toàn bộ kho lưu trữ vào context của mọi request, dùng context window lớn nhất hiện có"
+        },
+        {
+          "en": "Cache each question's retrieved results for 24 hours to reduce retrieval and input costs",
+          "vi": "Cache kết quả truy xuất của mỗi câu hỏi trong 24 giờ để giảm chi phí truy xuất và input"
+        },
+        {
+          "en": "Let Claude answer questions about recent events from its own training knowledge to save tokens",
+          "vi": "Để Claude trả lời câu hỏi về sự kiện gần đây bằng kiến thức huấn luyện để tiết kiệm token"
+        },
+        {
+          "en": "Store publication time with each passage and rank or filter by recency so newer reports win",
+          "vi": "Lưu thời điểm xuất bản kèm mỗi đoạn và xếp hạng hoặc lọc theo độ mới để bài mới hơn được ưu tiên"
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "A and E are correct. A corpus this large cannot go into context, and it changes hourly, so per-question retrieval from a fresh index is required; returning passages as <code>search_result</code> blocks with citations enabled gives cited answers. Freshness also depends on ranking: publication-time metadata lets newer reports outrank stale ones on the same story. B is impossible at this size and would be very costly. C serves stale results for fast-moving stories. D ignores the training cutoff and produces uncited, ungrounded answers.",
+        "vi": "A và E đúng. Kho tài liệu lớn như vậy không thể đưa hết vào context, và nó thay đổi hằng giờ, nên cần truy xuất theo từng câu hỏi từ một index luôn mới; trả các đoạn thành block <code>search_result</code> có bật citations cho câu trả lời có trích dẫn. Độ mới còn phụ thuộc vào xếp hạng: metadata thời điểm xuất bản giúp bài mới vượt bài cũ về cùng sự kiện. B bất khả thi ở quy mô này và rất tốn kém. C trả kết quả cũ cho tin tức đang diễn biến nhanh. D bỏ qua mốc dữ liệu huấn luyện và cho câu trả lời không trích dẫn, không căn cứ."
+      }
+    },
+    {
+      "id": "d6-q69",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A commercial-property firm asks Claude to answer questions about 80-page lease agreements of around 60,000 tokens. The prompt starts with detailed instructions and the tenant's question, then appends three leases as one long unlabeled string. Answers often miss clauses or mix up which lease says what. Which prompt restructuring is most likely to help?",
+        "vi": "Một công ty bất động sản thương mại nhờ Claude trả lời câu hỏi về các hợp đồng thuê dài 80 trang, khoảng 60.000 token. Prompt mở đầu bằng hướng dẫn chi tiết và câu hỏi của khách thuê, rồi nối ba hợp đồng thành một chuỗi dài không có nhãn. Câu trả lời thường sót điều khoản hoặc lẫn lộn hợp đồng nào nói gì. Cách sắp xếp lại prompt nào có khả năng giúp nhất?"
+      },
+      "options": [
+        {
+          "en": "Put the leases first, each in its own tags with source metadata, and put the instructions and question at the end",
+          "vi": "Đặt các hợp đồng lên trước, mỗi hợp đồng trong thẻ riêng kèm metadata nguồn, và đặt hướng dẫn cùng câu hỏi ở cuối"
+        },
+        {
+          "en": "Split each lease into ten parts, ask the question of each part separately, and concatenate the answers",
+          "vi": "Chia mỗi hợp đồng thành mười phần, hỏi từng phần riêng rồi nối các câu trả lời lại"
+        },
+        {
+          "en": "Raise the temperature so the model explores more of the long context before answering",
+          "vi": "Tăng temperature để model khám phá nhiều hơn trong context dài trước khi trả lời"
+        },
+        {
+          "en": "Repeat the tenant's question three times inside the lease text so it is never far from any clause",
+          "vi": "Lặp câu hỏi của khách thuê ba lần bên trong văn bản hợp đồng để nó không bao giờ xa điều khoản nào"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Anthropic's long-context guidance is to place long documents near the top of the prompt, above the query and instructions, because queries at the end tend to give better answers, and to wrap each document in its own XML tags with source metadata so Claude can tell them apart and refer to them. B breaks cross-references between clauses and multiplies calls. C adds randomness without improving attention to the right clause. D clutters the documents and still leaves them unlabeled.",
+        "vi": "A đúng. Hướng dẫn long context của Anthropic là đặt tài liệu dài gần đầu prompt, phía trên câu hỏi và hướng dẫn, vì câu hỏi đặt ở cuối thường cho câu trả lời tốt hơn, và bọc mỗi tài liệu trong thẻ XML riêng kèm metadata nguồn để Claude phân biệt và tham chiếu được. B phá vỡ tham chiếu chéo giữa các điều khoản và nhân số lượt gọi. C thêm ngẫu nhiên mà không giúp chú ý đúng điều khoản. D làm rối tài liệu và vẫn để chúng không có nhãn."
+      }
+    },
+    {
+      "id": "d6-q70",
+      "skill": "d6s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A contract research organization summarizes 50,000-token clinical trial protocols for investigators. Reviewers find that summaries sometimes state dosing rules or exclusion criteria that are typical for the drug class but do not appear in the protocol at hand. Which TWO prompt changes most directly reduce this? (Choose TWO.)",
+        "vi": "Một tổ chức nghiên cứu theo hợp đồng tóm tắt các đề cương thử nghiệm lâm sàng dài 50.000 token cho nghiên cứu viên. Người duyệt thấy bản tóm tắt đôi khi nêu quy tắc liều hay tiêu chí loại trừ thường gặp với nhóm thuốc đó nhưng không có trong đề cương đang xét. HAI thay đổi prompt nào giảm điều này trực tiếp nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Add few-shot example summaries written for other protocols in the same drug class",
+          "vi": "Thêm vài bản tóm tắt mẫu viết cho các đề cương khác cùng nhóm thuốc"
+        },
+        {
+          "en": "Have Claude first extract word-for-word quotes in <code>&lt;quotes&gt;</code> tags, then summarize only from those quotes",
+          "vi": "Cho Claude trích nguyên văn các câu liên quan vào thẻ <code>&lt;quotes&gt;</code> trước, rồi chỉ tóm tắt từ các trích dẫn đó"
+        },
+        {
+          "en": "Tell Claude to use only the protocol, not general knowledge, and to say when the protocol does not cover a point",
+          "vi": "Bảo Claude chỉ dùng đề cương, không dùng kiến thức chung, và nói rõ khi đề cương không đề cập một điểm"
+        },
+        {
+          "en": "Increase <code>max_tokens</code> so the summaries can include every criterion in full detail",
+          "vi": "Tăng <code>max_tokens</code> để bản tóm tắt có thể liệt kê đầy đủ mọi tiêu chí"
+        },
+        {
+          "en": "Ask Claude to write with confidence and avoid hedging language, since investigators want firm, decisive statements",
+          "vi": "Yêu cầu Claude viết tự tin, tránh ngôn từ rào đón, vì nghiên cứu viên muốn câu khẳng định rõ ràng, dứt khoát"
+        }
+      ],
+      "answer": [
+        1,
+        2
+      ],
+      "explanation": {
+        "en": "B and C are correct. For long documents, the docs recommend asking Claude to extract word-for-word quotes first and then base the task on them, which grounds the output in the actual text; restricting Claude to the provided documents and allowing it to say information is missing addresses the leak of general knowledge directly. A may import details from other protocols, which is the very failure being seen. D changes length, not grounding. E discourages the admission of uncertainty that prevents fabricated criteria.",
+        "vi": "B và C đúng. Với tài liệu dài, tài liệu hướng dẫn khuyên yêu cầu Claude trích nguyên văn trước rồi dựa vào đó để làm nhiệm vụ, giúp output bám vào văn bản thật; giới hạn Claude vào tài liệu được cung cấp và cho phép nói là thiếu thông tin xử lý trực tiếp việc rò kiến thức chung. A có thể kéo chi tiết từ đề cương khác vào, chính là lỗi đang gặp. D thay đổi độ dài, không phải độ bám nguồn. E làm Claude ngại thừa nhận không chắc chắn, điều vốn ngăn việc bịa tiêu chí."
+      }
+    },
+    {
+      "id": "d6-q71",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "In a due-diligence chat, the first user message carries two <code>document</code> blocks (a balance sheet and an audit letter). A later user message adds a third document, the board minutes. When Claude cites the minutes, the citation has <code>document_index: 2</code>, and the UI, which looks up documents within the current message only, crashes with an index error. What is the fix?",
+        "vi": "Trong một cuộc chat thẩm định, tin nhắn user đầu tiên mang hai block <code>document</code> (bảng cân đối kế toán và thư kiểm toán). Một tin nhắn user sau thêm tài liệu thứ ba là biên bản họp hội đồng quản trị. Khi Claude trích biên bản, citation có <code>document_index: 2</code>, và UI, vốn chỉ tra tài liệu trong tin nhắn hiện tại, bị crash vì lỗi chỉ số. Cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Match citations by <code>document_title</code> only, because indices are not stable across turns",
+          "vi": "Chỉ khớp citation theo <code>document_title</code>, vì chỉ số không ổn định giữa các lượt"
+        },
+        {
+          "en": "Resolve <code>document_index</code> against all document blocks in the request, in order across every message, from 0",
+          "vi": "Tra <code>document_index</code> trên toàn bộ block document của request, theo thứ tự qua mọi message, bắt đầu từ 0"
+        },
+        {
+          "en": "Re-send all three documents in the newest user message on every turn so the indices line up",
+          "vi": "Gửi lại cả ba tài liệu trong tin nhắn user mới nhất ở mỗi lượt để chỉ số khớp nhau"
+        },
+        {
+          "en": "Subtract 1 from <code>document_index</code>, because document numbering starts at 1",
+          "vi": "Trừ 1 khỏi <code>document_index</code>, vì đánh số tài liệu bắt đầu từ 1"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Document indices are 0-indexed over the list of all document content blocks in the request, spanning all messages, so index 2 is the board minutes. The UI must build the same global list. A is fragile: titles are optional and need not be unique. C duplicates large documents every turn, raising cost and shifting indices again, which hides the bug instead of fixing it. D is wrong: document indices are 0-based (page numbers are the 1-based values).",
+        "vi": "B đúng. Chỉ số tài liệu đánh từ 0 trên danh sách mọi block document trong request, trải qua tất cả message, nên chỉ số 2 là biên bản họp. UI phải dựng cùng danh sách toàn cục đó. A dễ vỡ: title là tùy chọn và không nhất thiết duy nhất. C nhân đôi tài liệu lớn mỗi lượt, tăng chi phí và lại làm lệch chỉ số, che lỗi thay vì sửa. D sai: chỉ số tài liệu bắt đầu từ 0 (số trang mới là giá trị bắt đầu từ 1)."
+      }
+    },
+    {
+      "id": "d6-q72",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A compliance portal shows PDF citations as page ranges. For a citation with <code>start_page_number: 7</code> and <code>end_page_number: 8</code>, the viewer shows \"pp. 7–8\" and highlights both pages, but reviewers find the cited sentence only on page 7. This happens on every single-page citation. What is the cause and fix?",
+        "vi": "Một cổng compliance hiển thị citation PDF thành khoảng trang. Với citation có <code>start_page_number: 7</code> và <code>end_page_number: 8</code>, trình xem hiện \"tr. 7–8\" và tô sáng cả hai trang, nhưng người duyệt chỉ thấy câu được trích ở trang 7. Việc này xảy ra với mọi citation một trang. Nguyên nhân và cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Page numbers are 0-indexed, so subtract 1 from both values before rendering the range",
+          "vi": "Số trang đánh từ 0, nên trừ 1 khỏi cả hai giá trị trước khi hiển thị khoảng trang"
+        },
+        {
+          "en": "Claude is guessing page numbers, so switch to asking for page numbers in the prompt",
+          "vi": "Claude đang đoán số trang, nên chuyển sang yêu cầu số trang trong prompt"
+        },
+        {
+          "en": "The end page is exclusive, so render pages from <code>start_page_number</code> to <code>end_page_number - 1</code>",
+          "vi": "Trang kết thúc là exclusive, nên hiển thị từ <code>start_page_number</code> tới <code>end_page_number - 1</code>"
+        },
+        {
+          "en": "PDF text extraction is shifting pages, so convert every PDF to plain text before sending",
+          "vi": "Việc trích text PDF làm lệch trang, nên chuyển mọi PDF sang plain text trước khi gửi"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. In PDF citations, page numbers are 1-indexed and the end page is exclusive, so 7 to 8 means page 7 only. The viewer must treat the range as half-open. A is wrong in the other direction: page numbers are 1-indexed, and subtracting would point to page 6. B replaces API-generated locations with unverifiable prompt output. D throws away page-based citations; plain text citations give character indices, not pages, and nothing was shifting.",
+        "vi": "C đúng. Trong citation PDF, số trang đánh từ 1 và trang kết thúc là exclusive, nên 7 tới 8 nghĩa là chỉ trang 7. Trình xem phải coi đây là khoảng nửa mở. A sai theo chiều ngược lại: số trang đánh từ 1, trừ đi sẽ trỏ về trang 6. B thay vị trí do API sinh bằng output prompt không kiểm chứng được. D bỏ mất citation theo trang; citation plain text cho chỉ số ký tự, không phải trang, và thực ra không có gì bị lệch."
+      }
+    },
+    {
+      "id": "d6-q73",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A university library's assistant shows source chips under each answer. In the non-streaming version the chips appear, but after switching to streaming the answers render correctly and no chips ever appear. The stream handler only reads events where <code>delta.type == \"text_delta\"</code> inside <code>content_block_delta</code>. What should the developer change?",
+        "vi": "Trợ lý của thư viện một trường đại học hiện chip nguồn dưới mỗi câu trả lời. Ở bản không streaming chip vẫn hiện, nhưng sau khi chuyển sang streaming thì câu trả lời hiển thị đúng mà không có chip nào. Stream handler chỉ đọc event có <code>delta.type == \"text_delta\"</code> bên trong <code>content_block_delta</code>. Developer nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Switch back to non-streaming, since citations are not supported on streamed responses",
+          "vi": "Quay lại không streaming, vì citations không được hỗ trợ với response dạng stream"
+        },
+        {
+          "en": "Read the full citations list from the <code>message_stop</code> event at the end of the stream",
+          "vi": "Đọc toàn bộ danh sách citation từ event <code>message_stop</code> ở cuối stream"
+        },
+        {
+          "en": "Send a second, non-streaming request after each answer to fetch its citations separately",
+          "vi": "Gửi thêm một request không streaming sau mỗi câu trả lời để lấy citation riêng"
+        },
+        {
+          "en": "Also handle <code>citations_delta</code>, appending each <code>delta.citation</code> to the current text block",
+          "vi": "Xử lý thêm <code>citations_delta</code>, nối từng <code>delta.citation</code> vào text block hiện tại"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. When streaming, citations arrive as a <code>citations_delta</code> delta type inside <code>content_block_delta</code> events; each delta carries one citation to add to the current text block's <code>citations</code> list. A handler that only reads <code>text_delta</code> drops them. A is wrong: citations support streaming. B is wrong: <code>message_stop</code> carries no citation list. C doubles the cost, adds latency, and a second generation could cite different passages from the answer the user saw.",
+        "vi": "D đúng. Khi streaming, citation đến dưới dạng delta kiểu <code>citations_delta</code> bên trong event <code>content_block_delta</code>; mỗi delta mang một citation để thêm vào danh sách <code>citations</code> của text block hiện tại. Handler chỉ đọc <code>text_delta</code> sẽ đánh rơi chúng. A sai: citations có hỗ trợ streaming. B sai: <code>message_stop</code> không mang danh sách citation. C tốn gấp đôi, thêm độ trễ, và lần sinh thứ hai có thể trích đoạn khác với câu trả lời người dùng đã thấy."
+      }
+    },
+    {
+      "id": "d6-q74",
+      "skill": "d6s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A public benefits agency's assistant answers from cited policy documents. Spot checks show that most answers are well cited, but some responses contain sentences with specific amounts or deadlines that have no citation attached, and a few of those figures are wrong. The agency wants unsupported figures never shown to residents as fact. Which TWO measures help? (Choose TWO.)",
+        "vi": "Trợ lý của một cơ quan phúc lợi công trả lời dựa trên tài liệu chính sách có trích dẫn. Kiểm tra ngẫu nhiên cho thấy phần lớn câu trả lời được trích dẫn tốt, nhưng vài response có câu chứa số tiền hoặc thời hạn cụ thể mà không gắn citation, và vài con số trong đó sai. Cơ quan muốn con số không có căn cứ không bao giờ được hiển thị như sự thật. HAI biện pháp nào giúp được? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Treat a response as fully grounded whenever it contains at least one citation anywhere",
+          "vi": "Coi response là có căn cứ hoàn toàn khi nó chứa ít nhất một citation ở bất kỳ đâu"
+        },
+        {
+          "en": "Rely on the citations feature itself, which guarantees that every sentence in a generated answer carries a citation",
+          "vi": "Dựa vào chính tính năng citations, vốn bảo đảm mọi câu trong câu trả lời được sinh ra đều mang citation"
+        },
+        {
+          "en": "In code, flag text blocks with amounts or dates but no citations, and hold them for review or show \"unverified\"",
+          "vi": "Trong code, đánh dấu text block có số tiền hoặc ngày mà không có citation, và giữ lại để duyệt hoặc hiện \"chưa xác minh\""
+        },
+        {
+          "en": "Switch to structured outputs with a <code>sources</code> array next to each figure in the answer",
+          "vi": "Chuyển sang structured outputs với mảng <code>sources</code> bên cạnh mỗi con số trong câu trả lời"
+        },
+        {
+          "en": "Instruct Claude to find a supporting quote for each claim after drafting and remove any claim without one",
+          "vi": "Hướng dẫn Claude sau khi soạn thì tìm trích dẫn hỗ trợ cho từng nhận định và bỏ nhận định nào không có"
+        }
+      ],
+      "answer": [
+        2,
+        4
+      ],
+      "explanation": {
+        "en": "C and E are correct. The API guarantees that citations point to real passages, not that every claim is cited, so the application must check where citations are missing and treat uncited figures as unverified. Asking Claude to verify each claim against a supporting quote and retract claims it cannot support is a documented hallucination-reduction technique. A lets one citation vouch for unrelated sentences. B overstates the guarantee. D cannot be combined with citations (400) and would only produce model-written source labels that nobody verifies.",
+        "vi": "C và E đúng. API bảo đảm citation trỏ tới đoạn văn có thật, không bảo đảm mọi nhận định đều được trích, nên ứng dụng phải kiểm tra chỗ thiếu citation và coi con số không trích dẫn là chưa xác minh. Yêu cầu Claude đối chiếu từng nhận định với trích dẫn hỗ trợ và rút lại nhận định không có căn cứ là kỹ thuật giảm hallucination có trong tài liệu. A để một citation bảo chứng cho các câu không liên quan. B phóng đại mức bảo đảm. D không dùng chung được với citations (lỗi 400) và chỉ tạo nhãn nguồn do model tự viết mà không ai kiểm chứng."
+      }
+    },
+    {
+      "id": "d6-q75",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An industrial equipment maker's support assistant sends the same 300-page product manual as a PDF <code>document</code> block with citations enabled on every question. Usage reports show that input tokens for the manual dominate the bill, while answers are short. Users ask several questions per session within a few minutes. Which change most directly cuts this cost while keeping citations?",
+        "vi": "Trợ lý hỗ trợ của một hãng thiết bị công nghiệp gửi cùng một sách hướng dẫn 300 trang dưới dạng block <code>document</code> PDF có bật citations cho mọi câu hỏi. Báo cáo sử dụng cho thấy input token của sách hướng dẫn chiếm phần lớn hóa đơn, trong khi câu trả lời ngắn. Người dùng hỏi nhiều câu trong mỗi phiên trong vòng vài phút. Thay đổi nào cắt chi phí này trực tiếp nhất mà vẫn giữ citations?"
+      },
+      "options": [
+        {
+          "en": "Add <code>cache_control</code> to the manual's <code>document</code> block so later requests read it from cache",
+          "vi": "Thêm <code>cache_control</code> vào block <code>document</code> của sách hướng dẫn để các request sau đọc nó từ cache"
+        },
+        {
+          "en": "Cache the citation blocks from previous responses and send them back instead of the manual",
+          "vi": "Cache các block citation của response trước và gửi lại chúng thay cho sách hướng dẫn"
+        },
+        {
+          "en": "Turn off citations, since chunking the manual is what makes the input so expensive",
+          "vi": "Tắt citations, vì việc chia nhỏ sách hướng dẫn mới là thứ làm input đắt như vậy"
+        },
+        {
+          "en": "Move the interactive chat to the Message Batches API to get its discount on input tokens",
+          "vi": "Chuyển phần chat tương tác sang Message Batches API để được giảm giá input token"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Citations work with prompt caching: the citation blocks in responses cannot be cached directly, but the source documents can, by putting <code>cache_control</code> on the top-level document block. Repeated questions within the cache lifetime then pay the much lower cache-read rate for the manual. B is wrong because citation blocks are not cacheable and are not a substitute for the source. C gives up grounding for a small saving; enabling citations only slightly increases input tokens. D breaks the interactive experience, since batch results are not real-time.",
+        "vi": "A đúng. Citations dùng được với prompt caching: block citation trong response không cache trực tiếp được, nhưng tài liệu nguồn thì được, bằng cách đặt <code>cache_control</code> trên block document cấp cao nhất. Các câu hỏi lặp lại trong thời gian cache còn hiệu lực sẽ trả mức giá cache read thấp hơn nhiều cho sách hướng dẫn. B sai vì block citation không cache được và không thay thế được nguồn. C bỏ grounding để tiết kiệm chút ít; bật citations chỉ tăng nhẹ input token. D phá trải nghiệm tương tác, vì kết quả batch không theo thời gian thực."
+      }
+    },
+    {
+      "id": "d6-q76",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A logistics firm sends each safety policy as a plain text <code>document</code> with citations enabled. To keep the text clean, the developer stores the policy's effective date and owner as JSON in the document's <code>context</code> field. When drivers ask \"When did this rule take effect?\", Claude answers correctly, but the answer never carries a citation. What should the developer change?",
+        "vi": "Một công ty logistics gửi mỗi chính sách an toàn dưới dạng <code>document</code> plain text có bật citations. Để văn bản gọn, developer lưu ngày hiệu lực và người phụ trách của chính sách dạng JSON trong trường <code>context</code> của document. Khi tài xế hỏi \"Quy định này có hiệu lực từ khi nào?\", Claude trả lời đúng, nhưng câu trả lời không bao giờ có citation. Developer nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Move the effective date into the document's <code>title</code> so it becomes part of the cited text",
+          "vi": "Chuyển ngày hiệu lực vào <code>title</code> của document để nó trở thành một phần văn bản được trích"
+        },
+        {
+          "en": "Put the effective-date line in the document's <code>source</code> text so it can be cited",
+          "vi": "Đặt dòng ngày hiệu lực vào văn bản <code>source</code> của document để nó có thể được trích"
+        },
+        {
+          "en": "Set <code>\"citations\": {\"enabled\": true}</code> inside the <code>context</code> object as well",
+          "vi": "Đặt thêm <code>\"citations\": {\"enabled\": true}</code> bên trong object <code>context</code>"
+        },
+        {
+          "en": "Ask Claude to quote the <code>context</code> JSON verbatim whenever it gives a date",
+          "vi": "Yêu cầu Claude trích nguyên văn JSON trong <code>context</code> mỗi khi nêu ngày"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Only text inside a document's <code>source</code> content can be cited. The <code>title</code> and <code>context</code> fields are passed to the model but are not used as cited content, which is why the answer is right but uncited. Facts that must be citable belong in the source; <code>context</code> is for metadata that never needs a citation. A has the same problem, and titles are limited in length. C is not a supported setting. D produces a prompt-based quote that the API does not verify.",
+        "vi": "B đúng. Chỉ văn bản bên trong nội dung <code>source</code> của document mới được trích dẫn. Trường <code>title</code> và <code>context</code> được truyền cho model nhưng không dùng làm nội dung trích dẫn, nên câu trả lời đúng mà không có citation. Thông tin cần trích dẫn phải nằm trong source; <code>context</code> dành cho metadata không bao giờ cần trích. A gặp cùng vấn đề, và title còn bị giới hạn độ dài. C không phải thiết lập được hỗ trợ. D tạo trích dẫn qua prompt mà API không kiểm chứng."
+      }
+    },
+    {
+      "id": "d6-q77",
+      "skill": "d6s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A pharmacy chain's assistant answers copay questions from a 50,000-token formulary sent in full as a cached document block. The formulary is republished every Monday. Each app server loads the file into memory at startup, so after Monday's update some servers kept quoting last week's copays until they were restarted, and auditors could not tell which version an answer used. Which TWO changes address this? (Choose TWO.)",
+        "vi": "Trợ lý của một chuỗi nhà thuốc trả lời câu hỏi đồng chi trả từ một danh mục thuốc 50.000 token được gửi trọn dưới dạng document block có cache. Danh mục được phát hành lại mỗi thứ Hai. Mỗi app server nạp file vào bộ nhớ khi khởi động, nên sau bản cập nhật thứ Hai một số server vẫn trích mức đồng chi trả của tuần trước cho đến khi được khởi động lại, và kiểm toán không biết câu trả lời dùng phiên bản nào. HAI thay đổi nào giải quyết vấn đề? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Fetch the formulary from a versioned source of truth and reload it whenever the published version changes",
+          "vi": "Lấy danh mục từ một nguồn chuẩn có phiên bản và nạp lại mỗi khi phiên bản phát hành thay đổi"
+        },
+        {
+          "en": "Wait for the prompt cache entry to expire, since that is what refreshes the formulary content",
+          "vi": "Chờ entry của prompt cache hết hạn, vì đó là thứ làm mới nội dung danh mục"
+        },
+        {
+          "en": "Replace the full document with a vector index of the formulary that is re-embedded once a month by a batch job",
+          "vi": "Thay tài liệu đầy đủ bằng vector index của danh mục được một batch job embed lại mỗi tháng một lần"
+        },
+        {
+          "en": "Put the version and effective date in the formulary text and log them with each answer and its citations",
+          "vi": "Đặt phiên bản và ngày hiệu lực vào văn bản danh mục và ghi log chúng cùng mỗi câu trả lời và citation"
+        },
+        {
+          "en": "Shorten the cache lifetime to five minutes so that every server picks up the new copays sooner",
+          "vi": "Rút thời gian sống của cache xuống năm phút để mọi server nhận mức đồng chi trả mới sớm hơn"
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "A and D are correct. The stale answers come from the copy held in server memory, not from the API. Loading from a versioned source and reloading on version change fixes the cause; because the cache matches on exact prompt content, the new text simply creates a new cache entry. Putting the version in the document text and logging it with answers makes every answer auditable. B and E misread the problem: the cache only reuses the exact content the server sends, so expiry never replaces old copays. C makes freshness worse, not better.",
+        "vi": "A và D đúng. Câu trả lời cũ đến từ bản sao trong bộ nhớ server, không phải từ API. Nạp từ nguồn có phiên bản và nạp lại khi phiên bản đổi sẽ sửa tận gốc; vì cache khớp theo đúng nội dung prompt, văn bản mới chỉ đơn giản tạo entry cache mới. Đưa phiên bản vào văn bản tài liệu và ghi log cùng câu trả lời giúp mọi câu trả lời kiểm toán được. B và E hiểu sai vấn đề: cache chỉ dùng lại đúng nội dung server gửi, nên hết hạn không bao giờ thay được mức đồng chi trả cũ. C làm độ mới tệ hơn chứ không tốt hơn."
+      }
+    }
+  ]
+}

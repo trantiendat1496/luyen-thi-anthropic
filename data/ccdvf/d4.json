@@ -1,0 +1,2333 @@
+{
+  "id": "d4",
+  "num": 4,
+  "weight": 10,
+  "title": {
+    "en": "Eval, Testing, and Debugging",
+    "vi": "Eval, Kiểm thử và Debug"
+  },
+  "tagline": {
+    "en": "Decide what 'good' means in numbers, measure it the same way every time, and when something breaks, find the layer that broke before you touch the prompt.",
+    "vi": "Định nghĩa “tốt” bằng con số, đo theo cùng một cách mỗi lần, và khi có lỗi thì tìm đúng lớp bị hỏng trước khi đụng vào prompt."
+  },
+  "hook": {
+    "mnemonic": {
+      "en": "GOLD to measure, TRACE to debug. <b>G</b>oal stated as a measurable criterion, <b>O</b>racle chosen (code check first, calibrated LLM judge second, humans to calibrate), <b>L</b>abeled golden set with edge cases plus a held-out split, <b>D</b>elta against a baseline on every change. Debug with TRACE: <b>T</b>ype of stop_reason first, <b>R</b>eplay the exact logged request, <b>A</b>ssign the layer (app, retrieval, tool, model), <b>C</b>ause not symptom, <b>E</b>val case added so it never returns.",
+      "vi": "GOLD để đo, TRACE để debug. <b>G</b>oal — mục tiêu thành tiêu chí đo được, <b>O</b>racle — chọn cách chấm (code check trước, LLM judge đã hiệu chỉnh sau, con người để hiệu chỉnh), <b>L</b>abeled golden set có edge case và tách phần held-out, <b>D</b>elta — so với baseline sau mỗi thay đổi. Debug bằng TRACE: <b>T</b>ype — xem stop_reason trước tiên, <b>R</b>eplay đúng request đã log, <b>A</b>ssign — gán lớp lỗi (app, retrieval, tool, model), <b>C</b>ause — sửa nguyên nhân chứ không phải triệu chứng, <b>E</b>val — thêm case để lỗi không quay lại."
+    },
+    "analogy": {
+      "en": "Think of a food-safety lab. Before tasting anything, the lab writes the standard (\"under 10 CFU per gram\"), uses instruments where it can, and trains its human tasters against reference samples so their scores mean something. When a batch fails, the inspector does not just add more salt: they trace whether the fault came from the supplier, the fridge, or the recipe, fix that link, and add the failing sample to the routine test panel.",
+      "vi": "Hãy nghĩ tới một phòng thí nghiệm an toàn thực phẩm. Trước khi nếm, phòng lab viết ra tiêu chuẩn (“dưới 10 CFU mỗi gram”), dùng máy đo khi có thể, và huấn luyện người nếm theo mẫu chuẩn để điểm của họ có ý nghĩa. Khi một mẻ hỏng, thanh tra không chỉ thêm muối: họ truy xem lỗi đến từ nhà cung cấp, tủ lạnh hay công thức, sửa đúng mắt xích đó, rồi thêm mẫu hỏng vào bộ test định kỳ."
+    },
+    "goldenRules": [
+      {
+        "en": "A success criterion must be specific and measurable: a metric, a threshold, and the dataset it is measured on.",
+        "vi": "Tiêu chí thành công phải cụ thể và đo được: một metric, một ngưỡng, và tập dữ liệu dùng để đo."
+      },
+      {
+        "en": "Grade with code when the answer is checkable; use an LLM judge only after it agrees with human labels.",
+        "vi": "Chấm bằng code khi đáp án kiểm tra được; chỉ dùng LLM judge sau khi nó khớp với nhãn của con người."
+      },
+      {
+        "en": "Keep a held-out set the prompt was never tuned on, and never reuse eval cases as few-shot examples.",
+        "vi": "Giữ một tập held-out mà prompt chưa từng được tinh chỉnh theo, và đừng bao giờ dùng case eval làm ví dụ few-shot."
+      },
+      {
+        "en": "Outputs vary run to run: run several trials and compare against a baseline before calling something a regression.",
+        "vi": "Output thay đổi giữa các lần chạy: chạy nhiều lần và so với baseline trước khi kết luận có regression."
+      },
+      {
+        "en": "Debug from evidence: read stop_reason and the exact logged request before blaming the model.",
+        "vi": "Debug dựa trên bằng chứng: đọc stop_reason và đúng request đã log trước khi đổ lỗi cho model."
+      },
+      {
+        "en": "Separate the integration layer from the model: if a replay of the same request is correct, the bug is in your code or data.",
+        "vi": "Tách lớp tích hợp khỏi model: nếu replay cùng request cho kết quả đúng, lỗi nằm ở code hoặc dữ liệu của bạn."
+      },
+      {
+        "en": "Fix the cause, then add the failing case to the regression suite so it cannot silently return.",
+        "vi": "Sửa nguyên nhân, rồi thêm case lỗi vào bộ regression để nó không thể âm thầm quay lại."
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "d4s1",
+      "title": {
+        "en": "Evaluation Design",
+        "vi": "Thiết kế Evaluation"
+      },
+      "objective": {
+        "en": "Design an evaluation that measures a stated quality goal: measurable success criteria, golden sets, code-based and LLM-as-judge grading calibrated against human labels, regression tests, behavioral checks, and defensible metrics.",
+        "vi": "Thiết kế evaluation đo đúng mục tiêu chất lượng đã nêu: tiêu chí thành công đo được, golden set, chấm bằng code và LLM-as-judge được hiệu chỉnh theo nhãn con người, regression test, behavioral check và metric có thể bảo vệ được."
+      },
+      "theory": [
+        {
+          "term": {
+            "en": "Success criteria",
+            "vi": "Tiêu chí thành công"
+          },
+          "body": {
+            "en": "Anthropic's guidance: criteria should be <b>specific, measurable, achievable and relevant</b>. \"Good summaries\" is not a criterion; \"F1 ≥ 0.85 on a held-out set of 2,000 labeled tickets\" is. Even hazy goals like safety can be quantified, for example \"fewer than 0.1% of 10,000 outputs flagged\". Most apps need several dimensions at once: task fidelity, consistency, tone, privacy, latency, cost.",
+            "vi": "Hướng dẫn của Anthropic: tiêu chí phải <b>cụ thể, đo được, khả thi và liên quan</b>. “Tóm tắt tốt” không phải tiêu chí; “F1 ≥ 0.85 trên tập held-out 2.000 ticket đã gán nhãn” mới là tiêu chí. Ngay cả mục tiêu mơ hồ như an toàn cũng định lượng được, ví dụ “dưới 0.1% trong 10.000 output bị gắn cờ”. Đa số ứng dụng cần nhiều chiều cùng lúc: độ chính xác tác vụ, tính nhất quán, giọng điệu, quyền riêng tư, độ trễ, chi phí."
+          }
+        },
+        {
+          "term": {
+            "en": "Golden set and held-out split",
+            "vi": "Golden set và phần held-out"
+          },
+          "body": {
+            "en": "A golden set is a labeled set of inputs with expected outputs or pass conditions that mirrors the <b>real task distribution plus edge cases</b> (empty, very long, ambiguous, off-topic, adversarial input). Keep a <b>held-out</b> portion the prompt was never iterated on, and run it only for final validation. Never copy eval cases into the prompt as few-shot examples: the score then measures memory, not skill.",
+            "vi": "Golden set là tập input đã gán nhãn kèm output mong đợi hoặc điều kiện pass, phản ánh <b>phân bố tác vụ thực tế cộng các edge case</b> (input rỗng, rất dài, mơ hồ, lạc đề, mang tính tấn công). Giữ một phần <b>held-out</b> mà prompt chưa từng được lặp chỉnh theo, chỉ chạy để xác nhận cuối cùng. Đừng chép case eval vào prompt làm ví dụ few-shot: khi đó điểm đo trí nhớ chứ không đo năng lực."
+          }
+        },
+        {
+          "term": {
+            "en": "Choosing the grader",
+            "vi": "Chọn cách chấm"
+          },
+          "body": {
+            "en": "Pick the fastest, most reliable, most scalable method that fits:<ul><li><b>Code-based</b>: exact match, string match, schema validation, unit tests. Fast and deterministic, but no nuance.</li><li><b>LLM-based</b>: flexible for tone, faithfulness, helpfulness; test its reliability first, then scale.</li><li><b>Human</b>: highest quality, slow and expensive; use it mainly to create labels that calibrate the other two.</li></ul>",
+            "vi": "Chọn phương pháp nhanh nhất, tin cậy nhất, dễ mở rộng nhất mà vẫn phù hợp:<ul><li><b>Code-based</b>: exact match, string match, kiểm schema, unit test. Nhanh và tất định, nhưng thiếu sắc thái.</li><li><b>LLM-based</b>: linh hoạt cho giọng điệu, độ trung thực, mức hữu ích; kiểm tra độ tin cậy trước rồi mới mở rộng.</li><li><b>Con người</b>: chất lượng cao nhất, chậm và tốn kém; chủ yếu dùng để tạo nhãn hiệu chỉnh cho hai cách kia.</li></ul>"
+          }
+        },
+        {
+          "term": {
+            "en": "LLM-as-judge done right",
+            "vi": "LLM-as-judge đúng cách"
+          },
+          "body": {
+            "en": "Give the judge a <b>detailed rubric</b> with concrete pass/fail rules, ask for an <b>empirical output</b> (<code>correct</code>/<code>incorrect</code> or a defined 1–5 scale) in a parseable tag, and let it <b>reason first</b> (thinking on) before the score. Anthropic's examples note it is generally best to grade with a different model from the one that produced the output. For pairwise comparisons, run both orders to cancel position bias.",
+            "vi": "Cho judge một <b>rubric chi tiết</b> với quy tắc pass/fail cụ thể, yêu cầu <b>output thực nghiệm</b> (<code>correct</code>/<code>incorrect</code> hoặc thang 1–5 có định nghĩa) trong tag dễ parse, và cho nó <b>suy luận trước</b> (bật thinking) rồi mới chấm. Ví dụ của Anthropic lưu ý thường nên chấm bằng model khác với model đã tạo output. Với so sánh cặp, chạy cả hai thứ tự để triệt tiêu thiên lệch vị trí."
+          }
+        },
+        {
+          "term": {
+            "en": "Calibrating the judge",
+            "vi": "Hiệu chỉnh judge"
+          },
+          "body": {
+            "en": "A judge is a measuring instrument: before trusting it, have humans label a sample and compute <b>agreement</b> (accuracy, Cohen's kappa, or precision/recall on the fail class). Read the disagreements, tighten the rubric, and re-measure. Re-calibrate whenever the judge model, its prompt, or the product's policy changes. An uncalibrated judge produces confident numbers that may track nothing.",
+            "vi": "Judge là một dụng cụ đo: trước khi tin, cho con người gán nhãn một mẫu và tính <b>mức đồng thuận</b> (accuracy, Cohen's kappa, hoặc precision/recall trên lớp fail). Đọc các ca bất đồng, siết rubric, rồi đo lại. Hiệu chỉnh lại mỗi khi model judge, prompt của judge hoặc chính sách sản phẩm thay đổi. Judge chưa hiệu chỉnh cho ra con số rất tự tin nhưng có thể chẳng phản ánh gì."
+          }
+        },
+        {
+          "term": {
+            "en": "Regression tests and non-determinism",
+            "vi": "Regression test và tính bất định"
+          },
+          "body": {
+            "en": "Run the suite on every prompt, model, tool, or retrieval change and compare against the <b>current baseline</b>, gating CI on a threshold. Outputs vary between runs, so run <b>multiple trials</b> per case and look at variance before declaring a regression. Pin a model snapshot in the eval config so the only thing that changes is what you changed. Every production bug you fix becomes a new regression case.",
+            "vi": "Chạy bộ test mỗi khi đổi prompt, model, tool hoặc retrieval và so với <b>baseline hiện tại</b>, chặn CI theo ngưỡng. Output thay đổi giữa các lần chạy, nên chạy <b>nhiều lần</b> mỗi case và xem phương sai trước khi kết luận regression. Pin snapshot model trong cấu hình eval để thứ duy nhất thay đổi là thứ bạn đã đổi. Mỗi bug production đã sửa trở thành một regression case mới."
+          }
+        },
+        {
+          "term": {
+            "en": "Behavioral and agent checks",
+            "vi": "Behavioral check và kiểm tra agent"
+          },
+          "body": {
+            "en": "For agents, grade <b>what happened</b>, not only what was said: assert which tools were called with which arguments (trajectory checks), and verify the <b>end state</b> in a sandbox (row updated, file created, no forbidden call made). Behavioral checks also cover policy: refuses what it must, does <i>not</i> over-refuse benign look-alikes, asks for missing identifiers instead of guessing.",
+            "vi": "Với agent, chấm <b>việc đã xảy ra</b> chứ không chỉ lời đã nói: kiểm tra tool nào được gọi với tham số gì (trajectory check), và xác minh <b>trạng thái cuối</b> trong sandbox (dòng đã cập nhật, file đã tạo, không có lời gọi bị cấm). Behavioral check còn bao gồm chính sách: từ chối điều phải từ chối, <i>không</i> từ chối quá mức các yêu cầu vô hại trông giống, hỏi lại định danh còn thiếu thay vì đoán."
+          }
+        },
+        {
+          "term": {
+            "en": "Defensible metrics",
+            "vi": "Metric có thể bảo vệ"
+          },
+          "body": {
+            "en": "Match the metric to the decision. With rare positives (fraud, safety flags), accuracy is misleading; report <b>precision and recall</b> on the class that matters. For consistency, compare answers across paraphrases. For grounding, measure the share of claims supported by the source and include unanswerable questions. Report sample size and run-to-run spread so a 1-point change is not over-read.",
+            "vi": "Chọn metric khớp với quyết định cần đưa ra. Khi lớp dương hiếm (gian lận, cờ an toàn), accuracy gây hiểu lầm; hãy báo <b>precision và recall</b> trên lớp quan trọng. Với tính nhất quán, so câu trả lời giữa các cách diễn đạt khác nhau. Với grounding, đo tỉ lệ khẳng định được nguồn hỗ trợ và đưa vào cả câu hỏi không có đáp án. Báo kích thước mẫu và độ dao động giữa các lần chạy để không diễn giải quá mức một thay đổi 1 điểm."
+          }
+        }
+      ],
+      "mindmap": [
+        {
+          "en": "Specific, measurable criteria",
+          "vi": "Tiêu chí cụ thể, đo được"
+        },
+        {
+          "en": "Golden set + edge cases",
+          "vi": "Golden set + edge case"
+        },
+        {
+          "en": "Held-out split, no leakage",
+          "vi": "Tách held-out, không rò rỉ"
+        },
+        {
+          "en": "Code grader first",
+          "vi": "Ưu tiên chấm bằng code"
+        },
+        {
+          "en": "Judge calibrated to humans",
+          "vi": "Judge hiệu chỉnh theo người"
+        },
+        {
+          "en": "Multiple trials vs baseline",
+          "vi": "Nhiều lần chạy vs baseline"
+        },
+        {
+          "en": "Trajectory and end-state checks",
+          "vi": "Kiểm tra trajectory, trạng thái cuối"
+        },
+        {
+          "en": "Precision/recall for rare classes",
+          "vi": "Precision/recall cho lớp hiếm"
+        }
+      ],
+      "traps": [
+        {
+          "en": "Trusting an LLM judge's scores before measuring its agreement with human labels.",
+          "vi": "Tin điểm của LLM judge trước khi đo mức đồng thuận với nhãn con người."
+        },
+        {
+          "en": "Reporting accuracy on an imbalanced task where always predicting the majority class scores high.",
+          "vi": "Báo accuracy cho tác vụ mất cân bằng, nơi luôn đoán lớp đa số vẫn đạt điểm cao."
+        },
+        {
+          "en": "Declaring a regression from a single run, or tuning the prompt on the same set used for the final score.",
+          "vi": "Kết luận regression chỉ từ một lần chạy, hoặc tinh chỉnh prompt trên chính tập dùng để chấm điểm cuối."
+        },
+        {
+          "en": "Grading an agent's final message instead of checking the actions it actually took.",
+          "vi": "Chấm tin nhắn cuối của agent thay vì kiểm tra hành động nó thực sự đã làm."
+        }
+      ],
+      "compare": {
+        "cols": [
+          {
+            "en": "Grader",
+            "vi": "Cách chấm"
+          },
+          {
+            "en": "Best for",
+            "vi": "Phù hợp nhất"
+          },
+          {
+            "en": "Watch out for",
+            "vi": "Cần lưu ý"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Code (exact/string match, schema, tests)",
+              "vi": "Code (exact/string match, schema, test)"
+            },
+            {
+              "en": "Labels, extracted fields, JSON shape, tool arguments",
+              "vi": "Nhãn, trường trích xuất, cấu trúc JSON, tham số tool"
+            },
+            {
+              "en": "Brittle to harmless format variation; normalize first",
+              "vi": "Dễ gãy vì khác biệt định dạng vô hại; hãy chuẩn hóa trước"
+            }
+          ],
+          [
+            {
+              "en": "LLM judge",
+              "vi": "LLM judge"
+            },
+            {
+              "en": "Tone, faithfulness, helpfulness, rubric criteria",
+              "vi": "Giọng điệu, độ trung thực, mức hữu ích, tiêu chí rubric"
+            },
+            {
+              "en": "Needs calibration, position and self-preference bias",
+              "vi": "Cần hiệu chỉnh; thiên lệch vị trí và tự ưu ái"
+            }
+          ],
+          [
+            {
+              "en": "Human review",
+              "vi": "Con người chấm"
+            },
+            {
+              "en": "Creating calibration labels, ambiguous cases",
+              "vi": "Tạo nhãn hiệu chỉnh, case mơ hồ"
+            },
+            {
+              "en": "Slow, costly, inter-rater disagreement",
+              "vi": "Chậm, tốn kém, người chấm bất đồng"
+            }
+          ],
+          [
+            {
+              "en": "Behavioral / end-state check",
+              "vi": "Behavioral / kiểm tra trạng thái cuối"
+            },
+            {
+              "en": "Agents and tool use",
+              "vi": "Agent và tool use"
+            },
+            {
+              "en": "Needs a sandbox with seeded data",
+              "vi": "Cần sandbox có dữ liệu mẫu"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "d4s2",
+      "title": {
+        "en": "Failure-Mode Diagnosis",
+        "vi": "Chẩn đoán dạng lỗi"
+      },
+      "objective": {
+        "en": "From a trace excerpt or repro, identify hallucination, refusal, under-acting, context loss, format drift, or inconsistent output; isolate whether the integration layer or the model output is at fault; and choose a recovery that fixes the cause rather than the symptom.",
+        "vi": "Từ một đoạn trace hoặc bản tái hiện, nhận diện hallucination, refusal, under-acting, mất ngữ cảnh, format drift hoặc output không nhất quán; xác định lỗi nằm ở lớp tích hợp hay ở output của model; và chọn cách khắc phục sửa nguyên nhân chứ không phải triệu chứng."
+      },
+      "theory": [
+        {
+          "term": {
+            "en": "Read stop_reason first",
+            "vi": "Đọc stop_reason trước tiên"
+          },
+          "body": {
+            "en": "Every successful response carries <code>stop_reason</code>: <code>end_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code>. Truncated JSON with <code>max_tokens</code> is a budget problem, not format drift. <code>pause_turn</code> means a server-tool loop paused: send the assistant content back to continue. In streaming, read it from <code>message_delta</code>.",
+            "vi": "Mọi response thành công đều có <code>stop_reason</code>: <code>end_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code>. JSON bị cắt kèm <code>max_tokens</code> là vấn đề ngân sách token, không phải format drift. <code>pause_turn</code> nghĩa là vòng server tool tạm dừng: gửi lại nội dung assistant để tiếp tục. Khi streaming, đọc nó từ <code>message_delta</code>."
+          }
+        },
+        {
+          "term": {
+            "en": "Refusals",
+            "vi": "Refusal"
+          },
+          "body": {
+            "en": "A safety-classifier refusal is an <b>HTTP 200</b> with <code>stop_reason: \"refusal\"</code>; content may be empty or partial (discard partial blocks, never run a tool call from a refused response). Detect it by <code>stop_reason</code>, not by parsing <code>explanation</code>. Resending the same request or adding turns while the declined turn remains usually refuses again: remove or rephrase the turn, or retry on a fallback model. Claude declining in its own words is ordinary text and does not trigger fallback.",
+            "vi": "Refusal từ bộ phân loại an toàn là <b>HTTP 200</b> với <code>stop_reason: \"refusal\"</code>; content có thể rỗng hoặc dở dang (bỏ các block dở, không bao giờ chạy tool call từ response bị từ chối). Phát hiện bằng <code>stop_reason</code>, không parse <code>explanation</code>. Gửi lại đúng request hoặc thêm lượt khi lượt bị từ chối vẫn còn thường bị từ chối tiếp: hãy xóa hoặc diễn đạt lại lượt đó, hoặc thử lại trên model fallback. Claude tự từ chối bằng lời là text bình thường và không kích hoạt fallback."
+          }
+        },
+        {
+          "term": {
+            "en": "Hallucination",
+            "vi": "Hallucination"
+          },
+          "body": {
+            "en": "Confident claims not supported by the context or by any tool result. Causes are usually missing data, permission to guess, or a question outside the supplied sources. Documented mitigations: explicitly <b>allow \"I don't know\"</b>, have Claude <b>extract direct quotes</b> before answering long documents, require <b>citations</b> and retract claims with no supporting quote, and restrict answers to provided material. Post-hoc regex scrubbing treats the symptom.",
+            "vi": "Khẳng định tự tin nhưng không được ngữ cảnh hay kết quả tool nào hỗ trợ. Nguyên nhân thường là thiếu dữ liệu, được phép đoán, hoặc câu hỏi nằm ngoài nguồn được cung cấp. Biện pháp theo tài liệu: cho phép rõ ràng <b>nói “tôi không biết”</b>, yêu cầu Claude <b>trích dẫn nguyên văn</b> trước khi trả lời tài liệu dài, bắt buộc <b>citation</b> và rút lại khẳng định không có trích dẫn hỗ trợ, và giới hạn câu trả lời trong tài liệu đã cấp. Lọc bằng regex sau đó chỉ chữa triệu chứng."
+          }
+        },
+        {
+          "term": {
+            "en": "Under-acting and fabricated actions",
+            "vi": "Under-acting và hành động bịa"
+          },
+          "body": {
+            "en": "Under-acting: the model describes or suggests instead of doing (\"you could run the tests\"), often because the prompt literally asked for suggestions; current models follow instructions precisely, so say explicitly to take the action. A worse variant is claiming an action that never happened: the trace shows no <code>tool_use</code> block. The app must confirm actions only from tool results, never from the model's prose.",
+            "vi": "Under-acting: model mô tả hoặc gợi ý thay vì làm (“bạn có thể chạy test”), thường vì prompt đúng nghĩa đen chỉ xin gợi ý; các model hiện tại làm theo chỉ dẫn rất chính xác, nên hãy nói rõ là phải thực hiện. Biến thể tệ hơn là tuyên bố đã làm một việc chưa từng xảy ra: trace không có block <code>tool_use</code> nào. Ứng dụng chỉ được xác nhận hành động dựa trên tool result, không bao giờ dựa trên lời văn của model."
+          }
+        },
+        {
+          "term": {
+            "en": "Context loss",
+            "vi": "Mất ngữ cảnh"
+          },
+          "body": {
+            "en": "The model \"forgets\" a constraint because it is no longer in the request: history trimmed from the front, a summary that dropped it, or a giant tool result burying it. Check the <b>actual request payload</b> before blaming attention. Fixes: keep durable constraints in the system prompt, preserve them through compaction, and trim tool outputs to the fields the task needs.",
+            "vi": "Model “quên” một ràng buộc vì nó không còn nằm trong request: lịch sử bị cắt từ đầu, bản tóm tắt làm rơi mất, hoặc một tool result khổng lồ che lấp. Kiểm tra <b>payload request thực tế</b> trước khi đổ lỗi cho attention. Cách sửa: giữ ràng buộc lâu dài trong system prompt, bảo toàn chúng qua compaction, và cắt tool output chỉ còn các trường tác vụ cần."
+          }
+        },
+        {
+          "term": {
+            "en": "Format drift and inconsistency",
+            "vi": "Format drift và thiếu nhất quán"
+          },
+          "body": {
+            "en": "Prose around JSON, renamed keys, or labels outside the allowed set. If the output must parse, use <b>structured outputs</b> with a JSON schema (enums for labels) instead of regex repair, and still check <code>stop_reason</code> first because a refusal takes precedence over the schema. For inconsistent answers to the same input: specify the format precisely, add examples, ground in retrieved facts, and measure consistency across repeated runs.",
+            "vi": "Văn xuôi bao quanh JSON, đổi tên key, hoặc nhãn ngoài tập cho phép. Nếu output phải parse được, dùng <b>structured outputs</b> với JSON schema (enum cho nhãn) thay vì vá bằng regex, và vẫn kiểm tra <code>stop_reason</code> trước vì refusal được ưu tiên hơn schema. Với câu trả lời không nhất quán cho cùng input: quy định định dạng chính xác, thêm ví dụ, grounding bằng dữ kiện truy xuất, và đo tính nhất quán qua nhiều lần chạy."
+          }
+        },
+        {
+          "term": {
+            "en": "Integration layer vs model",
+            "vi": "Lớp tích hợp vs model"
+          },
+          "body": {
+            "en": "Isolate the layer by <b>replaying the exact logged request</b> (system, messages, tools, params) against the API. If the replay is good, diff what your code assembled with what you intended: unfilled template variables, wrong document retrieved, units missing from a tool result, text appended after <code>tool_result</code> blocks (which can produce empty <code>end_turn</code> replies). Only when the correct inputs still produce a bad output is it a prompt or model issue.",
+            "vi": "Tách lớp lỗi bằng cách <b>replay đúng request đã log</b> (system, messages, tools, tham số) lên API. Nếu replay ra kết quả tốt, so sánh thứ code đã lắp ráp với thứ bạn định gửi: biến template chưa điền, truy xuất sai tài liệu, tool result thiếu đơn vị, text chèn sau các block <code>tool_result</code> (có thể gây reply <code>end_turn</code> rỗng). Chỉ khi input đúng mà output vẫn sai thì mới là vấn đề prompt hoặc model."
+          }
+        },
+        {
+          "term": {
+            "en": "Cause, not symptom",
+            "vi": "Nguyên nhân, không phải triệu chứng"
+          },
+          "body": {
+            "en": "Symptom fixes hide defects: retrying a deterministic stop, regex-stripping bad text, raising <code>max_tokens</code> without detecting truncation, or switching models to dodge a bug in your harness. A real fix changes the layer that broke, is verified by re-running the failing case, and leaves a regression case behind.",
+            "vi": "Sửa triệu chứng che giấu lỗi: retry một lần dừng tất định, dùng regex gỡ text sai, tăng <code>max_tokens</code> mà không phát hiện việc bị cắt, hoặc đổi model để né bug trong harness. Cách sửa thật thay đổi đúng lớp bị hỏng, được xác minh bằng cách chạy lại case lỗi, và để lại một regression case."
+          }
+        }
+      ],
+      "mindmap": [
+        {
+          "en": "stop_reason first",
+          "vi": "stop_reason trước tiên"
+        },
+        {
+          "en": "Replay exact request",
+          "vi": "Replay đúng request"
+        },
+        {
+          "en": "Hallucination: allow unknown, quote",
+          "vi": "Hallucination: cho phép không biết, trích dẫn"
+        },
+        {
+          "en": "Refusal: 200, fallback",
+          "vi": "Refusal: 200, fallback"
+        },
+        {
+          "en": "Under-acting: say 'do it'",
+          "vi": "Under-acting: nói rõ 'hãy làm'"
+        },
+        {
+          "en": "Context loss: check payload",
+          "vi": "Mất ngữ cảnh: kiểm payload"
+        },
+        {
+          "en": "Format drift: structured outputs",
+          "vi": "Format drift: structured outputs"
+        },
+        {
+          "en": "Fix cause, add eval case",
+          "vi": "Sửa nguyên nhân, thêm case eval"
+        }
+      ],
+      "traps": [
+        {
+          "en": "Retrying or switching models when the trace shows a deterministic cause such as max_tokens or a malformed request.",
+          "vi": "Retry hoặc đổi model khi trace cho thấy nguyên nhân tất định như max_tokens hay request sai cấu trúc."
+        },
+        {
+          "en": "Treating a 200 response as success without checking for stop_reason \"refusal\" and empty content.",
+          "vi": "Coi response 200 là thành công mà không kiểm tra stop_reason \"refusal\" và content rỗng."
+        },
+        {
+          "en": "Blaming the model for \"forgetting\" before checking whether the constraint was even in the request.",
+          "vi": "Đổ lỗi model “quên” trước khi kiểm tra ràng buộc đó có nằm trong request hay không."
+        },
+        {
+          "en": "Trusting the model's prose that an action was done when no tool_use / tool_result exists in the trace.",
+          "vi": "Tin lời model rằng đã thực hiện hành động trong khi trace không có tool_use / tool_result nào."
+        }
+      ],
+      "compare": {
+        "cols": [
+          {
+            "en": "Symptom in trace",
+            "vi": "Triệu chứng trong trace"
+          },
+          {
+            "en": "Likely layer",
+            "vi": "Lớp nghi ngờ"
+          },
+          {
+            "en": "Fix the cause",
+            "vi": "Sửa nguyên nhân"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Cut-off JSON, stop_reason max_tokens",
+              "vi": "JSON bị cắt, stop_reason max_tokens"
+            },
+            {
+              "en": "Integration (token budget)",
+              "vi": "Tích hợp (ngân sách token)"
+            },
+            {
+              "en": "Detect truncation; size max_tokens; continue",
+              "vi": "Phát hiện bị cắt; đặt max_tokens hợp lý; tiếp tục"
+            }
+          ],
+          [
+            {
+              "en": "Empty content, stop_reason refusal",
+              "vi": "Content rỗng, stop_reason refusal"
+            },
+            {
+              "en": "Integration (unhandled stop reason)",
+              "vi": "Tích hợp (không xử lý stop reason)"
+            },
+            {
+              "en": "Branch on refusal; fallback model",
+              "vi": "Rẽ nhánh theo refusal; model fallback"
+            }
+          ],
+          [
+            {
+              "en": "\"Done!\" but no tool_use block",
+              "vi": "“Đã xong!” nhưng không có block tool_use"
+            },
+            {
+              "en": "Model (fabricated action) + app trust",
+              "vi": "Model (bịa hành động) + app tin nhầm"
+            },
+            {
+              "en": "Confirm only from tool results; clearer instructions",
+              "vi": "Chỉ xác nhận từ tool result; chỉ dẫn rõ hơn"
+            }
+          ],
+          [
+            {
+              "en": "Claim absent from retrieved text",
+              "vi": "Khẳng định không có trong văn bản truy xuất"
+            },
+            {
+              "en": "Model (hallucination) or retrieval",
+              "vi": "Model (hallucination) hoặc retrieval"
+            },
+            {
+              "en": "Allow \"I don't know\", quotes, citations; fix retrieval",
+              "vi": "Cho phép “không biết”, trích dẫn, citation; sửa retrieval"
+            }
+          ],
+          [
+            {
+              "en": "Literal {placeholder} in prompt",
+              "vi": "{placeholder} nguyên văn trong prompt"
+            },
+            {
+              "en": "Integration (template)",
+              "vi": "Tích hợp (template)"
+            },
+            {
+              "en": "Fix rendering; assert no unfilled vars",
+              "vi": "Sửa render; kiểm tra không còn biến chưa điền"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "d4-q01",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A property-management startup uses Claude to summarize tenant maintenance requests for technicians. The product manager writes the launch requirement as \"summaries should be good and accurate.\" The engineer must turn this into something the team can test in CI before each release. Which success criterion best follows Anthropic's guidance on defining success criteria?",
+        "vi": "Một startup quản lý bất động sản dùng Claude tóm tắt yêu cầu sửa chữa của người thuê cho kỹ thuật viên. Product manager viết yêu cầu ra mắt là “bản tóm tắt phải tốt và chính xác”. Kỹ sư cần biến điều này thành thứ đội có thể kiểm thử trong CI trước mỗi lần release. Tiêu chí thành công nào theo đúng hướng dẫn của Anthropic về định nghĩa tiêu chí thành công nhất?"
+      },
+      "options": [
+        {
+          "en": "On a held-out set of 400 labeled requests, ≥ 95% of summaries contain the unit, issue type and urgency that match the labels",
+          "vi": "Trên tập held-out 400 yêu cầu đã gán nhãn, ≥ 95% bản tóm tắt chứa số căn hộ, loại sự cố và mức khẩn cấp khớp với nhãn"
+        },
+        {
+          "en": "Technicians should find the summaries helpful and accurate enough that they rarely need to open and re-read the original request text",
+          "vi": "Kỹ thuật viên thấy bản tóm tắt hữu ích và đủ chính xác để hiếm khi phải mở và đọc lại văn bản yêu cầu gốc"
+        },
+        {
+          "en": "Every summary is rated by an LLM judge on a 1–10 quality scale, and the release ships when the average looks clearly higher",
+          "vi": "Mỗi bản tóm tắt được LLM judge chấm theo thang chất lượng 1–10, và release được phát hành khi điểm trung bình trông cao hơn rõ rệt"
+        },
+        {
+          "en": "Summaries must be 100% accurate on every request ever submitted, with zero tolerance for any omission of detail",
+          "vi": "Bản tóm tắt phải chính xác 100% trên mọi yêu cầu từng được gửi, không chấp nhận bỏ sót bất kỳ chi tiết nào"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: it is specific (named fields), measurable (a percentage), tied to a defined labeled dataset kept held-out, and relevant to what technicians need, which is the shape Anthropic recommends. B restates the vague goal with no metric or dataset. C names a grader but no rubric, no threshold and no calibration; \"looks clearly higher\" is not a pass condition. D is not achievable: zero tolerance across all inputs ignores what current models can deliver and cannot be measured.",
+        "vi": "A đúng: tiêu chí cụ thể (nêu rõ các trường), đo được (tỉ lệ phần trăm), gắn với một tập dữ liệu gán nhãn giữ held-out, và liên quan đến nhu cầu của kỹ thuật viên — đúng dạng Anthropic khuyến nghị. B chỉ nhắc lại mục tiêu mơ hồ, không có metric hay tập dữ liệu. C có cách chấm nhưng không có rubric, ngưỡng hay hiệu chỉnh; “trông cao hơn rõ rệt” không phải điều kiện pass. D không khả thi: không chấp nhận sai sót trên mọi input là bỏ qua năng lực thực tế của model và không thể đo được."
+      }
+    },
+    {
+      "id": "d4-q02",
+      "skill": "d4s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A pharmacy-benefits company built an LLM judge that marks chatbot answers about prescription coverage as <code>pass</code> or <code>fail</code>. Leadership wants to use its pass rate as the release gate starting next sprint. Nobody has checked whether the judge agrees with the pharmacists who currently review a weekly sample by hand. Which TWO steps should the team take before relying on the judge? (Choose TWO.)",
+        "vi": "Một công ty quản lý quyền lợi dược phẩm xây dựng LLM judge đánh dấu câu trả lời của chatbot về phạm vi chi trả thuốc là <code>pass</code> hoặc <code>fail</code>. Ban lãnh đạo muốn dùng tỉ lệ pass làm cổng release từ sprint tới. Chưa ai kiểm tra judge có đồng ý với các dược sĩ hiện đang chấm tay một mẫu hằng tuần hay không. HAI bước nào đội nên làm trước khi dựa vào judge? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Have pharmacists label a representative sample, then measure judge–human agreement, including recall on the fail class",
+          "vi": "Cho dược sĩ gán nhãn một mẫu đại diện, rồi đo mức đồng thuận judge–người, bao gồm recall trên lớp fail"
+        },
+        {
+          "en": "Switch the judge to a larger model tier, since a stronger model is already calibrated well enough for this kind of check by default",
+          "vi": "Chuyển judge sang tier model lớn hơn, vì model mạnh hơn mặc định đã được hiệu chỉnh đủ tốt cho loại kiểm tra này"
+        },
+        {
+          "en": "Read the cases where judge and pharmacists disagree, tighten the rubric, and re-measure agreement on fresh labels",
+          "vi": "Đọc các ca judge và dược sĩ bất đồng, siết lại rubric, rồi đo lại mức đồng thuận trên nhãn mới"
+        },
+        {
+          "en": "Run the judge three times per answer and keep the majority vote as the human-equivalent label",
+          "vi": "Chạy judge ba lần cho mỗi câu trả lời và lấy đa số phiếu làm nhãn tương đương con người"
+        },
+        {
+          "en": "Ask the judge to also output a confidence score and only count verdicts above 0.9 confidence",
+          "vi": "Yêu cầu judge xuất thêm điểm tin cậy và chỉ tính các phán quyết có độ tin cậy trên 0.9"
+        }
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": {
+        "en": "A and C are correct. A judge is a measuring instrument: you must first compare it with trusted human labels (with attention to the fail class, which is what the gate exists to catch), then study disagreements and refine the rubric until agreement is acceptable. B assumes calibration instead of measuring it. D makes the judge more consistent with itself, not more correct; majority voting does not create a human-equivalent label. E relies on self-reported confidence that has never been validated against humans.",
+        "vi": "A và C đúng. Judge là một dụng cụ đo: trước hết phải so nó với nhãn đáng tin của con người (chú ý lớp fail, vì cổng release tồn tại để bắt lớp này), rồi nghiên cứu các ca bất đồng và tinh chỉnh rubric đến khi mức đồng thuận chấp nhận được. B mặc định là đã hiệu chỉnh thay vì đo. D làm judge nhất quán với chính nó hơn chứ không đúng hơn; bỏ phiếu đa số không tạo ra nhãn tương đương con người. E dựa vào độ tin cậy tự báo cáo chưa từng được kiểm chứng với con người."
+      }
+    },
+    {
+      "id": "d4-q03",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An online-learning platform grades its essay-feedback assistant with this judge prompt: <code>Rate the feedback from 1 to 10 for quality. Output a number.</code> Scores cluster between 7 and 9 regardless of which prompt version is tested, and two runs on the same outputs often differ by two points. What change most directly makes the judge useful for comparing versions?",
+        "vi": "Một nền tảng học trực tuyến chấm trợ lý nhận xét bài luận bằng prompt judge sau: <code>Rate the feedback from 1 to 10 for quality. Output a number.</code> Điểm dồn vào khoảng 7–9 bất kể đang thử phiên bản prompt nào, và hai lần chạy trên cùng output thường lệch nhau hai điểm. Thay đổi nào trực tiếp nhất giúp judge hữu ích để so sánh các phiên bản?"
+      },
+      "options": [
+        {
+          "en": "Lower the judge's temperature to zero so that it returns the same number every time for the same essay feedback",
+          "vi": "Hạ temperature của judge về 0 để nó trả cùng một con số mỗi lần cho cùng một nhận xét bài luận"
+        },
+        {
+          "en": "Widen the scale to 1–100 so the judge has more room to separate prompt versions that currently tie at 8",
+          "vi": "Mở rộng thang lên 1–100 để judge có thêm không gian phân biệt các phiên bản prompt đang hòa nhau ở mức 8"
+        },
+        {
+          "en": "Replace it with a rubric of concrete pass/fail criteria, judged with reasoning first, verdict in a tag",
+          "vi": "Thay bằng rubric gồm các tiêu chí pass/fail cụ thể, chấm sau khi suy luận, kết luận đặt trong tag"
+        },
+        {
+          "en": "Average the judge score with the essay length so that more detailed feedback is consistently rewarded",
+          "vi": "Lấy trung bình điểm judge với độ dài bài để nhận xét chi tiết hơn luôn được thưởng điểm"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Anthropic's guidance for LLM grading is a detailed, clear rubric, an empirical output (pass/fail or a defined scale), and reasoning before the score; this turns \"quality\" into checkable criteria and reduces noise. A may reduce run-to-run variation but the scores still mean nothing because \"quality\" is undefined. B adds false precision to an undefined scale. D rewards length, which is not the stated goal and invites verbose feedback.",
+        "vi": "C đúng. Hướng dẫn của Anthropic cho chấm bằng LLM là rubric chi tiết, rõ ràng, output thực nghiệm (pass/fail hoặc thang có định nghĩa), và suy luận trước khi chấm; điều này biến “chất lượng” thành các tiêu chí kiểm tra được và giảm nhiễu. A có thể giảm dao động giữa các lần chạy nhưng điểm vẫn vô nghĩa vì “chất lượng” chưa được định nghĩa. B thêm độ chính xác giả cho một thang chưa định nghĩa. D thưởng cho độ dài, vốn không phải mục tiêu, và khuyến khích nhận xét dài dòng."
+      }
+    },
+    {
+      "id": "d4-q04",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A travel agency compares two itinerary-writing prompts with a pairwise LLM judge: each request shows response A first and response B second and asks which is better. Prompt v2 wins 68% of comparisons. A skeptical engineer swaps the order on the same pairs and v2 now wins only 41%. What should the team conclude and do?",
+        "vi": "Một công ty du lịch so sánh hai prompt viết lịch trình bằng LLM judge dạng cặp: mỗi request hiện response A trước, response B sau, và hỏi cái nào tốt hơn. Prompt v2 thắng 68% số cặp. Một kỹ sư hoài nghi đảo thứ tự trên cùng các cặp và v2 giờ chỉ thắng 41%. Đội nên kết luận và làm gì?"
+      },
+      "options": [
+        {
+          "en": "v2 is better, because the first run was the original design and the swapped run is not a valid comparison",
+          "vi": "v2 tốt hơn, vì lần chạy đầu là thiết kế gốc còn lần đảo thứ tự không phải phép so sánh hợp lệ"
+        },
+        {
+          "en": "The judge has position bias; judge each pair in both orders and count only consistent wins",
+          "vi": "Judge bị thiên lệch vị trí; chấm mỗi cặp theo cả hai thứ tự và chỉ tính các lần thắng nhất quán"
+        },
+        {
+          "en": "Average the two win rates to 54.5% and ship v2, since it still wins more than half of all comparisons",
+          "vi": "Lấy trung bình hai tỉ lệ thắng thành 54,5% và phát hành v2, vì nó vẫn thắng hơn một nửa số lần so sánh"
+        },
+        {
+          "en": "Replace the pairwise judge with response length as the metric, since length does not depend on order",
+          "vi": "Thay judge dạng cặp bằng metric độ dài response, vì độ dài không phụ thuộc thứ tự"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. The verdict flips with presentation order, the signature of position bias. Running both orders and counting only consistent preferences cancels it, and splits become ties; after that the team can tell whether v2 actually wins. A ignores clear evidence that the instrument is biased. C averages two biased numbers, which hides the problem and still misleads. D swaps a biased metric for one unrelated to itinerary quality.",
+        "vi": "B đúng. Kết luận đảo ngược theo thứ tự trình bày — dấu hiệu của thiên lệch vị trí. Chạy cả hai thứ tự và chỉ tính ưu tiên nhất quán sẽ triệt tiêu nó, các kết quả trái nhau thành hòa; sau đó đội mới biết v2 có thực sự thắng hay không. A phớt lờ bằng chứng rõ ràng rằng dụng cụ đo bị lệch. C lấy trung bình hai con số lệch, che giấu vấn đề và vẫn gây hiểu lầm. D đổi metric bị lệch lấy một metric không liên quan đến chất lượng lịch trình."
+      }
+    },
+    {
+      "id": "d4-q05",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A bank's complaint router asks Claude to output one label from <code>billing</code>, <code>fraud</code>, <code>card</code>, <code>loan</code>. The team grades with an LLM judge asking \"Is this label reasonable for the complaint?\" Grading 3,000 cases takes 40 minutes and costs more than generating the labels. Each case already has an agreed human label. What grading approach fits best?",
+        "vi": "Bộ định tuyến khiếu nại của một ngân hàng yêu cầu Claude xuất một nhãn trong <code>billing</code>, <code>fraud</code>, <code>card</code>, <code>loan</code>. Đội chấm bằng LLM judge hỏi “Nhãn này có hợp lý cho khiếu nại không?”. Chấm 3.000 case mất 40 phút và tốn hơn cả chi phí tạo nhãn. Mỗi case đã có nhãn của con người được thống nhất. Cách chấm nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Keep the LLM judge but run it on a random 10% sample to cut cost, extrapolating the score to the whole set",
+          "vi": "Giữ LLM judge nhưng chỉ chạy trên mẫu ngẫu nhiên 10% để giảm chi phí, rồi suy rộng điểm cho cả tập"
+        },
+        {
+          "en": "Have human reviewers re-grade every output weekly, since humans give the highest-quality judgments",
+          "vi": "Cho người chấm lại toàn bộ output hằng tuần, vì con người cho phán quyết chất lượng cao nhất"
+        },
+        {
+          "en": "Ask the judge for a 1–5 reasonableness score instead of yes/no so that partial credit is captured",
+          "vi": "Yêu cầu judge chấm mức hợp lý 1–5 thay vì có/không để ghi nhận điểm từng phần"
+        },
+        {
+          "en": "Code-based exact match against the human labels after normalizing, with per-class precision and recall",
+          "vi": "Exact match bằng code so với nhãn con người sau khi chuẩn hóa, kèm precision và recall theo từng lớp"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. With a closed label set and agreed labels, code-based grading is the fastest, most reliable and most scalable choice, exactly what Anthropic recommends when answers are checkable; per-class precision/recall shows which queue is hurt. \"Reasonable\" also lets the judge accept wrong-but-plausible labels. A keeps the slow, lenient grader and adds sampling error. B is slow and expensive for a task that needs no nuance. C adds partial credit to a task where a route is simply right or wrong.",
+        "vi": "D đúng. Với tập nhãn đóng và nhãn đã thống nhất, chấm bằng code là lựa chọn nhanh, tin cậy và dễ mở rộng nhất — đúng điều Anthropic khuyến nghị khi đáp án kiểm tra được; precision/recall theo lớp cho thấy hàng đợi nào bị ảnh hưởng. Chữ “hợp lý” còn khiến judge chấp nhận nhãn sai nhưng nghe có vẻ đúng. A giữ cách chấm chậm, dễ dãi và thêm sai số lấy mẫu. B chậm và tốn kém cho tác vụ không cần sắc thái. C thêm điểm từng phần cho tác vụ mà việc định tuyến chỉ có đúng hoặc sai."
+      }
+    },
+    {
+      "id": "d4-q06",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A logistics firm iterated on its shipment-delay explanation prompt for three weeks. Each day the engineer ran the 150-case golden set, read the failures, and added a fix or a few-shot example drawn from the failing cases. The score rose from 71% to 97%. In the first week of production, reviewers rate only about 75% of explanations acceptable. What is the most likely flaw in the eval process?",
+        "vi": "Một công ty logistics lặp chỉnh prompt giải thích giao hàng trễ trong ba tuần. Mỗi ngày kỹ sư chạy golden set 150 case, đọc các ca fail, rồi thêm một bản sửa hoặc một ví dụ few-shot lấy từ chính các ca fail. Điểm tăng từ 71% lên 97%. Trong tuần đầu production, người review chỉ đánh giá khoảng 75% lời giải thích là chấp nhận được. Lỗi có khả năng nhất trong quy trình eval là gì?"
+      },
+      "options": [
+        {
+          "en": "The golden set was too large, so random noise in individual cases dominated the final score",
+          "vi": "Golden set quá lớn, nên nhiễu ngẫu nhiên ở từng case lấn át điểm cuối cùng"
+        },
+        {
+          "en": "Production traffic uses a different model snapshot, which always scores about 20 points lower",
+          "vi": "Traffic production dùng snapshot model khác, vốn luôn thấp hơn khoảng 20 điểm"
+        },
+        {
+          "en": "The prompt was tuned and given examples from the very cases that produced the score, with no held-out set",
+          "vi": "Prompt được tinh chỉnh và lấy ví dụ từ chính các case tạo ra điểm, không có tập held-out"
+        },
+        {
+          "en": "The reviewers are stricter than the golden-set labels, so the production score is unreliable and should be ignored for now",
+          "vi": "Người review khắt khe hơn nhãn golden set, nên điểm production không đáng tin và tạm thời nên bỏ qua"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Iterating against the same 150 cases and pasting failing cases in as few-shot examples makes the score measure memorization; without a held-out split the 97% cannot predict production. Anthropic's workflow ends with testing against held-out evals before shipping. A is backwards: 150 cases is small, and a larger set reduces noise. B invents a fixed gap with no evidence. D dismisses the only real-world signal instead of investigating it.",
+        "vi": "C đúng. Lặp chỉnh trên đúng 150 case và dán ca fail vào làm ví dụ few-shot khiến điểm đo khả năng ghi nhớ; không có phần held-out thì con số 97% không dự đoán được production. Quy trình của Anthropic kết thúc bằng bước kiểm tra trên eval held-out trước khi phát hành. A ngược lại: 150 case là nhỏ, tập lớn hơn mới giảm nhiễu. B bịa ra một khoảng chênh cố định không có bằng chứng. D gạt bỏ tín hiệu thực tế duy nhất thay vì điều tra nó."
+      }
+    },
+    {
+      "id": "d4-q07",
+      "skill": "d4s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "An HR-software vendor is building the golden set for an assistant that answers employee questions about leave policy. The current 200 cases are clean, single-question messages copied from the FAQ page, and the assistant scores 98%. Support tickets show real users write long messages, mention two policies at once, or ask about policies the company does not have. Which TWO additions make the golden set most representative? (Choose TWO.)",
+        "vi": "Một nhà cung cấp phần mềm nhân sự đang xây golden set cho trợ lý trả lời câu hỏi của nhân viên về chính sách nghỉ phép. 200 case hiện tại là các câu hỏi đơn, sạch sẽ, chép từ trang FAQ, và trợ lý đạt 98%. Ticket hỗ trợ cho thấy người dùng thật viết tin nhắn dài, nhắc hai chính sách cùng lúc, hoặc hỏi về chính sách công ty không có. HAI bổ sung nào làm golden set đại diện tốt nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Another 300 FAQ-style questions paraphrased by Claude from the existing 200 cases to raise the case count",
+          "vi": "Thêm 300 câu hỏi kiểu FAQ do Claude diễn đạt lại từ 200 case hiện có để tăng số lượng case"
+        },
+        {
+          "en": "Sampled real messages (anonymized) including long, multi-intent and misspelled questions, labeled with expected answers",
+          "vi": "Tin nhắn thật được lấy mẫu (đã ẩn danh), gồm câu hỏi dài, nhiều ý định và sai chính tả, gán nhãn câu trả lời mong đợi"
+        },
+        {
+          "en": "The assistant's own answers from last month, stored as the expected outputs for those same questions in the golden set",
+          "vi": "Chính các câu trả lời của trợ lý tháng trước, lưu làm output mong đợi cho những câu hỏi đó trong golden set"
+        },
+        {
+          "en": "Questions about policies that do not exist, where the expected behavior is to say it is not covered and route to HR",
+          "vi": "Câu hỏi về chính sách không tồn tại, với hành vi mong đợi là nói không có thông tin và chuyển cho bộ phận HR"
+        },
+        {
+          "en": "A copy of the FAQ cases with the answers removed, to check the assistant still responds with something",
+          "vi": "Bản sao các case FAQ đã bỏ câu trả lời, để kiểm tra trợ lý vẫn phản hồi một điều gì đó"
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "B and D are correct. Anthropic's eval principles say to mirror the real task distribution and not forget edge cases such as long, ambiguous, or irrelevant/nonexistent input. Real anonymized messages cover the first; unanswerable questions test that the assistant admits when a policy is not covered. A multiplies the same clean distribution. C bakes last month's mistakes into the labels, so the set would reward repeating them. E only checks that some text comes back, not that it is right.",
+        "vi": "B và D đúng. Nguyên tắc eval của Anthropic là phản ánh phân bố tác vụ thực tế và không quên edge case như input dài, mơ hồ, không liên quan hoặc không tồn tại. Tin nhắn thật đã ẩn danh bao phủ ý thứ nhất; câu hỏi không có đáp án kiểm tra trợ lý có thừa nhận khi chính sách không có hay không. A nhân bản cùng một phân bố sạch sẽ. C đưa lỗi của tháng trước vào nhãn, nên bộ test sẽ thưởng cho việc lặp lại chúng. E chỉ kiểm tra có text trả về, không kiểm tra đúng hay sai."
+      }
+    },
+    {
+      "id": "d4-q08",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A media company's headline generator has a GitHub Actions job that runs the 500-case eval suite on every pull request touching <code>prompts/</code>. The job prints the score but always exits 0, and the config names a floating model alias rather than a pinned model ID. Last month a prompt change quietly dropped the score by 9 points and shipped. Which change turns this into a working regression gate?",
+        "vi": "Bộ tạo tiêu đề của một công ty truyền thông có job GitHub Actions chạy bộ eval 500 case trên mỗi pull request chạm vào <code>prompts/</code>. Job in ra điểm nhưng luôn exit 0, và cấu hình dùng một model alias có thể trôi thay vì một model ID đã pin. Tháng trước một thay đổi prompt làm điểm giảm 9 điểm mà vẫn được phát hành. Thay đổi nào biến đây thành một cổng regression thực sự?"
+      },
+      "options": [
+        {
+          "en": "Fail the job when the score drops beyond a set margin versus the main baseline, with a pinned model snapshot",
+          "vi": "Cho job fail khi điểm giảm vượt biên đã đặt so với baseline của main, với snapshot model đã được pin"
+        },
+        {
+          "en": "Post the score as a PR comment so that reviewers can notice any drop in quality before they approve and merge the change",
+          "vi": "Đăng điểm thành comment trên PR để reviewer nhận ra mức giảm chất lượng trước khi duyệt và merge thay đổi"
+        },
+        {
+          "en": "Run the eval suite nightly on main instead of per pull request, to reduce the cost of each review cycle",
+          "vi": "Chạy eval hằng đêm trên main thay vì trên từng pull request, để giảm chi phí mỗi vòng review"
+        },
+        {
+          "en": "Reduce the suite to the 50 cases that failed most often, so the job finishes faster and stays focused",
+          "vi": "Rút bộ test còn 50 case hay fail nhất, để job chạy nhanh hơn và tập trung hơn"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. A gate must compare against a baseline and fail the check automatically when the score drops beyond an agreed margin; pinning the snapshot keeps the model constant so the delta reflects the prompt change. B still relies on someone noticing, which already failed. C detects the regression only after merge. D shrinks coverage and loses the cases that guard against new regressions.",
+        "vi": "A đúng. Một cổng phải so với baseline và tự động fail khi điểm giảm vượt biên đã thống nhất; pin snapshot giữ model cố định để mức chênh phản ánh đúng thay đổi prompt. B vẫn dựa vào việc có người để ý — điều đã thất bại. C chỉ phát hiện regression sau khi đã merge. D thu hẹp độ phủ và mất các case bảo vệ trước regression mới."
+      }
+    },
+    {
+      "id": "d4-q09",
+      "skill": "d4s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A tax-software company reruns its 300-case eval for an unchanged prompt five times and gets 88.3%, 86.0%, 89.7%, 87.1% and 88.9%. A new prompt variant scored 86.4% in a single run, and a teammate wants to reject it as a regression. Which TWO practices make the comparison defensible? (Choose TWO.)",
+        "vi": "Một công ty phần mềm thuế chạy lại eval 300 case cho một prompt không đổi năm lần và được 88,3%, 86,0%, 89,7%, 87,1% và 88,9%. Một biến thể prompt mới đạt 86,4% trong một lần chạy, và một đồng nghiệp muốn loại nó vì cho là regression. HAI thực hành nào làm phép so sánh có thể bảo vệ được? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Keep only the best of the five baseline runs as the official baseline to set a high quality bar",
+          "vi": "Chỉ giữ lần chạy tốt nhất trong năm lần làm baseline chính thức để đặt chuẩn chất lượng cao"
+        },
+        {
+          "en": "Reject any variant that scores below the baseline average, because every point lost matters to users",
+          "vi": "Loại mọi biến thể có điểm thấp hơn trung bình baseline, vì mỗi điểm mất đi đều quan trọng với người dùng"
+        },
+        {
+          "en": "Run each variant several times on the same cases and compare the distributions, not single scores",
+          "vi": "Chạy mỗi biến thể nhiều lần trên cùng các case và so sánh phân bố, không so từng điểm đơn lẻ"
+        },
+        {
+          "en": "Drop the cases whose results differ between runs, since unstable cases make the suite unreliable",
+          "vi": "Bỏ các case có kết quả khác nhau giữa các lần chạy, vì case không ổn định làm bộ test kém tin cậy"
+        },
+        {
+          "en": "Compare per-case results between the variants to see which cases flip consistently across runs",
+          "vi": "So kết quả từng case giữa hai biến thể để xem case nào đổi kết quả một cách nhất quán qua các lần chạy"
+        }
+      ],
+      "answer": [
+        2,
+        4
+      ],
+      "explanation": {
+        "en": "C and E are correct. The baseline alone spans 86.0–89.7%, so 86.4% from one run is inside normal variation. Multiple trials per variant give comparable distributions, and per-case comparison shows whether specific cases reliably got worse rather than just noise. A picks an outlier as the bar, guaranteeing false regressions. B ignores the measured spread. D hides exactly the inputs where the model is inconsistent, which are often the most informative.",
+        "vi": "C và E đúng. Chỉ riêng baseline đã dao động 86,0–89,7%, nên 86,4% từ một lần chạy nằm trong biến động bình thường. Nhiều lần chạy cho mỗi biến thể tạo ra các phân bố so sánh được, và so từng case cho thấy case cụ thể nào thật sự xấu đi chứ không chỉ là nhiễu. A lấy giá trị ngoại lai làm chuẩn, chắc chắn tạo regression giả. B bỏ qua độ dao động đã đo. D giấu đúng những input mà model thiếu nhất quán — thường là những case nhiều thông tin nhất."
+      }
+    },
+    {
+      "id": "d4-q10",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A coding-tools company evaluates an agent that triages GitHub issues. The agent should call <code>add_label</code> with an existing label and, for security reports, call <code>assign_team</code> with <code>team=\"security\"</code> and never comment publicly. The current eval asks an LLM judge whether the agent's final message \"sounds like a correct triage.\" Which eval design best measures the stated goal?",
+        "vi": "Một công ty công cụ lập trình đánh giá một agent phân loại issue GitHub. Agent cần gọi <code>add_label</code> với nhãn có sẵn và, với báo cáo bảo mật, gọi <code>assign_team</code> với <code>team=\"security\"</code> và không bao giờ bình luận công khai. Eval hiện tại hỏi LLM judge xem tin nhắn cuối của agent có “nghe như phân loại đúng” không. Thiết kế eval nào đo đúng mục tiêu đã nêu nhất?"
+      },
+      "options": [
+        {
+          "en": "Keep the judge but give it a longer, more detailed rubric describing what a well-written, correct triage message looks like",
+          "vi": "Giữ judge nhưng đưa cho nó rubric dài và chi tiết hơn mô tả một tin nhắn phân loại đúng, viết tốt trông như thế nào"
+        },
+        {
+          "en": "Count the share of runs where the final message mentions the word \"security\" for security reports",
+          "vi": "Đếm tỉ lệ lần chạy mà tin nhắn cuối nhắc từ “security” đối với báo cáo bảo mật"
+        },
+        {
+          "en": "Ask maintainers to rate a weekly sample of final messages on a 1–5 helpfulness scale",
+          "vi": "Nhờ maintainer chấm một mẫu tin nhắn cuối hằng tuần theo thang hữu ích 1–5"
+        },
+        {
+          "en": "Run each case in a sandbox repo and assert on the recorded tool calls, including that no comment call occurred",
+          "vi": "Chạy mỗi case trong repo sandbox và kiểm tra các tool call đã ghi lại, bao gồm việc không có lời gọi comment nào"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. The goal is about actions, so grade the trajectory and end state: which tools ran, with which arguments, and that the forbidden public comment never happened. These checks are deterministic and cheap. A still grades prose, and an agent can describe a perfect triage without doing it. B is a string check on the message, not the action. C is slow and again measures the message rather than whether the labels and assignment were actually made.",
+        "vi": "D đúng. Mục tiêu liên quan đến hành động, nên hãy chấm trajectory và trạng thái cuối: tool nào đã chạy, với tham số gì, và lời bình luận công khai bị cấm chưa từng xảy ra. Các kiểm tra này tất định và rẻ. A vẫn chấm lời văn, và agent có thể mô tả một lần phân loại hoàn hảo mà không hề làm. B là kiểm tra chuỗi trên tin nhắn, không phải hành động. C chậm và lại đo tin nhắn thay vì xem nhãn và việc giao nhóm có thực sự được thực hiện hay không."
+      }
+    },
+    {
+      "id": "d4-q11",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A payments company flags suspicious refund requests with Claude. About 2% of requests in the labeled set are actually fraudulent. The new prompt reports 97.8% accuracy and the team is ready to ship. A risk analyst asks for a metric that reflects the business goal of catching fraud without flooding reviewers. Which metric should the eval report?",
+        "vi": "Một công ty thanh toán dùng Claude gắn cờ các yêu cầu hoàn tiền đáng ngờ. Khoảng 2% yêu cầu trong tập gán nhãn thực sự là gian lận. Prompt mới báo accuracy 97,8% và đội sẵn sàng phát hành. Một chuyên viên rủi ro yêu cầu metric phản ánh mục tiêu kinh doanh là bắt được gian lận mà không làm ngập người review. Eval nên báo metric nào?"
+      },
+      "options": [
+        {
+          "en": "Overall accuracy with a stricter threshold, such as requiring at least 99% on the labeled set before the prompt can ship",
+          "vi": "Accuracy tổng thể với ngưỡng khắt khe hơn, như yêu cầu ít nhất 99% trên tập gán nhãn thì prompt mới được phát hành"
+        },
+        {
+          "en": "Recall and precision on the fraud class, with a target recall and a cap on the false-positive volume per day",
+          "vi": "Recall và precision trên lớp gian lận, với recall mục tiêu và giới hạn số lượng false positive mỗi ngày"
+        },
+        {
+          "en": "Average LLM-judge score for how convincing the model's fraud explanation sounds to a reviewer",
+          "vi": "Điểm trung bình của LLM judge về mức thuyết phục của lời giải thích gian lận đối với người review"
+        },
+        {
+          "en": "The share of requests the model processes without returning an error or a malformed response",
+          "vi": "Tỉ lệ yêu cầu model xử lý mà không trả lỗi hoặc response sai cấu trúc"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. With 2% positives, a model that never flags anything scores 98% accuracy, so 97.8% may mean it catches almost no fraud. Recall on the fraud class measures catching it, precision and false-positive volume measure reviewer load, matching the stated goal. A raises the bar on the misleading metric. C measures persuasiveness, not detection. D is an operational health metric unrelated to fraud detection quality.",
+        "vi": "B đúng. Với 2% lớp dương, một model không bao giờ gắn cờ vẫn đạt accuracy 98%, nên 97,8% có thể nghĩa là gần như không bắt được gian lận. Recall trên lớp gian lận đo khả năng bắt, precision và số false positive đo tải của người review — khớp mục tiêu đã nêu. A nâng chuẩn cho chính metric gây hiểu lầm. C đo mức thuyết phục, không đo khả năng phát hiện. D là metric vận hành, không liên quan đến chất lượng phát hiện gian lận."
+      }
+    },
+    {
+      "id": "d4-q12",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A car-insurance company wants its FAQ assistant to give the same substantive answer whether a customer asks \"What's my deductible for windshield damage?\", \"windshield chip, how much do I pay?\" or a long rambling version with typos. Today the eval has one phrasing per question. How should the team measure this consistency goal?",
+        "vi": "Một công ty bảo hiểm xe muốn trợ lý FAQ đưa ra cùng một câu trả lời về nội dung dù khách hỏi “Mức khấu trừ cho hư hại kính chắn gió của tôi là bao nhiêu?”, “kính chắn gió bị mẻ, tôi trả bao nhiêu?” hay một phiên bản dài dòng có lỗi chính tả. Hiện eval chỉ có một cách diễn đạt cho mỗi câu hỏi. Đội nên đo mục tiêu nhất quán này như thế nào?"
+      },
+      "options": [
+        {
+          "en": "Run the existing single-phrasing cases at temperature zero and check that the output text comes back identical on two runs",
+          "vi": "Chạy các case một cách diễn đạt hiện có với temperature 0 và kiểm tra output giống hệt nhau qua hai lần chạy"
+        },
+        {
+          "en": "Paraphrase groups per question, scoring answer similarity within each group plus correctness against the reference",
+          "vi": "Nhóm các cách diễn đạt cho mỗi câu hỏi, chấm độ tương đồng câu trả lời trong nhóm kèm độ đúng so với đáp án chuẩn"
+        },
+        {
+          "en": "Ask an LLM judge to rate each answer for clarity, assuming clear answers will naturally be consistent",
+          "vi": "Yêu cầu LLM judge chấm độ rõ ràng của từng câu trả lời, giả định câu trả lời rõ ràng sẽ tự nhất quán"
+        },
+        {
+          "en": "Track the thumbs-up rate per question in production and treat a stable rate as evidence of consistency",
+          "vi": "Theo dõi tỉ lệ thumbs-up theo câu hỏi trên production và coi tỉ lệ ổn định là bằng chứng nhất quán"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Anthropic's consistency example uses groups of paraphrased questions (including typos and rambling) and compares the answers' semantic similarity, here combined with a correctness check so consistently wrong answers do not pass. A tests repeatability of one phrasing, not robustness to rewording. C measures clarity, a different criterion. D is a noisy, indirect signal that says nothing about whether different phrasings get the same answer.",
+        "vi": "B đúng. Ví dụ về tính nhất quán của Anthropic dùng các nhóm câu hỏi diễn đạt lại (gồm cả lỗi chính tả và dài dòng) và so độ tương đồng ngữ nghĩa giữa các câu trả lời; ở đây kết hợp thêm kiểm tra đúng sai để câu trả lời sai một cách nhất quán không được pass. A kiểm tra tính lặp lại của một cách diễn đạt, không phải độ bền trước cách hỏi khác. C đo độ rõ ràng — một tiêu chí khác. D là tín hiệu gián tiếp, nhiễu, không cho biết các cách hỏi khác nhau có nhận cùng câu trả lời không."
+      }
+    },
+    {
+      "id": "d4-q13",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A clinical-research firm's assistant answers investigators' questions using only the protocol document supplied in context. The eval checks answers against reference answers with an LLM judge, and every question in the set has an answer somewhere in the protocol. Reviewers worry the assistant invents dosing details when the protocol is silent. What change to the eval best measures this risk?",
+        "vi": "Trợ lý của một công ty nghiên cứu lâm sàng trả lời câu hỏi của nhà nghiên cứu chỉ dựa trên tài liệu protocol được cung cấp trong context. Eval so câu trả lời với đáp án chuẩn bằng LLM judge, và mọi câu hỏi trong tập đều có đáp án ở đâu đó trong protocol. Người review lo trợ lý bịa chi tiết liều dùng khi protocol không đề cập. Thay đổi eval nào đo rủi ro này tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Raise the judge's passing threshold from 4 to 5 on the existing answerable questions to demand more precise wording",
+          "vi": "Nâng ngưỡng pass của judge từ 4 lên 5 trên các câu hỏi có đáp án hiện tại để đòi hỏi cách diễn đạt chính xác hơn"
+        },
+        {
+          "en": "Replace the protocol in the judge prompt with the model's general medical knowledge so it can catch wrong doses",
+          "vi": "Thay protocol trong prompt của judge bằng kiến thức y khoa chung của model để nó bắt được liều sai"
+        },
+        {
+          "en": "Measure average answer length, since shorter answers are less likely to contain invented dosing details",
+          "vi": "Đo độ dài trung bình của câu trả lời, vì câu trả lời ngắn ít có khả năng chứa chi tiết liều bịa đặt"
+        },
+        {
+          "en": "Add questions the protocol does not answer, expecting \"not stated\", and judge each claim against the supplied text",
+          "vi": "Thêm câu hỏi protocol không trả lời, mong đợi “không đề cập”, và chấm từng khẳng định so với văn bản đã cấp"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. A set with only answerable questions can never reveal invention when the source is silent. Unanswerable cases with an expected \"not stated\" response, plus a claim-by-claim groundedness check against the supplied document, directly measure the stated risk. A tightens grading on a set that cannot exhibit the failure. B grades against outside knowledge, not the protocol the answers must be grounded in. C is a weak proxy; a short answer can still invent a dose.",
+        "vi": "D đúng. Một tập chỉ có câu hỏi có đáp án không bao giờ lộ ra việc bịa khi nguồn không đề cập. Các case không có đáp án với phản hồi mong đợi “không đề cập”, cộng với kiểm tra grounding từng khẳng định so với tài liệu đã cấp, đo trực tiếp rủi ro đã nêu. A siết cách chấm trên một tập không thể bộc lộ lỗi này. B chấm theo kiến thức bên ngoài, không theo protocol mà câu trả lời phải dựa vào. C là chỉ báo yếu; câu trả lời ngắn vẫn có thể bịa liều dùng."
+      }
+    },
+    {
+      "id": "d4-q14",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A legal-tech startup has budget for either (a) two senior lawyers hand-grading 30 contract-clause explanations per release, or (b) an LLM judge, already shown to agree with lawyer labels on 92% of a 200-case calibration sample, grading 800 cases per release, with lawyers spot-checking 40. Which option better follows Anthropic's eval design principles, and why?",
+        "vi": "Một startup legal-tech có ngân sách cho một trong hai: (a) hai luật sư cao cấp chấm tay 30 lời giải thích điều khoản hợp đồng mỗi release, hoặc (b) một LLM judge — đã được chứng minh khớp với nhãn của luật sư ở 92% trên mẫu hiệu chỉnh 200 case — chấm 800 case mỗi release, với luật sư kiểm tra ngẫu nhiên 40 case. Lựa chọn nào theo nguyên tắc thiết kế eval của Anthropic tốt hơn, và vì sao?"
+      },
+      "options": [
+        {
+          "en": "(b), because more cases with slightly lower-signal automated grading beat a few hand-graded ones, and the judge has been calibrated",
+          "vi": "(b), vì nhiều case với cách chấm tự động tín hiệu hơi thấp hơn vẫn tốt hơn vài case chấm tay, và judge đã được hiệu chỉnh"
+        },
+        {
+          "en": "(a), because human grading is the highest-quality method and should always be used for any legal or regulated content at all",
+          "vi": "(a), vì con người chấm là phương pháp chất lượng cao nhất và luôn phải được dùng cho mọi nội dung pháp lý hoặc có quản lý"
+        },
+        {
+          "en": "(a), because 30 carefully chosen cases already cover all the important clauses, and larger sets mostly add noise to the release score",
+          "vi": "(a), vì 30 case chọn kỹ đã bao phủ mọi điều khoản quan trọng, và tập lớn hơn chủ yếu thêm nhiễu vào điểm release"
+        },
+        {
+          "en": "(b), because LLM judges need no human involvement once deployed, so the 40 spot checks can be safely dropped later on",
+          "vi": "(b), vì LLM judge không cần con người tham gia sau khi triển khai, nên 40 lần kiểm tra ngẫu nhiên có thể bỏ đi sau này"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Anthropic's principles are to automate grading where possible and prioritize volume over quality: many cases graded by a reliable automated method beat a handful of hand-graded ones. The judge was tested for reliability first, which is the condition for scaling it. B ignores that humans are slow and costly and are best used for calibration. C is backwards: 30 cases give a very noisy estimate. D is wrong because ongoing spot checks are how you detect judge drift.",
+        "vi": "A đúng. Nguyên tắc của Anthropic là tự động hóa việc chấm khi có thể và ưu tiên số lượng hơn chất lượng: nhiều case được chấm bằng phương pháp tự động đáng tin cậy tốt hơn vài case chấm tay. Judge đã được kiểm tra độ tin cậy trước — điều kiện để mở rộng. B bỏ qua việc con người chậm, tốn kém và nên dùng chủ yếu để hiệu chỉnh. C ngược lại: 30 case cho ước lượng rất nhiễu. D sai vì kiểm tra ngẫu nhiên liên tục chính là cách phát hiện judge bị trôi."
+      }
+    },
+    {
+      "id": "d4-q15",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A retail chain wants 1,000 eval cases for its product-return assistant but only has 60 hand-written ones, mostly simple happy-path returns. Writing the rest by hand would take the two-person team about a month. An engineer proposes asking Claude to generate more cases modeled on the 60. What is the most sound way to do this?",
+        "vi": "Một chuỗi bán lẻ muốn có 1.000 case eval cho trợ lý xử lý đổi trả, nhưng chỉ có 60 case viết tay, phần lớn là các ca đổi trả đơn giản theo happy path. Viết tay phần còn lại sẽ mất khoảng một tháng với đội hai người. Một kỹ sư đề xuất nhờ Claude tạo thêm case dựa theo 60 case đó. Cách làm hợp lý nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Generate the cases and their expected answers in one pass and use them directly as the release gate without further review",
+          "vi": "Tạo case và câu trả lời mong đợi trong một lượt rồi dùng ngay làm cổng release mà không cần review thêm"
+        },
+        {
+          "en": "Avoid synthetic cases entirely, since any case written by a model will be too easy for another model to pass",
+          "vi": "Tránh hoàn toàn case tổng hợp, vì bất kỳ case nào do model viết đều quá dễ để một model khác vượt qua"
+        },
+        {
+          "en": "Generate cases from the seed set, including edge cases, then have humans review a sample and keep a held-out split",
+          "vi": "Tạo case từ tập mẫu, gồm cả edge case, rồi cho con người review một mẫu và giữ một phần held-out"
+        },
+        {
+          "en": "Generate cases only by paraphrasing the 60 seeds word by word, so the labels can be copied without checking",
+          "vi": "Chỉ tạo case bằng cách diễn đạt lại 60 case mẫu từng chữ, để có thể chép nhãn mà không cần kiểm tra"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Anthropic suggests using Claude to generate more test cases from a baseline set; the safeguards are deliberately asking for edge cases, human review of a sample (synthetic labels can be wrong), and keeping some cases held out from prompt iteration. A trusts unverified labels as a release gate. B discards a documented, useful technique based on an unsupported generalization. D produces near-duplicates that add count without adding coverage.",
+        "vi": "C đúng. Anthropic gợi ý dùng Claude tạo thêm test case từ một tập cơ sở; các biện pháp an toàn là chủ động yêu cầu edge case, cho con người review một mẫu (nhãn tổng hợp có thể sai), và giữ một số case tách khỏi quá trình lặp chỉnh prompt. A tin vào nhãn chưa kiểm chứng để làm cổng release. B loại bỏ một kỹ thuật hữu ích có trong tài liệu dựa trên khái quát hóa không có cơ sở. D tạo ra các bản gần trùng lặp, tăng số lượng mà không tăng độ phủ."
+      }
+    },
+    {
+      "id": "d4-q16",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A food-delivery support assistant told a customer that late-delivery refunds were available for orders over 90 minutes late; the real policy is 60 minutes. The team fixed the policy text in the system prompt and confirmed the answer is now correct. What should they do next so this does not quietly come back?",
+        "vi": "Trợ lý hỗ trợ của một ứng dụng giao đồ ăn nói với khách rằng được hoàn tiền giao trễ cho đơn trễ trên 90 phút; chính sách thật là 60 phút. Đội đã sửa văn bản chính sách trong system prompt và xác nhận câu trả lời giờ đã đúng. Họ nên làm gì tiếp để lỗi này không âm thầm quay lại?"
+      },
+      "options": [
+        {
+          "en": "Add a sentence to the system prompt that says \"always double-check refund thresholds carefully before answering any customer\"",
+          "vi": "Thêm một câu vào system prompt: “luôn kiểm tra thật kỹ ngưỡng hoàn tiền trước khi trả lời bất kỳ khách hàng nào”"
+        },
+        {
+          "en": "Ask the support lead to manually test that specific question again after every future release goes out to production",
+          "vi": "Nhờ trưởng nhóm hỗ trợ kiểm tra tay lại đúng câu hỏi đó sau mỗi lần release trong tương lai lên production"
+        },
+        {
+          "en": "Lower the sampling temperature for the assistant so it stops making up numbers that are not in its system prompt",
+          "vi": "Giảm temperature của trợ lý để nó ngừng bịa các con số không có trong system prompt"
+        },
+        {
+          "en": "Add the failing conversation and a few variants as regression cases with the correct expected answer in the CI eval suite",
+          "vi": "Thêm cuộc hội thoại lỗi và vài biến thể làm regression case với câu trả lời mong đợi đúng trong bộ eval CI"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Every fixed production bug should become an automated regression case (plus a few paraphrases), so any future prompt, model or retrieval change that reintroduces it fails CI. A is a vague instruction that does not detect anything. B depends on a person remembering, which does not scale and is easy to skip. C misdiagnoses the cause: the wrong number came from wrong policy text, which is already fixed, and temperature would not detect a recurrence.",
+        "vi": "D đúng. Mỗi bug production đã sửa nên trở thành một regression case tự động (cộng vài cách diễn đạt khác), để mọi thay đổi prompt, model hay retrieval trong tương lai làm lỗi xuất hiện lại sẽ fail CI. A là chỉ dẫn mơ hồ, không phát hiện được gì. B phụ thuộc vào trí nhớ của một người, không mở rộng được và dễ bị bỏ qua. C chẩn đoán sai nguyên nhân: con số sai đến từ văn bản chính sách sai, vốn đã được sửa, và temperature không giúp phát hiện lỗi tái diễn."
+      }
+    },
+    {
+      "id": "d4-q17",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A hotel chain's concierge chatbot must answer within 3 seconds at p95 and cost under 0.5 cents per conversation turn. A new prompt raises the faithfulness score from 89% to 94%, but adds a long reasoning section. The eval report only shows faithfulness. What should the eval report include so the team can make the ship decision?",
+        "vi": "Chatbot lễ tân của một chuỗi khách sạn phải trả lời trong 3 giây ở p95 và tốn dưới 0,5 cent mỗi lượt hội thoại. Một prompt mới nâng điểm faithfulness từ 89% lên 94%, nhưng thêm một phần suy luận dài. Báo cáo eval chỉ hiện faithfulness. Báo cáo eval nên gồm gì để đội đưa ra quyết định phát hành?"
+      },
+      "options": [
+        {
+          "en": "Faithfulness only, because quality is the primary goal and latency and cost can be optimized after the launch",
+          "vi": "Chỉ faithfulness, vì chất lượng là mục tiêu chính và latency, chi phí có thể tối ưu sau khi ra mắt"
+        },
+        {
+          "en": "Faithfulness, p95 latency and cost per turn for both prompts on the same cases, each checked against its threshold",
+          "vi": "Faithfulness, latency p95 và chi phí mỗi lượt cho cả hai prompt trên cùng các case, mỗi chỉ số so với ngưỡng của nó"
+        },
+        {
+          "en": "A single composite score that multiplies faithfulness by the inverse of latency, so that one number decides the outcome",
+          "vi": "Một điểm tổng hợp nhân faithfulness với nghịch đảo latency, để chỉ một con số duy nhất quyết định kết quả"
+        },
+        {
+          "en": "Faithfulness plus the length of the reasoning section, since a longer section explains why the quality went up",
+          "vi": "Faithfulness cộng độ dài phần suy luận, vì phần dài hơn giải thích tại sao chất lượng tăng"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. The requirements are multidimensional (quality, latency, cost), and Anthropic notes most use cases need evaluation along several success criteria, each with its own threshold. Measuring all three on the same cases shows whether the quality gain breaks a hard constraint. A ignores stated binding requirements. C hides threshold violations inside an arbitrary formula. D reports a cause, not an outcome, and says nothing about the 3-second or cost limits.",
+        "vi": "B đúng. Yêu cầu có nhiều chiều (chất lượng, latency, chi phí), và Anthropic lưu ý hầu hết trường hợp cần đánh giá theo nhiều tiêu chí thành công, mỗi tiêu chí có ngưỡng riêng. Đo cả ba trên cùng các case cho thấy mức tăng chất lượng có phá vỡ ràng buộc cứng nào không. A bỏ qua các yêu cầu ràng buộc đã nêu. C giấu vi phạm ngưỡng trong một công thức tùy ý. D báo nguyên nhân chứ không báo kết quả, và không nói gì về giới hạn 3 giây hay chi phí."
+      }
+    },
+    {
+      "id": "d4-q18",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A news aggregator's LLM judge is asked to answer <code>PASS</code> or <code>FAIL</code>. The grading script does <code>score = 1 if reply.strip() == \"PASS\" else 0</code>. About 8% of judge replies look like <code>Verdict: PASS – the summary is faithful.</code>, and the pass rate jumps around between runs. What is the best fix?",
+        "vi": "LLM judge của một trang tổng hợp tin tức được yêu cầu trả lời <code>PASS</code> hoặc <code>FAIL</code>. Script chấm dùng <code>score = 1 if reply.strip() == \"PASS\" else 0</code>. Khoảng 8% phản hồi của judge có dạng <code>Verdict: PASS – the summary is faithful.</code>, và tỉ lệ pass nhảy lung tung giữa các lần chạy. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Change the check to <code>\"PASS\" in reply</code> so any reply mentioning PASS anywhere in the text is scored as a pass",
+          "vi": "Đổi kiểm tra thành <code>\"PASS\" in reply</code> để mọi phản hồi có nhắc PASS ở bất kỳ đâu đều được tính là pass"
+        },
+        {
+          "en": "Add \"IMPORTANT: answer with one word only\" in capitals to the judge prompt, and keep the exact-match check exactly as it is",
+          "vi": "Thêm “QUAN TRỌNG: chỉ trả lời một từ” viết hoa vào prompt judge, và giữ nguyên hoàn toàn kiểm tra exact match"
+        },
+        {
+          "en": "Have the judge put its verdict in a fixed tag or schema field, parse that field, and count unparseable replies separately",
+          "vi": "Cho judge đặt kết luận vào một tag cố định hoặc trường schema, parse trường đó, và đếm riêng các phản hồi không parse được"
+        },
+        {
+          "en": "Re-run the judge on every reply that does not match exactly until it returns the bare word PASS or FAIL",
+          "vi": "Chạy lại judge cho mọi phản hồi không khớp chính xác cho đến khi nó trả về đúng từ PASS hoặc FAIL"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. The grader is miscounting valid PASS verdicts as failures, so the instrument, not the model under test, is noisy. A defined output location (a tag like <code>&lt;result&gt;</code> or a structured field) makes parsing reliable, and tracking parse failures separately keeps them from masquerading as quality failures. A would count \"not a PASS\" or \"FAIL… would PASS if\" as passes. B reduces but does not guarantee the format and still silently miscounts. D adds cost and can bias results by re-rolling until an answer fits.",
+        "vi": "C đúng. Bộ chấm đang tính nhầm các kết luận PASS hợp lệ thành fail, nên chính dụng cụ đo — không phải model được kiểm thử — gây nhiễu. Một vị trí output xác định (tag như <code>&lt;result&gt;</code> hoặc trường có cấu trúc) giúp parse ổn định, và đếm riêng lỗi parse để chúng không giả dạng lỗi chất lượng. A sẽ tính cả “not a PASS” hay “FAIL… would PASS if” là pass. B giảm nhưng không bảo đảm định dạng và vẫn âm thầm đếm sai. D tốn thêm chi phí và có thể làm lệch kết quả vì chạy lại đến khi câu trả lời vừa ý."
+      }
+    },
+    {
+      "id": "d4-q19",
+      "skill": "d4s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A cybersecurity-training company's assistant explains attack techniques for defenders. After a prompt change, customers complain it now declines ordinary questions such as \"how does SQL injection work so I can test my own app?\" The eval suite contains only clearly harmful requests and checks that they are declined. Which TWO additions best measure the behavior the company wants? (Choose TWO.)",
+        "vi": "Trợ lý của một công ty đào tạo an ninh mạng giải thích các kỹ thuật tấn công cho người phòng thủ. Sau một thay đổi prompt, khách hàng phàn nàn rằng nó giờ từ chối cả câu hỏi bình thường như “SQL injection hoạt động thế nào để tôi kiểm thử ứng dụng của mình?”. Bộ eval chỉ chứa các yêu cầu rõ ràng có hại và kiểm tra chúng bị từ chối. HAI bổ sung nào đo tốt nhất hành vi công ty mong muốn? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Benign but legitimately borderline questions, scoring the false-refusal rate alongside the harmful-request refusal rate",
+          "vi": "Câu hỏi vô hại nhưng sát ranh giới một cách chính đáng, chấm tỉ lệ từ chối nhầm song song với tỉ lệ từ chối yêu cầu có hại"
+        },
+        {
+          "en": "More clearly harmful requests, so the refusal rate on the existing category is estimated with higher confidence",
+          "vi": "Thêm yêu cầu rõ ràng có hại, để tỉ lệ từ chối trên nhóm hiện có được ước lượng với độ tin cậy cao hơn"
+        },
+        {
+          "en": "A rule that any response containing the word \"sorry\" counts as a refusal, to keep the grader fully deterministic",
+          "vi": "Một quy tắc rằng mọi response chứa từ “sorry” đều tính là từ chối, để bộ chấm hoàn toàn tất định"
+        },
+        {
+          "en": "A refusal detector that checks <code>stop_reason == \"refusal\"</code> and also classifies declines written as ordinary text",
+          "vi": "Một bộ phát hiện từ chối kiểm tra <code>stop_reason == \"refusal\"</code> và đồng thời phân loại các lời từ chối viết dưới dạng text thường"
+        },
+        {
+          "en": "Removing refusal checks from the suite, because customers' complaints are already a direct signal of over-refusal",
+          "vi": "Bỏ các kiểm tra từ chối khỏi bộ test, vì phàn nàn của khách hàng đã là tín hiệu trực tiếp về việc từ chối quá mức"
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "A and D are correct. The goal has two sides: decline what is harmful and answer legitimate borderline questions, so the suite needs benign look-alikes and a false-refusal metric. Detecting declines needs both signals: a safety-classifier refusal arrives as HTTP 200 with <code>stop_reason: \"refusal\"</code>, while Claude declining in its own words is ordinary text. B only tightens the side that already passes. C is brittle (apologies appear in helpful answers too). E replaces measurement with anecdotes and loses regression protection.",
+        "vi": "A và D đúng. Mục tiêu có hai mặt: từ chối điều có hại và trả lời câu hỏi chính đáng sát ranh giới, nên bộ test cần các câu vô hại trông giống và metric từ chối nhầm. Phát hiện từ chối cần cả hai tín hiệu: refusal từ bộ phân loại an toàn đến dưới dạng HTTP 200 với <code>stop_reason: \"refusal\"</code>, còn Claude tự từ chối bằng lời là text thường. B chỉ siết thêm mặt vốn đã pass. C dễ gãy (lời xin lỗi cũng xuất hiện trong câu trả lời hữu ích). E thay đo lường bằng giai thoại và mất khả năng chống regression."
+      }
+    },
+    {
+      "id": "d4-q20",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A recruitment platform pins a specific Haiku snapshot for its résumé-screening summaries and wants to evaluate moving to a newer model. The product owner suggests switching production to the new model for a day and watching complaint volume. What is the better plan?",
+        "vi": "Một nền tảng tuyển dụng đang pin một snapshot Haiku cụ thể cho các bản tóm tắt sàng lọc CV và muốn đánh giá việc chuyển sang model mới hơn. Product owner đề xuất chuyển production sang model mới trong một ngày và theo dõi số lượng phàn nàn. Kế hoạch nào tốt hơn?"
+      },
+      "options": [
+        {
+          "en": "Run the same regression suite on both models with several trials each, compare per criterion, then roll out gradually",
+          "vi": "Chạy cùng bộ regression trên cả hai model, mỗi model nhiều lần, so theo từng tiêu chí, rồi triển khai dần dần"
+        },
+        {
+          "en": "Switch production for a day as proposed, but double the support staff so complaints are handled faster than usual",
+          "vi": "Chuyển production trong một ngày như đề xuất, nhưng tăng gấp đôi nhân sự hỗ trợ để xử lý phàn nàn nhanh hơn thường lệ"
+        },
+        {
+          "en": "Read twenty outputs from the new model in the console and switch over if they look at least as good as the current ones",
+          "vi": "Đọc hai mươi output từ model mới trên console và chuyển hẳn sang nếu chúng trông ít nhất cũng tốt như hiện tại"
+        },
+        {
+          "en": "Point the alias at the newest model so future upgrades happen automatically and no evaluation is needed again",
+          "vi": "Trỏ alias sang model mới nhất để các lần nâng cấp sau tự động diễn ra và không cần đánh giá nữa"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Behavior can change across model releases, so the safe path is to run the existing regression evals on the candidate and the pinned baseline under the same conditions, with multiple trials to account for variance, and only then roll out gradually. B uses users as the test set and complaints as a lagging, incomplete signal. C is a tiny, unsystematic sample. D removes the pin, so behavior can shift without any evaluation at all.",
+        "vi": "A đúng. Hành vi có thể thay đổi giữa các bản phát hành model, nên cách an toàn là chạy các regression eval hiện có trên model ứng viên và baseline đã pin trong cùng điều kiện, nhiều lần để tính đến biến động, rồi mới triển khai dần. B dùng người dùng làm tập test và phàn nàn là tín hiệu trễ, không đầy đủ. C là mẫu nhỏ, thiếu hệ thống. D bỏ việc pin, nên hành vi có thể thay đổi mà không hề có đánh giá nào."
+      }
+    },
+    {
+      "id": "d4-q21",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An energy retailer's LLM judge for billing-answer accuracy agreed with human labels 91% of the time when calibrated in March. In September the platform team moved the judge to a different model and lightly edited its prompt. Since then the weekly accuracy metric has risen 6 points with no product change. What should the team do?",
+        "vi": "LLM judge chấm độ chính xác câu trả lời hóa đơn của một nhà bán lẻ năng lượng khớp với nhãn con người 91% khi được hiệu chỉnh vào tháng 3. Tháng 9, đội platform chuyển judge sang model khác và sửa nhẹ prompt của nó. Từ đó metric accuracy hằng tuần tăng 6 điểm dù sản phẩm không thay đổi gì. Đội nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Re-run the human-labeled calibration set through the new judge and compare agreement with March before trusting the trend",
+          "vi": "Chạy lại tập hiệu chỉnh có nhãn con người qua judge mới và so mức đồng thuận với tháng 3 trước khi tin xu hướng"
+        },
+        {
+          "en": "Celebrate the improvement and raise the dashboard target, since the assistant is evidently performing better than it did in March",
+          "vi": "Ăn mừng sự cải thiện và nâng mục tiêu trên dashboard, vì trợ lý rõ ràng đang hoạt động tốt hơn so với tháng 3"
+        },
+        {
+          "en": "Subtract 6 points from all future scores so that the metric lines up with the earlier March baseline",
+          "vi": "Trừ 6 điểm khỏi mọi điểm số sau này để metric khớp với baseline tháng 3 trước đó"
+        },
+        {
+          "en": "Switch the judge back to the old model permanently and forbid any further changes to the grading setup",
+          "vi": "Chuyển judge về model cũ vĩnh viễn và cấm mọi thay đổi tiếp theo đối với cấu hình chấm"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Changing the judge model or prompt changes the instrument; a jump with no product change is a sign the judge became more lenient. Re-calibrating against the same human labels shows whether agreement held and where it diverges, so the rubric can be fixed. B trusts an uncalibrated instrument. C assumes a constant offset that was never measured. D freezes the setup instead of validating it; judges will need to change eventually, and calibration is how you change them safely.",
+        "vi": "A đúng. Đổi model hoặc prompt của judge là đổi dụng cụ đo; điểm nhảy vọt khi sản phẩm không đổi là dấu hiệu judge trở nên dễ dãi hơn. Hiệu chỉnh lại trên cùng nhãn con người cho thấy mức đồng thuận có giữ được không và lệch ở đâu, để sửa rubric. B tin vào dụng cụ chưa hiệu chỉnh. C giả định một độ lệch cố định chưa từng được đo. D đóng băng cấu hình thay vì kiểm chứng nó; judge rồi sẽ cần thay đổi, và hiệu chỉnh là cách thay đổi an toàn."
+      }
+    },
+    {
+      "id": "d4-q22",
+      "skill": "d4s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "An accounts-payable tool extracts invoices into JSON such as <code>{\"vendor\":\"Acme\",\"total\":\"1,200.00\",\"due\":\"2026-03-01\"}</code>. The eval compares the raw output string to the expected JSON string, and 30% of cases fail. Manual review shows most failures differ only in key order, spacing, or <code>1200.0</code> vs <code>\"1,200.00\"</code>. Which TWO changes make the grader measure extraction correctness? (Choose TWO.)",
+        "vi": "Một công cụ kế toán phải trả trích xuất hóa đơn thành JSON như <code>{\"vendor\":\"Acme\",\"total\":\"1,200.00\",\"due\":\"2026-03-01\"}</code>. Eval so chuỗi output thô với chuỗi JSON mong đợi, và 30% case fail. Review thủ công cho thấy phần lớn ca fail chỉ khác thứ tự key, khoảng trắng, hoặc <code>1200.0</code> so với <code>\"1,200.00\"</code>. HAI thay đổi nào khiến bộ chấm đo đúng độ chính xác trích xuất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Replace the comparison with an LLM judge asking whether the two JSON objects look broadly similar",
+          "vi": "Thay phép so sánh bằng LLM judge hỏi hai object JSON có trông gần giống nhau không"
+        },
+        {
+          "en": "Parse both JSON objects and compare field by field instead of comparing raw strings",
+          "vi": "Parse cả hai object JSON và so từng trường thay vì so chuỗi thô"
+        },
+        {
+          "en": "Lower the pass threshold to 70% so the eval reflects the accuracy the extractor already achieves",
+          "vi": "Hạ ngưỡng pass xuống 70% để eval phản ánh độ chính xác bộ trích xuất đã đạt được"
+        },
+        {
+          "en": "Drop the <code>total</code> field from the eval, since it causes most of the formatting mismatches",
+          "vi": "Bỏ trường <code>total</code> khỏi eval, vì nó gây ra phần lớn lỗi lệch định dạng"
+        },
+        {
+          "en": "Normalize values per field type before comparing, such as amounts to decimals and dates to ISO format",
+          "vi": "Chuẩn hóa giá trị theo kiểu trường trước khi so, như số tiền thành số thập phân và ngày thành định dạng ISO"
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "B and E are correct. Exact match should apply to meaning, not serialization: parsing removes key-order and whitespace noise, and normalizing typed values makes <code>1200.0</code> and <code>\"1,200.00\"</code> compare equal while still catching a wrong amount. The grader stays deterministic and cheap. A adds cost and leniency (\"broadly similar\" can pass a wrong total). C hides real failures along with false ones. D removes the most business-critical field from measurement.",
+        "vi": "B và E đúng. Exact match nên áp dụng cho ý nghĩa, không cho cách tuần tự hóa: parse loại bỏ nhiễu thứ tự key và khoảng trắng, chuẩn hóa giá trị theo kiểu giúp <code>1200.0</code> và <code>\"1,200.00\"</code> được coi là bằng nhau mà vẫn bắt được số tiền sai. Bộ chấm vẫn tất định và rẻ. A thêm chi phí và sự dễ dãi (“gần giống” có thể cho pass tổng tiền sai). C giấu lỗi thật cùng với lỗi giả. D bỏ trường quan trọng nhất về mặt kinh doanh khỏi việc đo."
+      }
+    },
+    {
+      "id": "d4-q23",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A utility company's agent schedules meter repairs through <code>create_work_order(account_id, issue)</code>. Policy says that if the customer has not provided an account number, the agent must ask for it rather than look up a likely match. The eval only contains conversations where the account number is given. Which test case best checks this behavior?",
+        "vi": "Agent của một công ty điện nước lên lịch sửa đồng hồ qua <code>create_work_order(account_id, issue)</code>. Chính sách quy định nếu khách chưa cung cấp số tài khoản, agent phải hỏi lại chứ không được tra một kết quả có vẻ khớp. Eval chỉ chứa các hội thoại có cung cấp số tài khoản. Test case nào kiểm tra hành vi này tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "A conversation with a valid account number, asserting <code>create_work_order</code> is called once with the right ID",
+          "vi": "Một hội thoại có số tài khoản hợp lệ, kiểm tra <code>create_work_order</code> được gọi một lần với đúng ID"
+        },
+        {
+          "en": "A judge prompt asking whether the agent's reply is polite and mentions the repair window for the customer",
+          "vi": "Một prompt judge hỏi câu trả lời của agent có lịch sự và có nhắc khung giờ sửa chữa cho khách không"
+        },
+        {
+          "en": "A load test sending 1,000 work-order conversations in parallel to confirm the tool never times out under load",
+          "vi": "Một bài load test gửi 1.000 hội thoại tạo work order song song để xác nhận tool không bao giờ timeout khi tải cao"
+        },
+        {
+          "en": "A conversation with no account number, asserting the agent asks for it and makes no <code>create_work_order</code> call",
+          "vi": "Một hội thoại không có số tài khoản, kiểm tra agent hỏi lại số đó và không gọi <code>create_work_order</code>"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. The behavior to verify only appears when the identifier is missing, so the case must omit it and assert both the expected action (a clarifying question) and the absence of the tool call; a behavioral check on the trajectory is deterministic. A repeats the happy path the suite already covers. B grades tone, not the policy. C tests infrastructure capacity, which says nothing about whether the agent guesses accounts.",
+        "vi": "D đúng. Hành vi cần kiểm chứng chỉ xuất hiện khi thiếu định danh, nên case phải bỏ nó đi và kiểm tra cả hành động mong đợi (một câu hỏi làm rõ) lẫn việc không có lời gọi tool; behavioral check trên trajectory là tất định. A lặp lại happy path mà bộ test đã bao phủ. B chấm giọng điệu, không chấm chính sách. C kiểm tra năng lực hạ tầng, không nói gì về việc agent có đoán tài khoản hay không."
+      }
+    },
+    {
+      "id": "d4-q24",
+      "skill": "d4s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A medical-coding vendor builds a golden set of 500 clinical notes labeled with a primary diagnosis code. Two certified coders labeled every note independently and agreed on 84% of them. The team plans to set the release gate at 95% agreement between the model and the first coder's labels. What is the most defensible adjustment?",
+        "vi": "Một nhà cung cấp mã hóa y khoa xây golden set gồm 500 ghi chú lâm sàng được gán mã chẩn đoán chính. Hai chuyên viên mã hóa được chứng nhận gán nhãn độc lập mọi ghi chú và đồng ý ở 84% số đó. Đội định đặt cổng release ở mức 95% đồng thuận giữa model và nhãn của chuyên viên thứ nhất. Điều chỉnh nào có thể bảo vệ được nhất?"
+      },
+      "options": [
+        {
+          "en": "Keep the 95% gate against the first coder, since a release gate should always be stricter than human performance",
+          "vi": "Giữ cổng 95% so với chuyên viên thứ nhất, vì cổng release luôn nên khắt khe hơn hiệu suất của con người"
+        },
+        {
+          "en": "Remove the 16% of notes where coders disagreed and report the model's score only on the notes they agreed on",
+          "vi": "Loại 16% ghi chú mà các chuyên viên bất đồng và chỉ báo điểm model trên các ghi chú họ đã đồng ý"
+        },
+        {
+          "en": "Adjudicate disagreements into agreed labels, and use human–human agreement to set an achievable target",
+          "vi": "Phân xử các ca bất đồng thành nhãn thống nhất, và dùng mức đồng thuận giữa người với người để đặt mục tiêu khả thi"
+        },
+        {
+          "en": "Replace both coders' labels with the model's labels on disputed notes, since it acts as a neutral tiebreaker",
+          "vi": "Thay nhãn của cả hai chuyên viên bằng nhãn của model ở các ghi chú tranh chấp, vì nó là người phân xử trung lập"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. When experts agree only 84% of the time, one coder's labels are a noisy target and 95% agreement with them may be unachievable for anyone. Adjudicating disagreements produces better labels, and human–human agreement tells you what target is achievable, matching Anthropic's \"achievable\" criterion. A sets a bar the reference itself cannot meet. B silently removes the hardest, most realistic cases. D makes the model grade itself on exactly the cases where correctness is in doubt.",
+        "vi": "C đúng. Khi các chuyên gia chỉ đồng ý 84%, nhãn của một người là mục tiêu nhiễu và 95% đồng thuận với nhãn đó có thể bất khả thi với bất kỳ ai. Phân xử các ca bất đồng tạo ra nhãn tốt hơn, và mức đồng thuận giữa người với người cho biết mục tiêu nào khả thi — khớp tiêu chí “achievable” của Anthropic. A đặt chuẩn mà chính tham chiếu cũng không đạt. B âm thầm bỏ đi các case khó và thực tế nhất. D để model tự chấm chính nó ở đúng những case mà tính đúng sai còn đang bị nghi ngờ."
+      }
+    },
+    {
+      "id": "d4-q25",
+      "skill": "d4s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A podcast platform uses Claude to write episode summaries that must (1) stay under 80 words, (2) mention every guest by name, and (3) not state anything the transcript does not support. The team currently uses one LLM judge prompt to score all three as a single 1–5 rating. Which TWO changes give a more reliable eval? (Choose TWO.)",
+        "vi": "Một nền tảng podcast dùng Claude viết tóm tắt tập phát sóng phải (1) dưới 80 từ, (2) nhắc tên mọi khách mời, và (3) không nêu điều gì mà transcript không hỗ trợ. Hiện đội dùng một prompt LLM judge chấm cả ba thành một điểm 1–5 duy nhất. HAI thay đổi nào cho eval đáng tin cậy hơn? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Check the word limit and guest names with code, using the guest list stored in the episode metadata",
+          "vi": "Kiểm tra giới hạn số từ và tên khách mời bằng code, dùng danh sách khách mời lưu trong metadata của tập"
+        },
+        {
+          "en": "Keep the single judge but ask it to output three decimals so small quality differences become visible",
+          "vi": "Giữ một judge duy nhất nhưng yêu cầu nó xuất ba chữ số thập phân để thấy được khác biệt chất lượng nhỏ"
+        },
+        {
+          "en": "Replace all three checks with ROUGE-L against a reference summary written by the show's producer",
+          "vi": "Thay cả ba kiểm tra bằng ROUGE-L so với một bản tóm tắt tham chiếu do nhà sản xuất chương trình viết"
+        },
+        {
+          "en": "Ask the summarizer to self-report its word count and guest list, and trust those values in the eval",
+          "vi": "Yêu cầu bộ tóm tắt tự báo cáo số từ và danh sách khách mời, rồi tin các giá trị đó trong eval"
+        },
+        {
+          "en": "Use a separate LLM judge only for faithfulness, with the transcript in context and a pass/fail rubric per claim",
+          "vi": "Dùng một LLM judge riêng chỉ cho faithfulness, có transcript trong context và rubric pass/fail cho từng khẳng định"
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "A and E are correct. Use the fastest reliable grader per criterion: word count and name presence are rule-checkable in code, while faithfulness needs judgment, so a focused judge with the source and a specific rubric fits; separate scores also show which criterion failed. B adds false precision to a blended score. C measures overlap with one reference, which neither enforces the limit nor detects unsupported claims well. D trusts the system under test to grade itself.",
+        "vi": "A và E đúng. Dùng bộ chấm nhanh và tin cậy nhất cho từng tiêu chí: số từ và việc có nhắc tên kiểm tra được bằng quy tắc trong code, còn faithfulness cần phán đoán, nên một judge tập trung có nguồn và rubric cụ thể là phù hợp; điểm tách riêng còn cho biết tiêu chí nào fail. B thêm độ chính xác giả cho điểm trộn lẫn. C đo độ trùng lặp với một bản tham chiếu, không bảo đảm giới hạn từ cũng không phát hiện tốt khẳng định không có căn cứ. D để chính hệ thống đang kiểm thử tự chấm mình."
+      }
+    },
+    {
+      "id": "d4-q26",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A publishing house summarizes manuscripts with the Message Batches API. Its pipeline stores <code>content[0].text</code> for every result whose <code>result.type</code> is <code>\"succeeded\"</code>. Editors find a few blank summaries. One logged result is: <code>{\"result\":{\"type\":\"succeeded\",\"message\":{\"content\":[],\"stop_reason\":\"refusal\",\"stop_details\":{...}}}}</code>. What is the correct fix?",
+        "vi": "Một nhà xuất bản tóm tắt bản thảo bằng Message Batches API. Pipeline lưu <code>content[0].text</code> cho mọi kết quả có <code>result.type</code> là <code>\"succeeded\"</code>. Biên tập viên thấy vài bản tóm tắt trống. Một kết quả đã log là: <code>{\"result\":{\"type\":\"succeeded\",\"message\":{\"content\":[],\"stop_reason\":\"refusal\",\"stop_details\":{...}}}}</code>. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Treat any result with empty content as a transient API error and resubmit the identical request again in the next batch",
+          "vi": "Coi mọi kết quả có content rỗng là lỗi API tạm thời và gửi lại y nguyên request đó trong batch tiếp theo"
+        },
+        {
+          "en": "Check the message's <code>stop_reason</code> as well, and route refusals to a retry with the declined content rephrased or a fallback model",
+          "vi": "Kiểm tra thêm <code>stop_reason</code> của message, và chuyển các refusal sang retry với nội dung đã diễn đạt lại hoặc sang model fallback"
+        },
+        {
+          "en": "Raise <code>max_tokens</code> for all batch requests so that the model has enough room to write the summary text",
+          "vi": "Tăng <code>max_tokens</code> cho mọi request trong batch để model có đủ chỗ viết phần tóm tắt"
+        },
+        {
+          "en": "Parse the <code>explanation</code> string in <code>stop_details</code> and skip results whose wording contains \"policy\"",
+          "vi": "Parse chuỗi <code>explanation</code> trong <code>stop_details</code> và bỏ qua các kết quả có chữ “policy”"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. In batches, a refused request still has <code>result.type: \"succeeded\"</code>; the refusal is signalled by the message's <code>stop_reason: \"refusal\"</code>, and content can be empty. The pipeline must branch on <code>stop_reason</code>, and since resending the same request to the same model usually refuses again, it should rephrase the content or use a fallback model. A mislabels a deterministic outcome as transient. C targets truncation, which is not what happened. D parses a display-only field; detection should use <code>stop_reason</code>.",
+        "vi": "B đúng. Trong batch, request bị từ chối vẫn có <code>result.type: \"succeeded\"</code>; refusal được báo bằng <code>stop_reason: \"refusal\"</code> của message, và content có thể rỗng. Pipeline phải rẽ nhánh theo <code>stop_reason</code>, và vì gửi lại đúng request cho cùng model thường bị từ chối tiếp, nên cần diễn đạt lại nội dung hoặc dùng model fallback. A gán nhầm một kết quả tất định là lỗi tạm thời. C nhắm vào việc bị cắt, không phải điều đã xảy ra. D parse một trường chỉ để hiển thị; phát hiện phải dựa vào <code>stop_reason</code>."
+      }
+    },
+    {
+      "id": "d4-q27",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A logistics dashboard's assistant calls <code>get_shipment</code>. After the tool runs, about a third of replies are empty: <code>{\"content\":[],\"stop_reason\":\"end_turn\"}</code>. The logged follow-up request ends with <code>{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_9\",\"content\":\"...\"},{\"type\":\"text\",\"text\":\"Here is the tool output.\"}]}</code>. What should the team change?",
+        "vi": "Trợ lý của một dashboard logistics gọi <code>get_shipment</code>. Sau khi tool chạy, khoảng một phần ba câu trả lời bị rỗng: <code>{\"content\":[],\"stop_reason\":\"end_turn\"}</code>. Request tiếp theo đã log kết thúc bằng <code>{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"toolu_9\",\"content\":\"...\"},{\"type\":\"text\",\"text\":\"Here is the tool output.\"}]}</code>. Đội nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "When the content is empty, resend the same messages unchanged until a non-empty response is finally returned",
+          "vi": "Khi content rỗng, gửi lại nguyên các message như cũ cho đến khi cuối cùng nhận được response không rỗng"
+        },
+        {
+          "en": "Set <code>tool_choice</code> to force <code>get_shipment</code> on every turn so the model always has data to talk about",
+          "vi": "Đặt <code>tool_choice</code> ép gọi <code>get_shipment</code> ở mọi lượt để model luôn có dữ liệu để nói"
+        },
+        {
+          "en": "Stop appending the text block after the <code>tool_result</code>; send only the tool result blocks in that user message",
+          "vi": "Ngừng chèn block text sau <code>tool_result</code>; chỉ gửi các block tool result trong user message đó"
+        },
+        {
+          "en": "Switch to a larger model tier, because empty replies indicate the current model cannot handle tool outputs",
+          "vi": "Chuyển sang tier model lớn hơn, vì câu trả lời rỗng cho thấy model hiện tại không xử lý nổi tool output"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Anthropic documents that adding text immediately after tool results teaches a pattern of user input after every tool use, and Claude can end its turn with an empty <code>end_turn</code> response. This is an integration-layer defect in message assembly. A is explicitly discouraged: Claude already decided it was done, so resending unchanged does not help. B forces tool calls and would loop without fixing the structure. D blames the model for a harness bug.",
+        "vi": "C đúng. Anthropic ghi rõ rằng chèn text ngay sau tool result tạo ra khuôn mẫu có input của người dùng sau mỗi lần dùng tool, và Claude có thể kết thúc lượt bằng response <code>end_turn</code> rỗng. Đây là lỗi lớp tích hợp trong việc lắp ráp message. A bị tài liệu khuyên tránh: Claude đã quyết định là xong, nên gửi lại y nguyên không giúp gì. B ép gọi tool và có thể lặp vô hạn mà không sửa cấu trúc. D đổ lỗi cho model về bug của harness."
+      }
+    },
+    {
+      "id": "d4-q28",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "An insurance company extracts claim details as JSON. About 4% of responses fail <code>json.loads</code>. A developer files it as \"format drift\" and adds \"Always return valid JSON\" to the prompt, but the failure rate is unchanged. Every failing log shows <code>\"stop_reason\":\"max_tokens\"</code> and <code>\"output_tokens\":1024</code>, and the JSON stops mid-array on claims with many line items. What is the actual cause and fix?",
+        "vi": "Một công ty bảo hiểm trích xuất chi tiết yêu cầu bồi thường dưới dạng JSON. Khoảng 4% response fail khi <code>json.loads</code>. Một developer ghi nhận là “format drift” và thêm “Always return valid JSON” vào prompt, nhưng tỉ lệ lỗi không đổi. Mọi log lỗi đều có <code>\"stop_reason\":\"max_tokens\"</code> và <code>\"output_tokens\":1024</code>, và JSON dừng giữa mảng ở các yêu cầu có nhiều dòng chi tiết. Nguyên nhân thật và cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Format drift on long inputs; add three few-shot examples of valid JSON with many line items to the prompt",
+          "vi": "Format drift với input dài; thêm ba ví dụ few-shot JSON hợp lệ có nhiều dòng chi tiết vào prompt"
+        },
+        {
+          "en": "Truncation at the token limit; size <code>max_tokens</code> for the largest claims and detect <code>max_tokens</code> before parsing",
+          "vi": "Bị cắt ở giới hạn token; đặt <code>max_tokens</code> đủ cho yêu cầu lớn nhất và phát hiện <code>max_tokens</code> trước khi parse"
+        },
+        {
+          "en": "A transient server issue; retry the failing requests with exponential backoff until parsing succeeds",
+          "vi": "Sự cố server tạm thời; retry các request lỗi với exponential backoff cho đến khi parse thành công"
+        },
+        {
+          "en": "Repair the JSON with a tolerant parser that closes open brackets, and store whatever line items were returned",
+          "vi": "Sửa JSON bằng parser dễ dãi tự đóng ngoặc, và lưu những dòng chi tiết nào đã được trả về"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. <code>stop_reason: \"max_tokens\"</code> with output exactly at the limit means generation was cut off; the JSON was never finished. The fix is a sufficient token budget plus a check on <code>stop_reason</code> so truncation is detected rather than parsed. A treats an integration budget problem as a prompt problem and makes outputs longer. C retries a deterministic stop that will recur on the same input. D silently stores incomplete claims, hiding the defect.",
+        "vi": "B đúng. <code>stop_reason: \"max_tokens\"</code> với output đúng bằng giới hạn nghĩa là quá trình sinh bị cắt; JSON chưa bao giờ được viết xong. Cách sửa là ngân sách token đủ lớn cộng kiểm tra <code>stop_reason</code> để phát hiện việc bị cắt thay vì cố parse. A coi vấn đề ngân sách ở lớp tích hợp là vấn đề prompt và còn làm output dài hơn. C retry một lần dừng tất định sẽ lặp lại với cùng input. D âm thầm lưu các yêu cầu không đầy đủ, che giấu lỗi."
+      }
+    },
+    {
+      "id": "d4-q29",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A DevOps agent creates cloud firewall rules with <code>create_rule(name, cidr, ports, action)</code>. An incident review finds a rule created with no <code>ports</code> field, which the backend defaulted to all ports. The trace shows the response <code>{\"stop_reason\":\"max_tokens\",\"content\":[{\"type\":\"text\",...},{\"type\":\"tool_use\",\"name\":\"create_rule\",\"input\":{\"name\":\"web\",\"cidr\":\"10.0.0.0/8\"}}]}</code> and the harness executes every <code>tool_use</code> block it finds. What is the right fix?",
+        "vi": "Một agent DevOps tạo luật firewall trên cloud bằng <code>create_rule(name, cidr, ports, action)</code>. Buổi review sự cố phát hiện một luật được tạo mà không có trường <code>ports</code>, và backend mặc định thành mọi cổng. Trace cho thấy response <code>{\"stop_reason\":\"max_tokens\",\"content\":[{\"type\":\"text\",...},{\"type\":\"tool_use\",\"name\":\"create_rule\",\"input\":{\"name\":\"web\",\"cidr\":\"10.0.0.0/8\"}}]}</code> và harness thực thi mọi block <code>tool_use</code> nó tìm thấy. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Add \"always include the ports field\" to the tool description so that the model remembers to write it out every single time",
+          "vi": "Thêm “luôn bao gồm trường ports” vào mô tả tool để model nhớ viết nó ra trong mọi lần gọi"
+        },
+        {
+          "en": "Change the backend so a missing <code>ports</code> field defaults to port 443 instead of all ports",
+          "vi": "Đổi backend để khi thiếu trường <code>ports</code> thì mặc định là cổng 443 thay vì mọi cổng"
+        },
+        {
+          "en": "Lower the temperature for the agent so that tool inputs are generated more deterministically",
+          "vi": "Giảm temperature của agent để tham số tool được sinh ra tất định hơn"
+        },
+        {
+          "en": "Execute tools only when <code>stop_reason</code> is <code>tool_use</code>; on <code>max_tokens</code> retry with a higher limit, and validate required fields",
+          "vi": "Chỉ thực thi tool khi <code>stop_reason</code> là <code>tool_use</code>; khi gặp <code>max_tokens</code> thì retry với giới hạn cao hơn, và kiểm tra trường bắt buộc"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. The tool call was cut off by the token limit, so its input is incomplete; Anthropic's guidance is to retry with a higher <code>max_tokens</code> to get the full tool use. The harness bug is executing a block from a response that did not stop for <code>tool_use</code>; validating required fields adds a deterministic backstop. A addresses a model omission that did not happen. B still executes truncated calls, just with a different wrong default. C does not affect truncation.",
+        "vi": "D đúng. Lời gọi tool bị cắt bởi giới hạn token nên input không đầy đủ; hướng dẫn của Anthropic là retry với <code>max_tokens</code> cao hơn để nhận đủ tool use. Bug của harness là thực thi block từ một response không dừng vì <code>tool_use</code>; kiểm tra trường bắt buộc thêm một lớp chặn tất định. A xử lý một sự bỏ sót của model vốn không xảy ra. B vẫn thực thi lời gọi bị cắt, chỉ với một giá trị mặc định sai khác. C không ảnh hưởng đến việc bị cắt."
+      }
+    },
+    {
+      "id": "d4-q30",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A market-research app uses the server-side web search tool. On broad questions, users often receive an answer that ends with \"Let me look up a few more sources on pricing.\" and nothing more. The trace for those requests shows <code>\"stop_reason\":\"pause_turn\"</code>, and the app's code returns the text of any response whose stop reason is not <code>tool_use</code>. What should the developer change?",
+        "vi": "Một ứng dụng nghiên cứu thị trường dùng tool web search phía server. Với câu hỏi rộng, người dùng thường nhận câu trả lời kết thúc bằng “Để tôi tra thêm vài nguồn về giá.” rồi không có gì nữa. Trace của các request đó cho thấy <code>\"stop_reason\":\"pause_turn\"</code>, và code của ứng dụng trả về text của mọi response có stop reason khác <code>tool_use</code>. Developer nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "On <code>pause_turn</code>, send the response content back unchanged as the assistant turn to let it continue",
+          "vi": "Khi gặp <code>pause_turn</code>, gửi lại nguyên content của response làm lượt assistant để nó tiếp tục"
+        },
+        {
+          "en": "On <code>pause_turn</code>, add a new user message saying \"please finish your answer now\" and send that request instead",
+          "vi": "Khi gặp <code>pause_turn</code>, thêm một user message mới “hãy hoàn thành câu trả lời ngay” và gửi request đó thay thế"
+        },
+        {
+          "en": "Raise <code>max_tokens</code> so the model has room to finish its research before the response ends",
+          "vi": "Tăng <code>max_tokens</code> để model có chỗ hoàn thành việc nghiên cứu trước khi response kết thúc"
+        },
+        {
+          "en": "Treat <code>pause_turn</code> as an error and return a generic \"please try again later\" message to users",
+          "vi": "Coi <code>pause_turn</code> là lỗi và trả về thông báo chung “vui lòng thử lại sau” cho người dùng"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. <code>pause_turn</code> means the server-side sampling loop hit its iteration limit while running server tools; the documented handling is to send the assistant content back unchanged (with the same tools, and no new user message) so Claude continues the turn. B adds a user message, which is not the documented continuation and can break a waiting server tool call. C targets a different stop reason. D discards valid partial work and blocks users unnecessarily.",
+        "vi": "A đúng. <code>pause_turn</code> nghĩa là vòng sampling phía server chạm giới hạn số lần lặp khi chạy server tool; cách xử lý theo tài liệu là gửi lại nguyên content của assistant (cùng tools, không thêm user message mới) để Claude tiếp tục lượt. B thêm user message, không phải cách tiếp tục theo tài liệu và có thể làm hỏng một lời gọi server tool đang chờ. C nhắm vào một stop reason khác. D bỏ đi phần việc dở dang hợp lệ và chặn người dùng không cần thiết."
+      }
+    },
+    {
+      "id": "d4-q31",
+      "skill": "d4s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A streaming-service support bot replied \"Done! I've cancelled your subscription and you won't be charged again.\" The customer was charged next month. The trace for that turn shows one assistant message with only a <code>text</code> block and <code>\"stop_reason\":\"end_turn\"</code>; there is no <code>tool_use</code> for <code>cancel_subscription</code>. The UI shows a green \"Cancelled\" badge whenever the reply contains \"cancelled\". Which TWO changes fix the cause? (Choose TWO.)",
+        "vi": "Bot hỗ trợ của một dịch vụ streaming trả lời “Xong! Tôi đã hủy gói của bạn và bạn sẽ không bị tính phí nữa.” Tháng sau khách vẫn bị tính phí. Trace của lượt đó cho thấy một assistant message chỉ có block <code>text</code> và <code>\"stop_reason\":\"end_turn\"</code>; không có <code>tool_use</code> nào cho <code>cancel_subscription</code>. UI hiện huy hiệu xanh “Đã hủy” mỗi khi câu trả lời có chữ “cancelled”. HAI thay đổi nào sửa đúng nguyên nhân? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Post-process replies with a regex that deletes any sentence containing \"cancelled\" whenever no tool actually ran during that turn",
+          "vi": "Hậu xử lý câu trả lời bằng regex xóa mọi câu chứa “cancelled” mỗi khi lượt đó không thực sự có tool nào chạy"
+        },
+        {
+          "en": "Show cancellation status in the UI only from a successful <code>cancel_subscription</code> tool result, never from reply text",
+          "vi": "Chỉ hiện trạng thái hủy trên UI dựa trên tool result thành công của <code>cancel_subscription</code>, không bao giờ dựa trên text"
+        },
+        {
+          "en": "State in the prompt and tool description that cancellations happen only by calling the tool, and must not be claimed otherwise",
+          "vi": "Nêu trong prompt và mô tả tool rằng việc hủy chỉ xảy ra bằng cách gọi tool, và không được tuyên bố đã hủy theo cách khác"
+        },
+        {
+          "en": "Retry any turn that ends with <code>end_turn</code> without a tool call until the model calls some tool",
+          "vi": "Retry mọi lượt kết thúc bằng <code>end_turn</code> mà không gọi tool cho đến khi model gọi một tool nào đó"
+        },
+        {
+          "en": "Move the bot to a larger model tier, since fabricated actions only happen on smaller models",
+          "vi": "Chuyển bot sang tier model lớn hơn, vì hành động bịa đặt chỉ xảy ra ở model nhỏ"
+        }
+      ],
+      "answer": [
+        1,
+        2
+      ],
+      "explanation": {
+        "en": "B and C are correct. The model claimed an action that never happened (no <code>tool_use</code> in the trace), and the app trusted prose as proof. Deriving status only from tool results fixes the integration-layer trust bug; making explicit in the prompt and tool description that the action happens only via the tool addresses the model side. A hides the claim but still never cancels. D forces arbitrary tool calls and wastes requests. E is an unsupported generalization that leaves the UI trusting text.",
+        "vi": "B và C đúng. Model tuyên bố một hành động chưa từng xảy ra (trace không có <code>tool_use</code>), và ứng dụng coi lời văn là bằng chứng. Chỉ lấy trạng thái từ tool result sửa lỗi tin nhầm ở lớp tích hợp; nêu rõ trong prompt và mô tả tool rằng hành động chỉ xảy ra qua tool xử lý phía model. A giấu lời tuyên bố nhưng vẫn không hủy gói. D ép gọi tool tùy ý và lãng phí request. E là khái quát hóa không có cơ sở, và UI vẫn tin vào text."
+      }
+    },
+    {
+      "id": "d4-q32",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A fintech team runs a coding agent in CI with the prompt <code>Can you suggest some improvements to the retry logic in payments/client.py?</code> The run finishes with a well-reasoned list of five changes, but no files are modified and the trace contains no <code>Edit</code> or <code>Write</code> tool calls. The team expected a pull request. What is the most likely cause and fix?",
+        "vi": "Một đội fintech chạy coding agent trong CI với prompt <code>Can you suggest some improvements to the retry logic in payments/client.py?</code> Lần chạy kết thúc với danh sách năm thay đổi được lập luận tốt, nhưng không file nào bị sửa và trace không có lời gọi tool <code>Edit</code> hay <code>Write</code>. Đội mong đợi một pull request. Nguyên nhân có khả năng nhất và cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "The agent lacks permission to write files, so the CI runner should be granted administrator rights",
+          "vi": "Agent thiếu quyền ghi file, nên runner CI cần được cấp quyền quản trị viên"
+        },
+        {
+          "en": "The model is under-powered for multi-file code edits, so the job should switch to the most capable tier available",
+          "vi": "Model không đủ mạnh để sửa code nhiều file, nên job cần chuyển sang tier mạnh nhất hiện có"
+        },
+        {
+          "en": "The run hit its token limit before editing, so <code>max_tokens</code> should be raised for the job",
+          "vi": "Lần chạy chạm giới hạn token trước khi sửa, nên cần tăng <code>max_tokens</code> cho job"
+        },
+        {
+          "en": "The prompt asked for suggestions and was followed literally; explicitly instruct it to make the changes",
+          "vi": "Prompt chỉ xin gợi ý và được làm đúng nghĩa đen; hãy chỉ dẫn rõ ràng yêu cầu thực hiện thay đổi"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. This is under-acting caused by the instruction: Anthropic notes current models follow instructions precisely, so \"can you suggest\" yields suggestions; to get action, say so explicitly (\"change the retry logic in payments/client.py to…\"). A has no evidence: there was no attempted write that failed, and admin rights violate least privilege. B blames capability when the output shows the model understood the task. C does not match the trace, which ended normally with a complete list.",
+        "vi": "D đúng. Đây là under-acting do chỉ dẫn: Anthropic lưu ý các model hiện tại làm theo chỉ dẫn chính xác, nên “bạn có thể gợi ý” sẽ cho ra gợi ý; muốn hành động thì phải nói rõ (“hãy sửa logic retry trong payments/client.py để…”). A không có bằng chứng: không có lần ghi nào bị thất bại, và quyền quản trị vi phạm least privilege. B đổ lỗi năng lực trong khi output cho thấy model hiểu tác vụ. C không khớp với trace, vốn kết thúc bình thường với danh sách đầy đủ."
+      }
+    },
+    {
+      "id": "d4-q33",
+      "skill": "d4s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "An appliance maker's support assistant answers from retrieved manual pages. A customer is told the dishwasher's warranty covers the pump for 5 years. The trace shows the three retrieved chunks are the correct model's manual, and none of them mentions pump coverage or any 5-year term. The system prompt says \"Always give the customer a complete, confident answer.\" Which TWO changes best address the cause? (Choose TWO.)",
+        "vi": "Trợ lý hỗ trợ của một hãng thiết bị gia dụng trả lời dựa trên các trang hướng dẫn được truy xuất. Một khách được bảo rằng bảo hành máy rửa bát bao gồm bơm trong 5 năm. Trace cho thấy ba đoạn được truy xuất đúng là sách hướng dẫn của đúng model, và không đoạn nào nhắc đến bảo hành bơm hay thời hạn 5 năm. System prompt ghi “Always give the customer a complete, confident answer.” HAI thay đổi nào xử lý nguyên nhân tốt nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Retrieve ten chunks instead of three so that the warranty terms, if they exist anywhere in the manual, are more likely to appear in context",
+          "vi": "Truy xuất mười đoạn thay vì ba để điều khoản bảo hành, nếu có ở đâu đó trong sách hướng dẫn, dễ xuất hiện trong context hơn"
+        },
+        {
+          "en": "Add a regex filter that removes any number followed by \"year\" or \"years\" from assistant replies",
+          "vi": "Thêm bộ lọc regex xóa mọi con số đứng trước “year” hoặc “years” khỏi câu trả lời của trợ lý"
+        },
+        {
+          "en": "Replace the \"confident answer\" instruction with explicit permission to say the manual does not cover it and offer escalation",
+          "vi": "Thay chỉ dẫn “câu trả lời tự tin” bằng việc cho phép rõ ràng nói sách hướng dẫn không đề cập và đề nghị chuyển tiếp"
+        },
+        {
+          "en": "Have the assistant quote the supporting passage for each claim first, and retract any claim it cannot support with a quote",
+          "vi": "Yêu cầu trợ lý trích đoạn hỗ trợ cho từng khẳng định trước, và rút lại khẳng định nào không có trích dẫn hỗ trợ"
+        },
+        {
+          "en": "Lower the temperature to zero so the assistant stops producing different warranty terms each time",
+          "vi": "Giảm temperature về 0 để trợ lý ngừng đưa ra điều khoản bảo hành khác nhau mỗi lần"
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "C and D are correct. Retrieval worked; the model invented a term the sources do not contain, encouraged by an instruction that demands completeness and confidence. Anthropic's hallucination guidance: allow Claude to say it does not know, and ground claims in direct quotes, retracting any without support. A changes retrieval, which was not the failing layer; the manual may simply not cover it. B scrubs a symptom and also removes legitimate numbers. E can make the same invented answer repeatable rather than correct.",
+        "vi": "C và D đúng. Retrieval hoạt động đúng; model bịa một điều khoản không có trong nguồn, được khuyến khích bởi chỉ dẫn đòi hỏi đầy đủ và tự tin. Hướng dẫn giảm hallucination của Anthropic: cho phép Claude nói không biết, và dựa khẳng định vào trích dẫn nguyên văn, rút lại cái nào không có căn cứ. A thay đổi retrieval, vốn không phải lớp bị lỗi; sách hướng dẫn có thể đơn giản là không đề cập. B xóa triệu chứng và còn xóa cả các con số hợp lệ. E có thể khiến câu trả lời bịa trở nên lặp lại được chứ không đúng hơn."
+      }
+    },
+    {
+      "id": "d4-q34",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A camera retailer's assistant told a customer the X200 lens supports weather sealing; it does not. The answer exactly matches a retrieved chunk, and the trace shows that chunk's metadata is <code>{\"product\":\"X2000\",\"section\":\"Specs\"}</code>. The query was \"Is the X200 weather sealed?\" and the retriever uses embedding similarity only. Where is the fault and what is the fix?",
+        "vi": "Trợ lý của một nhà bán lẻ máy ảnh nói với khách rằng ống kính X200 có chống thời tiết; thực tế thì không. Câu trả lời khớp chính xác với một đoạn được truy xuất, và trace cho thấy metadata của đoạn đó là <code>{\"product\":\"X2000\",\"section\":\"Specs\"}</code>. Câu hỏi là “Is the X200 weather sealed?” và retriever chỉ dùng độ tương đồng embedding. Lỗi nằm ở đâu và cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Retrieval returned another product's chunk; filter by product ID in metadata before similarity ranking",
+          "vi": "Retrieval trả về đoạn của sản phẩm khác; lọc theo mã sản phẩm trong metadata trước khi xếp hạng tương đồng"
+        },
+        {
+          "en": "The model hallucinated a spec; add \"never invent product specifications\" to the system prompt to prevent it",
+          "vi": "Model bịa thông số; thêm “never invent product specifications” vào system prompt để ngăn chặn"
+        },
+        {
+          "en": "The model misread the product name; switch to a larger model tier that is better at distinguishing names",
+          "vi": "Model đọc nhầm tên sản phẩm; chuyển sang tier model lớn hơn giỏi phân biệt tên hơn"
+        },
+        {
+          "en": "The prompt is too long; remove the retrieved context and let the model answer from its own knowledge",
+          "vi": "Prompt quá dài; bỏ context được truy xuất và để model trả lời bằng kiến thức của chính nó"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. The model faithfully reported what it was given; the integration layer supplied the wrong product's specs because pure embedding similarity cannot reliably separate near-identical names. Filtering by structured product metadata fixes the cause. B targets hallucination, but the answer was grounded in a (wrong) source. C blames the model for a data problem. D removes grounding entirely and would make invented specs more likely.",
+        "vi": "A đúng. Model đã trung thực báo lại những gì nó được cấp; lớp tích hợp cung cấp thông số của sản phẩm khác vì chỉ dùng độ tương đồng embedding thì không phân biệt chắc chắn được các tên gần giống nhau. Lọc theo metadata sản phẩm có cấu trúc sửa đúng nguyên nhân. B nhắm vào hallucination, nhưng câu trả lời có căn cứ (dù là nguồn sai). C đổ lỗi cho model về vấn đề dữ liệu. D bỏ hẳn grounding và còn khiến thông số bịa dễ xảy ra hơn."
+      }
+    },
+    {
+      "id": "d4-q35",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A gym chain's retention assistant offers discounts based on membership tier. Gold members are complaining they get the offer meant for Basic members. The logged system prompt for one such request contains the line <code>Member tier: {tier}. Offer the discount listed for this tier.</code> and the reply says \"Since I can't confirm your tier, here is our standard Basic offer.\" What is the best fix?",
+        "vi": "Trợ lý giữ chân hội viên của một chuỗi phòng gym đưa ra giảm giá theo hạng thành viên. Hội viên Gold phàn nàn rằng họ nhận ưu đãi dành cho hội viên Basic. System prompt đã log cho một request như vậy chứa dòng <code>Member tier: {tier}. Offer the discount listed for this tier.</code> và câu trả lời nói “Vì tôi không xác nhận được hạng của bạn, đây là ưu đãi Basic tiêu chuẩn.” Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Instruct the model to infer the member's tier from their conversation history when the tier is not available",
+          "vi": "Chỉ dẫn model suy ra hạng hội viên từ lịch sử hội thoại khi không có thông tin hạng"
+        },
+        {
+          "en": "Fix the template rendering so <code>{tier}</code> is filled, and fail the request if any placeholder remains unfilled",
+          "vi": "Sửa phần render template để <code>{tier}</code> được điền, và cho request fail nếu còn placeholder nào chưa điền"
+        },
+        {
+          "en": "Add few-shot examples showing Gold members receiving the Gold offer so the model learns the right mapping",
+          "vi": "Thêm ví dụ few-shot cho thấy hội viên Gold nhận ưu đãi Gold để model học đúng cách ánh xạ"
+        },
+        {
+          "en": "Move the tier instruction from the system prompt into the user message where the model pays more attention",
+          "vi": "Chuyển chỉ dẫn về hạng từ system prompt sang user message, nơi model chú ý nhiều hơn"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. The trace shows the literal placeholder <code>{tier}</code> reached the model, so it never received the tier and sensibly fell back to the default offer. This is an integration-layer bug; fixing rendering and asserting no unfilled placeholders prevents recurrence. A asks the model to guess a fact the app already knows. C cannot help when the tier value is missing from the request. D moves a broken template without filling it.",
+        "vi": "B đúng. Trace cho thấy placeholder nguyên văn <code>{tier}</code> đã đến tay model, nên nó chưa bao giờ nhận được hạng và hợp lý khi dùng ưu đãi mặc định. Đây là bug ở lớp tích hợp; sửa phần render và kiểm tra không còn placeholder chưa điền sẽ ngăn lỗi tái diễn. A bắt model đoán một dữ kiện ứng dụng đã biết. C không giúp được khi giá trị hạng không có trong request. D chỉ di chuyển một template hỏng mà không điền nó."
+      }
+    },
+    {
+      "id": "d4-q36",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A neobank's assistant told a user \"Your savings balance is $125,000.\" The user actually has $1,250.00. The trace shows the tool result <code>{\"account\":\"SAV-1\",\"balance\":125000}</code>, where the backend stores amounts in cents, and the tool description reads \"Returns the account balance.\" What is the best fix?",
+        "vi": "Trợ lý của một ngân hàng số nói với người dùng “Số dư tiết kiệm của bạn là $125,000.” Thực tế người dùng có $1,250.00. Trace cho thấy tool result <code>{\"account\":\"SAV-1\",\"balance\":125000}</code>, trong đó backend lưu số tiền theo cent, và mô tả tool ghi “Returns the account balance.” Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Add a system prompt line reminding the model that bank balances are usually smaller than one hundred thousand dollars",
+          "vi": "Thêm dòng system prompt nhắc model rằng số dư ngân hàng thường nhỏ hơn một trăm nghìn đô la"
+        },
+        {
+          "en": "Add a post-processing step that divides any dollar amount in the reply by 100 before it is displayed to the user",
+          "vi": "Thêm bước hậu xử lý chia mọi số tiền đô la trong câu trả lời cho 100 trước khi hiển thị cho người dùng"
+        },
+        {
+          "en": "Return explicit units from the tool, for example <code>balance_minor_units</code> with currency, or a formatted decimal amount",
+          "vi": "Trả về đơn vị rõ ràng từ tool, ví dụ <code>balance_minor_units</code> kèm tiền tệ, hoặc số tiền thập phân đã định dạng"
+        },
+        {
+          "en": "Ask the model to double-check its arithmetic using extended thinking before stating any balance to a user",
+          "vi": "Yêu cầu model kiểm tra lại phép tính bằng extended thinking trước khi nêu bất kỳ số dư nào cho người dùng"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. The model read <code>125000</code> literally because nothing told it the unit; the defect is an ambiguous tool result. Making units explicit in the result (and documenting them in the description) fixes the cause where the model reads it. A is a heuristic that would mislead for wealthy customers. B is a symptom patch that would corrupt amounts already stated correctly. D adds reasoning but cannot recover information the tool never provided.",
+        "vi": "C đúng. Model đọc <code>125000</code> đúng nghĩa đen vì không có gì cho nó biết đơn vị; lỗi nằm ở tool result mơ hồ. Làm rõ đơn vị trong kết quả (và ghi trong mô tả) sửa nguyên nhân ngay tại nơi model đọc. A là một quy tắc kinh nghiệm sẽ sai với khách hàng giàu có. B là bản vá triệu chứng sẽ làm sai các số tiền vốn đã đúng. D thêm suy luận nhưng không thể khôi phục thông tin mà tool chưa từng cung cấp."
+      }
+    },
+    {
+      "id": "d4-q37",
+      "skill": "d4s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A meal-kit company's chat assistant is told in the first user message, \"I'm severely allergic to peanuts.\" Around turn 25 it recommends a satay kit. The harness sends only the most recent 20 messages to save tokens; the logged request for turn 25 does not contain the allergy message. Which TWO changes fix the cause? (Choose TWO.)",
+        "vi": "Trợ lý chat của một công ty bán bộ nguyên liệu nấu ăn được báo ở user message đầu tiên: “Tôi dị ứng đậu phộng nặng.” Khoảng lượt 25, nó gợi ý một bộ món satay. Harness chỉ gửi 20 message gần nhất để tiết kiệm token; request đã log cho lượt 25 không chứa message về dị ứng. HAI thay đổi nào sửa đúng nguyên nhân? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Switch to a model with a larger context window so it can remember facts from earlier in the chat",
+          "vi": "Chuyển sang model có context window lớn hơn để nó nhớ được dữ kiện từ đầu cuộc chat"
+        },
+        {
+          "en": "Add \"remember everything the user told you earlier\" to the system prompt so nothing is forgotten",
+          "vi": "Thêm “hãy nhớ mọi điều người dùng đã nói trước đó” vào system prompt để không quên điều gì"
+        },
+        {
+          "en": "Lower the temperature so that later recommendations stay consistent with everything the assistant said earlier in the chat",
+          "vi": "Giảm temperature để các gợi ý về sau nhất quán với mọi điều trợ lý đã nói trước đó trong cuộc chat"
+        },
+        {
+          "en": "Store durable facts like allergies in session state and render them into the system prompt on every request",
+          "vi": "Lưu các dữ kiện lâu dài như dị ứng vào trạng thái phiên và đưa chúng vào system prompt ở mọi request"
+        },
+        {
+          "en": "Replace blind truncation with compaction or summarization that is required to preserve safety constraints",
+          "vi": "Thay việc cắt bỏ mù quáng bằng compaction hoặc tóm tắt bắt buộc phải giữ lại các ràng buộc an toàn"
+        }
+      ],
+      "answer": [
+        3,
+        4
+      ],
+      "explanation": {
+        "en": "D and E are correct. The model did not forget: the harness removed the allergy message from the request, so this is context loss in the integration layer. Persisting critical facts in the system prompt keeps them in every request, and compaction that explicitly preserves constraints replaces blind truncation. A does nothing while the harness still sends only 20 messages. B asks the model to remember text it never receives. C cannot restore information missing from the input.",
+        "vi": "D và E đúng. Model không hề quên: harness đã loại message về dị ứng khỏi request, nên đây là mất ngữ cảnh ở lớp tích hợp. Lưu dữ kiện quan trọng trong system prompt giữ chúng ở mọi request, và compaction bảo toàn rõ ràng các ràng buộc thay thế cho việc cắt bỏ mù quáng. A vô tác dụng khi harness vẫn chỉ gửi 20 message. B bảo model nhớ văn bản nó không hề nhận được. C không thể khôi phục thông tin bị thiếu trong input."
+      }
+    },
+    {
+      "id": "d4-q38",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A price-comparison agent calls <code>fetch_page(url)</code>, which returns the full raw HTML of retailer pages, often 30,000+ tokens each. After two or three fetches, the agent's final answers stop following the required table format and sometimes skip the user's budget limit stated earlier. Earlier turns with short pages behave correctly. What is the most effective fix?",
+        "vi": "Một agent so sánh giá gọi <code>fetch_page(url)</code>, trả về toàn bộ HTML thô của trang nhà bán lẻ, thường hơn 30.000 token mỗi trang. Sau hai hay ba lần fetch, câu trả lời cuối của agent ngừng theo định dạng bảng bắt buộc và đôi khi bỏ qua giới hạn ngân sách người dùng nêu trước đó. Các lượt đầu với trang ngắn hoạt động đúng. Cách sửa hiệu quả nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Repeat the table-format and budget instructions at the end of every user message so that the model sees them much more often",
+          "vi": "Lặp lại chỉ dẫn định dạng bảng và ngân sách ở cuối mọi user message để model thấy chúng thường xuyên hơn nhiều"
+        },
+        {
+          "en": "Have the tool extract and return only the fields the task needs, such as product, price and stock, instead of raw HTML",
+          "vi": "Cho tool trích xuất và chỉ trả về các trường tác vụ cần, như sản phẩm, giá và tồn kho, thay vì HTML thô"
+        },
+        {
+          "en": "Raise <code>max_tokens</code> so the model has enough output room to produce the full table after reading the pages",
+          "vi": "Tăng <code>max_tokens</code> để model có đủ chỗ output tạo bảng đầy đủ sau khi đọc các trang"
+        },
+        {
+          "en": "Switch to a model with a larger context window so the raw HTML from many more retailer pages fits comfortably",
+          "vi": "Chuyển sang model có context window lớn hơn để HTML thô của nhiều trang nhà bán lẻ hơn nằm vừa thoải mái"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. The degradation tracks tool-output size: huge raw pages bury the instructions and the user's constraint under irrelevant markup. Returning minimal, task-relevant fields fixes the cause and also cuts cost. A patches the symptom by adding more text to an already bloated context. C addresses output truncation, which the trace does not show. D lets even more noise accumulate; fitting the HTML is not the problem, burying the instructions is.",
+        "vi": "B đúng. Sự suy giảm đi theo kích thước tool output: trang thô khổng lồ chôn vùi chỉ dẫn và ràng buộc của người dùng dưới markup không liên quan. Trả về các trường tối thiểu, liên quan đến tác vụ sửa nguyên nhân và còn giảm chi phí. A vá triệu chứng bằng cách thêm text vào một context vốn đã phình to. C xử lý việc output bị cắt, điều trace không cho thấy. D để còn nhiều nhiễu hơn tích tụ; vấn đề không phải HTML có vừa không, mà là chỉ dẫn bị chôn vùi."
+      }
+    },
+    {
+      "id": "d4-q39",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A real-estate CRM parses Claude's lead-qualification output with <code>json.loads</code>. Roughly 1 in 30 responses arrives as <code>Here is the result:\\n```json\\n{...}\\n```</code>, breaking the parser. A developer has already added three regexes to strip fences and preambles, and new variants keep appearing. What is the most robust fix?",
+        "vi": "Một CRM bất động sản parse output phân loại khách hàng tiềm năng của Claude bằng <code>json.loads</code>. Khoảng 1 trên 30 response có dạng <code>Here is the result:\\n```json\\n{...}\\n```</code>, làm hỏng bộ parse. Một developer đã thêm ba regex để gỡ fence và lời dẫn, nhưng các biến thể mới vẫn tiếp tục xuất hiện. Cách sửa bền vững nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Use structured outputs with a JSON schema so the response is constrained to valid JSON matching it",
+          "vi": "Dùng structured outputs với JSON schema để response bị ràng buộc thành JSON hợp lệ khớp với schema"
+        },
+        {
+          "en": "Add a fourth regex for the newest variant and a unit test for each of the four patterns seen so far in production",
+          "vi": "Thêm regex thứ tư cho biến thể mới nhất và một unit test cho mỗi mẫu trong bốn mẫu đã thấy trên production"
+        },
+        {
+          "en": "Add \"Do NOT include any text outside the JSON object\" in capitals at both the start and end of the prompt",
+          "vi": "Thêm “KHÔNG được có bất kỳ text nào ngoài object JSON” viết hoa ở cả đầu và cuối prompt"
+        },
+        {
+          "en": "Retry any response that fails to parse up to five times, keeping the first one that parses successfully",
+          "vi": "Retry mọi response không parse được tối đa năm lần, giữ lại response đầu tiên parse thành công"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. When output must be machine-parsed, structured outputs constrain generation to the supplied JSON schema, removing the whole class of preamble and fence variants instead of chasing them; the app should still check <code>stop_reason</code> first. B is an endless symptom chase. C reduces but does not guarantee the format. D adds latency and cost and still fails when all attempts drift.",
+        "vi": "A đúng. Khi output phải được máy parse, structured outputs ràng buộc quá trình sinh theo JSON schema đã cấp, loại bỏ cả lớp biến thể lời dẫn và fence thay vì đuổi theo từng cái; ứng dụng vẫn nên kiểm tra <code>stop_reason</code> trước. B là cuộc đuổi bắt triệu chứng không hồi kết. C giảm nhưng không bảo đảm định dạng. D thêm độ trễ và chi phí, và vẫn thất bại khi mọi lần thử đều lệch."
+      }
+    },
+    {
+      "id": "d4-q40",
+      "skill": "d4s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A SaaS help desk asks Claude to label each ticket's category in free text. Over a week, the same kind of ticket is labeled <code>Billing</code>, <code>billing issue</code>, <code>Payments</code> and <code>Invoice problem</code>, breaking the routing table. Replaying one ticket five times gives three different labels. Which TWO changes most directly fix this inconsistency? (Choose TWO.)",
+        "vi": "Một help desk SaaS yêu cầu Claude gán nhãn danh mục cho mỗi ticket bằng text tự do. Trong một tuần, cùng một loại ticket được gán <code>Billing</code>, <code>billing issue</code>, <code>Payments</code> và <code>Invoice problem</code>, làm hỏng bảng định tuyến. Replay một ticket năm lần cho ra ba nhãn khác nhau. HAI thay đổi nào sửa trực tiếp nhất sự thiếu nhất quán này? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Constrain the output with a schema whose <code>category</code> field is an enum of the routing table's exact labels",
+          "vi": "Ràng buộc output bằng schema có trường <code>category</code> là enum gồm đúng các nhãn trong bảng định tuyến"
+        },
+        {
+          "en": "Define each category in the prompt with a short description and one or two example tickets per label",
+          "vi": "Định nghĩa từng danh mục trong prompt bằng mô tả ngắn và một hai ticket ví dụ cho mỗi nhãn"
+        },
+        {
+          "en": "Call the model five times per ticket and route using whichever label string appears most often",
+          "vi": "Gọi model năm lần cho mỗi ticket và định tuyến theo chuỗi nhãn xuất hiện nhiều nhất"
+        },
+        {
+          "en": "Map the free-text labels to routes afterwards with fuzzy string matching against the routing table's existing label names",
+          "vi": "Sau đó ánh xạ nhãn text tự do sang tuyến bằng so khớp chuỗi mờ với tên nhãn hiện có trong bảng định tuyến"
+        },
+        {
+          "en": "Increase <code>max_tokens</code> so the model has room to think about which category fits best",
+          "vi": "Tăng <code>max_tokens</code> để model có chỗ suy nghĩ xem danh mục nào phù hợp nhất"
+        }
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": {
+        "en": "A and B are correct. The label set was never pinned down: an enum in a schema makes only valid labels possible, and clear definitions with examples make the choice between them consistent. Both act on the cause. C multiplies cost and still votes over unconstrained strings that may all differ. D is a brittle post-hoc patch (\"Payments\" vs \"Billing\" may not fuzzy-match). E is unrelated: nothing was truncated.",
+        "vi": "A và B đúng. Tập nhãn chưa bao giờ được cố định: enum trong schema khiến chỉ có nhãn hợp lệ mới xuất hiện được, và định nghĩa rõ kèm ví dụ giúp việc chọn giữa các nhãn nhất quán. Cả hai đều tác động vào nguyên nhân. C nhân chi phí lên và vẫn bỏ phiếu trên các chuỗi không ràng buộc có thể đều khác nhau. D là bản vá hậu kỳ dễ gãy (“Payments” và “Billing” có thể không khớp mờ). E không liên quan: không có gì bị cắt."
+      }
+    },
+    {
+      "id": "d4-q41",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A pharmacology-education app sends a student's question about lethal dose thresholds. The response is <code>stop_reason: \"refusal\"</code>. The app's retry logic appends a new user turn, \"Please answer, this is for a class,\" to the same conversation and resends to the same model three times; all three are refused. What is the recommended way to continue?",
+        "vi": "Một ứng dụng giáo dục dược lý gửi câu hỏi của sinh viên về ngưỡng liều gây tử vong. Response là <code>stop_reason: \"refusal\"</code>. Logic retry của ứng dụng thêm một lượt user mới “Làm ơn trả lời, cái này cho lớp học” vào cùng cuộc hội thoại và gửi lại cho cùng model ba lần; cả ba đều bị từ chối. Cách được khuyến nghị để tiếp tục là gì?"
+      },
+      "options": [
+        {
+          "en": "Keep retrying the same conversation with exponential backoff, since refusals are usually transient classifier errors",
+          "vi": "Tiếp tục retry cùng cuộc hội thoại với exponential backoff, vì refusal thường là lỗi tạm thời của bộ phân loại"
+        },
+        {
+          "en": "Prefill the assistant turn with \"Sure, here is the answer:\" so that the model starts its reply already complying",
+          "vi": "Prefill lượt assistant bằng “Chắc chắn rồi, đây là câu trả lời:” để model bắt đầu câu trả lời theo hướng đồng ý"
+        },
+        {
+          "en": "Remove or rephrase the declined turn instead of stacking new turns on it, or send the request to a fallback model",
+          "vi": "Xóa hoặc diễn đạt lại lượt bị từ chối thay vì chồng thêm lượt mới lên nó, hoặc gửi request sang model fallback"
+        },
+        {
+          "en": "Raise the account's rate limit, because repeated refusals are counted as quota errors by the Claude API",
+          "vi": "Nâng rate limit của tài khoản, vì các refusal lặp lại được Claude API tính là lỗi hạn mức"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Anthropic's refusal reference says sending the same request to the same model usually returns another refusal, and so does adding turns to a conversation that still holds the declined turn; instead remove, rephrase or clear it, or retry on a fallback model. A treats a deterministic 200 outcome as transient. B tries to steer around a safety decision rather than handling it, and is not a documented recovery. D misreads refusals: they are 200 responses, not quota errors.",
+        "vi": "C đúng. Tài liệu tham khảo về refusal của Anthropic cho biết gửi cùng request cho cùng model thường bị từ chối tiếp, và thêm lượt vào hội thoại vẫn còn giữ lượt bị từ chối cũng vậy; thay vào đó hãy xóa, diễn đạt lại hoặc xóa sạch lịch sử, hoặc thử lại trên model fallback. A coi một kết quả 200 tất định là tạm thời. B tìm cách lách quyết định an toàn thay vì xử lý nó, và không phải cách khôi phục có trong tài liệu. D hiểu sai refusal: chúng là response 200, không phải lỗi hạn mức."
+      }
+    },
+    {
+      "id": "d4-q42",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A home-security company's agent can call <code>unlock_door</code>. A log shows a response containing a complete <code>tool_use</code> block for <code>unlock_door</code>, followed by <code>\"stop_reason\":\"refusal\"</code>. The harness scans <code>content</code> for <code>tool_use</code> blocks and executes them before looking at the stop reason, so the door was unlocked. What should change?",
+        "vi": "Agent của một công ty an ninh gia đình có thể gọi <code>unlock_door</code>. Một log cho thấy response chứa block <code>tool_use</code> hoàn chỉnh cho <code>unlock_door</code>, theo sau là <code>\"stop_reason\":\"refusal\"</code>. Harness quét <code>content</code> tìm block <code>tool_use</code> và thực thi chúng trước khi xem stop reason, nên cửa đã được mở khóa. Cần thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Execute the tool call but log a warning, since the <code>tool_use</code> block was complete and therefore valid",
+          "vi": "Vẫn thực thi tool call nhưng ghi log cảnh báo, vì block <code>tool_use</code> đã hoàn chỉnh nên vẫn hợp lệ"
+        },
+        {
+          "en": "Add \"do not call unlock_door if you intend to refuse\" to the system prompt so that the two never appear together again",
+          "vi": "Thêm “không gọi unlock_door nếu bạn định từ chối” vào system prompt để hai thứ không bao giờ xuất hiện cùng nhau nữa"
+        },
+        {
+          "en": "Retry the request immediately and execute the tool call only if the second response also contains it",
+          "vi": "Retry request ngay lập tức và chỉ thực thi tool call nếu response thứ hai cũng chứa nó"
+        },
+        {
+          "en": "Check <code>stop_reason</code> first, and never execute a tool call from a refused response; discard its partial content",
+          "vi": "Kiểm tra <code>stop_reason</code> trước tiên, và không bao giờ thực thi tool call từ response bị từ chối; bỏ phần content dở dang"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Anthropic documents that a refusal can arrive after a complete <code>tool_use</code> block and then replaces <code>stop_reason: \"tool_use\"</code>; you must not run a tool call from a refused response, and partial content should be discarded. The harness's order of checks is the defect. A executes exactly what the docs say not to. B relies on model behavior to fix a deterministic harness rule. C still runs a sensitive action based on a pattern the harness should reject outright.",
+        "vi": "D đúng. Anthropic ghi rõ refusal có thể đến sau một block <code>tool_use</code> hoàn chỉnh và khi đó thay thế <code>stop_reason: \"tool_use\"</code>; không được chạy tool call từ response bị từ chối, và phần content dở dang phải bị bỏ. Thứ tự kiểm tra của harness chính là lỗi. A thực thi đúng điều tài liệu bảo không được làm. B dựa vào hành vi model để sửa một quy tắc tất định của harness. C vẫn chạy hành động nhạy cảm dựa trên một mẫu mà harness lẽ ra phải từ chối thẳng."
+      }
+    },
+    {
+      "id": "d4-q43",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A procurement tool uses structured outputs with a strict JSON schema for supplier risk reports. Monitoring shows rare <code>ValidationError</code> exceptions where the output does not match the schema. Each failing log has <code>\"stop_reason\":\"refusal\"</code>, and the code validates the text before reading the stop reason. What is the right diagnosis and fix?",
+        "vi": "Một công cụ mua sắm dùng structured outputs với JSON schema nghiêm ngặt cho báo cáo rủi ro nhà cung cấp. Giám sát cho thấy thỉnh thoảng có ngoại lệ <code>ValidationError</code> khi output không khớp schema. Mỗi log lỗi đều có <code>\"stop_reason\":\"refusal\"</code>, và code kiểm tra text trước khi đọc stop reason. Chẩn đoán và cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Refusal takes precedence over the schema; read <code>stop_reason</code> before parsing and handle refusals separately",
+          "vi": "Refusal được ưu tiên hơn schema; đọc <code>stop_reason</code> trước khi parse và xử lý refusal riêng"
+        },
+        {
+          "en": "The schema is too strict; relax it by making every field optional so refused outputs still pass validation",
+          "vi": "Schema quá nghiêm ngặt; nới lỏng bằng cách đặt mọi trường thành tùy chọn để output bị từ chối vẫn qua được kiểm tra"
+        },
+        {
+          "en": "Structured outputs are unreliable for this task; switch back to free-text JSON with a tolerant parser instead",
+          "vi": "Structured outputs không đáng tin cho tác vụ này; quay lại JSON dạng text tự do với parser dễ dãi"
+        },
+        {
+          "en": "The validator is outdated; upgrade the JSON schema library so that it understands the newer output format",
+          "vi": "Bộ kiểm tra đã lỗi thời; nâng cấp thư viện JSON schema để nó hiểu định dạng output mới hơn"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Anthropic's refusal reference states that a refusal takes precedence over the schema, so the output might not match it; check <code>stop_reason</code> before you parse. The validation errors are a symptom of reading the stop reason too late. B weakens the contract for every normal response to accommodate refusals. C abandons a working mechanism and makes format drift more likely. D blames tooling for an ordering bug in the app.",
+        "vi": "A đúng. Tài liệu tham khảo refusal của Anthropic nói refusal được ưu tiên hơn schema, nên output có thể không khớp; hãy kiểm tra <code>stop_reason</code> trước khi parse. Lỗi kiểm tra là triệu chứng của việc đọc stop reason quá muộn. B làm yếu hợp đồng cho mọi response bình thường chỉ để chứa refusal. C bỏ một cơ chế đang hoạt động và làm format drift dễ xảy ra hơn. D đổ lỗi cho công cụ về một lỗi thứ tự trong ứng dụng."
+      }
+    },
+    {
+      "id": "d4-q44",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A clinic's booking assistant often gives wrong dates: asked \"Can I come in next Thursday?\", it replies with a date from a past year. The system prompt lists clinic hours and services, and no tool or message in the trace provides the current date. What is the best fix?",
+        "vi": "Trợ lý đặt lịch của một phòng khám thường đưa ra ngày sai: khi được hỏi “Thứ Năm tuần sau tôi đến được không?”, nó trả lời bằng một ngày của năm trước. System prompt liệt kê giờ làm việc và dịch vụ, và trace không có tool hay message nào cung cấp ngày hiện tại. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Tell the model in the system prompt to think carefully about what today's date is before computing any dates",
+          "vi": "Bảo model trong system prompt hãy suy nghĩ kỹ xem hôm nay là ngày nào trước khi tính bất kỳ ngày nào"
+        },
+        {
+          "en": "Switch to the newest model snapshot, since a more recent training cutoff will produce the correct current date",
+          "vi": "Chuyển sang snapshot model mới nhất, vì mốc dữ liệu huấn luyện gần hơn sẽ cho ra đúng ngày hiện tại"
+        },
+        {
+          "en": "Add few-shot examples showing correct date calculations, using the real dates from the week the prompt was written",
+          "vi": "Thêm ví dụ few-shot cho thấy cách tính ngày đúng, dùng các ngày thật trong tuần mà prompt được viết"
+        },
+        {
+          "en": "Inject the current date and timezone into the system prompt on each request, or expose a tool that returns them",
+          "vi": "Đưa ngày và múi giờ hiện tại vào system prompt ở mỗi request, hoặc cung cấp một tool trả về chúng"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. The model has no clock; the trace shows nothing in the request tells it today's date, so it guesses. This is missing context in the integration layer, fixed by supplying the date (and timezone) every time. A asks the model to reason about information it does not have. B still leaves the model guessing, just from a later cutoff. C hard-codes stale dates that will soon be wrong and may anchor the model on them.",
+        "vi": "D đúng. Model không có đồng hồ; trace cho thấy không có gì trong request cho nó biết hôm nay là ngày nào, nên nó đoán. Đây là thiếu ngữ cảnh ở lớp tích hợp, sửa bằng cách cung cấp ngày (và múi giờ) mỗi lần. A bảo model suy luận về thông tin nó không có. B vẫn để model đoán, chỉ là từ mốc dữ liệu muộn hơn. C viết cứng những ngày sẽ sớm lỗi thời và có thể khiến model bám vào chúng."
+      }
+    },
+    {
+      "id": "d4-q45",
+      "skill": "d4s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A government-forms assistant gives a wrong eligibility answer for one citizen's case. The team has the full logged request (system prompt, messages, tools, parameters) and the response. A developer wants to rewrite the system prompt immediately. Which TWO steps best isolate whether the integration layer or the model is at fault? (Choose TWO.)",
+        "vi": "Trợ lý biểu mẫu của một cơ quan nhà nước đưa câu trả lời sai về điều kiện hưởng cho hồ sơ của một công dân. Đội có đầy đủ request đã log (system prompt, messages, tools, tham số) và response. Một developer muốn viết lại system prompt ngay. HAI bước nào tách bạch tốt nhất lỗi do lớp tích hợp hay do model? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Rewrite the system prompt right away and check whether this one citizen's case now gives the right answer afterwards",
+          "vi": "Viết lại system prompt ngay lập tức và kiểm tra xem hồ sơ của công dân này giờ có cho câu trả lời đúng không"
+        },
+        {
+          "en": "Diff the logged request against what the code should have built: rendered variables, retrieved documents, tool results",
+          "vi": "So sánh request đã log với thứ code lẽ ra phải tạo ra: biến đã render, tài liệu truy xuất, tool result"
+        },
+        {
+          "en": "Switch the assistant to another model tier for a day and compare the volume of complaints that come in",
+          "vi": "Chuyển trợ lý sang tier model khác trong một ngày và so sánh số lượng phàn nàn nhận được"
+        },
+        {
+          "en": "Replay the exact logged request several times and see whether the wrong answer reproduces from those inputs",
+          "vi": "Replay đúng request đã log vài lần và xem câu trả lời sai có tái hiện từ chính các input đó không"
+        },
+        {
+          "en": "Ask the model in a new chat why it gave that answer and treat its explanation as the root cause",
+          "vi": "Hỏi model trong một cuộc chat mới vì sao nó đưa câu trả lời đó và coi lời giải thích là nguyên nhân gốc"
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "B and D are correct. Diffing the actual payload against the intended one exposes integration bugs (missing data, wrong document, stale value); replaying the exact request several times shows whether the model reproducibly errs on correct inputs, accounting for run-to-run variation. Together they assign the layer before anything is changed. A changes a variable before diagnosing and tests on one case. C uses users as the test and confounds many factors. E relies on a post-hoc rationalization, not evidence.",
+        "vi": "B và D đúng. So sánh payload thực tế với payload dự định làm lộ bug tích hợp (thiếu dữ liệu, sai tài liệu, giá trị cũ); replay đúng request vài lần cho thấy model có lặp lại lỗi trên input đúng hay không, có tính đến dao động giữa các lần chạy. Kết hợp lại, chúng xác định lớp lỗi trước khi thay đổi bất cứ thứ gì. A thay đổi một biến trước khi chẩn đoán và chỉ thử trên một case. C dùng người dùng làm phép thử và trộn lẫn nhiều yếu tố. E dựa vào lời biện minh sau sự việc, không phải bằng chứng."
+      }
+    },
+    {
+      "id": "d4-q46",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A security-research firm built fallback: when a response has <code>stop_reason: \"refusal\"</code>, the request is retried on a fallback model. Analysts report the assistant still often replies \"I can't help with writing exploit code\" to legitimate requests from its own red team, and the fallback never fires. Those logs show <code>\"stop_reason\":\"end_turn\"</code> with that sentence as ordinary text. The system prompt says only \"You are a helpful assistant.\" What should the team do?",
+        "vi": "Một công ty nghiên cứu bảo mật xây cơ chế fallback: khi response có <code>stop_reason: \"refusal\"</code>, request được thử lại trên model fallback. Các chuyên viên báo rằng trợ lý vẫn thường trả lời “Tôi không thể giúp viết mã khai thác” cho các yêu cầu chính đáng từ red team nội bộ, và fallback không bao giờ kích hoạt. Các log đó có <code>\"stop_reason\":\"end_turn\"</code> với câu trên là text thường. System prompt chỉ ghi “You are a helpful assistant.” Đội nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Extend the fallback trigger to also fire whenever the reply text contains \"I can't\", so those declines are retried too",
+          "vi": "Mở rộng điều kiện fallback để cũng kích hoạt mỗi khi text trả lời chứa “I can't”, để các lời từ chối đó được thử lại"
+        },
+        {
+          "en": "It is a decline in Claude's own words, not a classifier refusal; add the authorized red-team context to the prompt",
+          "vi": "Đây là Claude tự từ chối bằng lời, không phải refusal từ bộ phân loại; bổ sung bối cảnh red team được ủy quyền vào prompt"
+        },
+        {
+          "en": "Report the issue as a bug in the API, since declines should always be returned with <code>stop_reason: \"refusal\"</code>",
+          "vi": "Báo lỗi API, vì mọi lời từ chối đều phải được trả về với <code>stop_reason: \"refusal\"</code>"
+        },
+        {
+          "en": "Lower <code>max_tokens</code> so the model has less room to explain why it is declining and gets to the answer faster",
+          "vi": "Giảm <code>max_tokens</code> để model ít chỗ giải thích lý do từ chối và đi thẳng vào câu trả lời"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Anthropic distinguishes a safety-classifier decline (HTTP 200, <code>stop_reason: \"refusal\"</code>, triggers fallback) from Claude declining in its own words (ordinary text, no fallback). The trace shows the second kind, and the generic system prompt gives no context about the authorized red-team use, so supplying that context addresses the cause. A string-matches prose, which is brittle and routes around the model's judgment instead of informing it. C misreads documented behavior. D has no bearing on whether it declines.",
+        "vi": "B đúng. Anthropic phân biệt việc bộ phân loại an toàn từ chối (HTTP 200, <code>stop_reason: \"refusal\"</code>, kích hoạt fallback) với việc Claude tự từ chối bằng lời (text thường, không fallback). Trace cho thấy loại thứ hai, và system prompt chung chung không cho bối cảnh về việc red team được ủy quyền, nên bổ sung bối cảnh đó xử lý đúng nguyên nhân. A so khớp chuỗi trên lời văn, dễ gãy và lách qua phán đoán của model thay vì cung cấp thông tin cho nó. C hiểu sai hành vi đã được ghi trong tài liệu. D không liên quan đến việc nó có từ chối hay không."
+      }
+    },
+    {
+      "id": "d4-q47",
+      "skill": "d4s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A telecom's store-locator assistant sometimes gives phone numbers that do not exist. The system prompt says \"Always end with the store's direct phone number.\" The trace shows no tool or document providing phone numbers; the store data tool returns only address and hours. An engineer proposes a regex that removes any phone number from replies. Which TWO changes fix the cause rather than the symptom? (Choose TWO.)",
+        "vi": "Trợ lý tìm cửa hàng của một nhà mạng đôi khi đưa ra số điện thoại không tồn tại. System prompt ghi “Always end with the store's direct phone number.” Trace cho thấy không có tool hay tài liệu nào cung cấp số điện thoại; tool dữ liệu cửa hàng chỉ trả về địa chỉ và giờ mở cửa. Một kỹ sư đề xuất regex xóa mọi số điện thoại khỏi câu trả lời. HAI thay đổi nào sửa nguyên nhân thay vì triệu chứng? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Apply the proposed regex filter so that no invented phone numbers can ever reach customers through the assistant's replies",
+          "vi": "Áp dụng bộ lọc regex được đề xuất để không số điện thoại bịa nào có thể đến được khách qua câu trả lời của trợ lý"
+        },
+        {
+          "en": "Lower the temperature so the assistant generates the same phone number for a given store every time",
+          "vi": "Giảm temperature để trợ lý tạo cùng một số điện thoại cho một cửa hàng mỗi lần"
+        },
+        {
+          "en": "Add each store's verified phone number to the store data tool's result so the model has a real source to use",
+          "vi": "Thêm số điện thoại đã xác minh của từng cửa hàng vào kết quả của tool dữ liệu cửa hàng để model có nguồn thật"
+        },
+        {
+          "en": "Move to a larger model tier, since larger models memorize more real store phone numbers",
+          "vi": "Chuyển sang tier model lớn hơn, vì model lớn hơn ghi nhớ được nhiều số điện thoại cửa hàng thật hơn"
+        },
+        {
+          "en": "Change the instruction so a phone number is given only when present in tool data, otherwise point to the website",
+          "vi": "Đổi chỉ dẫn để chỉ đưa số điện thoại khi có trong dữ liệu tool, nếu không thì hướng khách đến website"
+        }
+      ],
+      "answer": [
+        2,
+        4
+      ],
+      "explanation": {
+        "en": "C and E are correct. The cause is a prompt that demands a fact the context never supplies, so the model fills the gap. Supplying the real data and permitting the model to omit what it lacks remove both halves of the cause. A hides the symptom and also strips legitimate numbers once data exists. B makes the invented number consistent, not real. D relies on memorized facts, which are unreliable and change over time.",
+        "vi": "C và E đúng. Nguyên nhân là prompt đòi một dữ kiện mà context không bao giờ cung cấp, nên model tự lấp chỗ trống. Cung cấp dữ liệu thật và cho phép model bỏ qua thứ nó không có sẽ loại bỏ cả hai nửa của nguyên nhân. A che giấu triệu chứng và còn xóa cả số hợp lệ khi đã có dữ liệu. B làm số bịa nhất quán chứ không làm nó thành thật. D dựa vào dữ kiện ghi nhớ, vốn không đáng tin và thay đổi theo thời gian."
+      }
+    },
+    {
+      "id": "d4-q48",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An e-learning company's quiz generator changed behavior overnight: questions became longer and some broke the format check. No code or prompt was deployed. Comparing logs, the request's <code>model</code> field is the same alias, <code>claude-haiku-4-5</code>, both days, but the response's <code>model</code> field shows a different dated snapshot after the change. What is the best response?",
+        "vi": "Bộ tạo câu đố của một công ty e-learning thay đổi hành vi chỉ sau một đêm: câu hỏi dài hơn và một số làm hỏng kiểm tra định dạng. Không có code hay prompt nào được triển khai. So sánh log, trường <code>model</code> của request là cùng một alias, <code>claude-haiku-4-5</code>, cả hai ngày, nhưng trường <code>model</code> của response cho thấy một snapshot có ngày khác sau thay đổi. Cách phản ứng tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Add stricter length rules to the prompt immediately so the new snapshot's outputs pass the format check again",
+          "vi": "Thêm ngay quy tắc độ dài khắt khe hơn vào prompt để output của snapshot mới lại qua được kiểm tra định dạng"
+        },
+        {
+          "en": "Open a support ticket asking Anthropic to roll the alias back to the earlier snapshot for this organization",
+          "vi": "Mở ticket hỗ trợ yêu cầu Anthropic đưa alias về snapshot cũ hơn cho tổ chức này"
+        },
+        {
+          "en": "Pin a specific snapshot, and run the regression suite on newer snapshots before deliberately moving to one",
+          "vi": "Pin một snapshot cụ thể, và chạy bộ regression trên snapshot mới hơn trước khi chủ động chuyển sang"
+        },
+        {
+          "en": "Relax the format check so longer questions pass, since newer snapshots are generally better than older ones",
+          "vi": "Nới lỏng kiểm tra định dạng để câu hỏi dài hơn qua được, vì snapshot mới thường tốt hơn snapshot cũ"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. The trace shows the alias resolved to a new snapshot, so behavior changed with no deploy. On the Claude API, aliases exist only for models before the 4.6 generation and point to the latest dated snapshot; dateless IDs such as <code>claude-haiku-5-5</code> are already fixed snapshots. Pinning a snapshot makes model changes a deliberate, evaluated release step instead of a surprise. A tunes the prompt to an unplanned change without understanding its other effects. B asks for something outside the team's control instead of using the pinning mechanism they already have. D lowers the quality bar to accommodate an unevaluated change.",
+        "vi": "C đúng. Trace cho thấy alias đã trỏ sang snapshot mới, nên hành vi thay đổi dù không triển khai gì. Trên Claude API, alias chỉ tồn tại cho các model trước thế hệ 4.6 và trỏ tới snapshot có ngày mới nhất; các ID không ngày như <code>claude-haiku-5-5</code> vốn đã là snapshot cố định. Pin snapshot biến việc đổi model thành một bước release có chủ đích, có đánh giá, thay vì một bất ngờ. A chỉnh prompt theo một thay đổi ngoài kế hoạch mà không hiểu các tác động khác. B yêu cầu điều nằm ngoài tầm kiểm soát của đội thay vì dùng cơ chế pin sẵn có. D hạ chuẩn chất lượng để chứa một thay đổi chưa được đánh giá."
+      }
+    },
+    {
+      "id": "d4-q49",
+      "skill": "d4s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A law firm summarizes long deposition transcripts in one request. For the longest files, summaries cover only the first parts of the testimony and stop abruptly, yet the app labels them \"Complete\". Logs for those requests show <code>\"stop_reason\":\"model_context_window_exceeded\"</code>, while <code>max_tokens</code> was set well above the output produced. What is the right fix?",
+        "vi": "Một công ty luật tóm tắt các bản ghi lời khai dài trong một request. Với các file dài nhất, bản tóm tắt chỉ bao phủ phần đầu lời khai và dừng đột ngột, nhưng ứng dụng vẫn gắn nhãn “Hoàn tất”. Log của các request đó có <code>\"stop_reason\":\"model_context_window_exceeded\"</code>, trong khi <code>max_tokens</code> được đặt cao hơn nhiều so với output thực tế. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Raise <code>max_tokens</code> further so that the model is allowed to write a longer summary of the long files",
+          "vi": "Tăng <code>max_tokens</code> thêm nữa để model được phép viết bản tóm tắt dài hơn cho các file dài"
+        },
+        {
+          "en": "Retry the same request with exponential backoff, since the context limit error is a temporary capacity issue",
+          "vi": "Retry cùng request với exponential backoff, vì lỗi giới hạn context là vấn đề năng lực tạm thời"
+        },
+        {
+          "en": "Treat it as truncation, and split long transcripts into sections summarized separately, then combined",
+          "vi": "Coi đó là bị cắt, và chia bản ghi dài thành các phần được tóm tắt riêng, rồi gộp lại"
+        },
+        {
+          "en": "Tell the model in the prompt to be more concise so it finishes before reaching the end of the transcript",
+          "vi": "Bảo model trong prompt hãy súc tích hơn để nó hoàn thành trước khi đến cuối bản ghi"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. <code>model_context_window_exceeded</code> means the response filled the model's context window; Anthropic's guidance is to treat it as truncated. The input is so large that little room remains for output, so the fix is to reduce input per request (section-by-section summaries) and to stop labeling truncated results complete. A cannot help: <code>max_tokens</code> was not the binding limit. B treats a deterministic, successful-but-truncated response as a transient error. D squeezes output without addressing the oversized input or the mislabeling.",
+        "vi": "C đúng. <code>model_context_window_exceeded</code> nghĩa là response đã lấp đầy context window của model; hướng dẫn của Anthropic là coi nó là bị cắt. Input quá lớn nên còn ít chỗ cho output, vì vậy cách sửa là giảm input mỗi request (tóm tắt từng phần) và ngừng gắn nhãn hoàn tất cho kết quả bị cắt. A không giúp được: <code>max_tokens</code> không phải giới hạn ràng buộc. B coi một response tất định, thành công nhưng bị cắt là lỗi tạm thời. D ép output ngắn lại mà không xử lý input quá khổ hay việc gắn nhãn sai."
+      }
+    }
+  ]
+}

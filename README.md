@@ -1,18 +1,26 @@
-# Luyện thi CCDV-P — Claude Certified Developer – Professional
+# Luyện thi chứng chỉ Claude
 
-Trang luyện thi song ngữ Anh–Việt: mindmap 8 domain, lý thuyết kèm mẹo nhớ, 210 câu luyện tập có giải thích, và đề thi thử 70 câu bấm giờ 120 phút theo đúng tỷ trọng blueprint.
+Trang luyện thi song ngữ Anh–Việt cho các chứng chỉ Claude của Anthropic. Mỗi chứng chỉ có mindmap, lý thuyết kèm mẹo nhớ, ngân hàng câu luyện tập có giải thích, và đề thi thử bấm giờ chia đúng tỷ trọng blueprint.
 
-Bilingual (EN/VI) study site for the CCDV-P exam: domain mindmap, theory with memory hooks, 210 explained practice questions and timed 70-question mock exams weighted like the official blueprint.
+Bilingual (EN/VI) study site for Anthropic's Claude certifications. Each certification gets a domain mindmap, theory with memory hooks, an explained question bank and timed mock exams weighted like the official blueprint.
 
-Practice items are original and written to the style of the official exam guide; they are not real exam questions.
+Hiện có / Available: **CCDV-F** (Foundations) · **CCDV-P** (Professional).
+
+Practice items are original and written to the style of the official exam guides; they are not real exam questions.
 
 ## Cấu trúc
-- `index.html` — toàn bộ giao diện và logic (không cần build tool).
-- `data/d1.json` … `data/d8.json` — nội dung từng domain (lý thuyết, mindmap, câu hỏi).
-- `build.py` — kiểm tra dữ liệu và đóng gói thành `data.js`: `python3 build.py`.
+- `index.html` — giao diện và logic (không cần build tool). Route: `#/` trang chọn chứng chỉ, `#<cert>/<view>` (vd. `#ccdvf/practice`). Link cũ kiểu `#practice` tự chuyển sang `#ccdvp/...`.
+- `data/certs.json` — danh sách chứng chỉ: mã, tiêu đề, số câu/thời gian/điểm đạt/lệ phí, quy tắc ăn điểm, bảng thông tin kỳ thi, link exam guide.
+- `data/<cert>/d1.json` … `d8.json` — nội dung từng domain. File phụ `d2.b.json` (chỉ có `questions`) được gộp vào domain tương ứng.
+- `build.py` — kiểm tra dữ liệu, tạo `data-<cert>.js` và `certs.js`, tự gắn mã phiên bản vào `index.html`: `python3 build.py`.
 - `firebase-config.js` — cấu hình Firebase (đăng nhập Google + lưu tiến độ). Để trống thì tiến độ chỉ lưu trong trình duyệt.
-- `firestore.rules` — mỗi người chỉ đọc/ghi được tiến độ của chính mình.
+- `firestore.rules` — mỗi người chỉ đọc/ghi được tiến độ của chính mình: CCDV-P ở `users/{uid}`, các chứng chỉ khác ở `users/{uid}/certs/{certId}`.
+
+## Thêm một chứng chỉ mới
+1. Thêm một mục vào `data/certs.json` (id viết thường, ví dụ `ccaf`).
+2. Tạo `data/<id>/d1.json` … theo cùng schema.
+3. Chạy `python3 build.py`, rồi commit và push. Trang chọn chứng chỉ tự hiện thẻ mới.
 
 ## Nguồn
-- [CCDV-P Exam Guide v1.0](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947325/Claude_Certified_Developer-Professional_Exam_Guide.pdf)
+- [CCDV-F Exam Guide v1.1](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) · [CCDV-P Exam Guide v1.0](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947325/Claude_Certified_Developer-Professional_Exam_Guide.pdf)
 - [Claude Platform Docs](https://platform.claude.com/docs) · [Claude Code Docs](https://code.claude.com/docs)

@@ -1,0 +1,2113 @@
+{
+  "id": "d3",
+  "num": 3,
+  "weight": 8,
+  "title": {
+    "en": "Claude Code",
+    "vi": "Claude Code"
+  },
+  "tagline": {
+    "en": "Run Claude Code correctly on every surface, then turn repeatable team workflows into the right extension: Skill, rule, hook, subagent or plugin.",
+    "vi": "Vận hành Claude Code đúng cách trên mọi surface, rồi biến các quy trình lặp lại của team thành đúng loại extension: Skill, rule, hook, subagent hay plugin."
+  },
+  "hook": {
+    "mnemonic": {
+      "en": "<b>M-C-P-L-U</b> for settings precedence, highest first: <b>M</b>anaged → <b>C</b>ommand line (<code>--settings</code>) → <b>P</b>roject <b>L</b>ocal (<code>settings.local.json</code>) → shared <b>P</b>roject → <b>U</b>ser. Then <b>D-A-A</b> for permission rules: <b>D</b>eny, then <b>A</b>sk, then <b>A</b>llow — first match wins. And for extensions: <b>\"Must happen → Hook, Might help → Skill, Must isolate → Subagent, Must share → Plugin.\"</b>",
+      "vi": "<b>M-C-P-L-U</b> cho thứ tự ưu tiên settings, cao nhất trước: <b>M</b>anaged → <b>C</b>ommand line (<code>--settings</code>) → <b>P</b>roject <b>L</b>ocal (<code>settings.local.json</code>) → <b>P</b>roject dùng chung → <b>U</b>ser. Rồi <b>D-A-A</b> cho permission rule: <b>D</b>eny, rồi <b>A</b>sk, rồi <b>A</b>llow — khớp đầu tiên thắng. Và cho extension: <b>\"Bắt buộc xảy ra → Hook, Có thể giúp → Skill, Cần cô lập → Subagent, Cần chia sẻ → Plugin.\"</b>"
+    },
+    "analogy": {
+      "en": "Think of Claude Code as a new senior engineer joining your team. <b>CLAUDE.md</b> is the onboarding handbook they read every morning; <b>rules files</b> are the sticky notes on specific folders; <b>Skills</b> are the runbooks on the shelf they pull down when a task calls for one; <b>subagents</b> are interns you send off with a narrow brief who come back with a summary; <b>hooks</b> are the badge readers and CI gates that fire no matter what anyone remembers; <b>settings and permissions</b> are the building's access policy; and a <b>plugin</b> is the boxed onboarding kit you ship to every office at once.",
+      "vi": "Hãy coi Claude Code như một kỹ sư senior mới vào team. <b>CLAUDE.md</b> là sổ tay onboarding họ đọc mỗi sáng; <b>rules file</b> là giấy nhớ dán ở từng thư mục cụ thể; <b>Skill</b> là runbook trên kệ, chỉ lấy xuống khi việc cần; <b>subagent</b> là thực tập sinh được giao một nhiệm vụ hẹp rồi quay về báo cáo tóm tắt; <b>hook</b> là máy quẹt thẻ và cổng CI, luôn chạy dù ai có nhớ hay không; <b>settings và permission</b> là quy chế ra vào tòa nhà; còn <b>plugin</b> là bộ kit onboarding đóng hộp gửi tới mọi văn phòng cùng lúc."
+    },
+    "goldenRules": [
+      {
+        "en": "Put a key in the narrowest file that reaches the right people: personal-for-one-repo → <code>.claude/settings.local.json</code>, team → committed <code>.claude/settings.json</code>, everyone in the org → managed settings.",
+        "vi": "Đặt key vào file hẹp nhất mà vẫn tới đúng người: cá nhân cho một repo → <code>.claude/settings.local.json</code>, cả team → <code>.claude/settings.json</code> được commit, cả tổ chức → managed settings."
+      },
+      {
+        "en": "Deny beats ask beats allow, across every scope — an allow anywhere never unlocks a deny anywhere, and a PreToolUse hook's \"allow\" does not bypass a deny rule.",
+        "vi": "Deny thắng ask, ask thắng allow, xuyên mọi scope — allow ở đâu cũng không mở được deny ở bất kỳ đâu, và \"allow\" của PreToolUse hook không vượt qua được deny rule."
+      },
+      {
+        "en": "CLAUDE.md is context, not enforcement. Anything that must always (or never) happen belongs in a hook or permission rule.",
+        "vi": "CLAUDE.md là ngữ cảnh, không phải cơ chế cưỡng chế. Việc gì bắt buộc luôn (hoặc không bao giờ) xảy ra thì phải đặt vào hook hoặc permission rule."
+      },
+      {
+        "en": "In scripts and CI use <code>claude -p</code> with <code>--output-format json</code> (check <code>is_error</code>, read <code>result</code>/<code>session_id</code>) or <code>stream-json</code> + <code>--verbose</code>; pre-approve tools explicitly.",
+        "vi": "Trong script và CI dùng <code>claude -p</code> với <code>--output-format json</code> (kiểm tra <code>is_error</code>, đọc <code>result</code>/<code>session_id</code>) hoặc <code>stream-json</code> + <code>--verbose</code>; pre-approve tool một cách tường minh."
+      },
+      {
+        "en": "Skills load on demand (description first, body when invoked); rules and CLAUDE.md load every session — keep always-on files short and move procedures into Skills.",
+        "vi": "Skill được nạp theo nhu cầu (description trước, body khi được gọi); rules và CLAUDE.md nạp mọi session — giữ các file luôn-bật thật ngắn và chuyển quy trình sang Skill."
+      },
+      {
+        "en": "Use a subagent when a side task would flood the main context or needs its own tools/model; it starts fresh and returns only a summary.",
+        "vi": "Dùng subagent khi một việc phụ sẽ làm ngập context chính hoặc cần tool/model riêng; nó bắt đầu với context mới và chỉ trả về bản tóm tắt."
+      },
+      {
+        "en": "Standalone <code>.claude/</code> files serve one repo; package as a plugin (skills, agents, hooks, MCP) and distribute through a marketplace when many repos or teams need the same setup.",
+        "vi": "File <code>.claude/</code> độc lập phục vụ một repo; đóng gói thành plugin (skills, agents, hooks, MCP) và phân phối qua marketplace khi nhiều repo hay nhiều team cần cùng một bộ cấu hình."
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "d3s1",
+      "title": {
+        "en": "Claude Code Operation",
+        "vi": "Vận hành Claude Code"
+      },
+      "objective": {
+        "en": "Operate Claude Code across CLI, desktop, IDE, web and mobile: manage sessions, apply the CLAUDE.md hierarchy and settings.json precedence, choose permission modes, run headless/streaming in scripts and CI, and use the built-in commands.",
+        "vi": "Vận hành Claude Code trên CLI, desktop, IDE, web và mobile: quản lý session, áp dụng thứ bậc CLAUDE.md và thứ tự ưu tiên settings.json, chọn permission mode, chạy headless/streaming trong script và CI, và dùng các lệnh built-in."
+      },
+      "theory": [
+        {
+          "term": {
+            "en": "Settings files and precedence",
+            "vi": "Các file settings và thứ tự ưu tiên"
+          },
+          "body": {
+            "en": "Four files plus managed policy: <code>~/.claude/settings.json</code> (user), <code>.claude/settings.json</code> (shared project, commit it), <code>.claude/settings.local.json</code> (project local, kept out of git) and managed settings (MDM, <code>managed-settings.json</code>, or server-managed from the claude.ai console). Precedence, highest first: <b>managed → <code>--settings</code> command line → project local → shared project → user</b>. List keys such as <code>permissions.allow</code> <i>merge</i> across files instead of overriding. Run <code>/status</code> to see the <code>Setting sources</code> line and <code>claude doctor</code> to list rejected entries.",
+            "vi": "Bốn file cộng chính sách managed: <code>~/.claude/settings.json</code> (user), <code>.claude/settings.json</code> (project dùng chung, commit lên), <code>.claude/settings.local.json</code> (project local, không vào git) và managed settings (MDM, <code>managed-settings.json</code>, hoặc server-managed từ console claude.ai). Ưu tiên từ cao xuống: <b>managed → <code>--settings</code> dòng lệnh → project local → project dùng chung → user</b>. Các key dạng danh sách như <code>permissions.allow</code> được <i>gộp</i> giữa các file chứ không ghi đè. Chạy <code>/status</code> để xem dòng <code>Setting sources</code> và <code>claude doctor</code> để liệt kê mục bị từ chối."
+          }
+        },
+        {
+          "term": {
+            "en": "Permission rules: deny → ask → allow",
+            "vi": "Permission rule: deny → ask → allow"
+          },
+          "body": {
+            "en": "Rules look like <code>Bash(npm run test *)</code>, <code>Read(./.env)</code>, <code>Edit(src/**)</code>, <code>mcp__github__create_issue</code>. They are evaluated <b>deny first, then ask, then allow</b>; the first match decides, and specificity does not change the order. A deny in any scope blocks an allow in any other scope. Committed <code>permissions.allow</code> rules apply only after a teammate trusts the folder, while deny and ask rules apply immediately.",
+            "vi": "Rule có dạng <code>Bash(npm run test *)</code>, <code>Read(./.env)</code>, <code>Edit(src/**)</code>, <code>mcp__github__create_issue</code>. Chúng được đánh giá <b>deny trước, rồi ask, rồi allow</b>; khớp đầu tiên quyết định, độ cụ thể không đổi thứ tự. Deny ở bất kỳ scope nào chặn allow ở scope khác. Các rule <code>permissions.allow</code> được commit chỉ có hiệu lực sau khi đồng đội trust thư mục, còn deny và ask áp dụng ngay."
+          }
+        },
+        {
+          "term": {
+            "en": "Permission modes",
+            "vi": "Các permission mode"
+          },
+          "body": {
+            "en": "<ul><li><code>default</code> (Manual): asks before edits and most shell commands.</li><li><code>acceptEdits</code>: auto-approves file edits and common filesystem commands (<code>mkdir</code>, <code>mv</code>, <code>cp</code>…) inside working directories.</li><li><code>plan</code>: read and explore, propose a plan, no edits until approved.</li><li><code>auto</code>: a classifier reviews actions instead of you.</li><li><code>dontAsk</code>: anything that would prompt is denied — locked-down CI.</li><li><code>bypassPermissions</code>: isolated containers/VMs only.</li></ul>Switch with <code>Shift+Tab</code>, <code>--permission-mode</code>, or <code>permissions.defaultMode</code>. <code>auto</code> and <code>bypassPermissions</code> do not take effect from project or local settings, and deny rules still block in every mode.",
+            "vi": "<ul><li><code>default</code> (Manual): hỏi trước khi sửa file và hầu hết lệnh shell.</li><li><code>acceptEdits</code>: tự duyệt sửa file và các lệnh filesystem thông dụng (<code>mkdir</code>, <code>mv</code>, <code>cp</code>…) trong thư mục làm việc.</li><li><code>plan</code>: đọc, khám phá, đề xuất kế hoạch, không sửa cho tới khi được duyệt.</li><li><code>auto</code>: một classifier xét duyệt hành động thay bạn.</li><li><code>dontAsk</code>: mọi thứ lẽ ra phải hỏi đều bị từ chối — cho CI khóa chặt.</li><li><code>bypassPermissions</code>: chỉ cho container/VM cô lập.</li></ul>Chuyển bằng <code>Shift+Tab</code>, <code>--permission-mode</code>, hoặc <code>permissions.defaultMode</code>. <code>auto</code> và <code>bypassPermissions</code> không có hiệu lực khi đặt ở project/local settings, và deny rule vẫn chặn ở mọi mode."
+          }
+        },
+        {
+          "term": {
+            "en": "CLAUDE.md hierarchy",
+            "vi": "Thứ bậc CLAUDE.md"
+          },
+          "body": {
+            "en": "Locations, broad to specific: managed policy CLAUDE.md, <code>~/.claude/CLAUDE.md</code> (user), <code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code> (project, committed), <code>./CLAUDE.local.md</code> (personal, gitignored). Files in the working directory and its parents load at launch and are <b>concatenated, not overridden</b> — closer files are read last. Subdirectory CLAUDE.md files load on demand when Claude reads or edits files there. <code>@path</code> imports expand inline (max four hops). It is context, not enforced configuration: keep each file under ~200 lines with concrete, verifiable instructions.",
+            "vi": "Vị trí từ rộng tới hẹp: CLAUDE.md của managed policy, <code>~/.claude/CLAUDE.md</code> (user), <code>./CLAUDE.md</code> hoặc <code>./.claude/CLAUDE.md</code> (project, commit), <code>./CLAUDE.local.md</code> (cá nhân, gitignore). File ở thư mục làm việc và các thư mục cha được nạp lúc khởi động và được <b>nối lại, không ghi đè</b> — file gần hơn được đọc sau cùng. CLAUDE.md ở thư mục con được nạp theo nhu cầu khi Claude đọc hoặc sửa file ở đó. Import <code>@path</code> được mở rộng tại chỗ (tối đa bốn tầng). Đây là ngữ cảnh, không phải cấu hình cưỡng chế: giữ mỗi file dưới ~200 dòng với chỉ dẫn cụ thể, kiểm chứng được."
+          }
+        },
+        {
+          "term": {
+            "en": "Headless mode: claude -p",
+            "vi": "Chế độ headless: claude -p"
+          },
+          "body": {
+            "en": "<code>claude -p \"prompt\"</code> runs non-interactively and reads stdin. <code>--output-format</code>: <code>text</code> (default), <code>json</code> (fields such as <code>result</code>, <code>session_id</code>, <code>is_error</code>, <code>total_cost_usd</code>), or <code>stream-json</code> (newline-delimited events; add <code>--verbose</code>, and <code>--include-partial-messages</code> for token deltas). <code>--json-schema</code> puts validated data in <code>structured_output</code>. Pre-approve with <code>--allowedTools</code>; set a baseline with <code>--permission-mode</code>. <code>--bare</code> skips CLAUDE.md, hooks, skills and MCP discovery for fast, reproducible scripted runs.",
+            "vi": "<code>claude -p \"prompt\"</code> chạy không tương tác và đọc stdin. <code>--output-format</code>: <code>text</code> (mặc định), <code>json</code> (các field như <code>result</code>, <code>session_id</code>, <code>is_error</code>, <code>total_cost_usd</code>), hoặc <code>stream-json</code> (sự kiện phân tách theo dòng; thêm <code>--verbose</code>, và <code>--include-partial-messages</code> để có token delta). <code>--json-schema</code> đặt dữ liệu đã validate vào <code>structured_output</code>. Pre-approve bằng <code>--allowedTools</code>; đặt mức nền bằng <code>--permission-mode</code>. <code>--bare</code> bỏ qua việc tự tìm CLAUDE.md, hook, skill và MCP để chạy script nhanh, tái lập được."
+          }
+        },
+        {
+          "term": {
+            "en": "Sessions: continue, resume, branch, rewind",
+            "vi": "Session: continue, resume, branch, rewind"
+          },
+          "body": {
+            "en": "<code>claude --continue</code> reopens the most recent session in the directory; <code>claude --resume &lt;id|name&gt;</code> opens a specific one (the picker with no argument). <code>/branch</code> or <code>--fork-session</code> copies the conversation into a new session and leaves the original intact. <code>/rewind</code> (or <code>Esc Esc</code>) restores code and/or conversation to a checkpoint, but files changed only by Bash commands are not tracked — Git remains the real history. <code>-p</code>/SDK sessions are omitted from the picker; resume them by ID.",
+            "vi": "<code>claude --continue</code> mở lại session gần nhất trong thư mục; <code>claude --resume &lt;id|tên&gt;</code> mở một session cụ thể (không có đối số thì mở picker). <code>/branch</code> hoặc <code>--fork-session</code> sao chép hội thoại sang session mới và giữ nguyên bản gốc. <code>/rewind</code> (hoặc <code>Esc Esc</code>) khôi phục code và/hoặc hội thoại về checkpoint, nhưng file chỉ bị thay đổi bởi lệnh Bash thì không được theo dõi — Git vẫn là lịch sử thật. Session <code>-p</code>/SDK không hiện trong picker; resume chúng bằng ID."
+          }
+        },
+        {
+          "term": {
+            "en": "Context commands",
+            "vi": "Các lệnh quản lý context"
+          },
+          "body": {
+            "en": "<code>/context</code> shows what fills the window; <code>/compact [focus]</code> summarizes history to continue the <i>same</i> task; <code>/clear</code> starts an empty conversation for a <i>new</i> task (the old one stays resumable). Other built-ins: <code>/init</code> drafts a CLAUDE.md, <code>/memory</code> edits memory files, <code>/permissions</code> manages rules, <code>/config</code> and <code>/status</code> for settings, <code>/model</code>, <code>/agents</code>, <code>/hooks</code>, <code>/plugin</code>, <code>/mcp</code>, <code>/add-dir</code>, <code>/usage</code>.",
+            "vi": "<code>/context</code> cho thấy cái gì đang chiếm cửa sổ; <code>/compact [trọng tâm]</code> tóm tắt lịch sử để tiếp tục <i>cùng</i> nhiệm vụ; <code>/clear</code> mở hội thoại trống cho nhiệm vụ <i>mới</i> (cái cũ vẫn resume được). Lệnh built-in khác: <code>/init</code> soạn CLAUDE.md, <code>/memory</code> sửa file memory, <code>/permissions</code> quản lý rule, <code>/config</code> và <code>/status</code> cho settings, <code>/model</code>, <code>/agents</code>, <code>/hooks</code>, <code>/plugin</code>, <code>/mcp</code>, <code>/add-dir</code>, <code>/usage</code>."
+          }
+        },
+        {
+          "term": {
+            "en": "Surfaces: CLI, IDE, desktop, web, mobile",
+            "vi": "Các surface: CLI, IDE, desktop, web, mobile"
+          },
+          "body": {
+            "en": "The terminal, VS Code/JetBrains extensions and the desktop app run locally and read the same settings files. A <b>cloud session</b> (claude.ai/code, mobile Code tab, <code>claude --cloud</code>) runs on a fresh clone: it reads the committed <code>.claude/settings.json</code> and server-managed settings, but not your <code>~/.claude</code> or <code>settings.local.json</code>. <code>--teleport</code>/<code>/teleport</code> pulls a cloud session into your terminal (one-way; needs a clean git state and the same repo). <b>Remote Control</b> lets a phone or browser steer a session that keeps running on your machine.",
+            "vi": "Terminal, extension VS Code/JetBrains và desktop app chạy cục bộ và đọc cùng các file settings. <b>Cloud session</b> (claude.ai/code, tab Code trên mobile, <code>claude --cloud</code>) chạy trên một bản clone mới: nó đọc <code>.claude/settings.json</code> đã commit và server-managed settings, nhưng không đọc <code>~/.claude</code> hay <code>settings.local.json</code> của bạn. <code>--teleport</code>/<code>/teleport</code> kéo cloud session về terminal (một chiều; cần git sạch và cùng repo). <b>Remote Control</b> cho điện thoại hoặc trình duyệt điều khiển một session vẫn đang chạy trên máy bạn."
+          }
+        }
+      ],
+      "mindmap": [
+        {
+          "en": "Managed > CLI > local > project > user",
+          "vi": "Managed > CLI > local > project > user"
+        },
+        {
+          "en": "Deny → ask → allow",
+          "vi": "Deny → ask → allow"
+        },
+        {
+          "en": "Six permission modes",
+          "vi": "Sáu permission mode"
+        },
+        {
+          "en": "CLAUDE.md concatenates, not overrides",
+          "vi": "CLAUDE.md nối lại, không ghi đè"
+        },
+        {
+          "en": "-p + json / stream-json",
+          "vi": "-p + json / stream-json"
+        },
+        {
+          "en": "continue, resume, branch, rewind",
+          "vi": "continue, resume, branch, rewind"
+        },
+        {
+          "en": "/compact same task, /clear new",
+          "vi": "/compact cùng việc, /clear việc mới"
+        },
+        {
+          "en": "Cloud reads committed config only",
+          "vi": "Cloud chỉ đọc cấu hình đã commit"
+        }
+      ],
+      "traps": [
+        {
+          "en": "Putting a personal override in the committed <code>.claude/settings.json</code> (changes it for everyone) instead of <code>.claude/settings.local.json</code>.",
+          "vi": "Đặt override cá nhân vào <code>.claude/settings.json</code> đã commit (đổi cho cả team) thay vì <code>.claude/settings.local.json</code>."
+        },
+        {
+          "en": "Assuming a more specific allow rule beats a broader deny — deny is always checked first, in every scope and every mode.",
+          "vi": "Tưởng allow rule cụ thể hơn sẽ thắng deny rộng hơn — deny luôn được xét trước, ở mọi scope và mọi mode."
+        },
+        {
+          "en": "Treating <code>/rewind</code> as version control: changes made only through Bash (e.g. <code>sed -i</code>, codegen scripts) are not restored.",
+          "vi": "Coi <code>/rewind</code> như version control: thay đổi chỉ qua Bash (vd <code>sed -i</code>, script sinh code) không được khôi phục."
+        },
+        {
+          "en": "Parsing <code>text</code> output in CI and treating an API error message as Claude's answer — use <code>--output-format json</code> and check <code>is_error</code>.",
+          "vi": "Parse output <code>text</code> trong CI và coi thông báo lỗi API là câu trả lời của Claude — dùng <code>--output-format json</code> và kiểm tra <code>is_error</code>."
+        }
+      ],
+      "compare": {
+        "cols": [
+          {
+            "en": "Mode",
+            "vi": "Mode"
+          },
+          {
+            "en": "Runs without asking",
+            "vi": "Chạy không cần hỏi"
+          },
+          {
+            "en": "Best for",
+            "vi": "Phù hợp cho"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "<code>default</code>",
+              "vi": "<code>default</code>"
+            },
+            {
+              "en": "Reads in working dirs, read-only commands",
+              "vi": "Đọc trong thư mục làm việc, lệnh chỉ-đọc"
+            },
+            {
+              "en": "Sensitive or unfamiliar code",
+              "vi": "Code nhạy cảm hoặc chưa quen"
+            }
+          ],
+          [
+            {
+              "en": "<code>acceptEdits</code>",
+              "vi": "<code>acceptEdits</code>"
+            },
+            {
+              "en": "+ file edits, common fs commands",
+              "vi": "+ sửa file, lệnh filesystem thông dụng"
+            },
+            {
+              "en": "Iterating on code you review",
+              "vi": "Lặp nhanh trên code bạn sẽ review"
+            }
+          ],
+          [
+            {
+              "en": "<code>plan</code>",
+              "vi": "<code>plan</code>"
+            },
+            {
+              "en": "Reads; edits wait for plan approval",
+              "vi": "Đọc; sửa phải chờ duyệt kế hoạch"
+            },
+            {
+              "en": "Exploring before changing",
+              "vi": "Khám phá trước khi thay đổi"
+            }
+          ],
+          [
+            {
+              "en": "<code>dontAsk</code>",
+              "vi": "<code>dontAsk</code>"
+            },
+            {
+              "en": "Only pre-approved tools; prompts become denials",
+              "vi": "Chỉ tool đã pre-approve; câu hỏi thành từ chối"
+            },
+            {
+              "en": "Locked-down CI and scripts",
+              "vi": "CI và script khóa chặt"
+            }
+          ],
+          [
+            {
+              "en": "<code>bypassPermissions</code>",
+              "vi": "<code>bypassPermissions</code>"
+            },
+            {
+              "en": "Everything except deny rules and a few protected actions",
+              "vi": "Mọi thứ trừ deny rule và vài hành động được bảo vệ"
+            },
+            {
+              "en": "Isolated containers/VMs only",
+              "vi": "Chỉ container/VM cô lập"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "d3s2",
+      "title": {
+        "en": "Claude Code Customization and Extension",
+        "vi": "Tùy biến và mở rộng Claude Code"
+      },
+      "objective": {
+        "en": "Pick the mechanism that fits a repeatable team workflow — Skill, plugin, rules file, hook, subagent or slash command — then author it correctly and package it for distribution.",
+        "vi": "Chọn cơ chế phù hợp cho một quy trình lặp lại của team — Skill, plugin, rules file, hook, subagent hay slash command — rồi viết đúng và đóng gói để phân phối."
+      },
+      "theory": [
+        {
+          "term": {
+            "en": "Choosing the mechanism",
+            "vi": "Chọn đúng cơ chế"
+          },
+          "body": {
+            "en": "<ul><li><b>CLAUDE.md</b>: short facts needed every session (build commands, conventions).</li><li><b>Rules</b> (<code>.claude/rules/*.md</code>): topic files; with <code>paths</code> frontmatter they load only when Claude touches matching files.</li><li><b>Skill</b>: a procedure or reference loaded on demand, invocable as <code>/name</code>.</li><li><b>Hook</b>: a command that runs deterministically at a lifecycle event.</li><li><b>Subagent</b>: isolated context, own tools/model, returns a summary.</li><li><b>Plugin</b>: packages several of these for many repos, versioned, via a marketplace.</li></ul>",
+            "vi": "<ul><li><b>CLAUDE.md</b>: sự thật ngắn cần ở mọi session (lệnh build, quy ước).</li><li><b>Rules</b> (<code>.claude/rules/*.md</code>): file theo chủ đề; có frontmatter <code>paths</code> thì chỉ nạp khi Claude đụng file khớp.</li><li><b>Skill</b>: quy trình hay tài liệu tham khảo nạp theo nhu cầu, gọi được bằng <code>/tên</code>.</li><li><b>Hook</b>: lệnh chạy tất định tại một sự kiện vòng đời.</li><li><b>Subagent</b>: context cô lập, tool/model riêng, trả về bản tóm tắt.</li><li><b>Plugin</b>: đóng gói nhiều thứ trên cho nhiều repo, có version, qua marketplace.</li></ul>"
+          }
+        },
+        {
+          "term": {
+            "en": "Skills: SKILL.md and frontmatter",
+            "vi": "Skill: SKILL.md và frontmatter"
+          },
+          "body": {
+            "en": "A skill is a folder with <code>SKILL.md</code> under <code>~/.claude/skills/</code> (personal), <code>.claude/skills/</code> (project) or a plugin's <code>skills/</code>. Only the <code>description</code> sits in context until the skill is invoked, then the body loads (progressive disclosure); supporting files load only when referenced. Key frontmatter: <code>description</code>, <code>disable-model-invocation: true</code> (only you can run it — for side effects like deploys), <code>user-invocable: false</code> (only Claude — background knowledge), <code>allowed-tools</code>, <code>context: fork</code> + <code>agent</code>, <code>paths</code>, <code>argument-hint</code>. Name collisions: enterprise > personal > project; plugin skills are namespaced.",
+            "vi": "Skill là một thư mục có <code>SKILL.md</code> nằm ở <code>~/.claude/skills/</code> (cá nhân), <code>.claude/skills/</code> (project) hoặc <code>skills/</code> của plugin. Chỉ <code>description</code> nằm trong context cho tới khi skill được gọi, lúc đó body mới nạp (progressive disclosure); file phụ trợ chỉ nạp khi được tham chiếu. Frontmatter chính: <code>description</code>, <code>disable-model-invocation: true</code> (chỉ bạn chạy được — cho việc có tác dụng phụ như deploy), <code>user-invocable: false</code> (chỉ Claude — kiến thức nền), <code>allowed-tools</code>, <code>context: fork</code> + <code>agent</code>, <code>paths</code>, <code>argument-hint</code>. Trùng tên: enterprise > personal > project; skill của plugin có namespace."
+          }
+        },
+        {
+          "term": {
+            "en": "Skill arguments and dynamic context",
+            "vi": "Đối số skill và ngữ cảnh động"
+          },
+          "body": {
+            "en": "<code>$ARGUMENTS</code> expands to everything after the skill name; <code>$0</code>, <code>$1</code>… are 0-based positional arguments. A line like <code>!`git diff HEAD`</code> runs before the skill is sent and replaces the placeholder with the output — Claude sees data, not the command. If an injected command exits non-zero, the invocation aborts; append <code>|| true</code> when failure is acceptable. Custom commands in <code>.claude/commands/*.md</code> still work but have been merged into skills; a skill wins a name clash.",
+            "vi": "<code>$ARGUMENTS</code> mở rộng thành mọi thứ sau tên skill; <code>$0</code>, <code>$1</code>… là đối số vị trí đánh số từ 0. Một dòng như <code>!`git diff HEAD`</code> chạy trước khi skill được gửi và thay placeholder bằng output — Claude thấy dữ liệu, không thấy lệnh. Nếu lệnh được chèn trả mã khác 0, lần gọi bị hủy; thêm <code>|| true</code> khi chấp nhận được lỗi. Custom command trong <code>.claude/commands/*.md</code> vẫn chạy nhưng đã được gộp vào skill; skill thắng khi trùng tên."
+          }
+        },
+        {
+          "term": {
+            "en": "Hooks: events and configuration",
+            "vi": "Hook: sự kiện và cấu hình"
+          },
+          "body": {
+            "en": "Configured under <code>hooks</code> → event → matcher group → handlers (<code>type</code>: <code>command</code>, <code>http</code>, <code>prompt</code>, <code>agent</code>, <code>mcp_tool</code>). Common events: <code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>SubagentStop</code>, <code>SessionStart</code>, <code>SessionEnd</code>, <code>PreCompact</code>, <code>Notification</code>, <code>PermissionRequest</code>. Matchers: <code>Edit|Write</code> exact list, regex otherwise; MCP tools are <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>, so use <code>mcp__github__.*</code>. Reference scripts with <code>${CLAUDE_PROJECT_DIR}</code>.",
+            "vi": "Cấu hình dưới <code>hooks</code> → sự kiện → nhóm matcher → handler (<code>type</code>: <code>command</code>, <code>http</code>, <code>prompt</code>, <code>agent</code>, <code>mcp_tool</code>). Sự kiện thường gặp: <code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>SubagentStop</code>, <code>SessionStart</code>, <code>SessionEnd</code>, <code>PreCompact</code>, <code>Notification</code>, <code>PermissionRequest</code>. Matcher: <code>Edit|Write</code> là danh sách chính xác, còn lại là regex; tool MCP có tên <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>, nên dùng <code>mcp__github__.*</code>. Tham chiếu script bằng <code>${CLAUDE_PROJECT_DIR}</code>."
+          }
+        },
+        {
+          "term": {
+            "en": "Hook exit codes and decisions",
+            "vi": "Mã thoát và quyết định của hook"
+          },
+          "body": {
+            "en": "Exit <b>0</b> = success (stdout JSON is parsed). Exit <b>2</b> = blocking error: on blockable events the action stops and stderr is the reason fed back. <b>Any other code</b> = non-blocking error; the action proceeds. JSON output can set <code>hookSpecificOutput.permissionDecision</code> (<code>allow</code>/<code>deny</code>/<code>ask</code>) and <code>additionalContext</code>; a <code>Stop</code> hook returning <code>decision: \"block\"</code> with a <code>reason</code> makes Claude keep working. <code>SessionStart</code> stdout is added to context. A hook's \"allow\" never overrides a deny rule.",
+            "vi": "Thoát <b>0</b> = thành công (JSON trên stdout được parse). Thoát <b>2</b> = lỗi chặn: ở sự kiện chặn được, hành động dừng và stderr là lý do gửi lại. <b>Mã khác</b> = lỗi không chặn; hành động vẫn chạy. Output JSON có thể đặt <code>hookSpecificOutput.permissionDecision</code> (<code>allow</code>/<code>deny</code>/<code>ask</code>) và <code>additionalContext</code>; hook <code>Stop</code> trả <code>decision: \"block\"</code> kèm <code>reason</code> khiến Claude làm tiếp. Stdout của <code>SessionStart</code> được thêm vào context. \"Allow\" của hook không bao giờ vượt deny rule."
+          }
+        },
+        {
+          "term": {
+            "en": "Subagents",
+            "vi": "Subagent"
+          },
+          "body": {
+            "en": "Markdown files in <code>.claude/agents/</code> (project) or <code>~/.claude/agents/</code> (user); priority managed > <code>--agents</code> flag > project > user > plugin. Only <code>name</code> and <code>description</code> are required; the body is the system prompt. Optional: <code>tools</code>/<code>disallowedTools</code>, <code>model</code>, <code>permissionMode</code>, <code>skills</code>, <code>hooks</code>, <code>isolation: worktree</code>. Claude delegates based on <code>description</code> — add \"use proactively\" to encourage it. A subagent starts with a fresh context (it gets CLAUDE.md, not your chat) and returns only its summary. Built-ins: Explore, Plan, general-purpose.",
+            "vi": "File Markdown trong <code>.claude/agents/</code> (project) hoặc <code>~/.claude/agents/</code> (user); ưu tiên managed > cờ <code>--agents</code> > project > user > plugin. Chỉ bắt buộc <code>name</code> và <code>description</code>; body là system prompt. Tùy chọn: <code>tools</code>/<code>disallowedTools</code>, <code>model</code>, <code>permissionMode</code>, <code>skills</code>, <code>hooks</code>, <code>isolation: worktree</code>. Claude ủy quyền dựa trên <code>description</code> — thêm \"use proactively\" để khuyến khích. Subagent bắt đầu với context mới (có CLAUDE.md, không có cuộc chat của bạn) và chỉ trả về bản tóm tắt. Có sẵn: Explore, Plan, general-purpose."
+          }
+        },
+        {
+          "term": {
+            "en": "Plugins and marketplaces",
+            "vi": "Plugin và marketplace"
+          },
+          "body": {
+            "en": "A plugin root holds <code>.claude-plugin/plugin.json</code> (only <code>name</code> required) plus <code>skills/</code>, <code>agents/</code>, <code>commands/</code>, <code>hooks/hooks.json</code>, <code>.mcp.json</code> <b>at the root, not inside <code>.claude-plugin/</code></b>. Skills and agents are namespaced: <code>/my-plugin:deploy</code>. Develop with <code>claude --plugin-dir ./my-plugin</code>, <code>/reload-plugins</code>, and <code>claude plugin validate</code>. A marketplace is a repo with <code>.claude-plugin/marketplace.json</code>; a team commits <code>extraKnownMarketplaces</code> and <code>enabledPlugins</code> in <code>.claude/settings.json</code> so collaborators are offered the plugin after trusting the folder.",
+            "vi": "Thư mục gốc plugin chứa <code>.claude-plugin/plugin.json</code> (chỉ bắt buộc <code>name</code>) cùng <code>skills/</code>, <code>agents/</code>, <code>commands/</code>, <code>hooks/hooks.json</code>, <code>.mcp.json</code> <b>ở gốc, không nằm trong <code>.claude-plugin/</code></b>. Skill và agent có namespace: <code>/my-plugin:deploy</code>. Phát triển bằng <code>claude --plugin-dir ./my-plugin</code>, <code>/reload-plugins</code>, và <code>claude plugin validate</code>. Marketplace là repo có <code>.claude-plugin/marketplace.json</code>; team commit <code>extraKnownMarketplaces</code> và <code>enabledPlugins</code> trong <code>.claude/settings.json</code> để cộng tác viên được đề nghị cài plugin sau khi trust thư mục."
+          }
+        }
+      ],
+      "mindmap": [
+        {
+          "en": "Must happen → hook",
+          "vi": "Bắt buộc xảy ra → hook"
+        },
+        {
+          "en": "Procedure on demand → Skill",
+          "vi": "Quy trình theo nhu cầu → Skill"
+        },
+        {
+          "en": "Folder-specific → paths rule",
+          "vi": "Theo thư mục → rule có paths"
+        },
+        {
+          "en": "Noisy side task → subagent",
+          "vi": "Việc phụ ồn ào → subagent"
+        },
+        {
+          "en": "Many repos → plugin",
+          "vi": "Nhiều repo → plugin"
+        },
+        {
+          "en": "Exit 2 blocks",
+          "vi": "Exit 2 là chặn"
+        },
+        {
+          "en": "Description drives invocation",
+          "vi": "Description quyết định việc gọi"
+        }
+      ],
+      "traps": [
+        {
+          "en": "Writing \"always run the formatter\" in CLAUDE.md when it must happen every time — that is a <code>PostToolUse</code> hook.",
+          "vi": "Viết \"luôn chạy formatter\" vào CLAUDE.md trong khi việc đó phải xảy ra mọi lần — đó là việc của hook <code>PostToolUse</code>."
+        },
+        {
+          "en": "Exiting a blocking hook with code 1: only exit 2 (or a deny decision) blocks; other non-zero codes let the action proceed.",
+          "vi": "Cho hook chặn thoát mã 1: chỉ exit 2 (hoặc quyết định deny) mới chặn; mã khác 0 còn lại vẫn cho hành động chạy."
+        },
+        {
+          "en": "Placing <code>skills/</code> or <code>hooks/</code> inside <code>.claude-plugin/</code>; only <code>plugin.json</code> belongs there.",
+          "vi": "Đặt <code>skills/</code> hay <code>hooks/</code> vào trong <code>.claude-plugin/</code>; chỉ <code>plugin.json</code> được nằm ở đó."
+        },
+        {
+          "en": "Leaving a side-effecting skill (deploy, release) model-invocable — add <code>disable-model-invocation: true</code>.",
+          "vi": "Để skill có tác dụng phụ (deploy, release) cho model tự gọi — hãy thêm <code>disable-model-invocation: true</code>."
+        }
+      ],
+      "compare": {
+        "cols": [
+          {
+            "en": "Mechanism",
+            "vi": "Cơ chế"
+          },
+          {
+            "en": "When it loads/runs",
+            "vi": "Khi nào nạp/chạy"
+          },
+          {
+            "en": "Guarantee",
+            "vi": "Mức đảm bảo"
+          },
+          {
+            "en": "Use for",
+            "vi": "Dùng cho"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "CLAUDE.md",
+              "vi": "CLAUDE.md"
+            },
+            {
+              "en": "Every session",
+              "vi": "Mọi session"
+            },
+            {
+              "en": "Guidance",
+              "vi": "Hướng dẫn"
+            },
+            {
+              "en": "Build commands, conventions",
+              "vi": "Lệnh build, quy ước"
+            }
+          ],
+          [
+            {
+              "en": "Rule with <code>paths</code>",
+              "vi": "Rule có <code>paths</code>"
+            },
+            {
+              "en": "When matching files are read/edited",
+              "vi": "Khi đọc/sửa file khớp"
+            },
+            {
+              "en": "Guidance",
+              "vi": "Hướng dẫn"
+            },
+            {
+              "en": "Area-specific standards",
+              "vi": "Chuẩn riêng cho từng khu vực"
+            }
+          ],
+          [
+            {
+              "en": "Skill",
+              "vi": "Skill"
+            },
+            {
+              "en": "On invocation (description always)",
+              "vi": "Khi được gọi (description luôn có)"
+            },
+            {
+              "en": "Guidance + optional tool pre-approval",
+              "vi": "Hướng dẫn + có thể pre-approve tool"
+            },
+            {
+              "en": "Repeatable procedures, /commands",
+              "vi": "Quy trình lặp lại, /lệnh"
+            }
+          ],
+          [
+            {
+              "en": "Hook",
+              "vi": "Hook"
+            },
+            {
+              "en": "At a lifecycle event",
+              "vi": "Tại sự kiện vòng đời"
+            },
+            {
+              "en": "Deterministic",
+              "vi": "Tất định"
+            },
+            {
+              "en": "Format, block, audit, inject context",
+              "vi": "Format, chặn, audit, chèn context"
+            }
+          ],
+          [
+            {
+              "en": "Subagent",
+              "vi": "Subagent"
+            },
+            {
+              "en": "When delegated",
+              "vi": "Khi được ủy quyền"
+            },
+            {
+              "en": "Context isolation",
+              "vi": "Cô lập context"
+            },
+            {
+              "en": "Noisy research, specialist review",
+              "vi": "Nghiên cứu ồn ào, review chuyên biệt"
+            }
+          ],
+          [
+            {
+              "en": "Plugin",
+              "vi": "Plugin"
+            },
+            {
+              "en": "Every session where enabled",
+              "vi": "Mọi session có bật"
+            },
+            {
+              "en": "Packaging/versioning",
+              "vi": "Đóng gói/version"
+            },
+            {
+              "en": "Sharing a setup across repos/teams",
+              "vi": "Chia sẻ cấu hình giữa nhiều repo/team"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "d3-q01",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A logistics startup commits <code>.claude/settings.json</code> to its monorepo with <code>\"model\": \"claude-sonnet-5-5\"</code> and a shared list of <code>permissions.allow</code> rules. One backend engineer wants Opus for his own sessions in this repository only, without affecting teammates or his other projects, and without remembering a flag each time. Where should he set <code>\"model\"</code>?",
+        "vi": "Một startup logistics commit <code>.claude/settings.json</code> vào monorepo với <code>\"model\": \"claude-sonnet-5-5\"</code> và một danh sách <code>permissions.allow</code> dùng chung. Một kỹ sư backend muốn dùng Opus cho các session của riêng anh trong repo này, không ảnh hưởng đồng đội hay các project khác của anh, và không phải nhớ truyền cờ mỗi lần. Anh nên đặt <code>\"model\"</code> ở đâu?"
+      },
+      "options": [
+        {
+          "en": "In <code>~/.claude/settings.json</code>, because user settings are personal and therefore take priority over anything a team commits to a repository.",
+          "vi": "Trong <code>~/.claude/settings.json</code>, vì user settings là cá nhân nên được ưu tiên hơn mọi thứ team commit vào repo."
+        },
+        {
+          "en": "In the committed <code>.claude/settings.json</code>, adding a per-user block keyed by his git email so only his sessions pick up the Opus value.",
+          "vi": "Trong <code>.claude/settings.json</code> đã commit, thêm một khối riêng theo email git của anh để chỉ session của anh nhận giá trị Opus."
+        },
+        {
+          "en": "In <code>.claude/settings.local.json</code> at the repository root, which sits above shared project settings and stays out of commits.",
+          "vi": "Trong <code>.claude/settings.local.json</code> ở gốc repo, file này đứng trên project settings dùng chung và không bị commit."
+        },
+        {
+          "en": "In a <code>CLAUDE.local.md</code> line saying \"always use Opus for this repo\", since personal memory files load after the project CLAUDE.md.",
+          "vi": "Một dòng trong <code>CLAUDE.local.md</code> ghi \"luôn dùng Opus cho repo này\", vì file memory cá nhân được nạp sau CLAUDE.md của project."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: precedence is managed → command line → project local → shared project → user, so <code>.claude/settings.local.json</code> overrides the committed value for him alone, in this repo only, and Claude Code keeps it out of git. A is wrong: user settings are the lowest level, so the committed project value would still win in this repo. B is wrong: settings files have no per-user blocks, and editing the shared file changes it for everyone. D is wrong: CLAUDE.md files are context for Claude, not configuration — they cannot select the model the session runs on.",
+        "vi": "C đúng: thứ tự ưu tiên là managed → command line → project local → project dùng chung → user, nên <code>.claude/settings.local.json</code> ghi đè giá trị đã commit chỉ cho riêng anh, chỉ trong repo này, và Claude Code giữ file này ngoài git. A sai: user settings ở mức thấp nhất, nên giá trị project đã commit vẫn thắng trong repo này. B sai: file settings không có khối theo từng user, và sửa file dùng chung là đổi cho cả team. D sai: CLAUDE.md là ngữ cảnh cho Claude, không phải cấu hình — nó không thể chọn model mà session chạy."
+      }
+    },
+    {
+      "id": "d3-q02",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "At a media company, the committed <code>.claude/settings.json</code> contains <code>\"deny\": [\"Bash(git push *)\"]</code> so pushes go through a release script. A developer adds <code>\"allow\": [\"Bash(git push origin feature/*)\"]</code> to his <code>~/.claude/settings.json</code>, reasoning that a more specific rule should win. When Claude tries <code>git push origin feature/login</code>, what happens and why?",
+        "vi": "Ở một công ty truyền thông, <code>.claude/settings.json</code> đã commit có <code>\"deny\": [\"Bash(git push *)\"]</code> để mọi lần push đi qua script release. Một developer thêm <code>\"allow\": [\"Bash(git push origin feature/*)\"]</code> vào <code>~/.claude/settings.json</code>, cho rằng rule cụ thể hơn sẽ thắng. Khi Claude thử <code>git push origin feature/login</code>, chuyện gì xảy ra và vì sao?"
+      },
+      "options": [
+        {
+          "en": "It is blocked: rules are checked deny, then ask, then allow, across every scope, and specificity does not change that order.",
+          "vi": "Bị chặn: rule được xét theo thứ tự deny, rồi ask, rồi allow, xuyên mọi scope, và độ cụ thể không làm đổi thứ tự đó."
+        },
+        {
+          "en": "It runs: the narrower allow pattern is more specific than the deny pattern, and Claude Code resolves conflicts by choosing the most specific match.",
+          "vi": "Được chạy: pattern allow hẹp hơn cụ thể hơn pattern deny, và Claude Code giải quyết xung đột bằng cách chọn khớp cụ thể nhất."
+        },
+        {
+          "en": "It prompts the developer, because conflicting allow and deny rules from different scopes cancel out and fall back to the mode default.",
+          "vi": "Hỏi developer, vì allow và deny mâu thuẫn từ các scope khác nhau triệt tiêu nhau và rơi về mặc định của mode."
+        },
+        {
+          "en": "It runs only if the developer also launches with <code>--permission-mode acceptEdits</code>, which lets user rules override project rules.",
+          "vi": "Chỉ chạy nếu developer khởi động thêm <code>--permission-mode acceptEdits</code>, chế độ cho phép rule của user ghi đè rule của project."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: Claude Code evaluates deny first, then ask, then allow; the first match decides and specificity is irrelevant. A deny in any scope blocks an allow in any other scope, so the team's push policy holds. B is wrong: there is no most-specific-wins rule. C is wrong: rules do not cancel out; the deny matches first. D is wrong: <code>acceptEdits</code> auto-approves file edits and common filesystem commands — it does not let user rules override a deny, and deny rules block in every mode.",
+        "vi": "A đúng: Claude Code xét deny trước, rồi ask, rồi allow; khớp đầu tiên quyết định và độ cụ thể không liên quan. Deny ở bất kỳ scope nào chặn allow ở scope khác, nên chính sách push của team được giữ. B sai: không có quy tắc khớp cụ thể nhất thắng. C sai: rule không triệt tiêu nhau; deny khớp trước. D sai: <code>acceptEdits</code> tự duyệt sửa file và lệnh filesystem thông dụng — nó không cho rule user ghi đè deny, và deny chặn ở mọi mode."
+      }
+    },
+    {
+      "id": "d3-q03",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An e-commerce monorepo has <code>shop/CLAUDE.md</code> (repo-wide), <code>shop/api/CLAUDE.md</code>, and <code>shop/api/tests/CLAUDE.md</code> with fixture rules. A developer starts Claude Code in <code>shop/api/</code> and runs <code>/context all</code> immediately; the tests file is not listed under Memory files. She asks Claude to fix a failing test, and the fixture rules are followed. What explains this?",
+        "vi": "Một monorepo thương mại điện tử có <code>shop/CLAUDE.md</code> (toàn repo), <code>shop/api/CLAUDE.md</code>, và <code>shop/api/tests/CLAUDE.md</code> chứa quy tắc fixture. Một developer khởi động Claude Code trong <code>shop/api/</code> và chạy <code>/context all</code> ngay; file của tests không có trong Memory files. Cô nhờ Claude sửa một test hỏng, và các quy tắc fixture được tuân thủ. Điều gì giải thích hiện tượng này?"
+      },
+      "options": [
+        {
+          "en": "Only the CLAUDE.md in the launch directory loads; the tests file was picked up because Claude ran <code>/init</code> when it saw the folder.",
+          "vi": "Chỉ CLAUDE.md ở thư mục khởi động được nạp; file của tests được lấy vì Claude đã chạy <code>/init</code> khi thấy thư mục đó."
+        },
+        {
+          "en": "Subdirectory files override parents, so the tests file replaced <code>shop/api/CLAUDE.md</code> as soon as a test file was opened.",
+          "vi": "File ở thư mục con ghi đè thư mục cha, nên file của tests thay thế <code>shop/api/CLAUDE.md</code> ngay khi một file test được mở."
+        },
+        {
+          "en": "The tests file loads only when it is imported with <code>@tests/CLAUDE.md</code>, which <code>shop/api/CLAUDE.md</code> must already contain.",
+          "vi": "File của tests chỉ nạp khi được import bằng <code>@tests/CLAUDE.md</code>, và <code>shop/api/CLAUDE.md</code> hẳn đã có dòng đó."
+        },
+        {
+          "en": "Parent and launch-directory files load at start; a subdirectory's CLAUDE.md loads on demand once Claude reads or edits files there.",
+          "vi": "File ở thư mục cha và thư mục khởi động nạp lúc bắt đầu; CLAUDE.md ở thư mục con nạp theo nhu cầu khi Claude đọc hoặc sửa file ở đó."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: at launch Claude Code loads <code>shop/CLAUDE.md</code> then <code>shop/api/CLAUDE.md</code> (ancestors first, concatenated), and loads <code>shop/api/tests/CLAUDE.md</code> once Claude reads, writes, or edits a file in <code>tests/</code>. A is wrong: ancestor files load too, and <code>/init</code> generates a CLAUDE.md; it does not load one. B is wrong: CLAUDE.md files are concatenated, not overridden. C is wrong: imports are optional; subdirectory files are discovered without them.",
+        "vi": "D đúng: lúc khởi động Claude Code nạp <code>shop/CLAUDE.md</code> rồi <code>shop/api/CLAUDE.md</code> (thư mục cha trước, nối lại), và nạp <code>shop/api/tests/CLAUDE.md</code> khi Claude đọc, ghi hoặc sửa một file trong <code>tests/</code>. A sai: file ở thư mục cha cũng được nạp, và <code>/init</code> tạo CLAUDE.md chứ không nạp nó. B sai: các CLAUDE.md được nối lại, không ghi đè. C sai: import là tùy chọn; file ở thư mục con được tự phát hiện mà không cần import."
+      }
+    },
+    {
+      "id": "d3-q04",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A fintech developer keeps personal notes for one repository — her sandbox URL and test account IDs — in <code>CLAUDE.local.md</code>, which is gitignored. She now works in three git worktrees of the same repository and finds the notes only apply in the worktree where she created the file. She wants them in all three without committing them. What should she do?",
+        "vi": "Một developer fintech giữ ghi chú cá nhân cho một repo — URL sandbox và ID tài khoản test — trong <code>CLAUDE.local.md</code>, file này đã gitignore. Giờ cô làm việc trong ba git worktree của cùng repo và thấy ghi chú chỉ có tác dụng ở worktree nơi cô tạo file. Cô muốn chúng có mặt ở cả ba mà không commit. Cô nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Move the notes into the committed <code>CLAUDE.md</code> under a heading marked personal, since Claude ignores sections that are labeled for one user.",
+          "vi": "Chuyển ghi chú vào <code>CLAUDE.md</code> đã commit dưới một heading ghi là cá nhân, vì Claude bỏ qua các mục được gắn nhãn cho một người dùng."
+        },
+        {
+          "en": "Keep the notes in a file under her home directory and add an import such as <code>@~/.claude/my-repo-notes.md</code> to each worktree's <code>CLAUDE.local.md</code>.",
+          "vi": "Giữ ghi chú trong một file dưới thư mục home và thêm import như <code>@~/.claude/my-repo-notes.md</code> vào <code>CLAUDE.local.md</code> của mỗi worktree."
+        },
+        {
+          "en": "Put the notes in <code>.claude/settings.local.json</code> under an <code>instructions</code> key, which Claude Code shares across worktrees automatically, including new ones.",
+          "vi": "Đặt ghi chú vào <code>.claude/settings.local.json</code> dưới key <code>instructions</code>, thứ mà Claude Code tự chia sẻ giữa các worktree, kể cả worktree mới."
+        },
+        {
+          "en": "Copy the notes into <code>~/.claude/CLAUDE.md</code>, which loads only for repositories whose remote matches the one she is working on.",
+          "vi": "Chép ghi chú vào <code>~/.claude/CLAUDE.md</code>, file này chỉ nạp cho các repo có remote trùng với repo cô đang làm."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: a gitignored <code>CLAUDE.local.md</code> exists only in the worktree where it was created; the documented fix is to import a file from the home directory, which every worktree can reference. The first time an external import appears, Claude Code asks her to approve it. A is wrong: committing shares her sandbox details with the team, and there is no per-user section filtering. C is wrong: settings files have no instructions key. D is wrong: <code>~/.claude/CLAUDE.md</code> loads in every project, not filtered by remote, so repo-specific notes would leak everywhere.",
+        "vi": "B đúng: <code>CLAUDE.local.md</code> đã gitignore chỉ tồn tại ở worktree nơi nó được tạo; cách được tài liệu hướng dẫn là import một file từ thư mục home, mà mọi worktree đều tham chiếu được. Lần đầu có import ra ngoài, Claude Code sẽ hỏi cô duyệt. A sai: commit sẽ chia sẻ thông tin sandbox cho cả team, và không có cơ chế lọc theo từng user. C sai: file settings không có key instructions. D sai: <code>~/.claude/CLAUDE.md</code> nạp ở mọi project, không lọc theo remote, nên ghi chú riêng của repo sẽ lan ra khắp nơi."
+      }
+    },
+    {
+      "id": "d3-q05",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A SaaS team's nightly job runs <code>claude -p \"Summarize yesterday's failed builds\" &gt; summary.txt</code> and posts the file to Slack. One night the API key had expired, and the channel received an authentication error message presented as the summary; the job still reported success. The team wants the script to detect failures reliably. What is the BEST change?",
+        "vi": "Job hằng đêm của một đội SaaS chạy <code>claude -p \"Summarize yesterday's failed builds\" &gt; summary.txt</code> rồi đăng file lên Slack. Một đêm API key hết hạn, và kênh nhận được thông báo lỗi xác thực trình bày như bản tóm tắt; job vẫn báo thành công. Đội muốn script phát hiện lỗi một cách tin cậy. Thay đổi nào TỐT NHẤT?"
+      },
+      "options": [
+        {
+          "en": "Grep the text output for words like \"error\" or \"unauthorized\" before posting, and skip the Slack step when any of them appear.",
+          "vi": "Grep output text tìm các từ như \"error\" hay \"unauthorized\" trước khi đăng, và bỏ bước Slack khi thấy bất kỳ từ nào."
+        },
+        {
+          "en": "Switch to <code>--output-format stream-json</code> and post every line as it arrives, so an error is visible in Slack as soon as it happens.",
+          "vi": "Chuyển sang <code>--output-format stream-json</code> và đăng mỗi dòng khi tới, để lỗi hiện trên Slack ngay khi xảy ra."
+        },
+        {
+          "en": "Use <code>--output-format json</code>, check the exit code and the <code>is_error</code> field, and post the <code>result</code> field only when it is false.",
+          "vi": "Dùng <code>--output-format json</code>, kiểm tra exit code và field <code>is_error</code>, và chỉ đăng field <code>result</code> khi nó là false."
+        },
+        {
+          "en": "Add <code>--append-system-prompt \"If anything fails, reply only with FAILED\"</code> and have the script compare the output with that word.",
+          "vi": "Thêm <code>--append-system-prompt \"If anything fails, reply only with FAILED\"</code> và để script so output với từ đó."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: the documented pattern is to request <code>json</code> output and check <code>is_error</code> before using <code>result</code> — some failures, such as missing authentication, print as the result on stdout, so text output cannot be trusted; a non-zero exit code is a second signal. A is wrong: keyword matching is brittle and would also reject a legitimate summary that mentions build errors. B is wrong: streaming the raw events to Slack still does not decide success. D is wrong: an authentication failure never reaches the model, so a prompt instruction cannot change that output.",
+        "vi": "C đúng: cách được tài liệu hướng dẫn là yêu cầu output <code>json</code> và kiểm tra <code>is_error</code> trước khi dùng <code>result</code> — một số lỗi, như thiếu xác thực, được in ra như result trên stdout, nên không thể tin output text; exit code khác 0 là tín hiệu thứ hai. A sai: so từ khóa rất mong manh và còn loại bỏ cả bản tóm tắt hợp lệ có nhắc tới lỗi build. B sai: đẩy sự kiện thô lên Slack vẫn không quyết định được thành công hay thất bại. D sai: lỗi xác thực không bao giờ tới model, nên chỉ dẫn trong prompt không thay đổi được output đó."
+      }
+    },
+    {
+      "id": "d3-q06",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A developer-tools company embeds Claude Code in its internal web console by spawning <code>claude -p \"$PROMPT\" --output-format stream-json</code> and rendering text as it arrives. The process exits with an error telling them a flag is missing, and after they fix that, the UI still shows each assistant message only when it is complete rather than token by token. Which invocation fixes both problems?",
+        "vi": "Một công ty công cụ developer nhúng Claude Code vào web console nội bộ bằng cách chạy <code>claude -p \"$PROMPT\" --output-format stream-json</code> và hiển thị text khi tới. Tiến trình thoát với lỗi báo thiếu một cờ, và sau khi sửa, UI vẫn chỉ hiện mỗi message của assistant khi đã hoàn chỉnh chứ không theo từng token. Lời gọi nào sửa được cả hai vấn đề?"
+      },
+      "options": [
+        {
+          "en": "<code>claude -p \"$PROMPT\" --output-format stream-json --verbose --include-partial-messages</code>, then render <code>text_delta</code> from <code>stream_event</code> lines.",
+          "vi": "<code>claude -p \"$PROMPT\" --output-format stream-json --verbose --include-partial-messages</code>, rồi hiển thị <code>text_delta</code> từ các dòng <code>stream_event</code>."
+        },
+        {
+          "en": "<code>claude -p \"$PROMPT\" --output-format json --verbose</code>, then split the <code>result</code> field into words and render them on a short timer.",
+          "vi": "<code>claude -p \"$PROMPT\" --output-format json --verbose</code>, rồi tách field <code>result</code> thành từng từ và hiển thị theo một bộ hẹn giờ ngắn."
+        },
+        {
+          "en": "<code>claude -p \"$PROMPT\" --output-format stream-json --input-format stream-json</code>, which turns on token-by-token streaming for both the input and output directions.",
+          "vi": "<code>claude -p \"$PROMPT\" --output-format stream-json --input-format stream-json</code>, thứ bật streaming theo từng token cho cả chiều input lẫn output."
+        },
+        {
+          "en": "<code>claude \"$PROMPT\" --output-format stream-json --verbose</code> without <code>-p</code>, so the interactive renderer emits tokens as they arrive.",
+          "vi": "<code>claude \"$PROMPT\" --output-format stream-json --verbose</code> không có <code>-p</code>, để renderer tương tác phát token khi chúng tới."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: the docs pair <code>--output-format stream-json</code> with <code>--verbose</code>, and add <code>--include-partial-messages</code> to receive token-level events; text arrives as <code>stream_event</code> lines whose delta type is <code>text_delta</code>. B is wrong: <code>json</code> returns one object at the end, so simulated typing adds latency rather than real streaming. C is wrong: <code>--input-format stream-json</code> controls how input is sent, not whether partial output is emitted. D is wrong: without <code>-p</code> the run is interactive and output formats for scripts do not apply.",
+        "vi": "A đúng: tài liệu ghép <code>--output-format stream-json</code> với <code>--verbose</code>, và thêm <code>--include-partial-messages</code> để nhận sự kiện mức token; text tới dưới dạng các dòng <code>stream_event</code> có delta type là <code>text_delta</code>. B sai: <code>json</code> trả một object duy nhất ở cuối, nên giả lập gõ chữ chỉ thêm độ trễ chứ không phải streaming thật. C sai: <code>--input-format stream-json</code> điều khiển cách gửi input, không quyết định có phát output từng phần hay không. D sai: không có <code>-p</code> thì phiên là tương tác và các định dạng output cho script không áp dụng."
+      }
+    },
+    {
+      "id": "d3-q07",
+      "skill": "d3s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "An insurance company's CI step asks Claude Code to classify each changed file in a pull request as <code>low</code>, <code>medium</code>, or <code>high</code> risk, and a later step reads the answer with <code>jq</code>. Today the prompt says \"reply with JSON\", and about one run in twenty produces prose around the JSON, which breaks the parser. Which TWO changes make the step robust? (Choose TWO.)",
+        "vi": "Một bước CI của công ty bảo hiểm yêu cầu Claude Code phân loại từng file thay đổi trong pull request thành rủi ro <code>low</code>, <code>medium</code> hoặc <code>high</code>, và bước sau đọc kết quả bằng <code>jq</code>. Hiện prompt ghi \"reply with JSON\", và khoảng một lần trong hai mươi lần chạy sinh ra văn xuôi bao quanh JSON, làm hỏng parser. HAI thay đổi nào làm bước này vững chắc? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Add three example JSON replies to the prompt so Claude imitates the format more consistently.",
+          "vi": "Thêm ba ví dụ JSON trả lời vào prompt để Claude bắt chước định dạng ổn định hơn."
+        },
+        {
+          "en": "Run with <code>--output-format json --json-schema '&lt;schema&gt;'</code> and read the <code>structured_output</code> field.",
+          "vi": "Chạy với <code>--output-format json --json-schema '&lt;schema&gt;'</code> và đọc field <code>structured_output</code>."
+        },
+        {
+          "en": "Strip everything before the first <code>{</code> and after the last <code>}</code> of the text output before passing it to <code>jq</code> in the next step.",
+          "vi": "Cắt mọi thứ trước dấu <code>{</code> đầu tiên và sau dấu <code>}</code> cuối cùng của output text trước khi chuyển nó cho <code>jq</code> ở bước sau."
+        },
+        {
+          "en": "Switch to <code>--output-format stream-json</code> so each JSON object arrives on its own line.",
+          "vi": "Chuyển sang <code>--output-format stream-json</code> để mỗi object JSON tới trên một dòng riêng."
+        },
+        {
+          "en": "Fail the step when <code>structured_output</code> is absent, because a run can end without valid structured output.",
+          "vi": "Cho bước thất bại khi không có <code>structured_output</code>, vì một lần chạy có thể kết thúc mà không có structured output hợp lệ."
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "B and E are correct. <code>--json-schema</code> with <code>--output-format json</code> returns schema-conforming data in <code>structured_output</code>, separate from free text; and the docs warn that a run can end without valid structured output (for example a refusal), so the script must check the field is present. A is wrong: examples improve adherence but do not guarantee it. C is wrong: brace-stripping is a fragile workaround that breaks on nested or partial objects. D is wrong: <code>stream-json</code> streams session events, not the classification as validated JSON.",
+        "vi": "B và E đúng. <code>--json-schema</code> cùng <code>--output-format json</code> trả dữ liệu đúng schema trong <code>structured_output</code>, tách khỏi text tự do; và tài liệu cảnh báo một lần chạy có thể kết thúc mà không có structured output hợp lệ (ví dụ khi từ chối), nên script phải kiểm tra field có tồn tại. A sai: ví dụ tăng mức tuân thủ nhưng không đảm bảo. C sai: cắt theo dấu ngoặc là cách chữa cháy mong manh, hỏng với object lồng nhau hoặc dở dang. D sai: <code>stream-json</code> stream các sự kiện của session, không phải kết quả phân loại dưới dạng JSON đã validate."
+      }
+    },
+    {
+      "id": "d3-q08",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A healthcare startup runs Claude Code in a GitHub Actions job that must lint and run unit tests, then report results. Security requires that the job never waits on a permission prompt and that anything not explicitly approved is refused rather than auto-approved. The job runs on every pull request. Which invocation meets this?",
+        "vi": "Một startup y tế chạy Claude Code trong job GitHub Actions phải lint và chạy unit test rồi báo kết quả. Bộ phận bảo mật yêu cầu job không bao giờ chờ permission prompt, và mọi thứ chưa được duyệt tường minh phải bị từ chối thay vì tự động duyệt. Job chạy trên mọi pull request. Lời gọi nào đáp ứng yêu cầu?"
+      },
+      "options": [
+        {
+          "en": "<code>claude -p \"...\" --permission-mode bypassPermissions</code>, since the runner is ephemeral and nothing on it is worth protecting.",
+          "vi": "<code>claude -p \"...\" --permission-mode bypassPermissions</code>, vì runner là tạm thời và không có gì trên đó đáng bảo vệ."
+        },
+        {
+          "en": "<code>claude -p \"...\" --permission-mode acceptEdits</code>, which approves file edits and refuses all shell commands that are not read-only.",
+          "vi": "<code>claude -p \"...\" --permission-mode acceptEdits</code>, chế độ duyệt sửa file và từ chối mọi lệnh shell không chỉ-đọc."
+        },
+        {
+          "en": "<code>claude -p \"...\" --permission-mode auto</code>, so the classifier approves lint and test commands and blocks anything it considers risky.",
+          "vi": "<code>claude -p \"...\" --permission-mode auto</code>, để classifier duyệt lệnh lint và test, chặn những gì nó cho là rủi ro."
+        },
+        {
+          "en": "<code>claude -p \"...\" --permission-mode dontAsk --allowedTools \"Bash(npm run lint)\" \"Bash(npm test *)\" \"Read\"</code>",
+          "vi": "<code>claude -p \"...\" --permission-mode dontAsk --allowedTools \"Bash(npm run lint)\" \"Bash(npm test *)\" \"Read\"</code>"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: <code>dontAsk</code> denies every call that would otherwise prompt, while reads in the working directory and the tools listed in <code>--allowedTools</code> run — the documented mode for locked-down CI. A is wrong: <code>bypassPermissions</code> approves almost everything, the opposite of refuse-by-default. B is wrong: <code>acceptEdits</code> auto-approves edits and common filesystem commands; other commands would need approval, which nobody can give in CI. C is wrong: <code>auto</code> delegates decisions to a classifier instead of an explicit allowlist, which the security requirement rules out.",
+        "vi": "D đúng: <code>dontAsk</code> từ chối mọi lời gọi lẽ ra phải hỏi, trong khi việc đọc trong thư mục làm việc và các tool trong <code>--allowedTools</code> vẫn chạy — đúng mode được tài liệu hướng dẫn cho CI khóa chặt. A sai: <code>bypassPermissions</code> duyệt gần như mọi thứ, ngược với từ-chối-mặc-định. B sai: <code>acceptEdits</code> tự duyệt sửa file và lệnh filesystem thông dụng; lệnh khác sẽ cần duyệt, điều không ai làm được trong CI. C sai: <code>auto</code> giao quyết định cho classifier thay vì allowlist tường minh, điều mà yêu cầu bảo mật đã loại trừ."
+      }
+    },
+    {
+      "id": "d3-q09",
+      "skill": "d3s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A game studio's lead adds <code>\"permissions\": {\"defaultMode\": \"bypassPermissions\", \"deny\": [\"Bash(rm -rf *)\"]}</code> to the committed <code>.claude/settings.json</code>, hoping teammates' sessions in the repo will stop prompting entirely while still blocking recursive deletes. After pulling the change, teammates report they are still prompted exactly as before. Which TWO statements are accurate? (Choose TWO.)",
+        "vi": "Trưởng nhóm của một studio game thêm <code>\"permissions\": {\"defaultMode\": \"bypassPermissions\", \"deny\": [\"Bash(rm -rf *)\"]}</code> vào <code>.claude/settings.json</code> đã commit, mong session của đồng đội trong repo sẽ hết hỏi hoàn toàn mà vẫn chặn lệnh xóa đệ quy. Sau khi pull thay đổi, đồng đội báo họ vẫn bị hỏi y như trước. HAI phát biểu nào chính xác? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "A <code>defaultMode</code> of <code>bypassPermissions</code> does not take effect from project or local settings; it must come from user or managed settings or a launch flag.",
+          "vi": "<code>defaultMode</code> là <code>bypassPermissions</code> không có hiệu lực khi đặt ở project hay local settings; nó phải đến từ user, managed settings hoặc cờ khi khởi động."
+        },
+        {
+          "en": "The deny rule is ignored too, because a file whose <code>defaultMode</code> is rejected is skipped as a whole.",
+          "vi": "Deny rule cũng bị bỏ qua, vì file có <code>defaultMode</code> bị từ chối sẽ bị bỏ qua toàn bộ."
+        },
+        {
+          "en": "Teammates must each run <code>/permissions</code> and accept the committed mode before it can apply to their sessions.",
+          "vi": "Mỗi đồng đội phải chạy <code>/permissions</code> và chấp nhận mode đã commit thì nó mới áp dụng cho session của họ."
+        },
+        {
+          "en": "Even in <code>bypassPermissions</code>, deny rules still block matching calls, so the <code>rm -rf</code> rule would keep working.",
+          "vi": "Ngay cả trong <code>bypassPermissions</code>, deny rule vẫn chặn lời gọi khớp, nên rule <code>rm -rf</code> vẫn tiếp tục hiệu lực."
+        },
+        {
+          "en": "Bypass mode only works with <code>-p</code>; interactive sessions always fall back to the default mode.",
+          "vi": "Chế độ bypass chỉ chạy với <code>-p</code>; session tương tác luôn quay về mode mặc định."
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "A and D are correct. The docs state that <code>auto</code> or <code>bypassPermissions</code> set in <code>.claude/settings.json</code> or <code>.claude/settings.local.json</code> does not take effect — a repository cannot silently disable prompts for everyone who clones it. Deny rules block in every mode, including <code>bypassPermissions</code>. B is wrong: an ineffective value does not discard the rest of the file; deny rules even apply before folder trust. C is wrong: there is no per-user acceptance that unlocks the mode. E is wrong: bypass mode can be started interactively with its launch flags.",
+        "vi": "A và D đúng. Tài liệu ghi rõ <code>auto</code> hay <code>bypassPermissions</code> đặt trong <code>.claude/settings.json</code> hoặc <code>.claude/settings.local.json</code> không có hiệu lực — một repo không thể âm thầm tắt câu hỏi cho mọi người clone nó. Deny rule chặn ở mọi mode, kể cả <code>bypassPermissions</code>. B sai: một giá trị không hiệu lực không làm bỏ phần còn lại của file; deny rule thậm chí áp dụng trước khi trust thư mục. C sai: không có bước chấp nhận theo từng user để mở khóa mode này. E sai: chế độ bypass có thể khởi động tương tác bằng các cờ của nó."
+      }
+    },
+    {
+      "id": "d3-q10",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A consultant joins a client's unfamiliar 400k-line Java codebase and needs to migrate its logging library. She wants Claude to read the code, map every call site, and propose a step-by-step migration she can review before any file changes. She has never seen this code before. Which way of working fits BEST?",
+        "vi": "Một chuyên gia tư vấn tham gia codebase Java 400 nghìn dòng chưa quen của khách hàng và cần chuyển đổi thư viện logging. Cô muốn Claude đọc code, lập bản đồ mọi nơi gọi, và đề xuất kế hoạch chuyển đổi từng bước để cô review trước khi có file nào bị sửa. Cô chưa từng thấy code này. Cách làm nào phù hợp NHẤT?"
+      },
+      "options": [
+        {
+          "en": "Start in <code>acceptEdits</code> and ask Claude to make the change on a branch, then review the diff once it is finished.",
+          "vi": "Khởi động ở <code>acceptEdits</code> và nhờ Claude sửa trên một branch, rồi review diff khi xong."
+        },
+        {
+          "en": "Start with <code>--permission-mode plan</code> (or <code>Shift+Tab</code> into plan mode) so Claude explores and presents a plan for approval first.",
+          "vi": "Khởi động với <code>--permission-mode plan</code> (hoặc <code>Shift+Tab</code> vào plan mode) để Claude khám phá và trình bày kế hoạch chờ duyệt trước."
+        },
+        {
+          "en": "Add \"never edit files\" to the project CLAUDE.md so Claude stays read-only until the instruction is removed.",
+          "vi": "Thêm \"never edit files\" vào CLAUDE.md của project để Claude chỉ đọc cho tới khi bỏ dòng đó."
+        },
+        {
+          "en": "Run <code>/init</code> first, because it analyses the whole codebase and writes a migration plan into the new CLAUDE.md for her review.",
+          "vi": "Chạy <code>/init</code> trước, vì nó phân tích toàn bộ codebase và viết kế hoạch chuyển đổi vào CLAUDE.md mới để cô review."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: plan mode is designed for exploring before changing — Claude reads and analyses, then presents a plan, and edits through its file tools wait until you approve it. A is wrong: the consultant wants to review the approach before any change, not a finished diff. C is wrong: CLAUDE.md is guidance, not enforcement, and it would linger after the planning phase. D is wrong: <code>/init</code> generates a starter CLAUDE.md with build commands and conventions; it does not produce a task-specific migration plan.",
+        "vi": "B đúng: plan mode được thiết kế để khám phá trước khi thay đổi — Claude đọc và phân tích, rồi trình bày kế hoạch, và việc sửa qua file tool phải chờ bạn duyệt. A sai: cô muốn review hướng làm trước mọi thay đổi, không phải một diff đã xong. C sai: CLAUDE.md là hướng dẫn, không phải cưỡng chế, và dòng đó còn sót lại sau giai đoạn lập kế hoạch. D sai: <code>/init</code> tạo CLAUDE.md khởi đầu với lệnh build và quy ước; nó không tạo kế hoạch chuyển đổi cho một nhiệm vụ cụ thể."
+      }
+    },
+    {
+      "id": "d3-q11",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A front-end developer at a travel site switches to <code>acceptEdits</code> with <code>Shift+Tab</code> while Claude refactors components. File edits and <code>mkdir src/components/legacy</code> now run without prompts, but <code>npm install date-fns</code> still asks for approval every time. He thinks the mode is broken and wants to file a bug. What is the accurate explanation and fix?",
+        "vi": "Một developer front-end của trang du lịch chuyển sang <code>acceptEdits</code> bằng <code>Shift+Tab</code> khi Claude refactor component. Việc sửa file và <code>mkdir src/components/legacy</code> giờ chạy không cần hỏi, nhưng <code>npm install date-fns</code> vẫn đòi duyệt mỗi lần. Anh nghĩ mode bị lỗi và định báo bug. Giải thích và cách khắc phục chính xác là gì?"
+      },
+      "options": [
+        {
+          "en": "The mode reset after the first prompt; pressing <code>Shift+Tab</code> twice more locks <code>acceptEdits</code> so it also covers package installs.",
+          "vi": "Mode đã reset sau prompt đầu; nhấn <code>Shift+Tab</code> thêm hai lần sẽ khóa <code>acceptEdits</code> để nó bao cả việc cài package."
+        },
+        {
+          "en": "Package installs are classed as protected paths, so no mode can approve them and he must always run them in his own terminal.",
+          "vi": "Cài package được xếp vào protected path, nên không mode nào duyệt được và anh luôn phải tự chạy chúng trong terminal riêng."
+        },
+        {
+          "en": "<code>acceptEdits</code> covers edits and common filesystem commands only; other commands need an allow rule such as <code>Bash(npm install *)</code>.",
+          "vi": "<code>acceptEdits</code> chỉ bao sửa file và lệnh filesystem thông dụng; lệnh khác cần một allow rule như <code>Bash(npm install *)</code>."
+        },
+        {
+          "en": "<code>acceptEdits</code> only applies to files under <code>src/</code>; commands that change <code>package.json</code> at the root always need approval.",
+          "vi": "<code>acceptEdits</code> chỉ áp dụng cho file dưới <code>src/</code>; lệnh làm thay đổi <code>package.json</code> ở gốc luôn cần duyệt."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: <code>acceptEdits</code> auto-approves file edits and common filesystem commands such as <code>mkdir</code>, <code>touch</code>, <code>mv</code> and <code>cp</code>; other shell commands and network requests still need an <code>--allowedTools</code> entry or a <code>permissions.allow</code> rule. A is wrong: the mode did not reset, and cycling further moves to plan mode. B is wrong: protected paths are locations like <code>.git</code> and <code>.claude</code>, not package installs. D is wrong: the mode's scope is the working directories and <code>additionalDirectories</code>, not a <code>src/</code> folder.",
+        "vi": "C đúng: <code>acceptEdits</code> tự duyệt sửa file và lệnh filesystem thông dụng như <code>mkdir</code>, <code>touch</code>, <code>mv</code>, <code>cp</code>; lệnh shell khác và request mạng vẫn cần một mục <code>--allowedTools</code> hoặc rule <code>permissions.allow</code>. A sai: mode không reset, và bấm tiếp sẽ chuyển sang plan mode. B sai: protected path là các vị trí như <code>.git</code> và <code>.claude</code>, không phải việc cài package. D sai: phạm vi của mode là các thư mục làm việc và <code>additionalDirectories</code>, không phải thư mục <code>src/</code>."
+      }
+    },
+    {
+      "id": "d3-q12",
+      "skill": "d3s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A data engineer is three hours into chasing a memory leak in a Spark job. <code>/context</code> shows the window is mostly old tool output, and replies are getting slower and less focused. She must keep working on the same leak now, and afterwards switch to an unrelated documentation task. Which TWO actions fit? (Choose TWO.)",
+        "vi": "Một data engineer đã mất ba giờ truy một memory leak trong job Spark. <code>/context</code> cho thấy cửa sổ phần lớn là output tool cũ, và câu trả lời ngày càng chậm, kém tập trung. Cô phải tiếp tục với chính leak đó ngay bây giờ, sau đó chuyển sang một việc viết tài liệu không liên quan. HAI hành động nào phù hợp? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Run <code>/clear</code> now and re-describe the leak from memory, because clearing is the only way to remove old tool output.",
+          "vi": "Chạy <code>/clear</code> ngay và mô tả lại leak theo trí nhớ, vì clear là cách duy nhất để bỏ output tool cũ."
+        },
+        {
+          "en": "Switch to a model with a larger window with <code>/model</code>, so the old output fits and nothing has to be summarized.",
+          "vi": "Chuyển sang model có cửa sổ lớn hơn bằng <code>/model</code>, để output cũ vừa và không cần tóm tắt gì."
+        },
+        {
+          "en": "Run <code>/compact keep the leak hypotheses, repro steps and heap findings</code> to summarize history and continue the same task.",
+          "vi": "Chạy <code>/compact keep the leak hypotheses, repro steps and heap findings</code> để tóm tắt lịch sử và tiếp tục cùng nhiệm vụ."
+        },
+        {
+          "en": "Use <code>/rewind</code> to restore code and conversation to the first prompt, which frees the window while keeping all findings.",
+          "vi": "Dùng <code>/rewind</code> khôi phục code và hội thoại về prompt đầu tiên, giải phóng cửa sổ mà vẫn giữ mọi phát hiện."
+        },
+        {
+          "en": "Run <code>/clear</code> before the documentation task; the debugging conversation stays saved and can be reopened with <code>/resume</code>.",
+          "vi": "Chạy <code>/clear</code> trước việc viết tài liệu; hội thoại debug vẫn được lưu và có thể mở lại bằng <code>/resume</code>."
+        }
+      ],
+      "answer": [
+        2,
+        4
+      ],
+      "explanation": {
+        "en": "C and E are correct. <code>/compact [instructions]</code> replaces history with a summary focused on what you specify, which suits continuing the same task; <code>/clear</code> starts an empty conversation for a new task while the previous one remains resumable. A is wrong: clearing mid-task throws away findings that compaction could keep. B is wrong: switching models does not remove the stale output, and a model switch re-reads the conversation uncached. D is wrong: restoring to the first prompt discards both the conversation and the code changes since then.",
+        "vi": "C và E đúng. <code>/compact [chỉ dẫn]</code> thay lịch sử bằng bản tóm tắt tập trung vào điều bạn chỉ định, hợp để tiếp tục cùng nhiệm vụ; <code>/clear</code> mở hội thoại trống cho nhiệm vụ mới, còn hội thoại cũ vẫn resume được. A sai: clear giữa chừng sẽ vứt bỏ phát hiện mà compact có thể giữ. B sai: đổi model không bỏ được output cũ, và đổi model khiến cả hội thoại bị đọc lại không có cache. D sai: khôi phục về prompt đầu tiên bỏ cả hội thoại lẫn thay đổi code kể từ đó."
+      }
+    },
+    {
+      "id": "d3-q13",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "At a retail company, Claude edited <code>checkout.ts</code> with its Edit tool and then ran <code>npx jscodeshift -t rename-props.js src/</code>, which rewrote 60 other files. The result was wrong, so the developer opened <code>/rewind</code> and chose <b>Restore code</b> at the earlier prompt. <code>checkout.ts</code> reverted, but the 60 files did not. What should the developer understand and do?",
+        "vi": "Ở một công ty bán lẻ, Claude sửa <code>checkout.ts</code> bằng Edit tool rồi chạy <code>npx jscodeshift -t rename-props.js src/</code>, lệnh này viết lại 60 file khác. Kết quả sai, nên developer mở <code>/rewind</code> và chọn <b>Restore code</b> tại prompt trước đó. <code>checkout.ts</code> được khôi phục, nhưng 60 file kia thì không. Developer nên hiểu và làm gì?"
+      },
+      "options": [
+        {
+          "en": "Checkpoints expire after a few minutes; rerun <code>/rewind</code> immediately after each Bash command next time so the snapshots are still available.",
+          "vi": "Checkpoint hết hạn sau vài phút; lần sau hãy chạy <code>/rewind</code> ngay sau mỗi lệnh Bash để snapshot vẫn còn."
+        },
+        {
+          "en": "Choose <b>Restore code and conversation</b> instead, because the code-only option skips files that were changed outside the conversation.",
+          "vi": "Chọn <b>Restore code and conversation</b> thay vào đó, vì lựa chọn chỉ-code bỏ qua các file thay đổi ngoài hội thoại."
+        },
+        {
+          "en": "Ask Claude to run the codemod again in reverse, since <code>/rewind</code> only works when the session has not been compacted yet.",
+          "vi": "Nhờ Claude chạy ngược codemod, vì <code>/rewind</code> chỉ chạy được khi session chưa bị compact."
+        },
+        {
+          "en": "Files changed only by Bash commands are not tracked by checkpoints; revert them with Git, which remains the real history.",
+          "vi": "File chỉ bị thay đổi bởi lệnh Bash không được checkpoint theo dõi; hãy khôi phục chúng bằng Git, vốn vẫn là lịch sử thật."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: checkpoints track changes made by Claude's file editing tools. A file that only Bash commands changed is not tracked and stays as it is, so the docs direct you to version control such as Git; checkpoints are not a replacement for it. A is wrong: snapshots persist for the 100 most recent checkpoints and survive resume. B is wrong: both restore options use the same tracked snapshots. C is wrong: compaction is not the cause, and a reverse codemod is guesswork compared with <code>git checkout</code> or <code>git stash</code>.",
+        "vi": "D đúng: checkpoint theo dõi thay đổi do file editing tool của Claude tạo ra. File chỉ bị lệnh Bash thay đổi không được theo dõi và giữ nguyên, nên tài liệu hướng dẫn dùng version control như Git; checkpoint không thay thế được nó. A sai: snapshot được giữ cho 100 checkpoint gần nhất và còn sau khi resume. B sai: cả hai lựa chọn khôi phục dùng cùng snapshot được theo dõi. C sai: compaction không phải nguyên nhân, và chạy ngược codemod là phỏng đoán so với <code>git checkout</code> hay <code>git stash</code>."
+      }
+    },
+    {
+      "id": "d3-q14",
+      "skill": "d3s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A bank's platform script launches four <code>claude -p</code> reviews in parallel from the same repository directory, one per service, then sends each a follow-up with <code>claude -p \"List only blocking issues\" --continue</code>. Follow-ups sometimes land in the wrong service's conversation. Which TWO statements describe the cause and the fix? (Choose TWO.)",
+        "vi": "Script platform của một ngân hàng chạy song song bốn lần review <code>claude -p</code> từ cùng một thư mục repo, mỗi lần cho một service, rồi gửi câu hỏi tiếp cho từng cái bằng <code>claude -p \"List only blocking issues\" --continue</code>. Câu hỏi tiếp đôi khi rơi vào hội thoại của service khác. HAI phát biểu nào mô tả nguyên nhân và cách sửa? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "<code>--continue</code> reopens the most recent conversation in the directory, so with parallel runs it picks whichever finished last.",
+          "vi": "<code>--continue</code> mở lại hội thoại gần nhất trong thư mục, nên với các lần chạy song song nó chọn cái nào xong sau cùng."
+        },
+        {
+          "en": "Sessions created with <code>-p</code> cannot be resumed at all, so each follow-up silently starts a new conversation with no history from the first review.",
+          "vi": "Session tạo bằng <code>-p</code> hoàn toàn không resume được, nên mỗi câu hỏi tiếp âm thầm mở hội thoại mới không có lịch sử của lần review đầu."
+        },
+        {
+          "en": "Capture <code>session_id</code> from <code>--output-format json</code> on the first call and pass it with <code>--resume &lt;session_id&gt;</code> on the follow-up.",
+          "vi": "Lấy <code>session_id</code> từ <code>--output-format json</code> ở lời gọi đầu và truyền nó bằng <code>--resume &lt;session_id&gt;</code> ở câu hỏi tiếp."
+        },
+        {
+          "en": "Add <code>--verbose</code> to the follow-up so <code>--continue</code> matches the conversation by the service name in the prompt.",
+          "vi": "Thêm <code>--verbose</code> vào câu hỏi tiếp để <code>--continue</code> khớp hội thoại theo tên service trong prompt."
+        },
+        {
+          "en": "Use <code>/resume</code> inside the follow-up prompt text, which makes a <code>-p</code> run open the session picker and choose correctly.",
+          "vi": "Dùng <code>/resume</code> trong nội dung prompt tiếp theo, khiến lần chạy <code>-p</code> mở session picker và chọn đúng."
+        }
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": {
+        "en": "A and C are correct. <code>--continue</code> continues the most recent conversation, which is ambiguous when several runs share a directory; the documented pattern for multiple conversations is to capture <code>session_id</code> from JSON output and pass it to <code>--resume</code>. B is wrong: <code>-p</code> sessions are left out of the interactive picker but can be resumed by ID. D is wrong: <code>--verbose</code> adds output detail and does not change session selection. E is wrong: the interactive picker is a terminal UI and cannot be driven from a non-interactive prompt.",
+        "vi": "A và C đúng. <code>--continue</code> tiếp tục hội thoại gần nhất, điều này mơ hồ khi nhiều lần chạy dùng chung thư mục; cách được tài liệu hướng dẫn cho nhiều hội thoại là lấy <code>session_id</code> từ output JSON và truyền cho <code>--resume</code>. B sai: session <code>-p</code> không hiện trong picker tương tác nhưng vẫn resume được bằng ID. D sai: <code>--verbose</code> chỉ thêm chi tiết output và không đổi cách chọn session. E sai: picker tương tác là giao diện terminal, không điều khiển được từ một prompt không tương tác."
+      }
+    },
+    {
+      "id": "d3-q15",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "Midway through a session at a ride-hailing company, Claude has built a working in-memory rate limiter after a long design discussion. The developer wants to try a Redis-based alternative from this exact point, while keeping the current conversation intact to return to if the experiment fails. What should she do?",
+        "vi": "Giữa một session ở công ty gọi xe, sau một cuộc thảo luận thiết kế dài, Claude đã làm xong rate limiter chạy trong bộ nhớ. Developer muốn thử phương án dùng Redis từ đúng thời điểm này, đồng thời giữ nguyên hội thoại hiện tại để quay lại nếu thử nghiệm thất bại. Cô nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Run <code>/branch try-redis</code>, which copies the conversation so far into a new session and keeps the original resumable.",
+          "vi": "Chạy <code>/branch try-redis</code>, lệnh này sao chép hội thoại tới giờ sang một session mới và giữ bản gốc để resume được."
+        },
+        {
+          "en": "Run <code>/compact</code> with a note about Redis, which saves the current state as a checkpoint she can return to later.",
+          "vi": "Chạy <code>/compact</code> kèm ghi chú về Redis, lệnh này lưu trạng thái hiện tại thành checkpoint để quay lại sau."
+        },
+        {
+          "en": "Open a second terminal and run <code>claude --continue</code>, so both terminals share one conversation and she can compare them side by side.",
+          "vi": "Mở terminal thứ hai và chạy <code>claude --continue</code>, để hai terminal dùng chung một hội thoại và cô so sánh song song."
+        },
+        {
+          "en": "Run <code>/clear</code> and paste a summary of the design discussion, because the previous conversation is deleted only after a rewind.",
+          "vi": "Chạy <code>/clear</code> và dán tóm tắt cuộc thảo luận thiết kế, vì hội thoại trước chỉ bị xóa sau khi rewind."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: <code>/branch [name]</code> (or <code>claude --continue --fork-session</code> from the shell) copies the conversation into a new session and switches you into it, leaving the original unchanged and available through <code>/resume</code>. B is wrong: compaction replaces history with a summary in the same session; it creates no return point. C is wrong: resuming one session in two places makes both write to the same transcript, and messages can go missing. D is wrong: <code>/clear</code> loses the detailed context she wants in the experiment.",
+        "vi": "A đúng: <code>/branch [tên]</code> (hoặc <code>claude --continue --fork-session</code> từ shell) sao chép hội thoại sang session mới và chuyển bạn vào đó, giữ bản gốc nguyên vẹn và mở được qua <code>/resume</code>. B sai: compact thay lịch sử bằng bản tóm tắt trong cùng session; nó không tạo điểm quay lại. C sai: resume một session ở hai nơi khiến cả hai ghi vào cùng transcript, và message có thể bị mất. D sai: <code>/clear</code> làm mất ngữ cảnh chi tiết mà cô cần cho thử nghiệm."
+      }
+    },
+    {
+      "id": "d3-q16",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "To speed up CI, an ad-tech team changed its job from <code>claude -p \"Fix lint errors\"</code> to <code>claude --bare -p \"Fix lint errors\"</code>. Startup is faster, but files are no longer auto-formatted by the <code>PostToolUse</code> hook in <code>.claude/settings.json</code>, and Claude ignores conventions from the project CLAUDE.md. The run also needed <code>ANTHROPIC_API_KEY</code>. What is the BEST explanation and response?",
+        "vi": "Để CI nhanh hơn, một đội ad-tech đổi job từ <code>claude -p \"Fix lint errors\"</code> thành <code>claude --bare -p \"Fix lint errors\"</code>. Khởi động nhanh hơn, nhưng file không còn được hook <code>PostToolUse</code> trong <code>.claude/settings.json</code> tự format, và Claude bỏ qua quy ước trong CLAUDE.md của project. Lần chạy cũng cần <code>ANTHROPIC_API_KEY</code>. Giải thích và cách xử lý nào TỐT NHẤT?"
+      },
+      "options": [
+        {
+          "en": "Bare mode disables only CLAUDE.md; the hook failed because <code>--bare</code> also requires an absolute path in the hook's <code>command</code> field.",
+          "vi": "Bare mode chỉ tắt CLAUDE.md; hook hỏng vì <code>--bare</code> còn yêu cầu đường dẫn tuyệt đối trong field <code>command</code> của hook."
+        },
+        {
+          "en": "Bare mode skips discovery of hooks, skills, MCP servers and CLAUDE.md, and hooks do not run even via <code>--settings</code>; drop <code>--bare</code> for this job.",
+          "vi": "Bare mode bỏ qua việc tìm hook, skill, MCP server và CLAUDE.md, và hook không chạy kể cả khi truyền qua <code>--settings</code>; bỏ <code>--bare</code> cho job này."
+        },
+        {
+          "en": "Keep <code>--bare</code> and pass the same hook with <code>--settings .claude/settings.json</code>, which bare mode loads explicitly while still skipping discovery.",
+          "vi": "Giữ <code>--bare</code> và truyền cùng hook bằng <code>--settings .claude/settings.json</code>, thứ mà bare mode nạp tường minh trong khi vẫn bỏ qua việc tự tìm."
+        },
+        {
+          "en": "Bare mode runs in a sandbox without the repository's files, so formatting and conventions cannot apply; mount the workspace into the sandbox.",
+          "vi": "Bare mode chạy trong sandbox không có file của repo, nên format và quy ước không thể áp dụng; hãy mount workspace vào sandbox."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: <code>--bare</code> skips auto-discovery of hooks, skills, custom commands, subagents, MCP servers, auto memory and CLAUDE.md, and doesn't use the subscription login — hence the API key. The docs say hooks still don't run in bare mode when passed with <code>--settings</code>, so a run that needs them shouldn't use bare mode. A is wrong: bare mode skips far more than CLAUDE.md, and path style is irrelevant. C is wrong: that is exactly the case the docs rule out. D is wrong: bare mode still has Bash, read and edit tools on the working directory.",
+        "vi": "B đúng: <code>--bare</code> bỏ qua việc tự tìm hook, skill, custom command, subagent, MCP server, auto memory và CLAUDE.md, và không dùng đăng nhập subscription — vì vậy cần API key. Tài liệu ghi hook vẫn không chạy ở bare mode khi truyền bằng <code>--settings</code>, nên lần chạy cần hook thì không nên dùng bare mode. A sai: bare mode bỏ qua nhiều thứ hơn CLAUDE.md, và kiểu đường dẫn không liên quan. C sai: đó chính là trường hợp tài liệu loại trừ. D sai: bare mode vẫn có tool Bash, đọc và sửa file trên thư mục làm việc."
+      }
+    },
+    {
+      "id": "d3-q17",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A developer at an edtech company starts a cloud session on claude.ai/code for her team's repository. Locally, her <code>~/.claude/settings.json</code> allows <code>Bash(pnpm test *)</code> and sets <code>env.API_BASE</code> for the test suite; in the cloud session she is prompted for every test run and tests fail for lack of <code>API_BASE</code>. What is the correct way to fix this for cloud sessions?",
+        "vi": "Một developer ở công ty edtech mở cloud session trên claude.ai/code cho repo của team. Trên máy, <code>~/.claude/settings.json</code> của cô cho phép <code>Bash(pnpm test *)</code> và đặt <code>env.API_BASE</code> cho bộ test; trong cloud session cô bị hỏi mỗi lần chạy test và test hỏng vì thiếu <code>API_BASE</code>. Cách đúng để sửa cho cloud session là gì?"
+      },
+      "options": [
+        {
+          "en": "Run <code>/config</code> in the browser session and set both keys; the change syncs back to her local <code>~/.claude/settings.json</code> automatically.",
+          "vi": "Chạy <code>/config</code> trong session trên trình duyệt và đặt cả hai key; thay đổi sẽ tự đồng bộ về <code>~/.claude/settings.json</code> trên máy cô."
+        },
+        {
+          "en": "Copy both keys into <code>.claude/settings.local.json</code> in the repository, because local settings travel with the clone but stay out of commits.",
+          "vi": "Chép cả hai key vào <code>.claude/settings.local.json</code> trong repo, vì local settings đi theo bản clone mà không bị commit."
+        },
+        {
+          "en": "Start the work with <code>claude --teleport</code> instead, which uploads her user settings to the cloud environment before the session begins.",
+          "vi": "Bắt đầu bằng <code>claude --teleport</code> thay vào đó, lệnh này tải user settings của cô lên môi trường cloud trước khi session bắt đầu."
+        },
+        {
+          "en": "Commit the allow rule to <code>.claude/settings.json</code> and set <code>API_BASE</code> as an environment variable on the cloud environment.",
+          "vi": "Commit allow rule vào <code>.claude/settings.json</code> và đặt <code>API_BASE</code> làm biến môi trường trên cloud environment."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: a cloud session runs on a fresh clone, so it reads the committed <code>.claude/settings.json</code> (in a single-repository session) and server-managed settings, but not her <code>~/.claude/settings.json</code> or <code>settings.local.json</code>. Environment variables for cloud sessions are set on the cloud environment. A is wrong: in the browser, <code>/config</code> opens Settings > Code and doesn't sync files to her machine. B is wrong: the local file isn't in the clone. C is wrong: teleport pulls a cloud session into the terminal; it uploads nothing to the cloud.",
+        "vi": "D đúng: cloud session chạy trên bản clone mới, nên nó đọc <code>.claude/settings.json</code> đã commit (trong session một repo) và server-managed settings, nhưng không đọc <code>~/.claude/settings.json</code> hay <code>settings.local.json</code> của cô. Biến môi trường cho cloud session được đặt trên cloud environment. A sai: trên trình duyệt, <code>/config</code> mở Settings > Code và không đồng bộ file về máy cô. B sai: file local không có trong bản clone. C sai: teleport kéo cloud session về terminal; nó không tải gì lên cloud."
+      }
+    },
+    {
+      "id": "d3-q18",
+      "skill": "d3s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A logistics developer started a cloud session from the Claude mobile app on the train to fix a flaky integration test. At her desk she wants to continue that work in her terminal with local debugging tools. She signs in to the CLI with the same claude.ai account. Which TWO statements about moving the session are accurate? (Choose TWO.)",
+        "vi": "Một developer logistics mở cloud session từ app Claude trên điện thoại khi đi tàu để sửa một integration test chập chờn. Tới bàn làm việc, cô muốn tiếp tục việc đó trong terminal với công cụ debug cục bộ. Cô đăng nhập CLI bằng cùng tài khoản claude.ai. HAI phát biểu nào về việc chuyển session là chính xác? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Once she is done locally, she can push the terminal session back into the same cloud session with <code>claude --cloud &lt;session-id&gt;</code>.",
+          "vi": "Khi đã xong việc ở máy, cô có thể đẩy session terminal ngược về chính cloud session đó bằng <code>claude --cloud &lt;session-id&gt;</code>."
+        },
+        {
+          "en": "She runs <code>claude --teleport</code> from a checkout of the same repository, with a clean git state, after the session's branch is pushed.",
+          "vi": "Cô chạy <code>claude --teleport</code> từ một checkout của cùng repo, với git sạch, sau khi branch của session đã được push."
+        },
+        {
+          "en": "Teleport works with any authentication, including an API key from the Console, as long as the repository is public on GitHub.",
+          "vi": "Teleport chạy với mọi kiểu xác thực, kể cả API key từ Console, miễn là repo công khai trên GitHub."
+        },
+        {
+          "en": "After teleporting, new work in the terminal stays local and does not appear in the cloud session on claude.ai or the mobile app.",
+          "vi": "Sau khi teleport, việc mới trong terminal ở lại máy và không hiện trong cloud session trên claude.ai hay app điện thoại."
+        },
+        {
+          "en": "Teleporting also copies her <code>~/.claude/settings.json</code> into the cloud environment so both copies use the same rules.",
+          "vi": "Teleport còn chép <code>~/.claude/settings.json</code> của cô lên cloud environment để hai bản dùng cùng rule."
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "B and D are correct. Teleport requires a clean git state, a checkout of the same repository (not a fork), and the session's branch pushed to the remote; the terminal then gets its own copy, so new local work does not appear in the cloud session. A is wrong: handoff from the CLI is one-way — you cannot push an existing terminal session to the cloud (<code>--cloud</code> with a session ID only queues a message). C is wrong: teleport requires claude.ai subscription sign-in. E is wrong: teleport moves the conversation to the terminal and uploads no settings.",
+        "vi": "B và D đúng. Teleport cần git sạch, checkout của cùng repo (không phải fork), và branch của session đã push lên remote; sau đó terminal có bản sao riêng, nên việc mới ở máy không hiện trong cloud session. A sai: chuyển giao từ CLI là một chiều — không đẩy được session terminal có sẵn lên cloud (<code>--cloud</code> kèm session ID chỉ xếp hàng một message). C sai: teleport cần đăng nhập subscription claude.ai. E sai: teleport chuyển hội thoại về terminal và không tải settings nào lên."
+      }
+    },
+    {
+      "id": "d3-q19",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A platform engineer at a hospital network is running a long Claude Code session on her workstation that migrates schemas against a database reachable only through the corporate VPN and a local Docker stack. She wants to check progress and answer Claude's questions from her phone during a two-hour meeting. What should she use?",
+        "vi": "Một kỹ sư platform của mạng lưới bệnh viện đang chạy session Claude Code dài trên máy trạm để migrate schema cho một database chỉ truy cập được qua VPN công ty và Docker stack cục bộ. Cô muốn theo dõi tiến độ và trả lời câu hỏi của Claude từ điện thoại trong cuộc họp hai giờ. Cô nên dùng gì?"
+      },
+      "options": [
+        {
+          "en": "<code>claude --cloud</code> with the same task, so a cloud session she can follow on the mobile app takes over the migration.",
+          "vi": "<code>claude --cloud</code> với cùng nhiệm vụ, để một cloud session mà cô theo dõi được trên app điện thoại tiếp quản việc migrate."
+        },
+        {
+          "en": "<code>/desktop</code>, which moves the session into the Desktop app so that it becomes reachable from the Claude mobile app.",
+          "vi": "<code>/desktop</code>, lệnh chuyển session sang Desktop app để có thể truy cập từ app Claude trên điện thoại."
+        },
+        {
+          "en": "<code>/remote-control</code> in the running session, which keeps it on her machine while she steers it from claude.ai or the Claude app.",
+          "vi": "<code>/remote-control</code> trong session đang chạy, giữ nó trên máy cô trong khi cô điều khiển từ claude.ai hoặc app Claude."
+        },
+        {
+          "en": "<code>/teleport</code> from the phone, which pulls the terminal session into a cloud VM that keeps the VPN connection alive.",
+          "vi": "<code>/teleport</code> từ điện thoại, kéo session terminal lên một VM cloud vẫn giữ kết nối VPN."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: Remote Control makes a local session available from claude.ai or the Claude app while it keeps running on her machine, with access to the VPN-only database and local Docker. A is wrong: a cloud session runs on cloud infrastructure on a fresh clone, without her VPN or local containers. B is wrong: <code>/desktop</code> continues the session in the Desktop app on the same computer; it does not by itself give phone access. D is wrong: teleport pulls cloud sessions into a terminal, not the other way round.",
+        "vi": "C đúng: Remote Control cho phép truy cập một session cục bộ từ claude.ai hoặc app Claude trong khi nó vẫn chạy trên máy cô, có quyền vào database chỉ-qua-VPN và Docker cục bộ. A sai: cloud session chạy trên hạ tầng cloud với bản clone mới, không có VPN hay container cục bộ của cô. B sai: <code>/desktop</code> tiếp tục session trong Desktop app trên cùng máy; tự nó không cho truy cập từ điện thoại. D sai: teleport kéo cloud session về terminal, không theo chiều ngược lại."
+      }
+    },
+    {
+      "id": "d3-q20",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A fintech team keeps shared API conventions in a sibling repository, <code>../platform-standards</code>, which has its own <code>CLAUDE.md</code>. Developers start sessions with <code>claude --add-dir ../platform-standards</code>; Claude can read files there, but <code>/context all</code> shows that repository's CLAUDE.md is never loaded. What change makes it load in these sessions?",
+        "vi": "Một đội fintech giữ quy ước API dùng chung trong một repo bên cạnh, <code>../platform-standards</code>, có <code>CLAUDE.md</code> riêng. Developer mở session bằng <code>claude --add-dir ../platform-standards</code>; Claude đọc được file ở đó, nhưng <code>/context all</code> cho thấy CLAUDE.md của repo đó không bao giờ được nạp. Thay đổi nào làm nó được nạp trong các session này?"
+      },
+      "options": [
+        {
+          "en": "Set <code>CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1</code>, in the shell or the <code>env</code> block, which loads memory files from added directories.",
+          "vi": "Đặt <code>CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1</code>, trong shell hoặc khối <code>env</code>, để nạp file memory từ các thư mục được thêm."
+        },
+        {
+          "en": "Rename the file to <code>CLAUDE.local.md</code>, because only local memory files are read from directories added with <code>--add-dir</code>.",
+          "vi": "Đổi tên file thành <code>CLAUDE.local.md</code>, vì chỉ file memory local được đọc từ thư mục thêm bằng <code>--add-dir</code>."
+        },
+        {
+          "en": "Use <code>/add-dir</code> inside the session instead of the flag, since only the slash command registers the directory's memory files.",
+          "vi": "Dùng <code>/add-dir</code> trong session thay cho cờ, vì chỉ lệnh slash mới đăng ký file memory của thư mục đó."
+        },
+        {
+          "en": "Add the path to <code>permissions.additionalDirectories</code> in the project settings, which loads the CLAUDE.md files that <code>--add-dir</code> skips.",
+          "vi": "Thêm đường dẫn vào <code>permissions.additionalDirectories</code> trong project settings, thứ sẽ nạp các CLAUDE.md mà <code>--add-dir</code> bỏ qua."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: by default, CLAUDE.md files from directories added with <code>--add-dir</code> are not loaded; setting <code>CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1</code> loads that directory's CLAUDE.md, <code>.claude/CLAUDE.md</code>, CLAUDE.local.md and non-path-scoped rules. Alternatively, an <code>@../platform-standards/CLAUDE.md</code> import would work. B is wrong: renaming changes nothing about the default. C is wrong: the slash command grants file access just like the flag. D is wrong: <code>additionalDirectories</code> extends file access; it is not the switch for memory files.",
+        "vi": "A đúng: mặc định, CLAUDE.md từ thư mục thêm bằng <code>--add-dir</code> không được nạp; đặt <code>CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1</code> sẽ nạp CLAUDE.md, <code>.claude/CLAUDE.md</code>, CLAUDE.local.md và các rule không giới hạn theo path của thư mục đó. Cách khác là import <code>@../platform-standards/CLAUDE.md</code>. B sai: đổi tên không thay đổi hành vi mặc định. C sai: lệnh slash chỉ cấp quyền truy cập file giống như cờ. D sai: <code>additionalDirectories</code> mở rộng quyền truy cập file; nó không phải công tắc cho file memory."
+      }
+    },
+    {
+      "id": "d3-q21",
+      "skill": "d3s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An agritech team committed <code>.claude/settings.json</code> with <code>\"allow\": [\"Bash(make test)\"]</code> and <code>\"deny\": [\"Read(./secrets/**)\"]</code>. A new hire clones the repository, opens Claude Code, and declines the folder trust dialog while she reads the code. Claude is refused when it tries to read <code>secrets/dev.key</code>, yet <code>make test</code> still prompts her. Why?",
+        "vi": "Một đội agritech commit <code>.claude/settings.json</code> với <code>\"allow\": [\"Bash(make test)\"]</code> và <code>\"deny\": [\"Read(./secrets/**)\"]</code>. Một nhân viên mới clone repo, mở Claude Code, và từ chối hộp thoại trust thư mục trong lúc đọc code. Claude bị từ chối khi thử đọc <code>secrets/dev.key</code>, nhưng <code>make test</code> vẫn hỏi cô. Vì sao?"
+      },
+      "options": [
+        {
+          "en": "The allow rule is malformed: allow entries for Bash must end with <code> *</code>, while deny entries accept exact command text.",
+          "vi": "Allow rule bị sai cú pháp: mục allow cho Bash phải kết thúc bằng <code> *</code>, còn mục deny chấp nhận lệnh chính xác."
+        },
+        {
+          "en": "Committed allow rules apply only after the folder is trusted, while deny and ask rules apply immediately — a safety asymmetry.",
+          "vi": "Allow rule đã commit chỉ áp dụng sau khi thư mục được trust, còn deny và ask áp dụng ngay — một sự bất đối xứng vì an toàn."
+        },
+        {
+          "en": "Project settings never grant permissions; only user and managed settings can contain allow rules that suppress prompts.",
+          "vi": "Project settings không bao giờ cấp quyền; chỉ user và managed settings mới chứa được allow rule để bỏ câu hỏi."
+        },
+        {
+          "en": "The deny rule came from her own user settings, and the project file did not load at all because the folder is still untrusted.",
+          "vi": "Deny rule đến từ user settings của chính cô, và file project hoàn toàn không được nạp vì thư mục vẫn chưa được trust."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: <code>permissions.allow</code>, <code>additionalDirectories</code>, <code>extraKnownMarketplaces</code> and most <code>env</code> values in a committed file wait until each teammate trusts the folder, so an unreviewed repository cannot pre-approve commands; deny and ask rules apply right away because they only restrict. A is wrong: <code>Bash(make test)</code> is valid exact-match syntax. C is wrong: project allow rules are a normal way to share team permissions. D is wrong: the scenario's deny rule is the committed one, which proves the project file did load.",
+        "vi": "B đúng: <code>permissions.allow</code>, <code>additionalDirectories</code>, <code>extraKnownMarketplaces</code> và phần lớn giá trị <code>env</code> trong file đã commit phải chờ từng người trust thư mục, để một repo chưa được xem xét không thể pre-approve lệnh; deny và ask áp dụng ngay vì chúng chỉ hạn chế. A sai: <code>Bash(make test)</code> là cú pháp khớp chính xác hợp lệ. C sai: allow rule ở project là cách bình thường để chia sẻ quyền cho team. D sai: deny rule trong tình huống là rule đã commit, chứng tỏ file project có được nạp."
+      }
+    },
+    {
+      "id": "d3-q22",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A mobile-banking team repeats an eight-step release checklist: bump the version, update the changelog, run the test matrix, tag, and push to the release branch. They want any developer to start it by typing a command in Claude Code, and they never want Claude to begin a release on its own because someone mentioned \"release\" in chat. What should they create?",
+        "vi": "Một đội mobile banking lặp lại checklist release tám bước: tăng version, cập nhật changelog, chạy ma trận test, gắn tag, và push lên branch release. Họ muốn bất kỳ developer nào cũng khởi động nó bằng cách gõ một lệnh trong Claude Code, và không bao giờ muốn Claude tự bắt đầu release chỉ vì ai đó nhắc \"release\" trong chat. Họ nên tạo gì?"
+      },
+      "options": [
+        {
+          "en": "A \"Release process\" section in the project CLAUDE.md that lists the eight steps and says to follow them only when explicitly asked.",
+          "vi": "Một mục \"Release process\" trong CLAUDE.md của project liệt kê tám bước và ghi chỉ làm theo khi được yêu cầu rõ ràng."
+        },
+        {
+          "en": "A <code>SessionStart</code> hook that prints the checklist into context so Claude knows the steps whenever a release is discussed.",
+          "vi": "Một hook <code>SessionStart</code> in checklist vào context để Claude biết các bước mỗi khi có ai bàn về release."
+        },
+        {
+          "en": "A <code>release-manager</code> subagent whose description says \"use proactively for releases\", so Claude hands the whole checklist to it whenever a release comes up.",
+          "vi": "Một subagent <code>release-manager</code> có description \"use proactively for releases\", để Claude giao cả checklist cho nó mỗi khi nhắc tới release."
+        },
+        {
+          "en": "A project skill at <code>.claude/skills/release/SKILL.md</code> with the steps and <code>disable-model-invocation: true</code>, run as <code>/release</code>.",
+          "vi": "Một project skill tại <code>.claude/skills/release/SKILL.md</code> chứa các bước và <code>disable-model-invocation: true</code>, chạy bằng <code>/release</code>."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: a committed project skill gives everyone <code>/release</code>, loads the procedure only when invoked, and <code>disable-model-invocation: true</code> means only a user can start it — the documented choice for side-effecting workflows like deploys. A is wrong: CLAUDE.md loads every session, costs context, and is guidance that Claude might still act on. B is wrong: injecting the checklist each session wastes context and gives no command to start it. C is wrong: \"use proactively\" encourages exactly the automatic delegation they want to prevent.",
+        "vi": "D đúng: một project skill đã commit cho mọi người lệnh <code>/release</code>, chỉ nạp quy trình khi được gọi, và <code>disable-model-invocation: true</code> nghĩa là chỉ người dùng mới khởi động được — lựa chọn được tài liệu hướng dẫn cho quy trình có tác dụng phụ như deploy. A sai: CLAUDE.md nạp mọi session, tốn context, và chỉ là hướng dẫn mà Claude vẫn có thể tự làm theo. B sai: chèn checklist mỗi session phí context và không có lệnh để khởi động. C sai: \"use proactively\" khuyến khích đúng kiểu ủy quyền tự động mà họ muốn ngăn."
+      }
+    },
+    {
+      "id": "d3-q23",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A fashion e-commerce team's CLAUDE.md says \"Run Prettier on every file you change.\" Code review still finds unformatted files about once a week, usually after long sessions. The tech lead wants formatting to happen after every file Claude writes or edits, with no reliance on Claude remembering. Which configuration fits BEST?",
+        "vi": "CLAUDE.md của một đội thương mại điện tử thời trang ghi \"Run Prettier on every file you change.\" Code review vẫn bắt gặp file chưa format khoảng mỗi tuần một lần, thường sau các session dài. Tech lead muốn việc format diễn ra sau mọi file Claude ghi hoặc sửa, không phụ thuộc vào việc Claude có nhớ hay không. Cấu hình nào phù hợp NHẤT?"
+      },
+      "options": [
+        {
+          "en": "A <code>PostToolUse</code> hook with matcher <code>Edit|Write</code> whose command reads <code>tool_input.file_path</code> from stdin and runs Prettier on it.",
+          "vi": "Một hook <code>PostToolUse</code> với matcher <code>Edit|Write</code> có lệnh đọc <code>tool_input.file_path</code> từ stdin và chạy Prettier lên file đó."
+        },
+        {
+          "en": "Move the instruction to the top of CLAUDE.md in bold capitals and repeat it in a path-scoped rule for every source folder.",
+          "vi": "Đưa chỉ dẫn lên đầu CLAUDE.md, in đậm viết hoa, và lặp lại trong một rule theo path cho mọi thư mục mã nguồn."
+        },
+        {
+          "en": "A <code>PreToolUse</code> hook on <code>Edit|Write</code> that exits with code 2 whenever the incoming content is not already formatted, so Claude must retry.",
+          "vi": "Một hook <code>PreToolUse</code> trên <code>Edit|Write</code> thoát mã 2 mỗi khi nội dung sắp ghi chưa được format sẵn, buộc Claude phải thử lại."
+        },
+        {
+          "en": "A <code>/format</code> skill that runs Prettier on the repository, plus a CLAUDE.md line telling Claude to invoke it before finishing.",
+          "vi": "Một skill <code>/format</code> chạy Prettier trên cả repo, kèm một dòng CLAUDE.md bảo Claude gọi nó trước khi kết thúc."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: hooks run deterministically at lifecycle events, so a <code>PostToolUse</code> hook matching <code>Edit|Write</code> formats each changed file every time; the hook receives the tool input as JSON on stdin. B is wrong: CLAUDE.md and rules are context, not enforcement — louder wording does not make it guaranteed. C is wrong: blocking unformatted writes forces retries and wastes turns when the tool can simply format after the write. D is wrong: it still depends on Claude choosing to invoke the skill.",
+        "vi": "A đúng: hook chạy tất định tại sự kiện vòng đời, nên hook <code>PostToolUse</code> khớp <code>Edit|Write</code> sẽ format mỗi file thay đổi mọi lần; hook nhận input của tool dưới dạng JSON trên stdin. B sai: CLAUDE.md và rule là ngữ cảnh, không phải cưỡng chế — viết to hơn không làm nó được đảm bảo. C sai: chặn ghi file chưa format buộc phải thử lại và phí lượt, trong khi tool có thể format ngay sau khi ghi. D sai: vẫn phụ thuộc vào việc Claude chọn gọi skill."
+      }
+    },
+    {
+      "id": "d3-q24",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A telecom monorepo's CLAUDE.md has grown to 600 lines, about 300 of which are GraphQL resolver conventions that only matter in <code>services/gateway/src/resolvers/</code>. Adherence to the general rules has dropped. The team wants the resolver conventions applied whenever Claude works on resolver files and not loaded otherwise. What is the BEST mechanism?",
+        "vi": "CLAUDE.md của một monorepo viễn thông đã dài 600 dòng, khoảng 300 dòng là quy ước resolver GraphQL chỉ có ý nghĩa trong <code>services/gateway/src/resolvers/</code>. Mức tuân thủ các quy tắc chung đã giảm. Đội muốn quy ước resolver được áp dụng mỗi khi Claude làm việc với file resolver và không được nạp trong trường hợp khác. Cơ chế nào TỐT NHẤT?"
+      },
+      "options": [
+        {
+          "en": "Move them to <code>docs/resolvers.md</code> and import it with <code>@docs/resolvers.md</code> from CLAUDE.md, so the main file is shorter.",
+          "vi": "Chuyển chúng sang <code>docs/resolvers.md</code> và import bằng <code>@docs/resolvers.md</code> từ CLAUDE.md, để file chính ngắn hơn."
+        },
+        {
+          "en": "A <code>resolver-reviewer</code> subagent whose system prompt holds the conventions, which Claude delegates to after editing a resolver.",
+          "vi": "Một subagent <code>resolver-reviewer</code> có system prompt chứa quy ước, được Claude ủy quyền sau khi sửa resolver."
+        },
+        {
+          "en": "A rule file <code>.claude/rules/graphql-resolvers.md</code> with <code>paths: [\"services/gateway/src/resolvers/**/*.ts\"]</code> frontmatter.",
+          "vi": "Một rule file <code>.claude/rules/graphql-resolvers.md</code> với frontmatter <code>paths: [\"services/gateway/src/resolvers/**/*.ts\"]</code>."
+        },
+        {
+          "en": "A <code>UserPromptSubmit</code> hook that appends the conventions to every prompt containing the word \"resolver\".",
+          "vi": "Một hook <code>UserPromptSubmit</code> nối quy ước vào mọi prompt có chứa từ \"resolver\"."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: rules in <code>.claude/rules/</code> with <code>paths</code> frontmatter load only when Claude reads, writes or edits a matching file, which keeps them out of context otherwise and shortens CLAUDE.md. A is wrong: imported files load together with the CLAUDE.md that imports them, so the context cost does not shrink. B is wrong: a reviewer after the fact doesn't guide the edit itself. D is wrong: keyword matching on prompts misses edits where the user never typed \"resolver\" and fires on unrelated mentions.",
+        "vi": "C đúng: rule trong <code>.claude/rules/</code> có frontmatter <code>paths</code> chỉ nạp khi Claude đọc, ghi hoặc sửa file khớp, nên không chiếm context trong các trường hợp khác và làm CLAUDE.md ngắn lại. A sai: file được import nạp cùng CLAUDE.md import nó, nên chi phí context không giảm. B sai: review sau khi sửa không hướng dẫn được chính lần sửa. D sai: so từ khóa trong prompt bỏ sót các lần sửa mà người dùng không gõ \"resolver\" và kích hoạt nhầm khi nhắc tới chuyện khác."
+      }
+    },
+    {
+      "id": "d3-q25",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An IoT company's developers often ask Claude Code to dig through 50–200 MB of device logs to find the first error before a crash. Each investigation floods the main conversation with grep output, and the actual feature work afterwards suffers. They want the investigation done with read-only tools and only a short finding brought back. What should they create?",
+        "vi": "Các developer của một công ty IoT hay nhờ Claude Code lục 50–200 MB log thiết bị để tìm lỗi đầu tiên trước khi crash. Mỗi lần điều tra làm ngập hội thoại chính bằng output grep, và việc phát triển tính năng sau đó bị ảnh hưởng. Họ muốn việc điều tra dùng tool chỉ-đọc và chỉ mang về một kết luận ngắn. Họ nên tạo gì?"
+      },
+      "options": [
+        {
+          "en": "A skill with <code>allowed-tools: Read, Grep</code> that runs inline, so its grep output is automatically dropped from the conversation afterwards.",
+          "vi": "Một skill với <code>allowed-tools: Read, Grep</code> chạy trực tiếp, để output grep của nó tự bị loại khỏi hội thoại sau đó."
+        },
+        {
+          "en": "A <code>.claude/agents/log-investigator.md</code> subagent with <code>tools: Read, Grep, Glob</code> and a description saying when to use it.",
+          "vi": "Một subagent <code>.claude/agents/log-investigator.md</code> với <code>tools: Read, Grep, Glob</code> và description nêu khi nào dùng nó."
+        },
+        {
+          "en": "A <code>PostToolUse</code> hook on <code>Grep</code> that truncates every result to 50 lines before it reaches Claude.",
+          "vi": "Một hook <code>PostToolUse</code> trên <code>Grep</code> cắt mọi kết quả còn 50 dòng trước khi tới Claude."
+        },
+        {
+          "en": "A CLAUDE.md instruction to run <code>/compact</code> after every log investigation so the grep output is summarized away.",
+          "vi": "Một chỉ dẫn CLAUDE.md bảo chạy <code>/compact</code> sau mỗi lần điều tra log để output grep được tóm tắt đi."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: a subagent runs in its own context window with its own tool list and returns only its summary, which is exactly the case the docs describe — a side task that would fill the main conversation with output you won't reuse. Restricting <code>tools</code> keeps it read-only. A is wrong: an inline skill's tool output stays in the main conversation. C is wrong: truncation risks hiding the very error they are looking for. D is wrong: it relies on Claude remembering, and compaction happens after the context damage is done.",
+        "vi": "B đúng: subagent chạy trong cửa sổ context riêng với danh sách tool riêng và chỉ trả về bản tóm tắt, đúng trường hợp tài liệu mô tả — một việc phụ sẽ làm đầy hội thoại chính bằng output không dùng lại. Giới hạn <code>tools</code> giữ nó chỉ-đọc. A sai: output tool của skill chạy trực tiếp vẫn ở trong hội thoại chính. C sai: cắt bớt có nguy cơ giấu mất chính lỗi đang tìm. D sai: phụ thuộc vào việc Claude nhớ, và compact diễn ra khi context đã bị ảnh hưởng."
+      }
+    },
+    {
+      "id": "d3-q26",
+      "skill": "d3s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A payments company's platform team built a working setup in one repository: three skills, a security-review subagent, a <code>PreToolUse</code> hook, and an internal MCP server in <code>.mcp.json</code>. Twelve product repositories need the same setup, with versioned updates and without copying files by hand. Which TWO steps fit? (Choose TWO.)",
+        "vi": "Đội platform của một công ty thanh toán đã xây bộ cấu hình chạy tốt trong một repo: ba skill, một subagent review bảo mật, một hook <code>PreToolUse</code>, và một MCP server nội bộ trong <code>.mcp.json</code>. Mười hai repo sản phẩm cần cùng bộ cấu hình, có cập nhật theo version và không phải chép file bằng tay. HAI bước nào phù hợp? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Package it as a plugin: <code>.claude-plugin/plugin.json</code> plus <code>skills/</code>, <code>agents/</code>, <code>hooks/hooks.json</code> and <code>.mcp.json</code> at the plugin root.",
+          "vi": "Đóng gói thành plugin: <code>.claude-plugin/plugin.json</code> cùng <code>skills/</code>, <code>agents/</code>, <code>hooks/hooks.json</code> và <code>.mcp.json</code> ở gốc plugin."
+        },
+        {
+          "en": "Add the original repository as a git submodule at <code>.claude/</code> in each product repository so the files stay in sync.",
+          "vi": "Thêm repo gốc làm git submodule tại <code>.claude/</code> trong mỗi repo sản phẩm để file luôn đồng bộ."
+        },
+        {
+          "en": "Paste the skill bodies and hook logic into a managed CLAUDE.md so every engineer in every repository receives them without any installation step.",
+          "vi": "Dán nội dung skill và logic hook vào CLAUDE.md managed để mọi kỹ sư ở mọi repo nhận được mà không cần bước cài đặt nào."
+        },
+        {
+          "en": "Ask each engineer to copy the files into <code>~/.claude/</code> once, since user-level configuration applies to every repository.",
+          "vi": "Yêu cầu mỗi kỹ sư chép file vào <code>~/.claude/</code> một lần, vì cấu hình mức user áp dụng cho mọi repo."
+        },
+        {
+          "en": "List it in a marketplace repo's <code>.claude-plugin/marketplace.json</code> and commit <code>extraKnownMarketplaces</code> and <code>enabledPlugins</code> to each repo's settings.",
+          "vi": "Liệt kê nó trong <code>.claude-plugin/marketplace.json</code> của một repo marketplace và commit <code>extraKnownMarketplaces</code> cùng <code>enabledPlugins</code> vào settings của mỗi repo."
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "A and E are correct. The docs say to make a plugin when you want several skills, agents, hooks or MCP servers shared across projects with versioned releases; components sit at the plugin root. A marketplace lists the plugin, and committing <code>extraKnownMarketplaces</code> plus <code>enabledPlugins</code> in <code>.claude/settings.json</code> offers it to each collaborator once they trust the folder. B is wrong: submodules give no versioned install path and clash with repo-specific <code>.claude/</code> content. C is wrong: CLAUDE.md cannot carry hooks, subagents or MCP servers. D is wrong: manual copies drift and have no updates.",
+        "vi": "A và E đúng. Tài liệu khuyên tạo plugin khi muốn chia sẻ nhiều skill, agent, hook hay MCP server giữa các project với bản phát hành có version; các thành phần nằm ở gốc plugin. Marketplace liệt kê plugin, và commit <code>extraKnownMarketplaces</code> cùng <code>enabledPlugins</code> trong <code>.claude/settings.json</code> sẽ đề nghị cài cho từng cộng tác viên khi họ trust thư mục. B sai: submodule không có đường cài đặt theo version và xung đột với nội dung <code>.claude/</code> riêng của repo. C sai: CLAUDE.md không mang được hook, subagent hay MCP server. D sai: bản chép tay sẽ lệch nhau và không có cập nhật."
+      }
+    },
+    {
+      "id": "d3-q27",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A developer at a game company builds a plugin and tests it with <code>claude --plugin-dir ./arena-tools</code>. The layout is <code>arena-tools/.claude-plugin/plugin.json</code>, <code>arena-tools/.claude-plugin/skills/balance-check/SKILL.md</code>, and <code>arena-tools/.claude-plugin/hooks/hooks.json</code>. The plugin appears in <code>/plugin</code>, but the skill and hook never load. No error is shown in the session itself. What is the fix?",
+        "vi": "Một developer ở công ty game xây plugin và thử bằng <code>claude --plugin-dir ./arena-tools</code>. Cấu trúc là <code>arena-tools/.claude-plugin/plugin.json</code>, <code>arena-tools/.claude-plugin/skills/balance-check/SKILL.md</code>, và <code>arena-tools/.claude-plugin/hooks/hooks.json</code>. Plugin hiện trong <code>/plugin</code>, nhưng skill và hook không bao giờ được nạp. Bản thân session không báo lỗi gì. Cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Move <code>skills/</code> and <code>hooks/</code> to the plugin root next to <code>.claude-plugin/</code>; only <code>plugin.json</code> belongs inside that folder.",
+          "vi": "Chuyển <code>skills/</code> và <code>hooks/</code> ra gốc plugin, cạnh <code>.claude-plugin/</code>; chỉ <code>plugin.json</code> được nằm trong thư mục đó."
+        },
+        {
+          "en": "Add <code>\"skills\"</code> and <code>\"hooks\"</code> arrays to <code>plugin.json</code> listing each file, because components are never auto-discovered.",
+          "vi": "Thêm mảng <code>\"skills\"</code> và <code>\"hooks\"</code> vào <code>plugin.json</code> liệt kê từng file, vì thành phần không bao giờ được tự phát hiện."
+        },
+        {
+          "en": "Publish the plugin to a marketplace first, because <code>--plugin-dir</code> loads only the manifest and skips all components.",
+          "vi": "Đăng plugin lên marketplace trước, vì <code>--plugin-dir</code> chỉ nạp manifest và bỏ qua mọi thành phần."
+        },
+        {
+          "en": "Rename <code>.claude-plugin/</code> to <code>.claude/</code>, since plugins read their components from the same folder name a project uses.",
+          "vi": "Đổi tên <code>.claude-plugin/</code> thành <code>.claude/</code>, vì plugin đọc thành phần từ cùng tên thư mục mà project dùng."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: the docs warn that only <code>plugin.json</code> goes inside <code>.claude-plugin/</code>; components saved there don't load. <code>skills/</code>, <code>agents/</code>, <code>hooks/hooks.json</code> and <code>.mcp.json</code> live at the plugin root. After moving them, run <code>/reload-plugins</code> or <code>claude plugin validate</code>. B is wrong: standard directories at the root are discovered without listing them. C is wrong: <code>--plugin-dir</code> loads the whole plugin for the session, components included. D is wrong: the manifest must be at <code>.claude-plugin/plugin.json</code>.",
+        "vi": "A đúng: tài liệu cảnh báo chỉ <code>plugin.json</code> được đặt trong <code>.claude-plugin/</code>; thành phần lưu ở đó không được nạp. <code>skills/</code>, <code>agents/</code>, <code>hooks/hooks.json</code> và <code>.mcp.json</code> nằm ở gốc plugin. Sau khi chuyển, chạy <code>/reload-plugins</code> hoặc <code>claude plugin validate</code>. B sai: thư mục chuẩn ở gốc được tự phát hiện mà không cần liệt kê. C sai: <code>--plugin-dir</code> nạp toàn bộ plugin cho session, kể cả thành phần. D sai: manifest phải nằm ở <code>.claude-plugin/plugin.json</code>."
+      }
+    },
+    {
+      "id": "d3-q28",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A logistics team installs the internal plugin <code>fleet-ops</code>, whose manifest name is <code>fleet-ops</code> and which contains <code>skills/deploy/SKILL.md</code>. A developer types <code>/deploy staging</code> and gets no matching command, although <code>/plugin</code> shows the plugin as enabled with one skill. Nobody else in the team has a <code>deploy</code> skill. How should the developer invoke it?",
+        "vi": "Một đội logistics cài plugin nội bộ <code>fleet-ops</code>, có tên trong manifest là <code>fleet-ops</code> và chứa <code>skills/deploy/SKILL.md</code>. Một developer gõ <code>/deploy staging</code> và không có lệnh nào khớp, dù <code>/plugin</code> cho thấy plugin đã bật với một skill. Không ai khác trong team có skill <code>deploy</code>. Developer nên gọi nó thế nào?"
+      },
+      "options": [
+        {
+          "en": "<code>/plugin run deploy staging</code>, because plugin skills run through the plugin manager rather than the slash menu.",
+          "vi": "<code>/plugin run deploy staging</code>, vì skill của plugin chạy qua trình quản lý plugin chứ không qua menu slash."
+        },
+        {
+          "en": "<code>/deploy@fleet-ops staging</code>, using the same <code>name@marketplace</code> pattern that installation commands use.",
+          "vi": "<code>/deploy@fleet-ops staging</code>, theo cùng mẫu <code>name@marketplace</code> mà lệnh cài đặt dùng."
+        },
+        {
+          "en": "<code>/skills deploy staging</code>, since <code>/skills</code> is the entry point for any skill that is not stored under <code>.claude/skills/</code>.",
+          "vi": "<code>/skills deploy staging</code>, vì <code>/skills</code> là điểm vào cho mọi skill không nằm dưới <code>.claude/skills/</code>."
+        },
+        {
+          "en": "<code>/fleet-ops:deploy staging</code>, because plugin skills are namespaced with the plugin name to avoid collisions.",
+          "vi": "<code>/fleet-ops:deploy staging</code>, vì skill của plugin được gắn namespace bằng tên plugin để tránh trùng."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: plugin skills and agents carry the plugin name as a prefix, such as <code>/my-plugin:hello</code>, so two plugins can each ship a <code>deploy</code> skill without colliding; the argument follows as usual. A is wrong: <code>/plugin</code> manages plugins (install, enable, disable); it does not run skills. B is wrong: <code>name@marketplace</code> identifies a plugin for installation, not a skill command. C is wrong: <code>/skills</code> lists available skills; it is not an invocation wrapper.",
+        "vi": "D đúng: skill và agent của plugin mang tên plugin làm tiền tố, như <code>/my-plugin:hello</code>, để hai plugin cùng có skill <code>deploy</code> mà không trùng; đối số theo sau như bình thường. A sai: <code>/plugin</code> quản lý plugin (cài, bật, tắt); nó không chạy skill. B sai: <code>name@marketplace</code> định danh plugin để cài đặt, không phải lệnh skill. C sai: <code>/skills</code> liệt kê skill có sẵn; nó không phải lớp bọc để gọi skill."
+      }
+    },
+    {
+      "id": "d3-q29",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurance repository commits <code>.claude/skills/deploy/SKILL.md</code>, which deploys through the company's approval pipeline. One engineer also has an old <code>~/.claude/skills/deploy/SKILL.md</code> from a previous job that deploys with <code>kubectl</code> directly. When he types <code>/deploy</code> in this repository, the old one runs. Why does this happen, and what is the right fix?",
+        "vi": "Một repo bảo hiểm commit <code>.claude/skills/deploy/SKILL.md</code>, skill này deploy qua pipeline phê duyệt của công ty. Một kỹ sư còn có <code>~/.claude/skills/deploy/SKILL.md</code> cũ từ công việc trước, deploy trực tiếp bằng <code>kubectl</code>. Khi anh gõ <code>/deploy</code> trong repo này, bản cũ chạy. Vì sao lại như vậy, và cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "The most recently modified SKILL.md wins a collision; touching the project file updates its timestamp so it takes over.",
+          "vi": "SKILL.md sửa gần nhất sẽ thắng khi trùng; chạm vào file project để cập nhật thời gian thì nó sẽ thay thế."
+        },
+        {
+          "en": "Personal skills override project skills with the same name; rename or remove his personal <code>deploy</code> skill.",
+          "vi": "Personal skill ghi đè project skill cùng tên; hãy đổi tên hoặc xóa skill <code>deploy</code> cá nhân của anh."
+        },
+        {
+          "en": "Project skills load only after the folder is trusted; accept the trust dialog and the project <code>deploy</code> takes priority.",
+          "vi": "Project skill chỉ nạp sau khi thư mục được trust; chấp nhận hộp thoại trust thì <code>deploy</code> của project sẽ được ưu tiên."
+        },
+        {
+          "en": "Add <code>user-invocable: false</code> to the project skill so it is invoked by Claude instead and no longer collides.",
+          "vi": "Thêm <code>user-invocable: false</code> vào project skill để Claude gọi nó thay vào đó và không còn trùng nữa."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: when skill names collide, enterprise overrides personal and personal overrides project, so his <code>~/.claude/skills/deploy</code> shadows the repository's. Renaming or deleting the personal skill restores the team's version. A is wrong: precedence is by location, not modification time. C is wrong: trust is not what decides the collision here. D is wrong: <code>user-invocable: false</code> hides the skill from the <code>/</code> menu, so nobody could type <code>/deploy</code> to reach the approved pipeline at all.",
+        "vi": "B đúng: khi tên skill trùng, enterprise ghi đè personal và personal ghi đè project, nên <code>~/.claude/skills/deploy</code> của anh che mất skill của repo. Đổi tên hoặc xóa skill cá nhân sẽ khôi phục phiên bản của team. A sai: thứ tự ưu tiên theo vị trí, không theo thời gian sửa. C sai: trust không phải yếu tố quyết định việc trùng tên ở đây. D sai: <code>user-invocable: false</code> ẩn skill khỏi menu <code>/</code>, nên không ai gõ <code>/deploy</code> để tới pipeline được duyệt nữa."
+      }
+    },
+    {
+      "id": "d3-q30",
+      "skill": "d3s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A real-estate platform team wrote <code>.claude/skills/listing-validator/SKILL.md</code> with detailed steps for validating property listing JSON. Typing <code>/listing-validator</code> works, but when developers ask \"check this listing file\" Claude never uses the skill. Its frontmatter is <code>description: Validator</code> and <code>disable-model-invocation: true</code>. The team wants both the command and automatic use. Which TWO changes are needed? (Choose TWO.)",
+        "vi": "Đội nền tảng bất động sản viết <code>.claude/skills/listing-validator/SKILL.md</code> với các bước chi tiết để validate JSON tin đăng bất động sản. Gõ <code>/listing-validator</code> thì chạy, nhưng khi developer hỏi \"check this listing file\" thì Claude không bao giờ dùng skill. Frontmatter của nó là <code>description: Validator</code> và <code>disable-model-invocation: true</code>. Đội muốn có cả lệnh lẫn việc tự dùng. HAI thay đổi nào là cần thiết? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Copy the full validation steps into CLAUDE.md, because Claude only reads skill bodies when the user types the command.",
+          "vi": "Chép toàn bộ các bước validate vào CLAUDE.md, vì Claude chỉ đọc body skill khi người dùng gõ lệnh."
+        },
+        {
+          "en": "Remove <code>disable-model-invocation: true</code>, which prevents Claude from invoking the skill on its own.",
+          "vi": "Bỏ <code>disable-model-invocation: true</code>, vì nó ngăn Claude tự gọi skill."
+        },
+        {
+          "en": "Rewrite <code>description</code> to say what it does and when to use it, e.g. \"Validates property listing JSON; use when checking listing files.\"",
+          "vi": "Viết lại <code>description</code> nêu nó làm gì và khi nào dùng, vd \"Validates property listing JSON; use when checking listing files.\""
+        },
+        {
+          "en": "Add <code>user-invocable: false</code>, which hands control of the skill to Claude and enables automatic use.",
+          "vi": "Thêm <code>user-invocable: false</code>, để giao quyền điều khiển skill cho Claude và bật việc tự dùng."
+        },
+        {
+          "en": "Make SKILL.md longer with more examples, since Claude scores the whole body when deciding whether a skill is relevant.",
+          "vi": "Làm SKILL.md dài hơn với nhiều ví dụ, vì Claude chấm điểm toàn bộ body khi quyết định skill có liên quan không."
+        }
+      ],
+      "answer": [
+        1,
+        2
+      ],
+      "explanation": {
+        "en": "B and C are correct. <code>disable-model-invocation: true</code> means only the user can invoke the skill, so it must go; and Claude decides when to load a skill from its <code>description</code> — \"Validator\" gives nothing to match on, so it should state what the skill does and when to use it. A is wrong: it puts procedure text into every session's context. D is wrong: <code>user-invocable: false</code> only hides the skill from the <code>/</code> menu; it would not lift the model-invocation block and would remove the working command. E is wrong: only the description is in context until invocation.",
+        "vi": "B và C đúng. <code>disable-model-invocation: true</code> nghĩa là chỉ người dùng gọi được skill, nên phải bỏ; và Claude quyết định khi nào nạp skill dựa trên <code>description</code> — \"Validator\" không có gì để khớp, nên cần nêu skill làm gì và khi nào dùng. A sai: đưa quy trình vào context của mọi session. D sai: <code>user-invocable: false</code> chỉ ẩn skill khỏi menu <code>/</code>; nó không gỡ việc chặn model gọi và còn bỏ mất lệnh đang chạy được. E sai: chỉ description nằm trong context cho tới khi skill được gọi."
+      }
+    },
+    {
+      "id": "d3-q31",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A security team's skill <code>/dep-review</code> starts with <code>!`npm audit --json`</code> so Claude sees current vulnerability data before writing a report. On clean repositories it works, but whenever vulnerabilities exist — exactly when the report matters — the skill fails and Claude never receives its instructions. <code>npm audit</code> exits non-zero when it finds vulnerabilities. What is the BEST fix?",
+        "vi": "Skill <code>/dep-review</code> của đội bảo mật bắt đầu bằng <code>!`npm audit --json`</code> để Claude thấy dữ liệu lỗ hổng hiện tại trước khi viết báo cáo. Trên repo sạch thì chạy tốt, nhưng mỗi khi có lỗ hổng — đúng lúc báo cáo quan trọng — skill thất bại và Claude không bao giờ nhận được chỉ dẫn. <code>npm audit</code> thoát mã khác 0 khi phát hiện lỗ hổng. Cách sửa nào TỐT NHẤT?"
+      },
+      "options": [
+        {
+          "en": "Replace the injection with an instruction telling Claude to run <code>npm audit --json</code> itself, since injected commands cannot return JSON.",
+          "vi": "Thay phần chèn bằng chỉ dẫn bảo Claude tự chạy <code>npm audit --json</code>, vì lệnh được chèn không trả JSON được."
+        },
+        {
+          "en": "Add <code>allowed-tools: Bash(npm audit *)</code>, because the failure is a permission denial that a non-zero exit code is reporting.",
+          "vi": "Thêm <code>allowed-tools: Bash(npm audit *)</code>, vì lỗi là do bị từ chối quyền và mã thoát khác 0 đang báo điều đó."
+        },
+        {
+          "en": "Append <code>|| true</code> to the injected command, since a non-zero exit aborts the skill before Claude sees any of it.",
+          "vi": "Thêm <code>|| true</code> vào lệnh được chèn, vì mã thoát khác 0 hủy skill trước khi Claude thấy bất cứ phần nào."
+        },
+        {
+          "en": "Move the command into a <code>SessionStart</code> hook so the audit output is always in context whether or not the skill is used.",
+          "vi": "Chuyển lệnh sang hook <code>SessionStart</code> để output audit luôn có trong context dù skill có được dùng hay không."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: with <code>!`cmd`</code> dynamic context injection, a command that exits non-zero aborts the invocation, so Claude never sees the skill content; the docs advise appending <code>|| true</code> to commands you expect to fail. A is wrong: injected output can be any text, JSON included, and moving it to an instruction adds a tool round-trip. B is wrong: the failure comes from the audit's own exit code, not a denied permission. D is wrong: running an audit at every session start wastes time and context for sessions that never review dependencies.",
+        "vi": "C đúng: với dynamic context injection <code>!`cmd`</code>, lệnh thoát mã khác 0 sẽ hủy lần gọi, nên Claude không thấy nội dung skill; tài liệu khuyên thêm <code>|| true</code> cho lệnh có thể thất bại. A sai: output được chèn có thể là bất kỳ text nào, kể cả JSON, và chuyển thành chỉ dẫn thì thêm một vòng gọi tool. B sai: lỗi đến từ mã thoát của chính lệnh audit, không phải bị từ chối quyền. D sai: chạy audit mỗi khi bắt đầu session tốn thời gian và context cho những session không hề review dependency."
+      }
+    },
+    {
+      "id": "d3-q32",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A data-platform team writes a skill whose body says \"Migrate table <code>$1</code> from schema <code>$2</code> to the new warehouse.\" When a developer runs <code>/migrate-table orders legacy</code>, Claude receives \"Migrate table legacy from schema $2 to the new warehouse\" with <code>$2</code> left as literal text, and asks which table is meant. What is the correct fix to the skill body?",
+        "vi": "Một đội data platform viết skill có body ghi \"Migrate table <code>$1</code> from schema <code>$2</code> to the new warehouse.\" Khi developer chạy <code>/migrate-table orders legacy</code>, Claude nhận được \"Migrate table legacy from schema $2 to the new warehouse\" trong đó <code>$2</code> bị giữ nguyên dạng chữ, và hỏi lại bảng nào. Cách sửa đúng cho body của skill là gì?"
+      },
+      "options": [
+        {
+          "en": "Use <code>$0</code> and <code>$1</code>, because positional skill arguments are 0-based (<code>$ARGUMENTS[0]</code> is the first word after the name).",
+          "vi": "Dùng <code>$0</code> và <code>$1</code>, vì đối số vị trí của skill đánh số từ 0 (<code>$ARGUMENTS[0]</code> là từ đầu tiên sau tên)."
+        },
+        {
+          "en": "Wrap both placeholders in double quotes, since unquoted placeholders are shifted by one when the shell expands them.",
+          "vi": "Bọc cả hai placeholder trong ngoặc kép, vì placeholder không có ngoặc bị lệch một vị trí khi shell mở rộng."
+        },
+        {
+          "en": "Add <code>argument-hint: [table] [schema]</code>, which maps typed words onto <code>$1</code> and <code>$2</code> in the order shown.",
+          "vi": "Thêm <code>argument-hint: [table] [schema]</code>, thứ ánh xạ các từ được gõ vào <code>$1</code> và <code>$2</code> theo thứ tự hiển thị."
+        },
+        {
+          "en": "Replace both placeholders with <code>$ARGUMENTS</code> and ask Claude to split it, since skills do not support positional arguments.",
+          "vi": "Thay cả hai placeholder bằng <code>$ARGUMENTS</code> và nhờ Claude tự tách, vì skill không hỗ trợ đối số vị trí."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: <code>$ARGUMENTS[N]</code> or the shorthand <code>$N</code> gives 0-based positional arguments, so <code>$0</code> is <code>orders</code> and <code>$1</code> is <code>legacy</code>. Named arguments are also possible with the <code>arguments</code> frontmatter. B is wrong: the substitution is done by Claude Code, not by a shell, and quoting does not change positions. C is wrong: <code>argument-hint</code> is only an autocomplete hint. D is wrong: positional arguments are supported, and pushing the parsing onto Claude adds ambiguity.",
+        "vi": "A đúng: <code>$ARGUMENTS[N]</code> hoặc viết tắt <code>$N</code> cho đối số vị trí đánh số từ 0, nên <code>$0</code> là <code>orders</code> và <code>$1</code> là <code>legacy</code>. Cũng có thể dùng đối số có tên qua frontmatter <code>arguments</code>. B sai: việc thay thế do Claude Code làm, không phải shell, và ngoặc kép không đổi vị trí. C sai: <code>argument-hint</code> chỉ là gợi ý autocomplete. D sai: đối số vị trí được hỗ trợ, và đẩy việc tách cho Claude chỉ thêm mơ hồ."
+      }
+    },
+    {
+      "id": "d3-q33",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A cloud-infrastructure team adds a <code>PreToolUse</code> hook on <code>Bash</code> that checks the command and, for anything containing <code>terraform destroy</code>, prints \"destroy is not allowed\" to stderr and runs <code>exit 1</code>. In testing, the warning appears in the debug log, but the destroy command still executes. What is the fix?",
+        "vi": "Một đội hạ tầng cloud thêm hook <code>PreToolUse</code> trên <code>Bash</code> kiểm tra lệnh và, với bất cứ thứ gì chứa <code>terraform destroy</code>, in \"destroy is not allowed\" ra stderr rồi chạy <code>exit 1</code>. Khi thử, cảnh báo hiện trong debug log nhưng lệnh destroy vẫn chạy. Cách sửa là gì?"
+      },
+      "options": [
+        {
+          "en": "Move the hook to <code>PostToolUse</code>, because only post-execution hooks receive the final command text needed to block it.",
+          "vi": "Chuyển hook sang <code>PostToolUse</code>, vì chỉ hook sau khi chạy mới nhận được nội dung lệnh cuối cùng cần để chặn."
+        },
+        {
+          "en": "Print the message to stdout instead of stderr, since Claude Code blocks a tool call when a hook writes any text to stdout.",
+          "vi": "In thông báo ra stdout thay vì stderr, vì Claude Code chặn lời gọi tool khi hook ghi bất kỳ text nào ra stdout."
+        },
+        {
+          "en": "Set the matcher to <code>*</code> so the hook covers every tool, because a <code>Bash</code> matcher is advisory only.",
+          "vi": "Đặt matcher thành <code>*</code> để hook bao mọi tool, vì matcher <code>Bash</code> chỉ mang tính tham khảo."
+        },
+        {
+          "en": "Exit with code 2 (stderr becomes the reason) or return JSON with <code>permissionDecision: \"deny\"</code>; other non-zero codes do not block.",
+          "vi": "Thoát mã 2 (stderr thành lý do) hoặc trả JSON với <code>permissionDecision: \"deny\"</code>; mã khác 0 còn lại không chặn."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: exit 2 is the blocking code — on events that can block, the action stops and stderr is fed back as the reason; any other non-zero code is a non-blocking error and the action proceeds. A JSON <code>hookSpecificOutput.permissionDecision</code> of <code>\"deny\"</code> with exit 0 also blocks. A is wrong: <code>PostToolUse</code> runs after the command already executed. B is wrong: plain stdout does not block. C is wrong: the <code>Bash</code> matcher is correct; widening it changes nothing about the exit code.",
+        "vi": "D đúng: exit 2 là mã chặn — ở sự kiện chặn được, hành động dừng và stderr được gửi lại làm lý do; mọi mã khác 0 còn lại là lỗi không chặn và hành động vẫn chạy. JSON <code>hookSpecificOutput.permissionDecision</code> là <code>\"deny\"</code> với exit 0 cũng chặn được. A sai: <code>PostToolUse</code> chạy sau khi lệnh đã thực thi. B sai: stdout thuần không chặn. C sai: matcher <code>Bash</code> là đúng; mở rộng nó không thay đổi gì về mã thoát."
+      }
+    },
+    {
+      "id": "d3-q34",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A healthtech team notices Claude often ends its turn saying \"done\" while the unit tests it touched are still failing. They want a deterministic check: when Claude tries to finish, run <code>npm test</code>, and if anything fails, have Claude keep working with the failure output. Which hook design achieves this?",
+        "vi": "Một đội healthtech thấy Claude hay kết thúc lượt và nói \"done\" trong khi các unit test nó đụng tới vẫn còn hỏng. Họ muốn một kiểm tra tất định: khi Claude định kết thúc, chạy <code>npm test</code>, và nếu có gì hỏng thì để Claude làm tiếp với output lỗi đó. Thiết kế hook nào đạt được điều này?"
+      },
+      "options": [
+        {
+          "en": "A <code>SessionEnd</code> hook that runs the tests and reopens the session with the failure output whenever any test fails.",
+          "vi": "Một hook <code>SessionEnd</code> chạy test và mở lại session cùng output lỗi mỗi khi có test hỏng."
+        },
+        {
+          "en": "A <code>Stop</code> hook that returns <code>{\"continue\": false, \"stopReason\": \"tests failing\"}</code> when tests fail.",
+          "vi": "Một hook <code>Stop</code> trả <code>{\"continue\": false, \"stopReason\": \"tests failing\"}</code> khi test hỏng."
+        },
+        {
+          "en": "A <code>Stop</code> hook that returns <code>{\"decision\": \"block\", \"reason\": \"&lt;failing tests&gt;\"}</code> while tests fail.",
+          "vi": "Một hook <code>Stop</code> trả <code>{\"decision\": \"block\", \"reason\": \"&lt;các test hỏng&gt;\"}</code> khi test còn hỏng."
+        },
+        {
+          "en": "A <code>PostToolUse</code> hook on <code>Edit</code> that runs the full suite after every edit and exits 2 on any failure.",
+          "vi": "Một hook <code>PostToolUse</code> trên <code>Edit</code> chạy toàn bộ bộ test sau mỗi lần sửa và thoát mã 2 khi có lỗi."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: on <code>Stop</code>, a <code>decision: \"block\"</code> with a <code>reason</code> prevents Claude from stopping and feeds the reason back, so it continues with the failures; when tests pass the hook allows the stop. A is wrong: <code>SessionEnd</code> fires when the session closes and cannot resume work. B is wrong: <code>continue: false</code> stops Claude, the opposite of what they want. D is wrong: running the whole suite after every edit is slow, and exit 2 on <code>PostToolUse</code> only shows stderr to Claude — the tool already ran and the turn can still end.",
+        "vi": "C đúng: ở <code>Stop</code>, <code>decision: \"block\"</code> kèm <code>reason</code> ngăn Claude dừng và gửi lý do lại, nên Claude làm tiếp với các lỗi; khi test qua thì hook cho dừng. A sai: <code>SessionEnd</code> chạy khi session đóng và không thể tiếp tục công việc. B sai: <code>continue: false</code> làm Claude dừng, ngược với mong muốn. D sai: chạy cả bộ test sau mỗi lần sửa rất chậm, và exit 2 ở <code>PostToolUse</code> chỉ hiện stderr cho Claude — tool đã chạy rồi và lượt vẫn có thể kết thúc."
+      }
+    },
+    {
+      "id": "d3-q35",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A project-management SaaS team connects an MCP server named <code>jira</code> and wants every Jira tool call logged to an audit file. They add a <code>PreToolUse</code> hook with <code>\"matcher\": \"mcp__jira\"</code>. Calls such as <code>mcp__jira__create_issue</code> succeed, but nothing is ever logged. The hook script itself works when run by hand. What should the matcher be?",
+        "vi": "Một đội SaaS quản lý dự án kết nối MCP server tên <code>jira</code> và muốn mọi lời gọi tool Jira được ghi vào file audit. Họ thêm hook <code>PreToolUse</code> với <code>\"matcher\": \"mcp__jira\"</code>. Các lời gọi như <code>mcp__jira__create_issue</code> chạy thành công, nhưng không có gì được ghi. Bản thân script hook chạy đúng khi chạy tay. Matcher nên là gì?"
+      },
+      "options": [
+        {
+          "en": "<code>\"jira\"</code>, because hook matchers compare against the server name and the <code>mcp__</code> prefix is added automatically.",
+          "vi": "<code>\"jira\"</code>, vì matcher của hook so với tên server và tiền tố <code>mcp__</code> được thêm tự động."
+        },
+        {
+          "en": "<code>\"mcp__jira__.*\"</code>, since MCP tools are named <code>mcp__&lt;server&gt;__&lt;tool&gt;</code> and a bare server prefix matches nothing.",
+          "vi": "<code>\"mcp__jira__.*\"</code>, vì tool MCP có tên <code>mcp__&lt;server&gt;__&lt;tool&gt;</code> và tiền tố server trơn không khớp gì cả."
+        },
+        {
+          "en": "<code>\"MCP\"</code>, which is the reserved matcher for every tool provided by any connected MCP server.",
+          "vi": "<code>\"MCP\"</code>, matcher dành riêng cho mọi tool từ bất kỳ MCP server nào đang kết nối."
+        },
+        {
+          "en": "<code>\"mcp__jira*\"</code> in a <code>PostToolUse</code> hook, because MCP calls are not visible to <code>PreToolUse</code> hooks.",
+          "vi": "<code>\"mcp__jira*\"</code> trong hook <code>PostToolUse</code>, vì lời gọi MCP không hiển thị với hook <code>PreToolUse</code>."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: MCP tools appear as <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>; a matcher made only of letters, digits, underscores and similar characters is an exact match, so <code>mcp__jira</code> matches no tool. The docs give <code>mcp__memory__.*</code> as the pattern for every tool of a server — the <code>.*</code> is required. A is wrong: the matcher is compared with the full tool name. C is wrong: there is no reserved <code>MCP</code> matcher. D is wrong: <code>PreToolUse</code> hooks do see MCP tool calls.",
+        "vi": "B đúng: tool MCP có tên <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>; matcher chỉ gồm chữ, số, gạch dưới và các ký tự tương tự là khớp chính xác, nên <code>mcp__jira</code> không khớp tool nào. Tài liệu đưa <code>mcp__memory__.*</code> làm mẫu cho mọi tool của một server — phần <code>.*</code> là bắt buộc. A sai: matcher được so với tên tool đầy đủ. C sai: không có matcher <code>MCP</code> dành riêng. D sai: hook <code>PreToolUse</code> có thấy lời gọi tool MCP."
+      }
+    },
+    {
+      "id": "d3-q36",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "At a bank, each git branch is named after a ticket (for example <code>PAY-4812-refund-limits</code>). The team wants every Claude Code session to begin already knowing the current ticket's title and acceptance criteria, fetched fresh from their tracker's CLI, without developers pasting them in. The tracker CLI is already installed on every laptop. Which mechanism fits BEST?",
+        "vi": "Ở một ngân hàng, mỗi git branch được đặt theo ticket (ví dụ <code>PAY-4812-refund-limits</code>). Đội muốn mọi session Claude Code bắt đầu với sẵn tiêu đề và tiêu chí chấp nhận của ticket hiện tại, lấy mới từ CLI của hệ thống quản lý ticket, mà developer không phải dán vào. CLI quản lý ticket đã được cài trên mọi laptop. Cơ chế nào phù hợp NHẤT?"
+      },
+      "options": [
+        {
+          "en": "A <code>SessionStart</code> hook that reads the branch, calls the tracker CLI, and prints the ticket details, which are added to Claude's context.",
+          "vi": "Một hook <code>SessionStart</code> đọc branch, gọi CLI quản lý ticket, và in chi tiết ticket, phần này được thêm vào context của Claude."
+        },
+        {
+          "en": "A line in CLAUDE.md saying \"Look up the ticket for the current branch before starting\", so Claude fetches it with the tracker CLI during its first turn.",
+          "vi": "Một dòng trong CLAUDE.md ghi \"Look up the ticket for the current branch before starting\", để Claude lấy nó bằng CLI quản lý ticket trong lượt đầu tiên."
+        },
+        {
+          "en": "A rule file with <code>paths: [\"**/*\"]</code> containing the ticket text, regenerated by a git hook on every checkout.",
+          "vi": "Một rule file với <code>paths: [\"**/*\"]</code> chứa nội dung ticket, được git hook sinh lại mỗi lần checkout."
+        },
+        {
+          "en": "A <code>ticket-context</code> subagent that Claude delegates to at the start, returning the ticket details in its summary.",
+          "vi": "Một subagent <code>ticket-context</code> được Claude ủy quyền lúc đầu, trả chi tiết ticket trong bản tóm tắt."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct: <code>SessionStart</code> hooks run deterministically at session start, and their stdout (or <code>additionalContext</code>) is added to Claude's context, which suits dynamic, per-branch information. B is wrong: it depends on Claude choosing to act and spends a turn on it. C is wrong: it rewrites a tracked or shared file on every checkout, and path rules load only when matching files are touched, not at start. D is wrong: delegation is a model decision, so it is neither guaranteed nor cheaper than a hook.",
+        "vi": "A đúng: hook <code>SessionStart</code> chạy tất định khi session bắt đầu, và stdout (hoặc <code>additionalContext</code>) của nó được thêm vào context của Claude, phù hợp với thông tin động theo từng branch. B sai: phụ thuộc vào việc Claude chọn làm và tốn một lượt. C sai: viết lại một file mỗi lần checkout, và rule theo path chỉ nạp khi đụng file khớp, không phải lúc bắt đầu. D sai: ủy quyền là quyết định của model, nên không được đảm bảo và cũng không rẻ hơn hook."
+      }
+    },
+    {
+      "id": "d3-q37",
+      "skill": "d3s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A marketplace startup created <code>.claude/agents/api-reviewer.md</code> to review endpoint changes. After a long chat in which the developer explained that ticket MKT-88 requires idempotency keys on all POST endpoints, Claude delegates to the reviewer, which returns a generic review that never mentions idempotency. Which TWO statements explain this and point to the fix? (Choose TWO.)",
+        "vi": "Một startup marketplace tạo <code>.claude/agents/api-reviewer.md</code> để review thay đổi endpoint. Sau một cuộc chat dài, trong đó developer giải thích ticket MKT-88 yêu cầu idempotency key cho mọi endpoint POST, Claude ủy quyền cho reviewer, và nó trả về một bản review chung chung không hề nhắc tới idempotency. HAI phát biểu nào giải thích và chỉ ra cách sửa? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Set <code>model: inherit</code> in the subagent so it shares the parent's model and therefore its full conversation history.",
+          "vi": "Đặt <code>model: inherit</code> cho subagent để nó dùng chung model với cha và vì thế có toàn bộ lịch sử hội thoại."
+        },
+        {
+          "en": "Add <code>memory: project</code>, which gives the subagent read access to the current conversation as part of its memory.",
+          "vi": "Thêm <code>memory: project</code>, để subagent có quyền đọc hội thoại hiện tại như một phần memory của nó."
+        },
+        {
+          "en": "A subagent starts with a fresh context: it receives CLAUDE.md but not the conversation history, so chat-only requirements never reach it.",
+          "vi": "Subagent bắt đầu với context mới: nó nhận CLAUDE.md nhưng không nhận lịch sử hội thoại, nên yêu cầu chỉ có trong chat không bao giờ tới được nó."
+        },
+        {
+          "en": "Put stable review criteria in the agent file's body (its system prompt) and make sure the delegation prompt carries task specifics like MKT-88.",
+          "vi": "Đặt tiêu chí review ổn định vào body của file agent (system prompt của nó) và bảo đảm prompt ủy quyền mang theo chi tiết nhiệm vụ như MKT-88."
+        },
+        {
+          "en": "Convert the reviewer to a skill with <code>context: fork</code>, because forked skills run in a subagent that sees the full conversation history of the session.",
+          "vi": "Chuyển reviewer thành skill với <code>context: fork</code>, vì skill fork chạy trong subagent thấy được toàn bộ lịch sử hội thoại của session."
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "C and D are correct. Subagents begin with a fresh context window — they get CLAUDE.md and their own system prompt (the file body), not your chat — so anything that matters must be in the agent definition or in the prompt the main agent sends when delegating. A is wrong: <code>model</code> chooses which model runs; it does not share context. B is wrong: <code>memory</code> gives the subagent a persistent memory directory, not the live conversation. E is wrong: a <code>context: fork</code> skill also runs in a subagent that does not see the conversation history.",
+        "vi": "C và D đúng. Subagent bắt đầu với cửa sổ context mới — nó có CLAUDE.md và system prompt riêng (body của file), không có cuộc chat của bạn — nên điều gì quan trọng phải nằm trong định nghĩa agent hoặc trong prompt mà agent chính gửi khi ủy quyền. A sai: <code>model</code> chọn model chạy; nó không chia sẻ context. B sai: <code>memory</code> cho subagent một thư mục memory lâu dài, không phải hội thoại đang diễn ra. E sai: skill <code>context: fork</code> cũng chạy trong subagent không thấy lịch sử hội thoại."
+      }
+    },
+    {
+      "id": "d3-q38",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurer's legacy billing module uses a 2,000-line glossary of domain terms that Claude needs only when it works on billing code. The team does not want it in context for unrelated work, and the glossary is not an action developers would ever run as a command, so it should not clutter the <code>/</code> menu. How should they package it?",
+        "vi": "Module billing cũ của một hãng bảo hiểm dùng bảng thuật ngữ nghiệp vụ dài 2.000 dòng mà Claude chỉ cần khi làm với code billing. Đội không muốn nó nằm trong context khi làm việc khác, và bảng thuật ngữ không phải hành động mà developer sẽ chạy như một lệnh, nên không nên làm rối menu <code>/</code>. Họ nên đóng gói nó thế nào?"
+      },
+      "options": [
+        {
+          "en": "Add the glossary to the project CLAUDE.md under a \"Billing\" heading so it is always available when billing comes up.",
+          "vi": "Thêm bảng thuật ngữ vào CLAUDE.md của project dưới heading \"Billing\" để nó luôn sẵn có khi nói tới billing."
+        },
+        {
+          "en": "A skill with <code>disable-model-invocation: true</code>, so it stays out of context until a developer types its command.",
+          "vi": "Một skill với <code>disable-model-invocation: true</code>, để nó ở ngoài context cho tới khi developer gõ lệnh của nó."
+        },
+        {
+          "en": "A <code>UserPromptSubmit</code> hook that prints the whole glossary into context whenever the prompt mentions invoices, premiums or policy numbers.",
+          "vi": "Một hook <code>UserPromptSubmit</code> in toàn bộ bảng thuật ngữ vào context mỗi khi prompt nhắc tới invoice, premium hay số hợp đồng."
+        },
+        {
+          "en": "A skill with a billing-specific <code>description</code> and <code>user-invocable: false</code>, keeping the glossary in a supporting file it links to.",
+          "vi": "Một skill có <code>description</code> riêng cho billing và <code>user-invocable: false</code>, giữ bảng thuật ngữ trong file phụ trợ mà nó liên kết tới."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct: <code>user-invocable: false</code> hides the skill from the <code>/</code> menu while Claude can still load it when the description matches — the documented use for background knowledge. Only the description sits in context until then, and a large reference in a supporting file loads only when needed. A is wrong: CLAUDE.md loads every session, and 2,000 lines would hurt adherence. B is wrong: it blocks Claude from loading the glossary on its own, which is the main use. C is wrong: keyword triggers are unreliable and dump the full glossary each time.",
+        "vi": "D đúng: <code>user-invocable: false</code> ẩn skill khỏi menu <code>/</code> trong khi Claude vẫn nạp được khi description khớp — đúng cách dùng được tài liệu nêu cho kiến thức nền. Trước đó chỉ description nằm trong context, và tài liệu tham khảo lớn trong file phụ trợ chỉ nạp khi cần. A sai: CLAUDE.md nạp mọi session, và 2.000 dòng sẽ làm giảm mức tuân thủ. B sai: nó chặn Claude tự nạp bảng thuật ngữ, vốn là cách dùng chính. C sai: kích hoạt theo từ khóa không tin cậy và đổ toàn bộ bảng thuật ngữ vào mỗi lần."
+      }
+    },
+    {
+      "id": "d3-q39",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A support-tooling team wrote <code>/summarize-decision</code> to turn the current design discussion into an ADR file. To keep the main context clean they added <code>context: fork</code> and <code>agent: general-purpose</code>. Now the ADRs come back empty or invented: the forked run says it cannot find any discussion. What is the correct diagnosis and fix?",
+        "vi": "Một đội công cụ hỗ trợ viết <code>/summarize-decision</code> để biến cuộc thảo luận thiết kế hiện tại thành file ADR. Để giữ context chính gọn, họ thêm <code>context: fork</code> và <code>agent: general-purpose</code>. Giờ các ADR trả về trống hoặc bịa: lần chạy fork báo không tìm thấy cuộc thảo luận nào. Chẩn đoán và cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "<code>general-purpose</code> lacks the Write tool; switch to <code>agent: Plan</code>, which can read history and write files.",
+          "vi": "<code>general-purpose</code> thiếu Write tool; đổi sang <code>agent: Plan</code>, agent đọc được lịch sử và ghi được file."
+        },
+        {
+          "en": "Forked skills see only the last user message; raise <code>effort: max</code> so the fork reconstructs the earlier discussion.",
+          "vi": "Skill fork chỉ thấy tin nhắn cuối của user; tăng <code>effort: max</code> để fork dựng lại cuộc thảo luận trước đó."
+        },
+        {
+          "en": "A forked skill runs in a subagent that does not see conversation history; drop <code>context: fork</code> for a skill that needs the chat.",
+          "vi": "Skill fork chạy trong subagent không thấy lịch sử hội thoại; bỏ <code>context: fork</code> với skill cần nội dung cuộc chat."
+        },
+        {
+          "en": "The skill needs <code>disable-model-invocation: true</code>, because forks started by the user lose context while model-started forks keep it.",
+          "vi": "Skill cần <code>disable-model-invocation: true</code>, vì fork do user khởi động mất context còn fork do model khởi động thì giữ được."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct: with <code>context: fork</code> the skill runs in a forked subagent that doesn't see your conversation history, so a skill whose input is the discussion itself must run inline. Forking suits self-contained tasks whose inputs are files or arguments. A is wrong: <code>general-purpose</code> has every tool available to subagents, and no agent type restores the history. B is wrong: effort changes reasoning depth, not what context the fork receives. D is wrong: who invokes the skill does not change what a fork can see.",
+        "vi": "C đúng: với <code>context: fork</code>, skill chạy trong subagent fork không thấy lịch sử hội thoại của bạn, nên skill có đầu vào chính là cuộc thảo luận phải chạy trực tiếp. Fork phù hợp với nhiệm vụ tự chứa có đầu vào là file hoặc đối số. A sai: <code>general-purpose</code> có mọi tool dành cho subagent, và không loại agent nào khôi phục được lịch sử. B sai: effort thay đổi độ sâu suy luận, không thay đổi context mà fork nhận. D sai: ai gọi skill không thay đổi những gì fork thấy được."
+      }
+    },
+    {
+      "id": "d3-q40",
+      "skill": "d3s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A SaaS team has <code>.claude/commands/changelog.md</code>, a custom command that drafts release notes. They now want it to use a Markdown template file and a small Python script that groups commits by label, kept alongside the command, and developers should keep typing <code>/changelog</code>. What is the recommended change for this project?",
+        "vi": "Một đội SaaS có <code>.claude/commands/changelog.md</code>, một custom command soạn release note. Giờ họ muốn nó dùng một file template Markdown và một script Python nhỏ nhóm commit theo nhãn, đặt cạnh command, và developer vẫn gõ <code>/changelog</code> như cũ. Thay đổi được khuyến nghị cho project này là gì?"
+      },
+      "options": [
+        {
+          "en": "Keep the command file and put the template and script in <code>.claude/commands/assets/</code>, which commands load automatically.",
+          "vi": "Giữ file command và đặt template cùng script vào <code>.claude/commands/assets/</code>, thư mục mà command tự nạp."
+        },
+        {
+          "en": "Convert it to <code>.claude/skills/changelog/SKILL.md</code> with the template and script in that folder, linked from SKILL.md.",
+          "vi": "Chuyển thành <code>.claude/skills/changelog/SKILL.md</code> với template và script trong thư mục đó, được liên kết từ SKILL.md."
+        },
+        {
+          "en": "Turn it into a plugin, because only plugins can bundle scripts with instructions and expose them as slash commands.",
+          "vi": "Biến nó thành plugin, vì chỉ plugin mới đóng gói được script với chỉ dẫn và đưa ra dưới dạng lệnh slash."
+        },
+        {
+          "en": "Inline the template and the Python source into the command file so that everything stays in a single Markdown document.",
+          "vi": "Nhúng template và mã Python vào file command để mọi thứ nằm trong một tài liệu Markdown duy nhất."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct: custom commands have been merged into skills, and the docs say to convert a command to a skill to add supporting files — moving <code>.claude/commands/changelog.md</code> to <code>.claude/skills/changelog/SKILL.md</code> keeps <code>/changelog</code> working, and SKILL.md links to the template and script so Claude knows when to use them. A is wrong: commands are single files with no auto-loaded asset folder. C is wrong: a plugin is for distribution across repositories; a project skill already bundles files. D is wrong: inlining bloats the prompt and loses the executable script.",
+        "vi": "B đúng: custom command đã được gộp vào skill, và tài liệu bảo chuyển command thành skill để thêm file phụ trợ — chuyển <code>.claude/commands/changelog.md</code> sang <code>.claude/skills/changelog/SKILL.md</code> vẫn giữ <code>/changelog</code>, và SKILL.md liên kết tới template và script để Claude biết khi nào dùng. A sai: command là file đơn, không có thư mục asset được tự nạp. C sai: plugin dùng để phân phối giữa nhiều repo; project skill đã đóng gói được file. D sai: nhúng vào làm phình prompt và mất script chạy được."
+      }
+    },
+    {
+      "id": "d3-q41",
+      "skill": "d3s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A ticketing company's platform lead is standardizing how 25 product teams use Claude Code. She drafts a table that lists each team need next to the mechanism she proposes to implement it, and asks reviewers to confirm which rows are right before anything is built. Review the proposed pairings below. Which TWO pairings are the BEST fit? (Choose TWO.)",
+        "vi": "Trưởng nhóm platform của một công ty bán vé đang chuẩn hóa cách 25 đội sản phẩm dùng Claude Code. Cô soạn một bảng liệt kê từng nhu cầu của team cạnh cơ chế cô đề xuất để hiện thực, và nhờ người review xác nhận dòng nào đúng trước khi xây gì. Hãy xem các cặp ghép đề xuất dưới đây. HAI cặp ghép nào phù hợp NHẤT? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Never edit applied migrations in <code>db/migrations/</code> → an <code>Edit</code> deny rule or a <code>PreToolUse</code> hook that blocks.",
+          "vi": "Không bao giờ sửa migration đã áp dụng trong <code>db/migrations/</code> → một deny rule cho <code>Edit</code> hoặc một hook <code>PreToolUse</code> có chặn."
+        },
+        {
+          "en": "Explain the in-house event-bus library when relevant → a skill whose description says when to use it.",
+          "vi": "Giải thích thư viện event-bus nội bộ khi liên quan → một skill có description nêu khi nào dùng."
+        },
+        {
+          "en": "Post to Slack each time Claude finishes a task → a CLAUDE.md line telling Claude to send the message.",
+          "vi": "Đăng lên Slack mỗi khi Claude xong một việc → một dòng CLAUDE.md bảo Claude gửi tin nhắn."
+        },
+        {
+          "en": "Always use <code>pnpm</code> instead of <code>npm</code> → a dedicated subagent configured with its own tools to run all package-manager commands.",
+          "vi": "Luôn dùng <code>pnpm</code> thay vì <code>npm</code> → một subagent riêng được cấu hình với tool riêng để chạy mọi lệnh của trình quản lý package."
+        },
+        {
+          "en": "Audit 40 services without flooding the main chat → a path-scoped rule matching every service folder.",
+          "vi": "Audit 40 service mà không làm ngập chat chính → một rule theo path khớp mọi thư mục service."
+        }
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": {
+        "en": "A and B are correct. Something that must never happen needs deterministic enforcement — a deny rule such as <code>Edit(db/migrations/**)</code> or a blocking <code>PreToolUse</code> hook; reference knowledge needed only sometimes fits a skill, loaded on demand by its description. C is wrong: a notification on every finish should be a <code>Stop</code> or <code>Notification</code> hook, not something Claude may forget. D is wrong: a one-line convention belongs in CLAUDE.md; a subagent adds overhead without enforcement. E is wrong: isolating a noisy multi-file audit calls for a subagent; a rule only adds instructions.",
+        "vi": "A và B đúng. Điều không bao giờ được xảy ra cần cưỡng chế tất định — deny rule như <code>Edit(db/migrations/**)</code> hoặc hook <code>PreToolUse</code> có chặn; kiến thức tham khảo chỉ thỉnh thoảng cần thì hợp với skill, được nạp theo nhu cầu nhờ description. C sai: thông báo mỗi lần xong việc nên là hook <code>Stop</code> hoặc <code>Notification</code>, không phải thứ Claude có thể quên. D sai: quy ước một dòng thuộc về CLAUDE.md; subagent thêm chi phí mà không cưỡng chế. E sai: cô lập một cuộc audit nhiều file ồn ào cần subagent; rule chỉ thêm chỉ dẫn."
+      }
+    },
+    {
+      "id": "d3-q42",
+      "skill": "d3s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A developer at an analytics company is iterating on a plugin, editing a skill and a hook several times an hour. Publishing to the team marketplace and reinstalling after every edit is slow, and twice a broken manifest reached teammates. The plugin is not yet ready for other people. Which TWO practices fit this development loop? (Choose TWO.)",
+        "vi": "Một developer ở công ty phân tích dữ liệu đang lặp phát triển một plugin, sửa một skill và một hook vài lần mỗi giờ. Đăng lên marketplace của team rồi cài lại sau mỗi lần sửa rất chậm, và đã hai lần một manifest hỏng tới tay đồng đội. Plugin chưa sẵn sàng cho người khác. HAI cách làm nào phù hợp với vòng phát triển này? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Bump <code>version</code> in <code>plugin.json</code> on every edit, because Claude Code reloads a plugin only when its version changes.",
+          "vi": "Tăng <code>version</code> trong <code>plugin.json</code> sau mỗi lần sửa, vì Claude Code chỉ nạp lại plugin khi version đổi."
+        },
+        {
+          "en": "Fill in <code>description</code>, <code>version</code> and <code>author</code> in the manifest, since a plugin whose manifest has only <code>name</code> fails to load at startup.",
+          "vi": "Điền <code>description</code>, <code>version</code> và <code>author</code> trong manifest, vì plugin có manifest chỉ gồm <code>name</code> sẽ không nạp được lúc khởi động."
+        },
+        {
+          "en": "Point <code>--plugin-dir</code> at the marketplace repository root so that every plugin under <code>plugins/</code> loads at once.",
+          "vi": "Trỏ <code>--plugin-dir</code> vào gốc repo marketplace để mọi plugin dưới <code>plugins/</code> được nạp cùng lúc."
+        },
+        {
+          "en": "Run <code>claude plugin validate ./my-plugin</code> before sharing, which checks the manifest and the frontmatter of skills and agents.",
+          "vi": "Chạy <code>claude plugin validate ./my-plugin</code> trước khi chia sẻ, lệnh này kiểm tra manifest và frontmatter của skill và agent."
+        },
+        {
+          "en": "Start <code>claude --plugin-dir ./my-plugin</code> and run <code>/reload-plugins</code> after each edit to pick up changes without restarting.",
+          "vi": "Khởi động <code>claude --plugin-dir ./my-plugin</code> và chạy <code>/reload-plugins</code> sau mỗi lần sửa để nhận thay đổi mà không cần khởi động lại."
+        }
+      ],
+      "answer": [
+        3,
+        4
+      ],
+      "explanation": {
+        "en": "D and E are correct. <code>--plugin-dir</code> loads a plugin from disk for one session without a marketplace, and <code>/reload-plugins</code> applies edits in the running session; <code>claude plugin validate</code> checks the manifest and skill/agent/command frontmatter and exits 0 when it passes, catching broken manifests before teammates see them. A is wrong: <code>/reload-plugins</code> reloads regardless of version, which matters for marketplace updates. B is wrong: only <code>name</code> is required. C is wrong: <code>--plugin-dir</code> at a marketplace root doesn't read <code>marketplace.json</code>, so plugins under <code>plugins/</code> don't load.",
+        "vi": "D và E đúng. <code>--plugin-dir</code> nạp plugin từ ổ đĩa cho một session mà không cần marketplace, và <code>/reload-plugins</code> áp dụng thay đổi trong session đang chạy; <code>claude plugin validate</code> kiểm tra manifest và frontmatter của skill/agent/command, thoát 0 khi đạt, bắt được manifest hỏng trước khi tới đồng đội. A sai: <code>/reload-plugins</code> nạp lại bất kể version, version chỉ quan trọng cho cập nhật qua marketplace. B sai: chỉ <code>name</code> là bắt buộc. C sai: <code>--plugin-dir</code> ở gốc marketplace không đọc <code>marketplace.json</code>, nên plugin dưới <code>plugins/</code> không được nạp."
+      }
+    }
+  ]
+}
