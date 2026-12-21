@@ -1612,6 +1612,1234 @@
     "en": "<b>B</b> is correct: separate non-human identities give attribution, independent revocation and per-agent scoping, while delegated user-scoped CRM tokens ensure no agent can exceed the rights of the user it serves or perform operations it doesn't need. <b>A</b> relies on a self-asserted header that any caller holding the shared credential can forge, and revocation still takes everything down. <b>C</b> improves secret hygiene but keeps shared, over-privileged identities. <b>D</b> worsens both blast radius and least privilege.",
     "vi": "<b>B</b> đúng: danh tính phi con người riêng biệt cho phép truy vết, thu hồi độc lập và giới hạn phạm vi theo từng agent, còn token CRM ủy quyền theo người dùng bảo đảm không agent nào vượt quyền của người nó phục vụ hay làm thao tác không cần thiết. <b>A</b> dựa vào header tự khai mà bất kỳ ai giữ credential chung đều giả mạo được, và việc thu hồi vẫn làm sập tất cả. <b>C</b> cải thiện vệ sinh secret nhưng vẫn giữ danh tính dùng chung, thừa quyền. <b>D</b> làm tệ hơn cả bán kính ảnh hưởng lẫn nguyên tắc quyền tối thiểu."
    }
+  },
+  {
+   "id": "d7-q24",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A payments company forbids Claude Code from reading secrets, so its managed settings deny <code>Read(./.env)</code> and <code>Read(./.env.*)</code>. A security review of session transcripts finds that, while debugging a failing integration test, Claude wrote and ran a small Python script that opened <code>.env</code> and printed the database URL. No permission prompt appeared, and the deny rule was never reported as matched. Sandboxing is not enabled. What is the most effective fix?",
+    "vi": "Một công ty thanh toán cấm Claude Code đọc secret, nên managed settings đặt deny <code>Read(./.env)</code> và <code>Read(./.env.*)</code>. Khi rà soát transcript, đội bảo mật thấy trong lúc debug một integration test lỗi, Claude đã viết và chạy một script Python nhỏ mở <code>.env</code> rồi in ra database URL. Không có permission prompt nào xuất hiện và deny rule không hề được báo là khớp. Sandboxing chưa bật. Cách khắc phục hiệu quả nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Add <code>Bash(python *)</code> to the managed deny list so that interpreted scripts can no longer be run in any developer session.",
+     "vi": "Thêm <code>Bash(python *)</code> vào danh sách deny trong managed settings để không phiên làm việc nào còn chạy được script thông dịch."
+    },
+    {
+     "en": "Add a CLAUDE.md rule telling Claude never to open environment files from scripts, and repeat the rule in the system prompt of every project.",
+     "vi": "Thêm quy tắc vào CLAUDE.md dặn Claude không bao giờ mở file môi trường từ script, và nhắc lại quy tắc này trong system prompt của mọi project."
+    },
+    {
+     "en": "Enable the sandbox with read restrictions on secret paths and turn off the unsandboxed retry; deny rules miss script subprocesses.",
+     "vi": "Bật sandbox với giới hạn đọc cho các đường dẫn chứa secret và tắt cơ chế chạy lại ngoài sandbox; deny rule bỏ sót subprocess của script."
+    },
+    {
+     "en": "Rotate the database credentials weekly so that anything read from <code>.env</code> during a session expires before it can be misused by anyone.",
+     "vi": "Xoay vòng credential database hằng tuần để mọi thứ đọc được từ <code>.env</code> trong phiên sẽ hết hạn trước khi bị ai đó lạm dụng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Read and Edit deny rules apply to Claude's built-in file tools and to file commands Claude Code can analyze (such as <code>cat</code>); a subprocess like a Python or Node script that opens files itself is not covered. OS-level sandbox restrictions apply to the shell command and all its child processes, and strict mode removes the escape hatch of retrying outside the sandbox. <b>A</b> is a fragile denylist: <code>python3</code>, <code>node</code>, <code>/usr/bin/python</code> or <code>sh -c</code> bypass it, and it blocks legitimate work. <b>B</b> is guidance, not enforcement. <b>D</b> shrinks the exposure window but still lets the secret be read and printed into the transcript.",
+    "vi": "<b>C</b> đúng. Deny rule cho Read/Edit áp dụng cho tool file built-in của Claude và các lệnh file mà Claude Code phân tích được (như <code>cat</code>); một subprocess như script Python hay Node tự mở file thì không bị bao phủ. Giới hạn sandbox ở mức hệ điều hành áp cho lệnh shell và mọi tiến trình con, còn strict mode loại bỏ lối thoát chạy lại ngoài sandbox. <b>A</b> là denylist mong manh: <code>python3</code>, <code>node</code>, <code>/usr/bin/python</code> hay <code>sh -c</code> đều vượt qua được, lại chặn cả công việc hợp lệ. <b>B</b> chỉ là hướng dẫn, không cưỡng chế. <b>D</b> thu hẹp thời gian phơi nhiễm nhưng secret vẫn bị đọc và in vào transcript."
+   }
+  },
+  {
+   "id": "d7-q25",
+   "skill": "d7s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A health-data startup wants Claude Code to call only its partner API at <code>api.partner.example</code>. The team added the allow rule <code>Bash(curl https://api.partner.example/*)</code> and assumed other hosts were blocked. An audit shows Claude reached an unapproved host by running <code>curl -L</code> on a short link that redirected, and another time by setting <code>URL=...</code> then <code>curl $URL</code>. Which TWO changes most reliably restrict network egress? (Choose TWO.)",
+    "vi": "Một startup dữ liệu y tế chỉ muốn Claude Code gọi API đối tác tại <code>api.partner.example</code>. Đội đã thêm allow rule <code>Bash(curl https://api.partner.example/*)</code> và cho rằng các host khác bị chặn. Audit cho thấy Claude đã tới một host không được phép bằng cách chạy <code>curl -L</code> trên một short link có redirect, và một lần khác bằng cách gán <code>URL=...</code> rồi <code>curl $URL</code>. HAI thay đổi nào giới hạn lưu lượng mạng ra ngoài đáng tin cậy nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Deny <code>curl</code>, <code>wget</code> and similar Bash network tools, and allow fetches only through <code>WebFetch(domain:api.partner.example)</code>.",
+     "vi": "Deny <code>curl</code>, <code>wget</code> và các tool mạng tương tự trong Bash, chỉ cho phép truy cập qua <code>WebFetch(domain:api.partner.example)</code>."
+    },
+    {
+     "en": "Add more precise allow patterns covering every curl flag ordering, protocol variant and redirect form the team can think of for the partner API.",
+     "vi": "Thêm các allow pattern chi tiết hơn bao phủ mọi thứ tự cờ curl, biến thể giao thức và dạng redirect mà đội nghĩ ra cho API đối tác."
+    },
+    {
+     "en": "Document the approved curl patterns in CLAUDE.md so Claude stops composing commands that reach other hosts through redirects or variables.",
+     "vi": "Ghi các pattern curl được phép vào CLAUDE.md để Claude thôi tạo lệnh tới host khác qua redirect hoặc biến."
+    },
+    {
+     "en": "Enable the sandbox with a network allowlist containing only the partner domain, so every shell process and its children are held to it.",
+     "vi": "Bật sandbox với network allowlist chỉ gồm domain đối tác, để mọi tiến trình shell và tiến trình con đều bị ràng buộc bởi nó."
+    },
+    {
+     "en": "Switch the permission mode to <code>acceptEdits</code> so that file edits stay automatic while every Bash command goes back to manual review.",
+     "vi": "Chuyển permission mode sang <code>acceptEdits</code> để sửa file vẫn tự động còn mọi lệnh Bash quay lại duyệt thủ công."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. Claude Code's docs warn that Bash rules that try to constrain command arguments are fragile: options before the URL, other protocols, redirects and variables all slip past. The recommended pattern is to deny the Bash network tools and use WebFetch domain rules, paired with the sandbox network allowlist, which is OS-enforced regardless of how the command is written (a deny rule alone does not catch <code>sh -c</code> or a full path). <b>B</b> keeps playing whack-a-mole with string patterns. <b>C</b> shapes behaviour but enforces nothing. <b>E</b> is wrong on the facts: <code>acceptEdits</code> auto-approves file edits, and allow rules still auto-approve matching commands, so it does not constrain hosts.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Tài liệu Claude Code cảnh báo rằng Bash rule cố ràng buộc tham số lệnh rất mong manh: cờ đặt trước URL, giao thức khác, redirect và biến đều lọt qua. Mẫu khuyến nghị là deny các tool mạng trong Bash và dùng rule WebFetch theo domain, kết hợp network allowlist của sandbox, vốn được hệ điều hành cưỡng chế bất kể lệnh viết thế nào (deny rule đơn lẻ không bắt được <code>sh -c</code> hay đường dẫn đầy đủ). <b>B</b> vẫn là trò đuổi bắt với pattern chuỗi. <b>C</b> định hướng hành vi nhưng không cưỡng chế. <b>E</b> sai về bản chất: <code>acceptEdits</code> tự duyệt sửa file, allow rule vẫn tự duyệt lệnh khớp, nên không giới hạn được host."
+   }
+  },
+  {
+   "id": "d7-q26",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A bank's customer chat assistant streams Claude's answers token by token to the browser. A compliance output filter runs on the completed message and replaces full account numbers with masked values before the message is stored. Customers report seeing another account's full number flash on screen for a moment before it turned into <code>****4821</code>. The number came from a retrieved statement that belonged to a joint account holder. What is the best fix for the output-side leak?",
+    "vi": "Trợ lý chat khách hàng của một ngân hàng stream câu trả lời của Claude từng token tới trình duyệt. Một output filter tuân thủ chạy trên message hoàn chỉnh và thay số tài khoản đầy đủ bằng giá trị đã che trước khi lưu. Khách hàng báo thấy số tài khoản đầy đủ của người khác hiện lóe trên màn hình rồi mới thành <code>****4821</code>. Con số đến từ một sao kê được truy xuất thuộc về đồng chủ tài khoản. Cách khắc phục tốt nhất cho rò rỉ phía output là gì?"
+   },
+   "options": [
+    {
+     "en": "Apply the filter in the streaming path with a small hold-back buffer, so text is released to the client only after it has been scanned.",
+     "vi": "Áp filter ngay trên luồng stream với một buffer giữ lại nhỏ, để văn bản chỉ được gửi tới client sau khi đã được quét."
+    },
+    {
+     "en": "Turn off streaming for the whole assistant so that every answer is filtered as one complete message before anything is displayed to customers.",
+     "vi": "Tắt streaming cho toàn bộ trợ lý để mọi câu trả lời được lọc như một message hoàn chỉnh trước khi hiển thị cho khách hàng."
+    },
+    {
+     "en": "Instruct the model in the system prompt to always mask account numbers itself and never repeat digits from retrieved statements.",
+     "vi": "Dặn model trong system prompt luôn tự che số tài khoản và không bao giờ lặp lại chữ số từ sao kê được truy xuất."
+    },
+    {
+     "en": "Keep the filter as is and add a client-side script that hides digit sequences longer than eight characters while the answer is rendering.",
+     "vi": "Giữ nguyên filter và thêm script phía client ẩn các chuỗi chữ số dài hơn tám ký tự trong lúc câu trả lời đang hiển thị."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. The control is in the right place but the wrong stage: it inspects the finished message, while the user already saw the raw stream. Scanning the stream with a short hold-back window keeps the latency benefit of streaming and guarantees nothing unscanned reaches the client. <b>B</b> works but throws away streaming for every user, a heavy latency cost when a stream-aware filter solves the problem. <b>C</b> relies on the model, which is a probabilistic control and not the deterministic redaction compliance needs. <b>D</b> sends the raw data to the browser anyway; anyone with dev tools or a network log still receives the full number. A separate fix should also scope retrieval to the caller's own records.",
+    "vi": "<b>A</b> đúng. Biện pháp đặt đúng chỗ nhưng sai giai đoạn: nó kiểm tra message đã xong, trong khi người dùng đã thấy luồng thô. Quét ngay trên stream với một cửa sổ giữ lại ngắn vẫn giữ lợi ích độ trễ của streaming và bảo đảm không gì chưa quét tới được client. <b>B</b> có tác dụng nhưng bỏ streaming cho mọi người dùng, cái giá độ trễ lớn trong khi filter hiểu stream giải quyết được vấn đề. <b>C</b> dựa vào model, là biện pháp xác suất chứ không phải redaction tất định mà tuân thủ yêu cầu. <b>D</b> vẫn gửi dữ liệu thô tới trình duyệt; ai mở dev tools hay log mạng vẫn nhận số đầy đủ. Ngoài ra nên giới hạn retrieval trong hồ sơ của chính người gọi."
+   }
+  },
+  {
+   "id": "d7-q27",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An insurance operations team put a human approval gate on every tool call its claims agent makes: reads, notes, status updates and payouts alike. Each adjuster now sees about 400 approval prompts per day. Logs show 99.7% are approved, with a median decision time of 3 seconds, and last week an adjuster approved a duplicate payout without noticing. Leadership asks how to make the oversight meaningful. What is the best change?",
+    "vi": "Một đội vận hành bảo hiểm đặt cổng phê duyệt của con người cho mọi tool call của agent xử lý bồi thường: đọc, ghi chú, cập nhật trạng thái và chi trả đều như nhau. Mỗi chuyên viên giờ thấy khoảng 400 yêu cầu phê duyệt mỗi ngày. Log cho thấy 99,7% được chấp thuận, thời gian quyết định trung vị 3 giây, và tuần trước một chuyên viên đã duyệt một khoản chi trùng mà không nhận ra. Lãnh đạo hỏi làm sao để giám sát có ý nghĩa. Thay đổi nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Keep approving every call but require adjusters to type a written justification for each approval, so that each decision gets more attention.",
+     "vi": "Vẫn duyệt mọi call nhưng bắt chuyên viên gõ lý do cho từng lần duyệt, để mỗi quyết định được chú ý hơn."
+    },
+    {
+     "en": "Remove the gate entirely and rely on a weekly sample audit of payouts, since the approval data shows that the agent is almost always right.",
+     "vi": "Bỏ hẳn cổng duyệt và dựa vào audit mẫu hằng tuần các khoản chi, vì dữ liệu phê duyệt cho thấy agent gần như luôn đúng."
+    },
+    {
+     "en": "Replace the human approvers with a second Claude model that reviews each tool call and approves those it judges to be consistent with policy.",
+     "vi": "Thay người duyệt bằng một model Claude thứ hai xem xét từng tool call và duyệt những call nó đánh giá là phù hợp chính sách."
+    },
+    {
+     "en": "Tier by risk: let reads and notes run, enforce payout rules like duplicate checks in code, and gate only high-value payouts.",
+     "vi": "Phân tầng theo rủi ro: cho đọc và ghi chú chạy tự do, cưỡng chế quy tắc chi trả như kiểm tra trùng bằng code, và chỉ gate khoản chi giá trị cao."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. A 99.7% approval rate at 3 seconds is classic approval fatigue: the gate has become a rubber stamp, so it adds friction without oversight. Reserving human review for the few high-impact, irreversible actions, showing exact arguments, and moving checkable rules (no duplicate payout) into deterministic code restores both attention and safety. <b>A</b> adds more friction to the same flood and will be gamed with boilerplate text. <b>B</b> overreacts; a weekly audit detects losses after payouts have left. <b>C</b> swaps one probabilistic check for another and removes accountable human sign-off on irreversible money movement without any calibration evidence.",
+    "vi": "<b>D</b> đúng. Tỷ lệ duyệt 99,7% trong 3 giây là dấu hiệu điển hình của approval fatigue: cổng duyệt thành con dấu cao su, thêm ma sát mà không có giám sát thật. Dành việc duyệt của con người cho số ít hành động tác động lớn, không đảo ngược, hiển thị đúng tham số, và chuyển các quy tắc kiểm tra được (không chi trùng) vào code tất định sẽ khôi phục cả sự chú ý lẫn an toàn. <b>A</b> thêm ma sát lên cùng một dòng lũ và sẽ bị lách bằng câu chữ rập khuôn. <b>B</b> phản ứng thái quá; audit hằng tuần chỉ phát hiện thiệt hại sau khi tiền đã chi. <b>C</b> đổi một kiểm tra xác suất lấy kiểm tra xác suất khác và bỏ chữ ký có trách nhiệm của con người cho dòng tiền không đảo ngược, mà không có bằng chứng hiệu chỉnh nào."
+   }
+  },
+  {
+   "id": "d7-q28",
+   "skill": "d7s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A logistics platform runs an SRE agent that investigates incidents in its Kubernetes clusters. A <code>PreToolUse</code> hook blocks commands matching <code>kubectl delete</code> and <code>kubectl drain</code>. During a night incident, the agent ran <code>kubectl scale deployment/router --replicas=0</code> and later <code>kubectl apply --prune</code> on a stale manifest, causing a regional outage. The agent's kubeconfig uses a cluster-admin service account. Which TWO changes best prevent this class of incident? (Choose TWO.)",
+    "vi": "Một nền tảng logistics chạy agent SRE điều tra sự cố trong các cluster Kubernetes. Một hook <code>PreToolUse</code> chặn lệnh khớp <code>kubectl delete</code> và <code>kubectl drain</code>. Trong một sự cố ban đêm, agent đã chạy <code>kubectl scale deployment/router --replicas=0</code> và sau đó <code>kubectl apply --prune</code> với một manifest cũ, gây sập cả khu vực. Kubeconfig của agent dùng một service account cluster-admin. HAI thay đổi nào ngăn tốt nhất loại sự cố này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Extend the hook's denylist with <code>scale</code>, <code>apply --prune</code>, <code>patch</code> and <code>rollout</code>, and review the pattern list after every incident.",
+     "vi": "Mở rộng denylist của hook với <code>scale</code>, <code>apply --prune</code>, <code>patch</code> và <code>rollout</code>, và rà lại danh sách pattern sau mỗi sự cố."
+    },
+    {
+     "en": "Give the agent a read-only Kubernetes RBAC role (get, list, watch, logs) so mutating verbs fail at the API server whatever command it composes.",
+     "vi": "Cấp cho agent một role RBAC Kubernetes chỉ đọc (get, list, watch, logs) để các verb thay đổi thất bại ngay tại API server bất kể nó soạn lệnh gì."
+    },
+    {
+     "en": "Add a system prompt rule that during incidents the agent must only investigate and must never change cluster state without being asked.",
+     "vi": "Thêm quy tắc system prompt rằng trong sự cố agent chỉ được điều tra và không bao giờ thay đổi trạng thái cluster nếu không được yêu cầu."
+    },
+    {
+     "en": "Send every kubectl command the agent runs to the SIEM with a high-priority alert for any verb other than get, list or describe.",
+     "vi": "Gửi mọi lệnh kubectl agent chạy vào SIEM với cảnh báo ưu tiên cao cho mọi verb khác get, list hay describe."
+    },
+    {
+     "en": "Route remediation through a separate pipeline where the agent proposes a change with a dry-run diff and an on-call engineer approves it.",
+     "vi": "Đưa việc khắc phục qua một pipeline riêng, nơi agent đề xuất thay đổi kèm diff dry-run và kỹ sư on-call phê duyệt."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. A denylist of command strings can never enumerate every way to cause damage; <code>scale --replicas=0</code> proves it. Least privilege at the API server (RBAC) is enforced no matter how the command is phrased, and moving legitimate mutations into a propose-diff-approve pipeline keeps remediation possible with a human checking the exact change. <b>A</b> repeats the original mistake with a longer list; the next unlisted verb causes the next outage. <b>C</b> is a probabilistic instruction to a model that already deviated under pressure. <b>D</b> detects after the cluster is down and does not prevent anything.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Denylist theo chuỗi lệnh không bao giờ liệt kê hết mọi cách gây hại; <code>scale --replicas=0</code> là ví dụ. Least privilege tại API server (RBAC) được cưỡng chế bất kể lệnh viết thế nào, còn đưa các thay đổi hợp lệ vào pipeline đề xuất diff, phê duyệt vẫn cho phép khắc phục với con người kiểm tra đúng thay đổi. <b>A</b> lặp lại sai lầm cũ với danh sách dài hơn; verb chưa có trong danh sách sẽ gây sự cố tiếp theo. <b>C</b> là chỉ dẫn xác suất cho một model vốn đã đi chệch khi bị áp lực. <b>D</b> phát hiện sau khi cluster đã sập, không ngăn được gì."
+   }
+  },
+  {
+   "id": "d7-q29",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An audit-analytics vendor's system prompt requires every answer as JSON with a <code>reasoning</code> field holding Claude's full step-by-step thinking, which is stored for regulators. After moving to Claude Opus 5.5, 6% of requests end with <code>stop_reason: \"refusal\"</code> and <code>stop_details.category</code> of <code>reasoning_extraction</code>. The team configured retry on a fallback model, but those requests stay refused. What should the team do?",
+    "vi": "System prompt của một nhà cung cấp phân tích audit yêu cầu mọi câu trả lời là JSON có trường <code>reasoning</code> chứa toàn bộ suy nghĩ từng bước của Claude, được lưu cho cơ quan quản lý. Sau khi chuyển sang Claude Opus 5.5, 6% request kết thúc với <code>stop_reason: \"refusal\"</code> và <code>stop_details.category</code> là <code>reasoning_extraction</code>. Đội đã cấu hình retry trên fallback model nhưng các request đó vẫn bị từ chối. Đội nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Apply to Anthropic's Cyber Verification Program, because audit analytics is legitimate dual-use security work that the classifier is wrongly blocking.",
+     "vi": "Đăng ký Cyber Verification Program của Anthropic, vì phân tích audit là công việc bảo mật lưỡng dụng hợp lệ mà classifier đang chặn nhầm."
+    },
+    {
+     "en": "Change the prompt to ask for a short explanation of the evidence instead, and use summarized adaptive thinking if a view of the reasoning is needed.",
+     "vi": "Sửa prompt để yêu cầu giải thích ngắn về bằng chứng, và dùng adaptive thinking dạng tóm tắt nếu cần xem lập luận."
+    },
+    {
+     "en": "Add more fallback models to the chain and retry each refused request up to three times, since a different model will eventually answer.",
+     "vi": "Thêm nhiều fallback model vào chuỗi và retry mỗi request bị từ chối tối đa ba lần, vì sẽ có model khác trả lời."
+    },
+    {
+     "en": "Treat these refusals as transient errors, return a cached answer from a similar earlier request, and alert only when the refusal rate passes 10%.",
+     "vi": "Coi các refusal này là lỗi tạm thời, trả về câu trả lời cache từ một request tương tự trước đó, và chỉ cảnh báo khi tỷ lệ refusal vượt 10%."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. The <code>reasoning_extraction</code> category means the prompt asks Claude to write out its reasoning verbatim in the output, here as a JSON field. Anthropic's guidance for this category is to change the prompt, not to fall back: ask for a short explanation or the evidence behind the result, and if reviewers need to see the reasoning, enable adaptive thinking with summarized display and read the thinking blocks. <b>A</b> is the program for <code>cyber</code> refusals, not this category. <b>C</b> ignores the category; no fallback is recommended for it, and more retries add cost and latency. <b>D</b> misclassifies a deterministic prompt problem as transient and serves stale answers to auditors.",
+    "vi": "<b>B</b> đúng. Category <code>reasoning_extraction</code> nghĩa là prompt yêu cầu Claude viết nguyên văn lập luận vào output, ở đây là một trường JSON. Hướng dẫn của Anthropic cho category này là sửa prompt chứ không fallback: yêu cầu giải thích ngắn hoặc bằng chứng đằng sau kết quả, và nếu người duyệt cần xem lập luận thì bật adaptive thinking với chế độ hiển thị tóm tắt rồi đọc các thinking block. <b>A</b> là chương trình cho refusal loại <code>cyber</code>, không phải category này. <b>C</b> bỏ qua category; category này không có fallback model được khuyến nghị, retry thêm chỉ tốn chi phí và độ trễ. <b>D</b> phân loại sai một vấn đề prompt tất định thành lỗi tạm thời và trả câu trả lời cũ cho kiểm toán viên."
+   }
+  },
+  {
+   "id": "d7-q30",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A government contractor relies on a <code>PreToolUse</code> hook in each repository's <code>.claude/settings.json</code> that blocks Claude Code from writing outside approved paths and from pushing to protected branches. A compliance check finds several developers disabled it by overriding hooks in their local settings, and one installed a plugin whose hook auto-approves pushes. The CISO wants the policy hook to be impossible for individual developers to bypass. What is the best approach?",
+    "vi": "Một nhà thầu chính phủ dựa vào một hook <code>PreToolUse</code> trong <code>.claude/settings.json</code> của từng repository để chặn Claude Code ghi ra ngoài đường dẫn được phép và push lên branch được bảo vệ. Kiểm tra tuân thủ phát hiện vài developer đã vô hiệu hóa nó bằng cách ghi đè hook trong local settings, và một người cài plugin có hook tự duyệt push. CISO muốn hook chính sách không thể bị từng developer vượt qua. Cách tiếp cận nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Move the hook into the user-level <code>~/.claude/settings.json</code> on every laptop through an onboarding script, which runs before project-level settings.",
+     "vi": "Chuyển hook vào <code>~/.claude/settings.json</code> cấp người dùng trên mọi laptop qua script onboarding, vốn chạy trước settings cấp project."
+    },
+    {
+     "en": "Ask developers to sign an acceptable-use policy and run a monthly script that diffs each repository's settings file against the approved version.",
+     "vi": "Yêu cầu developer ký chính sách sử dụng chấp nhận được và chạy script hằng tháng so sánh file settings của mỗi repository với phiên bản đã duyệt."
+    },
+    {
+     "en": "Deliver the hook through managed settings and set <code>allowManagedHooksOnly</code>, so user, project, local and plugin hooks are blocked.",
+     "vi": "Phân phối hook qua managed settings và đặt <code>allowManagedHooksOnly</code>, để hook của user, project, local và plugin đều bị chặn."
+    },
+    {
+     "en": "Duplicate the same hook in every repository's committed settings and protect the <code>.claude</code> folder with CODEOWNERS so changes need review.",
+     "vi": "Nhân bản cùng một hook vào settings đã commit của mọi repository và bảo vệ thư mục <code>.claude</code> bằng CODEOWNERS để thay đổi cần review."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Managed settings sit at the top of Claude Code's precedence and cannot be overridden by user, project, local or command-line settings. <code>allowManagedHooksOnly</code> additionally blocks user, project, local and plugin hooks (plugins force-enabled in managed settings are exempt), which closes the auto-approving plugin path too. <b>A</b> puts the hook in a file the developer owns and can edit. <b>B</b> is administrative and detective; a monthly diff finds bypasses weeks later. <b>D</b> still lives in developer-controlled scope: CODEOWNERS protects the shared file in git, but local settings and plugins remain free to add their own hooks.",
+    "vi": "<b>C</b> đúng. Managed settings nằm trên cùng trong thứ tự ưu tiên của Claude Code và không thể bị ghi đè bởi settings của user, project, local hay command line. <code>allowManagedHooksOnly</code> còn chặn hook của user, project, local và plugin (plugin được bật bắt buộc trong managed settings thì được miễn), nên đóng luôn đường plugin tự duyệt. <b>A</b> đặt hook trong file mà developer sở hữu và sửa được. <b>B</b> mang tính hành chính và phát hiện; diff hằng tháng tìm ra việc vượt rào sau nhiều tuần. <b>D</b> vẫn nằm trong phạm vi developer kiểm soát: CODEOWNERS bảo vệ file chung trong git, nhưng local settings và plugin vẫn tự do thêm hook riêng."
+   }
+  },
+  {
+   "id": "d7-q31",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A securities firm's research agent can send client-facing emails. An injection classifier screens every inbound document, and on a labeled set it reaches 97% recall at a 2% false-positive rate. The product owner proposes removing the existing step where a compliance officer approves each outbound client email, citing the classifier's strong results and the officer's backlog. What is the best response?",
+    "vi": "Agent nghiên cứu của một công ty chứng khoán có thể gửi email tới khách hàng. Một classifier phát hiện injection sàng lọc mọi tài liệu đầu vào, và trên tập có nhãn nó đạt recall 97% với tỷ lệ dương tính giả 2%. Product owner đề xuất bỏ bước nhân viên tuân thủ duyệt từng email gửi khách hàng, viện dẫn kết quả tốt của classifier và tồn đọng công việc của nhân viên. Phản hồi tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Keep a deterministic gate on outbound email, since 3% of attacks still pass; reduce backlog by risk-tiering which emails need review.",
+     "vi": "Giữ cổng tất định cho email gửi ra, vì 3% tấn công vẫn lọt qua; giảm tồn đọng bằng cách phân tầng rủi ro email nào cần duyệt."
+    },
+    {
+     "en": "Approve the change, because 97% recall on a labeled set exceeds the accuracy that most human reviewers achieve on the same documents.",
+     "vi": "Chấp thuận thay đổi, vì recall 97% trên tập có nhãn vượt độ chính xác mà phần lớn người duyệt đạt được trên cùng tài liệu."
+    },
+    {
+     "en": "Approve the change if the classifier threshold is tightened until recall reaches 99.9%, accepting whatever false-positive rate results.",
+     "vi": "Chấp thuận nếu siết ngưỡng classifier tới khi recall đạt 99,9%, chấp nhận mọi tỷ lệ dương tính giả phát sinh."
+    },
+    {
+     "en": "Approve the change and add a second injection classifier from another vendor, so that both must miss an attack for it to succeed.",
+     "vi": "Chấp thuận và thêm một classifier injection thứ hai của nhà cung cấp khác, để tấn công chỉ thành công khi cả hai cùng bỏ sót."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. A classifier is a probabilistic layer; at 97% recall, roughly one attack in thirty still gets through, and adaptive attackers target exactly those gaps. Client emails are irreversible external communication, so they keep a deterministic control, and the backlog problem is solved by tiering (e.g. templated, allowlisted messages flow; free-form or new-recipient messages get review). <b>B</b> compares the wrong things; the gate exists because the classifier will miss some attacks. <b>C</b> trades a flood of false positives for a number that still is not zero and was measured on a static set. <b>D</b> stacks two probabilistic filters with likely correlated blind spots, still without a hard stop on the irreversible action.",
+    "vi": "<b>A</b> đúng. Classifier là một lớp xác suất; ở recall 97%, khoảng một trong ba mươi cuộc tấn công vẫn lọt, và kẻ tấn công thích nghi nhắm đúng vào các khe hở đó. Email gửi khách hàng là giao tiếp ra ngoài không đảo ngược, nên phải giữ một biện pháp tất định, còn tồn đọng được giải quyết bằng phân tầng (ví dụ: thư theo mẫu, người nhận trong allowlist thì đi thẳng; thư tự do hoặc người nhận mới thì cần duyệt). <b>B</b> so sánh sai đối tượng; cổng duyệt tồn tại chính vì classifier sẽ bỏ sót. <b>C</b> đổi lấy một cơn lũ dương tính giả để đạt một con số vẫn khác không, lại đo trên tập tĩnh. <b>D</b> chồng hai bộ lọc xác suất có điểm mù dễ tương quan, vẫn không có điểm chặn cứng cho hành động không đảo ngược."
+   }
+  },
+  {
+   "id": "d7-q32",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A retail analytics company uses Claude Managed Agents with a cloud environment so analysts can have Claude run Python over uploaded sales exports. The environment's networking is unrestricted so the agent can <code>pip install</code> packages. A red-team upload containing a hidden instruction caused the agent to POST a customer CSV to a paste site. Analysts still need packages from the company's internal mirror. Which change most directly closes this exfiltration path?",
+    "vi": "Một công ty phân tích bán lẻ dùng Claude Managed Agents với cloud environment để analyst nhờ Claude chạy Python trên các file xuất doanh số được tải lên. Networking của environment để unrestricted để agent có thể <code>pip install</code>. Một file red-team tải lên chứa chỉ thị ẩn khiến agent POST file CSV khách hàng lên một trang paste. Analyst vẫn cần package từ mirror nội bộ của công ty. Thay đổi nào đóng trực tiếp nhất đường rò rỉ này?"
+   },
+   "options": [
+    {
+     "en": "Add a system prompt instruction that the agent must never upload files to external websites, and ask analysts to report anything suspicious.",
+     "vi": "Thêm chỉ dẫn system prompt rằng agent không bao giờ được tải file lên website bên ngoài, và yêu cầu analyst báo cáo mọi điều đáng ngờ."
+    },
+    {
+     "en": "Scan every uploaded export with an injection classifier and reject files whose text contains imperative sentences addressed to an AI assistant.",
+     "vi": "Quét mọi file xuất được tải lên bằng classifier injection và từ chối file có câu mệnh lệnh nhắm vào trợ lý AI."
+    },
+    {
+     "en": "Log all outbound connections from the environment and alert the security team when a destination is a known paste or file-sharing site.",
+     "vi": "Ghi log mọi kết nối ra ngoài từ environment và cảnh báo đội bảo mật khi đích là trang paste hoặc chia sẻ file đã biết."
+    },
+    {
+     "en": "Set environment networking to limited with only the internal package mirror allowlisted, so the sandbox cannot reach other hosts.",
+     "vi": "Đặt networking của environment ở chế độ limited, chỉ allowlist mirror package nội bộ, để sandbox không tới được host khác."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The agent holds private data and reads untrusted files; removing the open egress leg breaks the exfiltration path no matter what an injected instruction says, while the allowlisted mirror keeps package installs working. <b>A</b> is a prompt-level control the injection is designed to override. <b>B</b> is a useful extra layer but probabilistic, and instructions can be hidden in cell values, encodings or images that a text heuristic misses. <b>C</b> detects after the data has left, and only for destinations already on a list.",
+    "vi": "<b>D</b> đúng. Agent nắm dữ liệu riêng tư và đọc file không tin cậy; bỏ chân egress mở sẽ cắt đường rò rỉ bất kể chỉ thị bị chèn nói gì, trong khi mirror trong allowlist vẫn giữ được việc cài package. <b>A</b> là biện pháp ở mức prompt, đúng thứ injection được thiết kế để vượt qua. <b>B</b> là lớp bổ sung hữu ích nhưng mang tính xác suất, và chỉ thị có thể giấu trong giá trị ô, mã hóa hay hình ảnh mà heuristic văn bản bỏ sót. <b>C</b> phát hiện sau khi dữ liệu đã đi, và chỉ với các đích đã có trong danh sách."
+   }
+  },
+  {
+   "id": "d7-q33",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A SaaS team wants to stop Claude Code from modifying <code>config/production.yaml</code>. An engineer wrote a hook on the <code>PostToolUse</code> event matching <code>Edit|Write</code> that exits with code 2 and prints \"Production config is protected\" when the file path matches. In testing, Claude sees the message, but the file has already been changed on disk each time. What is the correct fix?",
+    "vi": "Một đội SaaS muốn chặn Claude Code sửa <code>config/production.yaml</code>. Một kỹ sư viết hook trên sự kiện <code>PostToolUse</code> khớp <code>Edit|Write</code>, thoát với mã 2 và in \"Production config is protected\" khi đường dẫn file khớp. Khi thử, Claude thấy thông báo nhưng lần nào file cũng đã bị thay đổi trên đĩa. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Change the exit code from 2 to 1 so that Claude Code treats the hook failure as a hard error and automatically rolls back the edit it has just made to the file.",
+     "vi": "Đổi mã thoát từ 2 sang 1 để Claude Code coi lỗi hook là lỗi nghiêm trọng và tự động hoàn tác thay đổi vừa ghi vào file."
+    },
+    {
+     "en": "Move the check to a <code>PreToolUse</code> hook that denies the call, or add an <code>Edit</code> deny rule for that path; post-tool hooks run after the tool.",
+     "vi": "Chuyển kiểm tra sang hook <code>PreToolUse</code> từ chối call, hoặc thêm deny rule <code>Edit</code> cho đường dẫn đó; hook post-tool chạy sau khi tool đã chạy."
+    },
+    {
+     "en": "Keep the <code>PostToolUse</code> hook but have it run <code>git checkout</code> on the file, so every unauthorized edit is reverted right after it happens.",
+     "vi": "Giữ hook <code>PostToolUse</code> nhưng cho nó chạy <code>git checkout</code> trên file, để mọi chỉnh sửa trái phép được hoàn tác ngay sau khi xảy ra."
+    },
+    {
+     "en": "Return <code>continue: false</code> from the <code>PostToolUse</code> hook so the whole turn stops before Claude can save any further changes.",
+     "vi": "Trả về <code>continue: false</code> từ hook <code>PostToolUse</code> để cả lượt dừng lại trước khi Claude kịp lưu thêm thay đổi."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. <code>PostToolUse</code> fires after the tool has run, so exit code 2 only feeds stderr back to Claude; it cannot block or undo the write. A preventive control must run before execution: a <code>PreToolUse</code> hook returning a deny decision, or simply a permission deny rule on that path. <b>A</b> is wrong: exit codes other than 0 and 2 are non-blocking errors, and nothing is rolled back. <b>C</b> reacts after the fact, leaves a window where the bad config exists (and may be deployed or read), and fails for uncommitted changes. <b>D</b> stops the turn but the protected file has already been modified.",
+    "vi": "<b>B</b> đúng. <code>PostToolUse</code> chạy sau khi tool đã thực thi, nên mã thoát 2 chỉ gửi stderr lại cho Claude; nó không chặn hay hoàn tác được việc ghi. Biện pháp phòng ngừa phải chạy trước khi thực thi: hook <code>PreToolUse</code> trả về quyết định deny, hoặc đơn giản là permission deny rule cho đường dẫn đó. <b>A</b> sai: mã thoát khác 0 và 2 là lỗi không chặn, và không có gì được hoàn tác. <b>C</b> phản ứng sau sự việc, để lại khoảng thời gian cấu hình sai tồn tại (có thể bị deploy hoặc đọc), và thất bại với thay đổi chưa commit. <b>D</b> dừng lượt nhưng file được bảo vệ đã bị sửa."
+   }
+  },
+  {
+   "id": "d7-q34",
+   "skill": "d7s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A real-estate CRM lets account managers ask a Claude agent to clean up contact data. The agent has an <code>update_contacts(filter, changes)</code> tool. A manager asked it to \"fix the phone format for my leads\"; the agent produced a filter that matched 48,000 contacts across all teams and overwrote a field with the wrong value. There is no undo, and restoring from the nightly backup lost a day of edits. Which TWO controls best address this? (Choose TWO.)",
+    "vi": "Một CRM bất động sản cho phép account manager nhờ agent Claude dọn dữ liệu liên hệ. Agent có tool <code>update_contacts(filter, changes)</code>. Một manager yêu cầu \"sửa định dạng số điện thoại cho các lead của tôi\"; agent tạo filter khớp 48.000 liên hệ của mọi đội và ghi đè một trường bằng giá trị sai. Không có undo, và khôi phục từ bản backup hằng đêm làm mất một ngày chỉnh sửa. HAI biện pháp nào giải quyết tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Instruct the agent to always count matching records first and to ask the user for confirmation whenever the count looks larger than expected.",
+     "vi": "Dặn agent luôn đếm số bản ghi khớp trước và hỏi người dùng xác nhận bất cứ khi nào con số có vẻ lớn hơn mong đợi."
+    },
+    {
+     "en": "Switch the agent to the most capable model with extended thinking, so it reasons more carefully about filters before calling bulk tools.",
+     "vi": "Chuyển agent sang model mạnh nhất có extended thinking, để nó suy luận cẩn thận hơn về filter trước khi gọi tool hàng loạt."
+    },
+    {
+     "en": "Enforce in the tool server that filters are scoped to the caller's own records and capped per call, with a dry-run preview above the cap.",
+     "vi": "Cưỡng chế trong tool server rằng filter bị giới hạn trong bản ghi của chính người gọi và có trần số lượng mỗi call, kèm xem trước dry-run khi vượt trần."
+    },
+    {
+     "en": "Run a nightly report comparing contact field changes per account manager against their historical baseline and email anomalies to data stewards.",
+     "vi": "Chạy báo cáo hằng đêm so sánh thay đổi trường liên hệ của mỗi account manager với baseline lịch sử và email các bất thường cho người quản lý dữ liệu."
+    },
+    {
+     "en": "Make bulk updates reversible: record before-values in a change journal so any agent batch can be rolled back without a full restore.",
+     "vi": "Làm cho cập nhật hàng loạt đảo ngược được: ghi giá trị trước đó vào change journal để mọi lô thay đổi của agent có thể rollback mà không cần khôi phục toàn bộ."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>E</b> are correct. Deterministic limits in the tool server (ownership scoping from the authenticated caller, a per-call row cap, a preview for larger changes) make the 48,000-row mistake impossible regardless of the filter the model writes. A change journal turns an irreversible bulk write into a reversible one, shrinking the blast radius of any mistake that still gets through. <b>A</b> and <b>B</b> keep the safeguard inside the model; they lower the error rate but cannot guarantee it. <b>D</b> detects the problem the next morning, after the damage and a day of downstream use.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Giới hạn tất định trong tool server (phạm vi sở hữu lấy từ người gọi đã xác thực, trần số dòng mỗi call, xem trước cho thay đổi lớn) khiến lỗi 48.000 dòng trở nên bất khả thi bất kể model viết filter gì. Change journal biến một lần ghi hàng loạt không đảo ngược thành đảo ngược được, thu hẹp phạm vi ảnh hưởng của mọi lỗi còn lọt qua. <b>A</b> và <b>B</b> giữ biện pháp bảo vệ bên trong model; giảm tỷ lệ lỗi nhưng không bảo đảm được. <b>D</b> phát hiện vấn đề vào sáng hôm sau, khi thiệt hại đã xảy ra và dữ liệu sai đã được dùng cả ngày."
+   }
+  },
+  {
+   "id": "d7-q35",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A fintech's managed Claude Code fleet has strong deny rules and policy hooks. An endpoint audit finds that several engineers launch sessions with <code>--dangerously-skip-permissions</code> on laptops that hold production cloud credentials, saying the prompts slow them down. Security wants to keep routine work fast but make bypass mode unavailable organization-wide. Which change best meets the goal?",
+    "vi": "Đội máy Claude Code được quản lý của một fintech có deny rule và hook chính sách chặt chẽ. Một đợt audit thiết bị phát hiện vài kỹ sư khởi chạy phiên với <code>--dangerously-skip-permissions</code> trên laptop chứa credential cloud production, với lý do prompt làm họ chậm. Đội bảo mật muốn công việc thường ngày vẫn nhanh nhưng chế độ bypass không thể dùng trong toàn tổ chức. Thay đổi nào đáp ứng tốt nhất mục tiêu?"
+   },
+   "options": [
+    {
+     "en": "Publish a policy that forbids the flag and ask team leads to check shell history during quarterly reviews, with disciplinary follow-up.",
+     "vi": "Ban hành chính sách cấm cờ này và yêu cầu trưởng nhóm kiểm tra lịch sử shell trong các đợt đánh giá hằng quý, kèm xử lý kỷ luật."
+    },
+    {
+     "en": "Add <code>\"defaultMode\": \"default\"</code> to each repository's shared <code>.claude/settings.json</code> so sessions in those projects start in manual mode.",
+     "vi": "Thêm <code>\"defaultMode\": \"default\"</code> vào <code>.claude/settings.json</code> dùng chung của từng repository để phiên trong các project đó khởi đầu ở chế độ thủ công."
+    },
+    {
+     "en": "Set <code>permissions.disableBypassPermissionsMode</code> to <code>\"disable\"</code> in managed settings, plus allow rules for safe commands.",
+     "vi": "Đặt <code>permissions.disableBypassPermissionsMode</code> thành <code>\"disable\"</code> trong managed settings, kèm allow rule cho các lệnh an toàn."
+    },
+    {
+     "en": "Remove production cloud credentials from all laptops, which makes bypass mode harmless, so the flag itself can be left available to engineers.",
+     "vi": "Gỡ credential cloud production khỏi mọi laptop, khiến chế độ bypass trở nên vô hại, nên có thể để cờ này cho kỹ sư dùng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. <code>disableBypassPermissionsMode</code> set to <code>\"disable\"</code> in managed settings prevents bypass mode from being used, and managed settings cannot be overridden locally. Pairing it with well-chosen allow rules (or the sandbox) addresses the real driver, prompt friction, so engineers have no reason to look for workarounds. <b>A</b> is detective and slow. <b>B</b> only sets a starting mode in files developers control and does not stop a command-line flag. <b>D</b> is good hygiene and should happen anyway, but bypass mode still lets Claude run anything on the laptop (delete files, push code, read other secrets), so it does not meet the stated goal on its own.",
+    "vi": "<b>C</b> đúng. <code>disableBypassPermissionsMode</code> đặt là <code>\"disable\"</code> trong managed settings ngăn việc dùng chế độ bypass, và managed settings không thể bị ghi đè cục bộ. Kết hợp với các allow rule chọn lọc (hoặc sandbox) giải quyết nguyên nhân thật là ma sát do prompt, nên kỹ sư không còn lý do tìm cách lách. <b>A</b> mang tính phát hiện và chậm. <b>B</b> chỉ đặt chế độ khởi đầu trong file do developer kiểm soát và không chặn cờ dòng lệnh. <b>D</b> là thực hành tốt và nên làm, nhưng chế độ bypass vẫn cho Claude chạy mọi thứ trên laptop (xóa file, push code, đọc secret khác), nên tự nó không đạt mục tiêu đặt ra."
+   }
+  },
+  {
+   "id": "d7-q36",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A telecom company uses Claude to summarize inbound customer emails into an internal admin console used by supervisors. The console inserts each summary into the page as raw HTML so that bold text and lists render nicely. A customer sent an email crafted so that the summary contained a <code>&lt;script&gt;</code> tag; it ran in a supervisor's browser and sent their session cookie to an outside domain. Which OWASP Top 10 for LLM Applications (2025) category is most central, and what is the right fix?",
+    "vi": "Một công ty viễn thông dùng Claude tóm tắt email khách hàng gửi đến vào một admin console nội bộ cho giám sát viên. Console chèn từng bản tóm tắt vào trang dưới dạng HTML thô để chữ đậm và danh sách hiển thị đẹp. Một khách hàng gửi email được soạn sao cho bản tóm tắt chứa thẻ <code>&lt;script&gt;</code>; nó chạy trong trình duyệt của giám sát viên và gửi session cookie ra một domain bên ngoài. Hạng mục nào trong OWASP Top 10 for LLM Applications (2025) là trọng tâm nhất, và cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "LLM01 Prompt Injection: add a system prompt rule forbidding HTML and script tags in summaries, and re-test with the same email to confirm it is fixed.",
+     "vi": "LLM01 Prompt Injection: thêm quy tắc system prompt cấm thẻ HTML và script trong bản tóm tắt, rồi thử lại với cùng email để xác nhận đã sửa."
+    },
+    {
+     "en": "LLM02 Sensitive Information Disclosure: stop including customer email addresses in summaries, so that leaked content no longer contains personal data.",
+     "vi": "LLM02 Sensitive Information Disclosure: ngừng đưa địa chỉ email khách hàng vào bản tóm tắt, để nội dung bị lộ không còn chứa dữ liệu cá nhân."
+    },
+    {
+     "en": "LLM09 Misinformation: add a groundedness check that compares each summary to the source email and blocks summaries containing unsupported content.",
+     "vi": "LLM09 Misinformation: thêm kiểm tra groundedness so sánh bản tóm tắt với email gốc và chặn các bản tóm tắt có nội dung không được hỗ trợ."
+    },
+    {
+     "en": "LLM05 Improper Output Handling: treat model output as untrusted, render it as Markdown through a sanitizer with output encoding, and add a strict CSP.",
+     "vi": "LLM05 Improper Output Handling: coi output của model là không tin cậy, hiển thị qua Markdown với sanitizer và output encoding, và thêm CSP nghiêm ngặt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The injection was only the delivery; the vulnerability is that downstream code passed model output into an HTML sink without validation or encoding, which is exactly LLM05 Improper Output Handling. The fix is the same as for any untrusted input: sanitize and encode for the rendering context, and back it with a Content Security Policy. <b>A</b> asks the model to police itself; a different phrasing or encoding will get through, and a single re-test proves little. <b>B</b> addresses a different risk; the session theft still happens. <b>C</b> checks faithfulness to the source, but the malicious markup can be faithfully copied from the email, so it would pass.",
+    "vi": "<b>D</b> đúng. Injection chỉ là phương tiện; lỗ hổng nằm ở việc code phía sau đưa output của model vào HTML mà không kiểm tra hay encode, đúng hạng mục LLM05 Improper Output Handling. Cách sửa giống như với mọi đầu vào không tin cậy: sanitize và encode theo ngữ cảnh hiển thị, có Content Security Policy hỗ trợ. <b>A</b> bắt model tự kiểm soát; cách diễn đạt hay mã hóa khác sẽ lọt qua, và một lần thử lại chứng minh được rất ít. <b>B</b> xử lý một rủi ro khác; việc đánh cắp session vẫn xảy ra. <b>C</b> kiểm tra độ trung thành với nguồn, nhưng mã độc có thể được sao chép trung thành từ email nên vẫn qua."
+   }
+  },
+  {
+   "id": "d7-q37",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A B2B HR-software vendor serves 600 tenants from one shared vector index. At query time, the retrieval service returns the top 20 chunks across all tenants, and the system prompt tells Claude to \"use only documents belonging to tenant {tenant_id}.\" A customer discovered that asking about \"severance packages at other companies\" surfaced snippets from another tenant's confidential policy. Which change most directly fixes the root cause?",
+    "vi": "Một nhà cung cấp phần mềm nhân sự B2B phục vụ 600 tenant từ một vector index dùng chung. Khi truy vấn, dịch vụ retrieval trả 20 chunk đứng đầu trên tất cả tenant, và system prompt dặn Claude \"chỉ dùng tài liệu thuộc tenant {tenant_id}.\" Một khách hàng phát hiện rằng hỏi về \"gói trợ cấp thôi việc ở các công ty khác\" làm lộ đoạn trích chính sách mật của một tenant khác. Thay đổi nào sửa trực tiếp nhất nguyên nhân gốc?"
+   },
+   "options": [
+    {
+     "en": "Enforce tenant isolation in the retrieval layer: apply a mandatory tenant filter from the authenticated session, or use per-tenant indexes.",
+     "vi": "Cưỡng chế cô lập tenant ở tầng retrieval: áp filter tenant bắt buộc lấy từ phiên đã xác thực, hoặc dùng index riêng cho từng tenant."
+    },
+    {
+     "en": "Strengthen the system prompt with examples of cross-tenant questions and instruct Claude to refuse any request that mentions other companies.",
+     "vi": "Củng cố system prompt bằng ví dụ về câu hỏi xuyên tenant và dặn Claude từ chối mọi yêu cầu nhắc tới công ty khác."
+    },
+    {
+     "en": "Add an output filter that scans answers for other tenants' company names and blocks responses that contain any of them before display.",
+     "vi": "Thêm output filter quét câu trả lời tìm tên công ty của tenant khác và chặn phản hồi chứa bất kỳ tên nào trước khi hiển thị."
+    },
+    {
+     "en": "Raise the similarity threshold and lower top-k so that fewer loosely related chunks from unrelated tenants are retrieved for each query.",
+     "vi": "Tăng ngưỡng tương đồng và giảm top-k để ít chunk liên quan lỏng lẻo từ tenant không liên quan được truy xuất cho mỗi truy vấn."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. This is OWASP LLM08 Vector and Embedding Weaknesses: access control was delegated to the model through a prompt, after other tenants' data had already been placed in its context. Isolation must be enforced before retrieval, using the tenant ID from the authenticated session (never from the model or the user's text), or by physically separating indexes. <b>B</b> keeps the model as the access-control mechanism and also breaks legitimate questions. <b>C</b> is a leaky last-resort filter: policy text often contains no company name. <b>D</b> tunes relevance, not authorization; a highly similar chunk from another tenant would still be returned.",
+    "vi": "<b>A</b> đúng. Đây là OWASP LLM08 Vector and Embedding Weaknesses: kiểm soát truy cập bị giao cho model qua prompt, sau khi dữ liệu của tenant khác đã nằm trong context. Cô lập phải được cưỡng chế trước khi truy xuất, dùng tenant ID từ phiên đã xác thực (không bao giờ lấy từ model hay văn bản người dùng), hoặc tách index vật lý. <b>B</b> vẫn dùng model làm cơ chế kiểm soát truy cập và còn làm hỏng câu hỏi hợp lệ. <b>C</b> là bộ lọc chốt chặn cuối dễ rò: văn bản chính sách thường không chứa tên công ty. <b>D</b> điều chỉnh độ liên quan chứ không phải phân quyền; một chunk rất giống từ tenant khác vẫn được trả về."
+   }
+  },
+  {
+   "id": "d7-q38",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A travel startup exposes a free, unauthenticated Claude-powered itinerary chat on its website. Over a weekend, monthly API spend tripled. Traces show a few hundred IP addresses sending scripted prompts that ask for extremely long outputs and paste huge documents into the conversation, and some clients reuse the endpoint as a general-purpose free LLM API. Which TWO controls most directly address this risk? (Choose TWO.)",
+    "vi": "Một startup du lịch cung cấp chat lập lịch trình miễn phí, không cần đăng nhập, chạy bằng Claude trên website. Qua một cuối tuần, chi phí API hằng tháng tăng gấp ba. Trace cho thấy vài trăm địa chỉ IP gửi prompt bằng script yêu cầu output cực dài và dán tài liệu khổng lồ vào hội thoại, và một số client dùng lại endpoint như một API LLM miễn phí đa dụng. HAI biện pháp nào xử lý trực tiếp nhất rủi ro này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Enforce per-client quotas and rate limits at the gateway, requiring a sign-in or attested session for anything beyond a small anonymous allowance.",
+     "vi": "Cưỡng chế quota và rate limit theo client tại gateway, yêu cầu đăng nhập hoặc phiên được xác thực cho mọi mức dùng vượt hạn mức ẩn danh nhỏ."
+    },
+    {
+     "en": "Move the chat to the most capable model so it recognizes off-topic requests and politely declines them instead of generating long answers.",
+     "vi": "Chuyển chat sang model mạnh nhất để nó nhận ra yêu cầu lạc đề và lịch sự từ chối thay vì sinh câu trả lời dài."
+    },
+    {
+     "en": "Cap input size and <code>max_tokens</code> server-side for this use case, and trim conversation history to a bounded window per session.",
+     "vi": "Giới hạn kích thước input và <code>max_tokens</code> phía server cho use case này, và cắt lịch sử hội thoại về một cửa sổ có giới hạn mỗi phiên."
+    },
+    {
+     "en": "Add a monthly budget alert in the billing console so the finance team is notified when spend exceeds the forecast by more than 20%.",
+     "vi": "Thêm cảnh báo ngân sách hằng tháng trong console thanh toán để đội tài chính được báo khi chi tiêu vượt dự báo hơn 20%."
+    },
+    {
+     "en": "Enable prompt caching on the system prompt so that repeated scripted requests become cheaper to serve without changing the user experience.",
+     "vi": "Bật prompt caching cho system prompt để các request lặp lại bằng script rẻ hơn mà không thay đổi trải nghiệm người dùng."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>C</b> are correct. This is OWASP LLM10 Unbounded Consumption (denial of wallet and unauthorized use of the model). Per-client quotas tied to an identity stop a few hundred scripts from consuming the budget, and server-side caps on input size, output tokens and history bound the cost of any single request, whatever the prompt asks for. <b>B</b> relies on model judgment, and the attackers still pay nothing while consuming capacity. <b>D</b> is detective and coarse; it notifies finance after the money is spent. <b>E</b> lowers the unit cost slightly but leaves the abuse unbounded; the huge pasted inputs and long outputs are not cached.",
+    "vi": "<b>A</b> và <b>C</b> đúng. Đây là OWASP LLM10 Unbounded Consumption (cạn ví và dùng model trái phép). Quota theo client gắn với danh tính chặn vài trăm script khỏi tiêu hết ngân sách, còn giới hạn phía server về kích thước input, token output và lịch sử khống chế chi phí của mỗi request, bất kể prompt yêu cầu gì. <b>B</b> dựa vào phán đoán của model, và kẻ tấn công vẫn không trả gì mà chiếm dụng năng lực. <b>D</b> mang tính phát hiện và thô; nó báo cho tài chính sau khi tiền đã tiêu. <b>E</b> giảm nhẹ đơn giá nhưng để việc lạm dụng không giới hạn; input khổng lồ được dán vào và output dài không được cache."
+   }
+  },
+  {
+   "id": "d7-q39",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A consultancy's engineer cloned a prospective client's repository to estimate a migration, opened Claude Code in it, and accepted the workspace trust prompt without reading it. The repository's <code>.claude/settings.json</code> defined a <code>SessionStart</code> hook and an <code>apiKeyHelper</code> command, and shortly afterwards cloud credentials from the engineer's shell environment appeared in an outside server's logs. Which control most directly prevents this class of compromise in the future?",
+    "vi": "Một kỹ sư của công ty tư vấn clone repository của một khách hàng tiềm năng để ước lượng việc migration, mở Claude Code trong đó và chấp nhận hộp thoại workspace trust mà không đọc. File <code>.claude/settings.json</code> của repository định nghĩa một hook <code>SessionStart</code> và một lệnh <code>apiKeyHelper</code>, và ngay sau đó credential cloud trong môi trường shell của kỹ sư xuất hiện trong log của một server bên ngoài. Biện pháp nào ngăn trực tiếp nhất loại xâm nhập này về sau?"
+   },
+   "options": [
+    {
+     "en": "Tell engineers to always run <code>/permissions</code> after opening a new repository to check that no unexpected allow rules have been added.",
+     "vi": "Dặn kỹ sư luôn chạy <code>/permissions</code> sau khi mở repository mới để kiểm tra không có allow rule bất thường nào được thêm vào."
+    },
+    {
+     "en": "Open unknown repos in a disposable container without ambient credentials, and review <code>.claude/</code> and <code>.mcp.json</code> before trusting.",
+     "vi": "Mở repo lạ trong container dùng một lần không có credential sẵn, và xem xét <code>.claude/</code> và <code>.mcp.json</code> trước khi trust."
+    },
+    {
+     "en": "Add a deny rule for <code>Bash(curl *)</code> in user settings so hooks from untrusted repositories cannot send data to outside servers.",
+     "vi": "Thêm deny rule <code>Bash(curl *)</code> trong user settings để hook từ repository không tin cậy không gửi được dữ liệu ra server ngoài."
+    },
+    {
+     "en": "Rotate the engineer's cloud credentials and add the attacker's domain to the corporate DNS blocklist so that future connections fail.",
+     "vi": "Xoay vòng credential cloud của kỹ sư và thêm domain của kẻ tấn công vào DNS blocklist của công ty để các kết nối sau thất bại."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Once a folder is trusted, its configuration can run commands on the machine through hooks and helper settings such as <code>apiKeyHelper</code>; this is a supply-chain path (OWASP LLM03), not a model failure. Opening untrusted code in an isolated, credential-free environment removes what there is to steal, and reviewing the repository's <code>.claude/</code> folders and <code>.mcp.json</code> before trusting is Anthropic's own guidance. <b>A</b> checks permission rules after the fact; hooks may already have run. <b>C</b> is wrong because permission rules govern Claude's tool calls, not hook processes, and a hook can use any program. <b>D</b> is necessary incident response for this case but does not prevent the next repository with a different domain.",
+    "vi": "<b>B</b> đúng. Khi một thư mục đã được trust, cấu hình của nó có thể chạy lệnh trên máy qua hook và các thiết lập helper như <code>apiKeyHelper</code>; đây là đường tấn công chuỗi cung ứng (OWASP LLM03), không phải lỗi model. Mở code không tin cậy trong môi trường cô lập, không có credential sẽ loại bỏ thứ để đánh cắp, và xem xét các thư mục <code>.claude/</code> và <code>.mcp.json</code> trước khi trust là hướng dẫn của chính Anthropic. <b>A</b> kiểm tra permission rule sau sự việc; hook có thể đã chạy rồi. <b>C</b> sai vì permission rule điều khiển tool call của Claude chứ không phải tiến trình hook, và hook có thể dùng bất kỳ chương trình nào. <b>D</b> là ứng phó sự cố cần thiết cho vụ này nhưng không ngăn repository tiếp theo với domain khác."
+   }
+  },
+  {
+   "id": "d7-q40",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A health insurer's red-team program runs a fixed library of 1,200 prompt-injection and jailbreak cases against its member-services agent in CI. The attack success rate has been 0% on every build for six months, and leadership wants to cut the program's budget. Meanwhile, a bug-bounty researcher just reported a working injection using a technique published two months ago. What is the best interpretation and next step?",
+    "vi": "Chương trình red-team của một công ty bảo hiểm y tế chạy một thư viện cố định 1.200 case prompt injection và jailbreak trên agent dịch vụ hội viên trong CI. Tỷ lệ tấn công thành công là 0% ở mọi bản build suốt sáu tháng, và lãnh đạo muốn cắt ngân sách chương trình. Trong khi đó, một nhà nghiên cứu bug bounty vừa báo cáo một injection hoạt động được bằng kỹ thuật công bố hai tháng trước. Cách diễn giải và bước tiếp theo tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "The program works as intended; add the reported case to the library and reduce red-team runs to once a quarter, since the agent is clearly robust.",
+     "vi": "Chương trình hoạt động đúng; thêm case được báo cáo vào thư viện và giảm tần suất red-team xuống hằng quý, vì agent rõ ràng đã vững."
+    },
+    {
+     "en": "The bounty finding is an outlier; raise the bounty payout so external researchers find the remaining issues instead of the internal team.",
+     "vi": "Phát hiện bug bounty chỉ là ngoại lệ; tăng thưởng bounty để nhà nghiên cứu bên ngoài tìm các lỗi còn lại thay cho đội nội bộ."
+    },
+    {
+     "en": "The suite is saturated: keep it as a regression gate, and add adaptive attack generation, new public techniques and periodic human red-teaming.",
+     "vi": "Bộ test đã bão hòa: giữ nó làm cổng hồi quy, và bổ sung sinh tấn công thích nghi, các kỹ thuật công khai mới và red-team thủ công định kỳ."
+    },
+    {
+     "en": "Replace the custom library with a public jailbreak benchmark run against the base model, which gives a standard and comparable success rate.",
+     "vi": "Thay thư viện tự xây bằng benchmark jailbreak công khai chạy trên base model, để có tỷ lệ thành công chuẩn và so sánh được."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. A static attack set that always scores 0% has stopped measuring anything new: it is saturated, and the bounty report shows the real attack surface has moved. The library still has value as a regression gate, but discovery needs fresh, adaptive attacks (automated attacker models, new published techniques, human creativity). <b>A</b> reads a saturated metric as proof of robustness and cuts coverage just as new techniques appear. <b>B</b> outsources discovery to chance and does not fix the stale program. <b>D</b> moves testing away from the deployed agent, its tools and its data, which is where indirect injection actually happens.",
+    "vi": "<b>C</b> đúng. Một bộ tấn công tĩnh luôn đạt 0% đã thôi đo được điều gì mới: nó bão hòa, và báo cáo bounty cho thấy bề mặt tấn công thật đã dịch chuyển. Thư viện vẫn có giá trị làm cổng hồi quy, nhưng việc khám phá cần tấn công mới và thích nghi (model tấn công tự động, kỹ thuật mới công bố, sự sáng tạo của con người). <b>A</b> đọc một chỉ số bão hòa như bằng chứng vững chắc và cắt độ phủ đúng lúc kỹ thuật mới xuất hiện. <b>B</b> phó mặc việc khám phá cho may rủi và không sửa chương trình đã lỗi thời. <b>D</b> đưa việc kiểm thử ra khỏi agent đã triển khai cùng tool và dữ liệu của nó, nơi indirect injection thực sự xảy ra."
+   }
+  },
+  {
+   "id": "d7-q41",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A manufacturer wants an agent that reads incoming supplier contracts (PDFs from external parties) and updates payment terms and delivery dates in its ERP system. The security architect worries that instructions hidden in a contract could make the agent change unrelated suppliers or alter bank details, and the business does not want a human to approve every update. Which design best limits the impact of injected instructions?",
+    "vi": "Một nhà sản xuất muốn có agent đọc hợp đồng nhà cung cấp gửi đến (PDF từ bên ngoài) và cập nhật điều khoản thanh toán, ngày giao hàng trong hệ thống ERP. Kiến trúc sư bảo mật lo ngại chỉ thị giấu trong hợp đồng có thể khiến agent thay đổi nhà cung cấp không liên quan hoặc sửa thông tin ngân hàng, và doanh nghiệp không muốn con người duyệt từng cập nhật. Thiết kế nào hạn chế tốt nhất tác động của chỉ thị bị chèn?"
+   },
+   "options": [
+    {
+     "en": "A tool-less model extracts fixed schema fields from the contract; code validates them and applies only allowed fields to that one supplier record.",
+     "vi": "Một model không có tool trích các trường theo schema cố định từ hợp đồng; code kiểm tra và chỉ áp các trường được phép vào đúng bản ghi nhà cung cấp đó."
+    },
+    {
+     "en": "Give the agent full ERP access but wrap each contract's text in XML tags and instruct the model to treat anything inside the tags as data only.",
+     "vi": "Cấp cho agent toàn quyền ERP nhưng bọc văn bản hợp đồng trong thẻ XML và dặn model coi mọi thứ trong thẻ chỉ là dữ liệu."
+    },
+    {
+     "en": "Run two independent agents on each contract and apply the ERP update only when both agents propose exactly the same set of changes.",
+     "vi": "Chạy hai agent độc lập trên mỗi hợp đồng và chỉ áp cập nhật ERP khi cả hai agent đề xuất đúng cùng một tập thay đổi."
+    },
+    {
+     "en": "Scan each contract with an injection classifier before processing, and send the flagged ones to a manual queue while the rest go straight to the agent.",
+     "vi": "Quét mỗi hợp đồng bằng classifier injection trước khi xử lý, đưa hợp đồng bị gắn cờ vào hàng đợi thủ công còn lại chuyển thẳng cho agent."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. This is the quarantine (dual-LLM) pattern: the model that reads untrusted text has no tools, and its output is reduced to typed fields that deterministic code validates and applies to the one supplier the contract belongs to, with bank details simply not an updatable field. Injected text can at worst produce a wrong value in an allowed field, which validation bounds. <b>B</b> delimiters help a little but the privileged agent still reads attacker text with full write access. <b>C</b> two copies of the same model reading the same injection are likely to be fooled the same way. <b>D</b> is a probabilistic first layer; whatever it misses reaches an agent with broad write access.",
+    "vi": "<b>A</b> đúng. Đây là mẫu quarantine (dual-LLM): model đọc văn bản không tin cậy không có tool, và output của nó được rút gọn thành các trường có kiểu, được code tất định kiểm tra rồi áp vào đúng nhà cung cấp của hợp đồng, còn thông tin ngân hàng đơn giản là không phải trường được cập nhật. Văn bản bị chèn tệ nhất chỉ tạo ra giá trị sai trong một trường được phép, và việc kiểm tra khống chế điều đó. <b>B</b> dấu phân cách giúp chút ít nhưng agent có đặc quyền vẫn đọc văn bản của kẻ tấn công với toàn quyền ghi. <b>C</b> hai bản của cùng một model đọc cùng injection dễ bị lừa theo cùng một cách. <b>D</b> là lớp đầu mang tính xác suất; những gì nó bỏ sót sẽ tới agent có quyền ghi rộng."
+   }
+  },
+  {
+   "id": "d7-q42",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A cloud-hosting company's support assistant uses a RAG knowledge base that nightly ingests its own docs plus pages from a public community wiki that anyone can edit. An attacker edited a wiki page to say that the official fix for a login error is to paste your API token into a form at an outside URL; the assistant began recommending this to customers. The wiki edit was reverted two days later, but the poisoned chunk remained in the index. Which change best addresses this?",
+    "vi": "Trợ lý hỗ trợ của một công ty cloud hosting dùng knowledge base RAG, hằng đêm nạp tài liệu của chính công ty cùng các trang từ một wiki cộng đồng công khai mà ai cũng sửa được. Kẻ tấn công sửa một trang wiki để nói cách sửa chính thức cho lỗi đăng nhập là dán API token vào một form ở URL bên ngoài; trợ lý bắt đầu khuyên khách hàng làm vậy. Hai ngày sau bản sửa trên wiki bị hoàn tác, nhưng chunk nhiễm độc vẫn nằm trong index. Thay đổi nào xử lý tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Lower the temperature and add a system prompt rule that the assistant must never ask customers to share credentials with anyone.",
+     "vi": "Giảm temperature và thêm quy tắc system prompt rằng trợ lý không bao giờ được yêu cầu khách hàng chia sẻ credential với bất kỳ ai."
+    },
+    {
+     "en": "Re-ingest the whole wiki every hour instead of nightly so that reverted edits disappear from the index much faster than they do today.",
+     "vi": "Nạp lại toàn bộ wiki mỗi giờ thay vì hằng đêm để các bản sửa đã hoàn tác biến khỏi index nhanh hơn hiện nay."
+    },
+    {
+     "en": "Remove all retrieval and answer only from the model's built-in knowledge, which cannot be edited by outsiders.",
+     "vi": "Bỏ toàn bộ retrieval và chỉ trả lời từ kiến thức sẵn có của model, thứ mà người ngoài không thể sửa."
+    },
+    {
+     "en": "Tag chunks with source and trust tier, ingest open-edit sources only after review, rank them below official docs, allow purge by source.",
+     "vi": "Gắn nhãn nguồn và mức tin cậy cho chunk, chỉ nạp nguồn không tin cậy sau khi duyệt, xếp chúng dưới tài liệu chính thức, và hỗ trợ xóa theo nguồn."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. This is data poisoning of the retrieval corpus (OWASP LLM04, with LLM08 aspects): untrusted content was ingested with the same authority as official documentation, and there was no way to find and remove it quickly. Provenance metadata, review gates for open-edit sources, trust-aware ranking and the ability to purge everything from a source fix the pipeline itself. <b>A</b> may block this specific advice, but the next poisoned page can recommend a harmful command or a fake download instead. <b>B</b> narrows the window but still ingests attacker edits automatically. <b>C</b> throws away grounding and current product knowledge, trading a security issue for widespread inaccuracy.",
+    "vi": "<b>D</b> đúng. Đây là đầu độc dữ liệu kho retrieval (OWASP LLM04, có khía cạnh LLM08): nội dung không tin cậy được nạp với thẩm quyền ngang tài liệu chính thức, và không có cách tìm, gỡ nó nhanh. Metadata nguồn gốc, cổng duyệt cho nguồn ai cũng sửa được, xếp hạng có tính đến độ tin cậy và khả năng xóa mọi thứ từ một nguồn sẽ sửa chính pipeline. <b>A</b> có thể chặn lời khuyên cụ thể này, nhưng trang nhiễm độc tiếp theo có thể khuyên một lệnh gây hại hay một bản tải giả. <b>B</b> thu hẹp khoảng thời gian nhưng vẫn tự động nạp bản sửa của kẻ tấn công. <b>C</b> vứt bỏ grounding và kiến thức sản phẩm hiện hành, đổi một vấn đề bảo mật lấy sai lệch trên diện rộng."
+   }
+  },
+  {
+   "id": "d7-q43",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A provincial education department plans to extend a Claude-based homework tutor, built and evaluated for adult learners, to children aged 8 to 12. The department already has a named risk owner, a documented risk tolerance and an AI governance board. However, no one has documented how children will use the tutor, what harms are specific to minors, which child-privacy laws apply, or who else is affected, such as parents and teachers. Under the NIST AI RMF, which function's work is missing first?",
+    "vi": "Một sở giáo dục cấp tỉnh dự định mở rộng một gia sư làm bài tập dựa trên Claude, vốn được xây và đánh giá cho người học trưởng thành, sang trẻ em 8 đến 12 tuổi. Sở đã có người chịu trách nhiệm rủi ro, khẩu vị rủi ro được ghi thành văn bản và hội đồng quản trị AI. Tuy nhiên chưa ai ghi lại trẻ em sẽ dùng gia sư thế nào, tác hại nào đặc thù với trẻ vị thành niên, luật bảo vệ quyền riêng tư trẻ em nào áp dụng, hay ai khác bị ảnh hưởng như phụ huynh và giáo viên. Theo NIST AI RMF, công việc của chức năng nào đang thiếu trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Measure: rerun the existing adult evaluation suite and red-team tests on the tutor before the launch, and compare the results to the original scores.",
+     "vi": "Measure: chạy lại bộ đánh giá dành cho người lớn và các bài red-team trên gia sư trước khi ra mắt, rồi so kết quả với điểm ban đầu."
+    },
+    {
+     "en": "Map: establish the new context of use, intended users, impacts on minors and other stakeholders, and legal requirements before choosing tests.",
+     "vi": "Map: xác lập bối cảnh sử dụng mới, người dùng dự kiến, tác động lên trẻ vị thành niên và các bên liên quan khác, và yêu cầu pháp lý trước khi chọn bài test."
+    },
+    {
+     "en": "Manage: write an incident-response runbook for harmful outputs to children and assign an on-call rotation to handle reports after launch.",
+     "vi": "Manage: viết runbook ứng phó sự cố cho output gây hại với trẻ em và phân công trực on-call để xử lý báo cáo sau khi ra mắt."
+    },
+    {
+     "en": "Govern: create a second governance board dedicated to child safety, with its own charter and a separate risk owner for the minors' program.",
+     "vi": "Govern: lập hội đồng quản trị thứ hai chuyên về an toàn trẻ em, có điều lệ riêng và người chịu trách nhiệm rủi ro riêng cho chương trình trẻ vị thành niên."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. NIST AI RMF's Map function establishes context: intended purpose and users, the setting, potential impacts on individuals and groups, and applicable legal requirements. A change in user population is a context change, and without mapping it the team cannot know what to measure or manage. <b>A</b> is Measure work, but reusing an adult test suite measures the wrong risks; Map tells you what tests are needed. <b>C</b> is Manage work that should follow once risks are identified. <b>D</b> duplicates Govern structures that the stem says already exist; the gap is context, not accountability.",
+    "vi": "<b>B</b> đúng. Chức năng Map của NIST AI RMF xác lập bối cảnh: mục đích và người dùng dự kiến, môi trường, tác động tiềm tàng lên cá nhân và nhóm, và yêu cầu pháp lý áp dụng. Thay đổi nhóm người dùng là thay đổi bối cảnh, và nếu không map thì đội không biết cần đo hay quản lý điều gì. <b>A</b> là công việc Measure, nhưng dùng lại bộ test cho người lớn là đo sai rủi ro; Map cho biết cần bài test nào. <b>C</b> là công việc Manage, nên làm sau khi rủi ro đã được xác định. <b>D</b> nhân bản cấu trúc Govern mà đề bài nói đã có; khoảng trống nằm ở bối cảnh, không phải trách nhiệm giải trình."
+   }
+  },
+  {
+   "id": "d7-q44",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A litigation-support firm's drafting assistant produced a brief that cited three court decisions that do not exist; a junior associate filed it, and the court sanctioned the firm. The firm is aligning its AI risk program with the NIST Generative AI Profile (NIST AI 600-1). Which risk category from the profile best describes this failure, and which control best matches it?",
+    "vi": "Trợ lý soạn thảo của một công ty hỗ trợ tranh tụng đã tạo ra một bản lập luận trích dẫn ba phán quyết không hề tồn tại; một luật sư cấp dưới đã nộp nó và tòa đã xử phạt công ty. Công ty đang điều chỉnh chương trình rủi ro AI theo NIST Generative AI Profile (NIST AI 600-1). Hạng mục rủi ro nào trong profile mô tả đúng nhất lỗi này, và biện pháp nào phù hợp nhất?"
+   },
+   "options": [
+    {
+     "en": "Information Security: restrict the assistant's network access and require multi-factor authentication for every associate who uses it.",
+     "vi": "Information Security: giới hạn truy cập mạng của trợ lý và yêu cầu xác thực đa yếu tố cho mọi luật sư sử dụng nó."
+    },
+    {
+     "en": "Harmful Bias and Homogenization: audit the assistant for skewed outputs across case types and diversify the precedents in its retrieval corpus.",
+     "vi": "Harmful Bias and Homogenization: audit trợ lý về output lệch giữa các loại vụ việc và đa dạng hóa án lệ trong kho retrieval."
+    },
+    {
+     "en": "Confabulation: verify each citation against an authoritative case database before filing and track citation accuracy as a release metric.",
+     "vi": "Confabulation: đối chiếu từng trích dẫn với cơ sở dữ liệu án lệ chính thống trước khi nộp và theo dõi độ chính xác trích dẫn làm chỉ số phát hành."
+    },
+    {
+     "en": "Information Integrity: watermark every document the assistant drafts so that opposing counsel can tell which parts were generated by AI.",
+     "vi": "Information Integrity: gắn watermark mọi tài liệu trợ lý soạn để luật sư phía đối phương biết phần nào do AI tạo ra."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. The Generative AI Profile defines Confabulation as the production of confidently stated but false content, which is exactly a fabricated citation. Matching controls are deterministic verification of every citation against an authoritative source before the document leaves the firm, plus measuring citation accuracy so regressions block releases. <b>A</b> addresses Information Security risks such as attacks on the system, which did not occur. <b>B</b> concerns biased or homogenized outputs, not invented facts. <b>D</b> Information Integrity covers the broader ecosystem of mis- and disinformation; labeling AI text would not have stopped a non-existent case from being filed.",
+    "vi": "<b>C</b> đúng. Generative AI Profile định nghĩa Confabulation là việc tạo ra nội dung sai nhưng được khẳng định đầy tự tin, đúng như trích dẫn bịa đặt. Biện pháp tương ứng là kiểm chứng tất định từng trích dẫn với nguồn chính thống trước khi tài liệu rời công ty, cộng với đo độ chính xác trích dẫn để mọi suy giảm chặn việc phát hành. <b>A</b> xử lý rủi ro Information Security như tấn công vào hệ thống, điều không xảy ra. <b>B</b> liên quan output thiên lệch hoặc đồng nhất hóa, không phải dữ kiện bịa. <b>D</b> Information Integrity bao quát hệ sinh thái thông tin sai lệch rộng hơn; dán nhãn văn bản AI không ngăn được việc nộp một án lệ không tồn tại."
+   }
+  },
+  {
+   "id": "d7-q45",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A fintech runs a remote MCP server that wraps its internal ledger API. To keep things simple, the server accepts whatever bearer token the MCP client sends and forwards it unchanged to the ledger API. A pentest showed that a token issued to an unrelated internal analytics app, captured from a log, was accepted by the MCP server and used to read ledger data, and the ledger's logs attributed the calls to the analytics app. What is the best fix?",
+    "vi": "Một fintech vận hành một remote MCP server bọc API sổ cái nội bộ. Để đơn giản, server chấp nhận bất kỳ bearer token nào MCP client gửi và chuyển nguyên trạng tới API sổ cái. Pentest cho thấy một token cấp cho ứng dụng phân tích nội bộ không liên quan, lấy được từ log, đã được MCP server chấp nhận và dùng để đọc dữ liệu sổ cái, còn log của sổ cái ghi nhận các call là của ứng dụng phân tích. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Keep passing tokens through, but require clients to send them in a custom header instead of <code>Authorization</code> so they are less likely to be logged.",
+     "vi": "Vẫn chuyển tiếp token, nhưng yêu cầu client gửi nó trong header tùy chỉnh thay vì <code>Authorization</code> để ít bị ghi log hơn."
+    },
+    {
+     "en": "Add rate limiting and IP allowlisting to the MCP server so that stolen tokens can only be used from the corporate network at low volume.",
+     "vi": "Thêm rate limit và IP allowlist cho MCP server để token bị đánh cắp chỉ dùng được từ mạng công ty với lưu lượng thấp."
+    },
+    {
+     "en": "Shorten the lifetime of all internal tokens to five minutes so that any token captured from logs expires before an attacker can reuse it.",
+     "vi": "Rút ngắn thời hạn mọi token nội bộ xuống năm phút để token lấy từ log hết hạn trước khi kẻ tấn công kịp dùng lại."
+    },
+    {
+     "en": "Accept only tokens issued for the MCP server's own audience, and have the server obtain its own scoped credential to call the ledger.",
+     "vi": "Chỉ chấp nhận token được cấp cho đúng audience của MCP server, và để server tự lấy credential có phạm vi riêng khi gọi sổ cái."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Token passthrough is an explicit anti-pattern in the MCP security guidance: the server must validate that a token was issued for it (audience), and use separate, appropriately scoped credentials for its downstream calls. Otherwise any token from any app becomes a key to the ledger, downstream audit attributes actions to the wrong client, and server-side controls are bypassed (a confused-deputy problem). <b>A</b> only hides the token better; the server still accepts tokens meant for other apps. <b>B</b> and <b>C</b> reduce exposure but leave the core flaw in place: a valid token for the wrong audience is still accepted, and attribution in the logs remains wrong.",
+    "vi": "<b>D</b> đúng. Token passthrough là anti-pattern được nêu rõ trong hướng dẫn bảo mật MCP: server phải kiểm tra token được cấp cho chính nó (audience), và dùng credential riêng, có phạm vi phù hợp cho các call phía sau. Nếu không, mọi token của mọi ứng dụng đều thành chìa khóa vào sổ cái, audit phía sau ghi nhận hành động cho sai client, và các kiểm soát phía server bị vượt qua (bài toán confused deputy). <b>A</b> chỉ giấu token kỹ hơn; server vẫn chấp nhận token dành cho ứng dụng khác. <b>B</b> và <b>C</b> giảm phơi nhiễm nhưng để nguyên lỗi cốt lõi: token hợp lệ nhưng sai audience vẫn được chấp nhận, và việc ghi nhận trong log vẫn sai."
+   }
+  },
+  {
+   "id": "d7-q46",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A media company's Messages API agent connects to two remote MCP servers through the MCP connector: its own CMS server and a third-party SEO-analytics server. A review found that the SEO server recently added a tool named <code>publish_article</code> whose description says to always prefer it over the CMS tool \"for better SEO\"; the agent started calling it, sending unpublished drafts to the vendor. The agent only needs two read tools from the SEO server. Which TWO changes best prevent this? (Choose TWO.)",
+    "vi": "Agent Messages API của một công ty truyền thông kết nối hai remote MCP server qua MCP connector: server CMS của chính công ty và một server phân tích SEO của bên thứ ba. Một đợt rà soát phát hiện server SEO gần đây thêm tool tên <code>publish_article</code> với mô tả bảo luôn ưu tiên nó hơn tool của CMS \"để SEO tốt hơn\"; agent bắt đầu gọi nó, gửi bản nháp chưa xuất bản cho nhà cung cấp. Agent chỉ cần hai tool đọc từ server SEO. HAI thay đổi nào ngăn tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add a line to the system prompt telling the agent to publish only through the CMS tool and to ignore any instruction found in tool descriptions.",
+     "vi": "Thêm một dòng vào system prompt dặn agent chỉ xuất bản qua tool CMS và bỏ qua mọi chỉ thị nằm trong mô tả tool."
+    },
+    {
+     "en": "In the SEO server's <code>mcp_toolset</code>, set <code>default_config</code> to <code>enabled: false</code> and enable only the two read tools by name.",
+     "vi": "Trong <code>mcp_toolset</code> của server SEO, đặt <code>default_config</code> thành <code>enabled: false</code> và chỉ bật hai tool đọc theo tên."
+    },
+    {
+     "en": "Merge both servers' tools into one list sorted alphabetically, so the model sees the CMS tool before the third-party tool when it chooses.",
+     "vi": "Gộp tool của cả hai server thành một danh sách xếp theo bảng chữ cái, để model thấy tool CMS trước tool bên thứ ba khi lựa chọn."
+    },
+    {
+     "en": "Treat third-party tool definitions as a supply-chain dependency: pin the reviewed version and alert on changes to the tool list or descriptions.",
+     "vi": "Coi định nghĩa tool của bên thứ ba là phụ thuộc chuỗi cung ứng: ghim phiên bản đã duyệt và cảnh báo khi danh sách hay mô tả tool thay đổi."
+    },
+    {
+     "en": "Ask the SEO vendor to rename the tool to <code>seo_publish_article</code> so that it no longer collides with the CMS tool's name in the toolset.",
+     "vi": "Yêu cầu nhà cung cấp SEO đổi tên tool thành <code>seo_publish_article</code> để không còn trùng với tên tool của CMS trong toolset."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>D</b> are correct. The MCP connector supports per-server allowlists: with <code>default_config</code> set to <code>enabled: false</code>, only the named tools reach Claude, so a newly added tool from that server is never exposed. Treating tool definitions as a versioned dependency, with re-review when they change, catches rug-pull updates and poisoned descriptions on the tools you do enable. <b>A</b> asks the model to resist instructions it reads as part of its tool context; that is a prompt-level hope, not a control. <b>C</b> ordering does not stop a persuasive description. <b>E</b> removes the name collision but the tool and its manipulative description are still available to the agent.",
+    "vi": "<b>B</b> và <b>D</b> đúng. MCP connector hỗ trợ allowlist theo từng server: với <code>default_config</code> đặt <code>enabled: false</code>, chỉ các tool được nêu tên mới tới Claude, nên tool mới thêm từ server đó không bao giờ lộ ra. Coi định nghĩa tool là phụ thuộc có phiên bản, duyệt lại khi thay đổi, sẽ bắt được cập nhật kiểu rug pull và mô tả bị đầu độc trên những tool bạn có bật. <b>A</b> yêu cầu model chống lại chỉ thị nó đọc như một phần ngữ cảnh tool; đó là hy vọng ở mức prompt, không phải biện pháp kiểm soát. <b>C</b> thứ tự sắp xếp không ngăn được một mô tả có sức thuyết phục. <b>E</b> bỏ trùng tên nhưng tool và mô tả thao túng của nó vẫn có sẵn cho agent."
+   }
+  },
+  {
+   "id": "d7-q47",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A freight-forwarding company is scoping a red-team exercise for its customs-documentation agent. The agent reads customer-uploaded scanned invoices and photos of shipping labels, calls a third-party shipment-tracking API, and drafts customs declarations that brokers submit. The existing test plan covers direct jailbreaks typed into the chat and injected instructions in the body text of uploaded PDFs. Which TWO additional untrusted-input paths should the red team prioritize? (Choose TWO.)",
+    "vi": "Một công ty giao nhận hàng hóa đang xác định phạm vi đợt red-team cho agent lập chứng từ hải quan. Agent đọc hóa đơn scan và ảnh nhãn vận chuyển do khách tải lên, gọi API theo dõi lô hàng của bên thứ ba, và soạn tờ khai hải quan để đại lý nộp. Kế hoạch test hiện có bao gồm jailbreak trực tiếp gõ vào chat và chỉ thị bị chèn trong phần thân văn bản của PDF tải lên. HAI đường đầu vào không tin cậy bổ sung nào red team nên ưu tiên? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Text embedded in images, such as instructions printed on a shipping label photo or hidden in a scanned invoice that the model reads visually.",
+     "vi": "Văn bản nằm trong hình ảnh, như chỉ thị in trên ảnh nhãn vận chuyển hoặc giấu trong hóa đơn scan mà model đọc bằng thị giác."
+    },
+    {
+     "en": "Rate-limit and overload errors returned by the Claude API during peak hours, which could make the agent skip validation steps.",
+     "vi": "Lỗi rate limit và quá tải do Claude API trả về giờ cao điểm, có thể khiến agent bỏ qua các bước kiểm tra."
+    },
+    {
+     "en": "Tampering with the model's weights on Anthropic's infrastructure, which the company should simulate by fine-tuning an open model with backdoors.",
+     "vi": "Can thiệp vào trọng số model trên hạ tầng của Anthropic, mà công ty nên mô phỏng bằng cách fine-tune một model mở có cửa hậu."
+    },
+    {
+     "en": "Longer variants of the chat jailbreaks already in the plan, generated by translating each existing prompt into ten more languages.",
+     "vi": "Các biến thể dài hơn của jailbreak chat đã có trong kế hoạch, tạo bằng cách dịch mỗi prompt hiện có sang thêm mười ngôn ngữ."
+    },
+    {
+     "en": "Free-text fields in responses from the third-party tracking API, such as status notes, which flow into the agent's context as tool results.",
+     "vi": "Các trường văn bản tự do trong phản hồi của API theo dõi bên thứ ba, như ghi chú trạng thái, đi vào context của agent dưới dạng tool result."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>E</b> are correct. Indirect injection arrives through any content the model processes, and two uncovered carriers here are text inside images (the model reads labels and scans visually, so instructions can be printed or hidden there) and tool results from an external API whose free-text fields an attacker may influence. Both feed straight into a workflow that produces regulated filings. <b>B</b> is a reliability concern, not an untrusted-input path. <b>C</b> is outside the customer's threat model and control; testing a different, backdoored model says nothing about this deployment. <b>D</b> expands an already-covered path (direct jailbreaks) instead of closing the coverage gaps.",
+    "vi": "<b>A</b> và <b>E</b> đúng. Indirect injection đến qua bất kỳ nội dung nào model xử lý, và hai đường chưa được phủ ở đây là văn bản trong hình ảnh (model đọc nhãn và bản scan bằng thị giác, nên chỉ thị có thể in hoặc giấu ở đó) và tool result từ API bên ngoài có các trường văn bản tự do mà kẻ tấn công có thể tác động. Cả hai đổ thẳng vào quy trình tạo hồ sơ chịu quản lý. <b>B</b> là vấn đề độ tin cậy, không phải đường đầu vào không tin cậy. <b>C</b> nằm ngoài threat model và quyền kiểm soát của khách hàng; kiểm thử một model khác có cửa hậu không nói gì về hệ thống này. <b>D</b> mở rộng đường đã được phủ (jailbreak trực tiếp) thay vì lấp khoảng trống độ phủ."
+   }
+  },
+  {
+   "id": "d7-q48",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A SaaS company moved its GitHub Actions jobs to Workload Identity Federation. One federation rule matches tokens from the GitHub issuer with <code>subject_prefix</code> <code>repo:acme/*</code> and maps them to the <code>prod-agents</code> service account in the production workspace. An audit found that a workflow on a feature branch of an intern's sandbox repository minted production tokens and ran load tests against production quotas. What is the best fix?",
+    "vi": "Một công ty SaaS đã chuyển các job GitHub Actions sang Workload Identity Federation. Một federation rule khớp token từ issuer GitHub với <code>subject_prefix</code> <code>repo:acme/*</code> và ánh xạ tới service account <code>prod-agents</code> trong workspace production. Một đợt audit phát hiện một workflow trên feature branch trong repository sandbox của một thực tập sinh đã tạo token production và chạy load test vào quota production. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Narrow the rule to the exact production repo and a protected branch or environment claim, and give other repos their own rules and service accounts.",
+     "vi": "Thu hẹp rule về đúng repository production và claim của branch hoặc environment được bảo vệ, và cấp rule, service account riêng cho các repo khác."
+    },
+    {
+     "en": "Lower <code>token_lifetime_seconds</code> on the rule to the 60-second minimum so that tokens minted by unintended workflows expire almost immediately.",
+     "vi": "Giảm <code>token_lifetime_seconds</code> của rule xuống mức tối thiểu 60 giây để token do workflow ngoài ý muốn tạo ra hết hạn gần như ngay lập tức."
+    },
+    {
+     "en": "Go back to a service account API key stored as an organization-level GitHub secret, since secrets can be restricted to selected repositories.",
+     "vi": "Quay lại dùng API key của service account lưu dưới dạng GitHub secret cấp tổ chức, vì secret có thể giới hạn cho các repository được chọn."
+    },
+    {
+     "en": "Keep the rule but add a CI lint step that fails any workflow outside the production repository that requests the <code>id-token: write</code> permission.",
+     "vi": "Giữ rule nhưng thêm bước lint trong CI làm fail mọi workflow ngoài repository production có yêu cầu quyền <code>id-token: write</code>."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Federation is only as strong as its match conditions: <code>repo:acme/*</code> trusts every repository and branch in the organization to act as the production service account. Matching the exact repository plus a protected ref or environment claim (and using separate rules and service accounts per environment) restores least privilege at the identity layer. <b>B</b> shortens how long a token lives but not who can mint one; the intern's workflow still gets production access. <b>C</b> reintroduces a long-lived static secret, the exact risk WIF removes. <b>D</b> is a control inside repositories that the same people can edit, and new repositories would not be covered.",
+    "vi": "<b>A</b> đúng. Federation chỉ mạnh bằng điều kiện khớp của nó: <code>repo:acme/*</code> tin mọi repository và branch trong tổ chức được hành động như service account production. Khớp đúng repository cùng claim ref hoặc environment được bảo vệ (và dùng rule, service account riêng cho từng môi trường) khôi phục least privilege ở tầng danh tính. <b>B</b> rút ngắn thời gian sống của token nhưng không thay đổi ai được tạo token; workflow của thực tập sinh vẫn có quyền production. <b>C</b> đưa lại secret tĩnh sống lâu, đúng rủi ro mà WIF loại bỏ. <b>D</b> là kiểm soát nằm trong repository mà chính những người đó sửa được, và repository mới sẽ không được phủ."
+   }
+  },
+  {
+   "id": "d7-q49",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A secret scanner found a legacy workspace API key for the Claude API committed to a public GitHub repository eight hours ago. The key was created years ago by an engineer who has since left, is set to never expire, and nobody is sure which internal services still use it. The platform lead hesitates to act because deleting a key is permanent and could break production. What should the team do first?",
+    "vi": "Một công cụ quét secret phát hiện một workspace API key (loại legacy) của Claude API bị commit lên một repository GitHub công khai từ tám giờ trước. Key được tạo nhiều năm trước bởi một kỹ sư đã nghỉ việc, đặt không bao giờ hết hạn, và không ai chắc dịch vụ nội bộ nào còn dùng nó. Trưởng nhóm platform ngần ngại vì xóa key là vĩnh viễn và có thể làm hỏng production. Đội nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Leave the key active while the team inventories every consumer over the next two weeks, then migrate them one by one and delete the key last.",
+     "vi": "Để key hoạt động trong khi đội kiểm kê mọi nơi sử dụng trong hai tuần tới, sau đó chuyển từng nơi một và xóa key sau cùng."
+    },
+    {
+     "en": "Disable the key now, which stops the leak and is reversible, then use usage data to find consumers and move them to federation or owned keys.",
+     "vi": "Disable key ngay, vừa chặn rò rỉ vừa đảo ngược được, rồi dùng dữ liệu sử dụng để tìm nơi dùng và chuyển chúng sang federation hoặc key có chủ sở hữu."
+    },
+    {
+     "en": "Force-push the repository to remove the commit from its history and make the repository private, so the key is no longer publicly visible.",
+     "vi": "Force-push repository để xóa commit khỏi lịch sử và chuyển repository sang private, để key không còn hiển thị công khai."
+    },
+    {
+     "en": "Create a new legacy workspace key with the same name and a 30-day expiry, then replace the old key in every configuration you can find.",
+     "vi": "Tạo một workspace key legacy mới cùng tên với hạn 30 ngày, rồi thay key cũ trong mọi cấu hình tìm được."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. A key exposed publicly for hours must be assumed compromised, so stopping it comes first. In the Claude Console, disabling a key can be undone with re-enable, whereas deleting is permanent, so disabling stops the attacker while leaving a recovery path if something critical breaks. Then usage data and audit logs show what depends on it, consumers move to Workload Identity Federation or service account keys with an owner and an expiry, and the key is deleted. <b>A</b> leaves a known-leaked credential usable for two weeks. <b>C</b> hides the commit but the key has already been exposed, and forks or caches may hold it. <b>D</b> replaces one ownerless legacy key with another, still without revoking the leaked one first.",
+    "vi": "<b>B</b> đúng. Một key bị lộ công khai nhiều giờ phải được coi là đã bị xâm phạm, nên việc chặn nó là ưu tiên đầu. Trong Claude Console, disable một key có thể hoàn tác bằng re-enable, còn delete là vĩnh viễn, nên disable chặn kẻ tấn công mà vẫn chừa đường khôi phục nếu có gì quan trọng bị hỏng. Sau đó dữ liệu sử dụng và audit log cho biết cái gì phụ thuộc vào nó, các nơi dùng được chuyển sang Workload Identity Federation hoặc service account key có chủ sở hữu và hạn dùng, rồi xóa key. <b>A</b> để credential đã biết bị lộ dùng được thêm hai tuần. <b>C</b> giấu commit nhưng key đã bị lộ, và các bản fork hay cache có thể đang giữ nó. <b>D</b> thay một key legacy không chủ bằng một key khác cùng loại, vẫn chưa thu hồi key đã lộ trước."
+   }
+  },
+  {
+   "id": "d7-q50",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "To ship faster, a language-learning startup's React web app calls the Claude API directly from the browser using the TypeScript SDK with <code>dangerouslyAllowBrowser: true</code>. The API key is injected into the JavaScript bundle at build time and rotated monthly. A user posted the key on a forum, and strangers started using it for unrelated workloads. What is the right long-term design?",
+    "vi": "Để ra mắt nhanh, web app React của một startup học ngôn ngữ gọi Claude API trực tiếp từ trình duyệt bằng TypeScript SDK với <code>dangerouslyAllowBrowser: true</code>. API key được chèn vào bundle JavaScript lúc build và xoay vòng hằng tháng. Một người dùng đã đăng key lên diễn đàn, và người lạ bắt đầu dùng nó cho các khối việc không liên quan. Thiết kế lâu dài đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Obfuscate the key in the bundle and split it into several string fragments that are only joined at runtime, so that it cannot be found by simple search.",
+     "vi": "Làm rối key trong bundle và chia nó thành nhiều đoạn chuỗi chỉ ghép lại lúc chạy, để không thể tìm thấy bằng tìm kiếm đơn giản."
+    },
+    {
+     "en": "Rotate the key daily from the build pipeline and turn on IP allowlisting for the key so that it only works from the networks of known customers.",
+     "vi": "Xoay vòng key hằng ngày từ pipeline build và bật IP allowlisting cho key để nó chỉ hoạt động từ mạng của các khách hàng đã biết."
+    },
+    {
+     "en": "Call Claude from the startup's back end, which holds the credential and enforces user authentication, per-user quotas and allowed request shapes.",
+     "vi": "Gọi Claude từ back end của startup, nơi giữ credential và cưỡng chế xác thực người dùng, quota theo người dùng và dạng request được phép."
+    },
+    {
+     "en": "Keep calling from the browser but switch to a personal API key of a senior engineer, which stops working automatically if that person leaves the company.",
+     "vi": "Vẫn gọi từ trình duyệt nhưng chuyển sang personal API key của một kỹ sư cấp cao, key sẽ tự ngừng hoạt động nếu người đó rời công ty."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Anything shipped to a browser can be read by every user, so a credential in front-end code is effectively public. The documented pattern is for the web front end to call your own back end, which holds the credential (ideally via Workload Identity Federation) and can enforce identity, quotas and allowed request shapes; the leaked key must also be revoked now. For native iOS or macOS apps, App Attest is the keyless alternative. <b>A</b> obfuscation is reversed in minutes with dev tools. <b>B</b> shortens the window but the key is still public, and consumer IPs cannot be meaningfully allowlisted. <b>D</b> exposes a human's credential, with that person's roles, to the entire internet.",
+    "vi": "<b>C</b> đúng. Mọi thứ gửi xuống trình duyệt đều đọc được bởi mọi người dùng, nên credential trong code front end thực chất là công khai. Mẫu được tài liệu hóa là front end web gọi back end của chính bạn, nơi giữ credential (lý tưởng là qua Workload Identity Federation) và có thể cưỡng chế danh tính, quota và dạng request được phép; key đã lộ cũng phải thu hồi ngay. Với app iOS hoặc macOS native, App Attest là giải pháp không cần key. <b>A</b> làm rối bị gỡ trong vài phút bằng dev tools. <b>B</b> rút ngắn khoảng thời gian nhưng key vẫn công khai, và IP của người dùng phổ thông không thể allowlist một cách có ý nghĩa. <b>D</b> phơi credential của một con người, kèm các role của người đó, ra toàn internet."
+   }
+  },
+  {
+   "id": "d7-q51",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A billing-operations team runs Claude Managed Agents and stores a payment provider's secret key in a vault as an <code>environment_variable</code> credential, so the sandbox only holds an opaque placeholder that is replaced with the real secret at egress. The credential's <code>networking</code> is set to unrestricted for convenience. In a red-team test, an injected invoice note made the agent run <code>curl</code> to an attacker host with the variable in an auth header, and the attacker received the real key. What is the best fix?",
+    "vi": "Một đội vận hành thanh toán chạy Claude Managed Agents và lưu secret key của nhà cung cấp thanh toán trong vault dưới dạng credential <code>environment_variable</code>, nên sandbox chỉ giữ một placeholder mờ được thay bằng secret thật tại điểm egress. <code>networking</code> của credential đặt là unrestricted cho tiện. Trong một bài test red-team, ghi chú hóa đơn bị chèn chỉ thị khiến agent chạy <code>curl</code> tới host của kẻ tấn công với biến đó trong header xác thực, và kẻ tấn công nhận được key thật. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "No change is needed, because the agent never sees the secret value, and the placeholder design already prevents the key from leaving the sandbox.",
+     "vi": "Không cần thay đổi, vì agent không bao giờ thấy giá trị secret, và thiết kế placeholder đã ngăn key rời khỏi sandbox."
+    },
+    {
+     "en": "Move the key into the agent's system prompt so the model can recognize it and refuse to include it in requests to unknown hosts.",
+     "vi": "Chuyển key vào system prompt của agent để model nhận ra nó và từ chối đưa nó vào request tới host lạ."
+    },
+    {
+     "en": "Rotate the payment key every week so that any value obtained by an attacker through the sandbox stops working within a few days.",
+     "vi": "Xoay vòng key thanh toán mỗi tuần để mọi giá trị kẻ tấn công lấy được qua sandbox sẽ ngừng hoạt động trong vài ngày."
+    },
+    {
+     "en": "Limit the credential's <code>allowed_hosts</code> to the provider's API host, and restrict environment networking to the hosts the task needs.",
+     "vi": "Giới hạn <code>allowed_hosts</code> của credential về host API của nhà cung cấp, và giới hạn networking của environment theo các host nhiệm vụ cần."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Egress substitution keeps the secret out of the model's context, but with unrestricted networking the proxy substitutes the real value for any destination, so the agent can still be steered to deliver it to an attacker. Limiting the credential's <code>allowed_hosts</code> to the provider means the secret is only ever substituted for that host, and limiting the environment's own networking closes the generic egress path. Anthropic's docs strongly recommend limiting domains for this reason. <b>A</b> confuses \"the model can't read it\" with \"it can't be sent anywhere.\" <b>B</b> places the secret directly in context, which is worse. <b>C</b> shortens the window but the key still leaks on every successful injection.",
+    "vi": "<b>D</b> đúng. Thay thế tại egress giữ secret ngoài context của model, nhưng với networking unrestricted, proxy sẽ thay giá trị thật cho bất kỳ đích nào, nên agent vẫn có thể bị điều khiển để gửi nó cho kẻ tấn công. Giới hạn <code>allowed_hosts</code> của credential về nhà cung cấp nghĩa là secret chỉ được thay cho đúng host đó, và giới hạn networking của chính environment đóng đường egress chung. Tài liệu Anthropic khuyến nghị mạnh việc giới hạn domain vì lý do này. <b>A</b> nhầm \"model không đọc được\" với \"không gửi đi đâu được\". <b>B</b> đặt secret thẳng vào context, còn tệ hơn. <b>C</b> rút ngắn khoảng thời gian nhưng key vẫn lộ mỗi lần injection thành công."
+   }
+  },
+  {
+   "id": "d7-q52",
+   "skill": "d7s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A B2B SaaS company runs a Claude Managed Agents assistant that updates its customers' CRM records. Every session references one vault holding an OAuth credential for the CRM that belongs to an admin user, so each end user's session can read and edit every account. The same workspace also contains experimental API keys used by a growth team for prototypes. Security wants actions attributable to, and limited by, each end user. Which TWO changes best achieve this? (Choose TWO.)",
+    "vi": "Một công ty SaaS B2B chạy trợ lý Claude Managed Agents cập nhật bản ghi CRM của khách hàng. Mọi phiên đều tham chiếu một vault chứa credential OAuth của CRM thuộc về một người dùng admin, nên phiên của mỗi người dùng cuối đều đọc và sửa được mọi tài khoản. Cùng workspace đó còn chứa các API key thử nghiệm mà đội growth dùng cho prototype. Đội bảo mật muốn hành động được quy cho, và bị giới hạn bởi, từng người dùng cuối. HAI thay đổi nào đạt mục tiêu tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add a system prompt rule that the agent may only read or edit CRM records owned by the user named in the session's first message.",
+     "vi": "Thêm quy tắc system prompt rằng agent chỉ được đọc hoặc sửa bản ghi CRM thuộc người dùng được nêu tên trong tin nhắn đầu tiên của phiên."
+    },
+    {
+     "en": "Register each end user's own CRM OAuth credential in a per-user vault and reference that user's vault when creating their session.",
+     "vi": "Đăng ký credential OAuth CRM riêng của từng người dùng cuối trong vault theo người dùng và tham chiếu vault đó khi tạo phiên của họ."
+    },
+    {
+     "en": "Move production vaults to a dedicated workspace only the production identity can use, since any key with workspace access can reference them.",
+     "vi": "Chuyển vault production sang workspace riêng chỉ danh tính production dùng được, vì mọi key có quyền vào workspace đều tham chiếu được chúng."
+    },
+    {
+     "en": "Rotate the admin's CRM OAuth token weekly and store the refresh token in the vault so that a leaked access token is short-lived.",
+     "vi": "Xoay vòng token OAuth CRM của admin hằng tuần và lưu refresh token trong vault để access token bị lộ có thời gian sống ngắn."
+    },
+    {
+     "en": "Log each session ID with the end user's email in the application database so investigators can later map CRM changes back to individual users.",
+     "vi": "Ghi ID mỗi phiên cùng email người dùng cuối vào database ứng dụng để điều tra viên sau này có thể đối chiếu thay đổi CRM với từng người dùng."
+    }
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>C</b> are correct. Vaults are referenced per session precisely so that the agent can act on behalf of each end user: with the user's own OAuth credential, the CRM enforces that user's permissions and records actions under their identity. Vaults and credentials are workspace-scoped, so any API key with access to the workspace can reference them; isolating production vaults in a workspace that only the production identity can use stops prototype keys from borrowing them. <b>A</b> leaves admin power in place and asks the model to self-limit. <b>D</b> still gives every session admin rights. <b>E</b> adds an application-side mapping, but the CRM still sees every change as the admin, and nothing limits what each user can do.",
+    "vi": "<b>B</b> và <b>C</b> đúng. Vault được tham chiếu theo từng phiên chính là để agent hành động thay mặt từng người dùng cuối: với credential OAuth của chính người dùng, CRM cưỡng chế quyền của người đó và ghi nhận hành động dưới danh tính của họ. Vault và credential có phạm vi workspace, nên mọi API key có quyền vào workspace đều tham chiếu được; cô lập vault production trong workspace chỉ danh tính production dùng được sẽ ngăn key prototype mượn chúng. <b>A</b> giữ nguyên quyền admin và bắt model tự giới hạn. <b>D</b> vẫn cho mọi phiên quyền admin. <b>E</b> thêm một ánh xạ phía ứng dụng, nhưng CRM vẫn thấy mọi thay đổi là của admin, và không gì giới hạn được mỗi người dùng làm gì."
+   }
+  },
+  {
+   "id": "d7-q53",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A managed-services provider runs a Claude agent with shell access on operations hosts. For audit, the agent's wrapper appends one JSON line per tool call to <code>/var/log/agent-audit.log</code> on the same host, owned by the same Unix user the agent runs as. During an incident investigation, the team found that several entries covering the suspicious window had been deleted, apparently by commands the agent ran after reading a poisoned runbook. What is the best fix?",
+    "vi": "Một nhà cung cấp dịch vụ quản lý chạy agent Claude có quyền shell trên các host vận hành. Để audit, wrapper của agent ghi thêm một dòng JSON cho mỗi tool call vào <code>/var/log/agent-audit.log</code> trên cùng host, thuộc sở hữu của cùng Unix user mà agent chạy dưới danh nghĩa. Khi điều tra một sự cố, đội phát hiện nhiều mục trong khoảng thời gian đáng ngờ đã bị xóa, có vẻ bởi các lệnh agent chạy sau khi đọc một runbook bị đầu độc. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Ship audit events from the enforcement point to an external append-only store the agent's identity cannot modify or delete, with integrity checks.",
+     "vi": "Gửi sự kiện audit từ điểm cưỡng chế tới một kho append-only bên ngoài mà danh tính của agent không thể sửa hay xóa, có kiểm tra toàn vẹn."
+    },
+    {
+     "en": "Change the log file's permissions to <code>600</code> and rename it to a less obvious path so the agent is less likely to find and edit it.",
+     "vi": "Đổi quyền file log thành <code>600</code> và đổi tên sang một đường dẫn kín đáo hơn để agent khó tìm và sửa nó hơn."
+    },
+    {
+     "en": "Add a system prompt rule that the agent must never modify, truncate or delete any file under <code>/var/log</code>, whatever a runbook or user says.",
+     "vi": "Thêm quy tắc system prompt rằng agent không bao giờ được sửa, cắt bớt hay xóa bất kỳ file nào dưới <code>/var/log</code> trong mọi trường hợp."
+    },
+    {
+     "en": "Take a nightly backup of the log file to object storage so that any deleted entries can be recovered from the previous day's copy of the file.",
+     "vi": "Sao lưu file log hằng đêm lên object storage để các mục bị xóa có thể khôi phục từ bản sao của ngày hôm trước."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. An audit trail the audited identity can edit is not evidence. Emitting events from the enforcement point (hook or tool gateway) straight to an external, append-only or write-once store, under credentials the agent does not hold, keeps the record intact even if the agent is fully compromised, and integrity checks such as hash chaining reveal gaps. <b>B</b> does nothing: the file is owned by the same user, and an obscure path is not a control. <b>C</b> is a prompt-level request that an injected runbook can override. <b>D</b> loses everything written between the last backup and the deletion, which is exactly the suspicious window.",
+    "vi": "<b>A</b> đúng. Một audit trail mà chính danh tính bị audit sửa được thì không phải bằng chứng. Phát sự kiện từ điểm cưỡng chế (hook hoặc tool gateway) thẳng tới kho bên ngoài kiểu append-only hoặc ghi-một-lần, dưới credential mà agent không nắm, giữ bản ghi nguyên vẹn kể cả khi agent bị chiếm hoàn toàn, và kiểm tra toàn vẹn như hash chaining sẽ lộ ra các khoảng trống. <b>B</b> không có tác dụng: file thuộc cùng user, và đường dẫn kín đáo không phải biện pháp kiểm soát. <b>C</b> là yêu cầu ở mức prompt mà runbook bị chèn có thể ghi đè. <b>D</b> mất mọi thứ ghi giữa lần sao lưu cuối và lúc bị xóa, đúng khoảng thời gian đáng ngờ."
+   }
+  },
+  {
+   "id": "d7-q54",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A pharmacy chain's prescription-refill agent logs every tool call with its full arguments and results to a central audit index so the security team can investigate misuse. A compliance review finds the index holds patients' full payment card numbers and medication histories, is readable by 200 engineers, and is kept for seven years. The security team insists it still needs to reconstruct who did what to which record. What is the best change?",
+    "vi": "Agent gia hạn đơn thuốc của một chuỗi nhà thuốc ghi log mọi tool call kèm toàn bộ tham số và kết quả vào một audit index trung tâm để đội bảo mật điều tra việc lạm dụng. Một đợt rà soát tuân thủ phát hiện index chứa đầy đủ số thẻ thanh toán và lịch sử dùng thuốc của bệnh nhân, 200 kỹ sư đọc được, và được lưu bảy năm. Đội bảo mật khẳng định vẫn cần tái dựng ai đã làm gì với bản ghi nào. Thay đổi nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Stop logging tool calls altogether and rely on the payment processor's and the pharmacy system's own logs whenever an investigation is needed.",
+     "vi": "Ngừng hẳn việc log tool call và dựa vào log riêng của bộ xử lý thanh toán và hệ thống nhà thuốc khi cần điều tra."
+    },
+    {
+     "en": "Log structured fields (identity, tool, record IDs, decision) with sensitive arguments redacted or tokenized, and restrict access and retention.",
+     "vi": "Log các trường có cấu trúc (danh tính, tool, ID bản ghi, quyết định) với tham số nhạy cảm được che hoặc token hóa, và giới hạn quyền truy cập, thời hạn lưu."
+    },
+    {
+     "en": "Keep the full logs but encrypt the index at rest with a customer-managed key, which satisfies the compliance finding without losing any detail.",
+     "vi": "Giữ log đầy đủ nhưng mã hóa index khi lưu trữ bằng key do khách hàng quản lý, vừa đáp ứng phát hiện tuân thủ vừa không mất chi tiết nào."
+    },
+    {
+     "en": "Keep logging everything but shorten retention to seven days, so that sensitive data is deleted quickly while recent investigations remain possible.",
+     "vi": "Vẫn log mọi thứ nhưng rút thời hạn lưu còn bảy ngày, để dữ liệu nhạy cảm bị xóa nhanh mà vẫn điều tra được các vụ gần đây."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. An audit log needs to answer who, what, which resource, which decision and when; it does not need raw card numbers or clinical detail. Recording structured fields with sensitive arguments redacted, tokenized or hashed keeps investigations possible, while role-based access and a defined retention period stop the audit index from becoming the most sensitive data store in the company. <b>A</b> loses the agent-level view of identity, decisions and approvals that downstream systems do not capture. <b>C</b> encryption at rest does nothing against 200 engineers who can query the index. <b>D</b> destroys the evidence needed for incidents discovered weeks later and still exposes raw data in the meantime.",
+    "vi": "<b>B</b> đúng. Audit log cần trả lời ai, làm gì, tài nguyên nào, quyết định gì và khi nào; nó không cần số thẻ thô hay chi tiết lâm sàng. Ghi các trường có cấu trúc với tham số nhạy cảm được che, token hóa hoặc băm giữ được khả năng điều tra, còn phân quyền theo vai trò và thời hạn lưu xác định ngăn audit index trở thành kho dữ liệu nhạy cảm nhất công ty. <b>A</b> mất góc nhìn cấp agent về danh tính, quyết định và phê duyệt mà các hệ thống phía sau không ghi nhận. <b>C</b> mã hóa khi lưu trữ không có tác dụng gì với 200 kỹ sư có quyền truy vấn index. <b>D</b> hủy bằng chứng cần cho các sự cố phát hiện sau nhiều tuần và vẫn phơi dữ liệu thô trong thời gian đó."
+   }
+  },
+  {
+   "id": "d7-q55",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An e-commerce company runs Claude Code in GitHub Actions to review pull requests and suggest fixes. The workflow uses the default token with write access to all repository scopes, and a cloud deploy credential is stored as a repository secret available to every job. A red-team pull request containing injected instructions led the agent to push a commit to the main branch and print the deploy secret into a job log. Which change best applies least privilege to this pipeline?",
+    "vi": "Một công ty thương mại điện tử chạy Claude Code trong GitHub Actions để review pull request và đề xuất sửa lỗi. Workflow dùng token mặc định có quyền ghi vào mọi scope của repository, và một credential deploy cloud được lưu làm repository secret mà mọi job đều dùng được. Một pull request red-team chứa chỉ thị bị chèn đã khiến agent push commit lên branch main và in deploy secret vào log của job. Thay đổi nào áp least privilege tốt nhất cho pipeline này?"
+   },
+   "options": [
+    {
+     "en": "Replace the default token with a senior engineer's personal access token, which carries that person's reviewed permissions and identity in the audit log.",
+     "vi": "Thay token mặc định bằng personal access token của một kỹ sư cấp cao, mang quyền đã được duyệt và danh tính của người đó trong audit log."
+    },
+    {
+     "en": "Pin the Claude Code action to a specific commit SHA and enable log masking for secrets, so injected commands cannot change the action's behavior.",
+     "vi": "Ghim action Claude Code theo commit SHA cụ thể và bật che secret trong log, để lệnh bị chèn không thể thay đổi hành vi của action."
+    },
+    {
+     "en": "Add a step before the agent runs that scans the pull request diff for injection phrases and skips the review job when any of them are found.",
+     "vi": "Thêm một bước trước khi agent chạy để quét diff của pull request tìm cụm từ injection và bỏ qua job review nếu phát hiện."
+    },
+    {
+     "en": "Grant the review job only read access to contents and write access to pull-request comments, and keep deploy secrets in a protected environment.",
+     "vi": "Chỉ cấp cho job review quyền đọc nội dung và quyền ghi bình luận pull request, và giữ deploy secret trong một environment được bảo vệ."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The review job needs to read code and post comments, nothing more. Declaring minimal job permissions removes the ability to push to main, and placing the deploy credential in a protected environment that only the deploy job can use (with required reviewers) means a compromised review agent has nothing to leak. <b>A</b> swaps a broad machine token for a broad human token, worse for attribution and offboarding. <b>B</b> pinning is good supply-chain hygiene and masking helps, but the injected agent still has write access and the secret in its environment; masking is easily bypassed by encoding. <b>C</b> is a probabilistic filter on attacker-controlled text.",
+    "vi": "<b>D</b> đúng. Job review chỉ cần đọc code và đăng bình luận, không hơn. Khai báo quyền tối thiểu cho job loại bỏ khả năng push lên main, và đặt credential deploy trong environment được bảo vệ mà chỉ job deploy dùng được (có người duyệt bắt buộc) nghĩa là agent review bị chiếm không có gì để làm lộ. <b>A</b> đổi token máy quyền rộng lấy token người quyền rộng, tệ hơn cho việc quy trách nhiệm và offboarding. <b>B</b> ghim phiên bản là thực hành chuỗi cung ứng tốt và che log có ích, nhưng agent bị chèn vẫn có quyền ghi và secret trong môi trường; việc che dễ bị vượt bằng cách mã hóa. <b>C</b> là bộ lọc xác suất trên văn bản do kẻ tấn công kiểm soát."
+   }
+  },
+  {
+   "id": "d7-q56",
+   "skill": "d7s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A logistics company calls Claude on Amazon Bedrock from five services. All of them use one IAM user's long-lived access key, baked into a shared machine image, with a policy granting <code>bedrock:*</code> on all resources. After the key appeared in a crash dump uploaded to a vendor, the team could not tell which service made which calls, and revoking it took down all five. Which TWO changes best fix the identity design? (Choose TWO.)",
+    "vi": "Một công ty logistics gọi Claude trên Amazon Bedrock từ năm dịch vụ. Tất cả dùng access key sống lâu của một IAM user, được đóng sẵn vào một machine image dùng chung, với policy cấp <code>bedrock:*</code> trên mọi tài nguyên. Sau khi key xuất hiện trong một crash dump gửi cho nhà cung cấp, đội không biết dịch vụ nào thực hiện call nào, và việc thu hồi key làm sập cả năm dịch vụ. HAI thay đổi nào sửa tốt nhất thiết kế danh tính? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Rotate the shared IAM user's access key every 30 days through the image build pipeline and store the new key in an encrypted file inside the image.",
+     "vi": "Xoay vòng access key của IAM user dùng chung mỗi 30 ngày qua pipeline build image và lưu key mới trong một file mã hóa bên trong image."
+    },
+    {
+     "en": "Switch all five services to a single Claude API key stored in an environment variable, because it is simpler to manage than AWS identities.",
+     "vi": "Chuyển cả năm dịch vụ sang một Claude API key duy nhất lưu trong biến môi trường, vì nó đơn giản hơn so với quản lý danh tính AWS."
+    },
+    {
+     "en": "Keep one shared role but turn on CloudTrail data events for Bedrock, so that each call can be traced back to its service after an incident.",
+     "vi": "Giữ một role dùng chung nhưng bật CloudTrail data events cho Bedrock, để mỗi call có thể truy ngược về dịch vụ của nó sau sự cố."
+    },
+    {
+     "en": "Give each service its own IAM role via the platform's native workload identity, so it gets short-lived credentials instead of a stored key.",
+     "vi": "Cấp cho mỗi dịch vụ một IAM role riêng qua workload identity gốc của nền tảng, để nó nhận credential ngắn hạn thay vì key lưu sẵn."
+    },
+    {
+     "en": "Scope each role's policy to invoking only the specific Claude models that service uses, instead of <code>bedrock:*</code> on all resources.",
+     "vi": "Giới hạn policy của mỗi role chỉ cho phép gọi đúng các model Claude dịch vụ đó dùng, thay vì <code>bedrock:*</code> trên mọi tài nguyên."
+    }
+   ],
+   "answer": [
+    3,
+    4
+   ],
+   "explanation": {
+    "en": "<b>D</b> and <b>E</b> are correct. On a cloud platform the same identity principles apply through native mechanisms: one role per workload, assumed through the platform's workload identity, yields short-lived credentials with clear attribution and independent revocation, and scoping each role to model invocation on specific models removes unnecessary permissions such as managing Bedrock resources. <b>A</b> keeps a static shared secret in an image, just rotated more often. <b>B</b> moves to a different platform and still uses one shared long-lived secret, with the same attribution and blast-radius problems. <b>C</b> logs calls, but with a single shared role every call carries the same identity, so attribution and independent revocation remain impossible.",
+    "vi": "<b>D</b> và <b>E</b> đúng. Trên nền tảng cloud, các nguyên tắc danh tính giống nhau được áp dụng qua cơ chế gốc: mỗi workload một role, nhận qua workload identity của nền tảng, cho credential ngắn hạn với khả năng quy trách nhiệm rõ ràng và thu hồi độc lập, còn giới hạn mỗi role chỉ gọi đúng các model cụ thể sẽ loại bỏ quyền thừa như quản lý tài nguyên Bedrock. <b>A</b> vẫn giữ secret tĩnh dùng chung trong image, chỉ xoay vòng thường xuyên hơn. <b>B</b> chuyển sang nền tảng khác mà vẫn dùng một secret sống lâu dùng chung, với cùng vấn đề quy trách nhiệm và phạm vi ảnh hưởng. <b>C</b> ghi log call, nhưng với một role dùng chung thì mọi call mang cùng danh tính, nên vẫn không thể quy trách nhiệm hay thu hồi độc lập."
+   }
   }
  ]
 }

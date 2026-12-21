@@ -2574,6 +2574,2087 @@
     "en": "C is correct. Reliable confidence signals are observable and measurable: how strongly retrieval and reranking supported the answer, what share of claims carry citations, and whether the model abstained. Combined, they must be calibrated against labeled outcomes (for example adjuster-reviewed samples) before they are given authority to route, and thresholds should be revisited as data drifts. A uses a self-reported number that is not calibrated by default. B and D use proxies that correlate weakly with correctness: length depends on the question and latency on load and output size.",
     "vi": "Đáp án C đúng. Tín hiệu độ tin cậy đáng tin là thứ quan sát và đo lường được: retrieval và rerank hỗ trợ câu trả lời mạnh đến đâu, bao nhiêu phần khẳng định có citation, và model có từ chối trả lời không. Khi kết hợp, chúng phải được hiệu chỉnh với kết quả đã gán nhãn (ví dụ các mẫu đã được chuyên viên giám định rà soát) trước khi được trao quyền định tuyến, và ngưỡng cần được xem lại khi dữ liệu thay đổi. A dùng con số tự khai vốn mặc định không được hiệu chỉnh. B và D dùng các đại lượng thay thế tương quan yếu với tính đúng: độ dài phụ thuộc câu hỏi, còn độ trễ phụ thuộc tải và kích thước output."
    }
+  },
+  {
+   "id": "d2-q43",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A document-AI vendor's mobile app retries a failed call 3 times, its API gateway retries every upstream failure 3 times, and the backend service uses the Claude SDK with its default retries. During a short 529 overloaded_error episode, provider-side request volume from this product jumps far beyond user traffic, the episode lasts longer for them than for other customers, and users wait over a minute before seeing an error. What is the most effective change?",
+    "vi": "Ứng dụng mobile của một nhà cung cấp document-AI thử lại một lời gọi lỗi 3 lần, API gateway của họ thử lại mọi lỗi upstream 3 lần, và service backend dùng Claude SDK với số lần retry mặc định. Trong một đợt 529 overloaded_error ngắn, lượng request phía nhà cung cấp từ sản phẩm này tăng vọt vượt xa lưu lượng người dùng, đợt sự cố kéo dài với họ lâu hơn so với khách hàng khác, và người dùng phải chờ hơn một phút mới thấy lỗi. Thay đổi nào hiệu quả nhất?"
+   },
+   "options": [
+    {
+     "en": "Raise the timeout at every layer so that each retry has more time to succeed before the next layer starts its own attempts.",
+     "vi": "Tăng timeout ở mọi tầng để mỗi lần retry có thêm thời gian thành công trước khi tầng kế tiếp bắt đầu các lần thử của riêng nó."
+    },
+    {
+     "en": "Shorten the SDK's backoff so its retries finish sooner, letting the gateway and the app retry earlier within the same window.",
+     "vi": "Rút ngắn backoff của SDK để các lần retry kết thúc sớm hơn, giúp gateway và app retry sớm hơn trong cùng khoảng thời gian."
+    },
+    {
+     "en": "Retry in exactly one layer with jittered backoff that honors retry-after under a retry budget; make the other layers fail fast.",
+     "vi": "Chỉ retry ở đúng một tầng với backoff có jitter, tôn trọng retry-after và có retry budget; các tầng còn lại fail fast."
+    },
+    {
+     "en": "Switch every layer to a fixed two-second retry interval so that the combined retry behavior becomes predictable for on-call and dashboards.",
+     "vi": "Chuyển mọi tầng sang khoảng retry cố định hai giây để hành vi retry tổng hợp trở nên dễ dự đoán cho on-call và dashboard."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Nested retries multiply: 4 app attempts x 4 gateway attempts x 3 SDK attempts can turn one user action into dozens of upstream calls, which prolongs the overload for this tenant and delays the final error. Retrying in a single layer (usually the one closest to the API), with jitter, retry-after and a budget, while outer layers fail fast (for example max_retries=0 in the SDK if the gateway owns retries), removes the amplification. A only stretches latency further. B makes the storm denser. D removes jitter and synchronizes clients, which worsens thundering-herd effects.",
+    "vi": "C đúng. Retry lồng nhau sẽ nhân lên: 4 lần thử ở app x 4 ở gateway x 3 ở SDK có thể biến một thao tác người dùng thành hàng chục lời gọi upstream, kéo dài tình trạng quá tải với tenant này và làm chậm lỗi cuối cùng. Chỉ retry ở một tầng (thường là tầng gần API nhất), có jitter, retry-after và budget, còn các tầng ngoài fail fast (ví dụ max_retries=0 trong SDK nếu gateway đảm nhận retry), sẽ loại bỏ hiệu ứng khuếch đại. A chỉ kéo dài độ trễ thêm. B làm cơn bão retry dày đặc hơn. D bỏ jitter và đồng bộ các client, làm hiệu ứng thundering herd tệ hơn."
+   }
+  },
+  {
+   "id": "d2-q44",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A healthcare prior-authorization agent calls a payer's eligibility API through a check_eligibility tool. When the payer API goes down, each tool call waits 30 seconds before timing out, and the model keeps calling the tool again after each failure. Sessions hang for several minutes, token spend per case triples, and staff abandon the queue. The payer outage is outside the team's control. What should the team implement?",
+    "vi": "Một agent xử lý prior-authorization trong y tế gọi API kiểm tra quyền lợi của bên chi trả qua tool check_eligibility. Khi API của bên chi trả bị sập, mỗi lời gọi tool chờ 30 giây rồi mới timeout, và model liên tục gọi lại tool sau mỗi lần thất bại. Các phiên bị treo vài phút, chi phí token mỗi hồ sơ tăng gấp ba, và nhân viên bỏ dở hàng đợi. Sự cố của bên chi trả nằm ngoài tầm kiểm soát của team. Team nên triển khai gì?"
+   },
+   "options": [
+    {
+     "en": "A circuit breaker on the tool client that, when open, returns an immediate is_error result saying the service is down, plus a per-run cap on calls.",
+     "vi": "Một circuit breaker trên client của tool: khi mở, trả ngay kết quả is_error nói rõ dịch vụ đang sập, kèm giới hạn số lần gọi mỗi lượt chạy."
+    },
+    {
+     "en": "A system-prompt rule telling the model never to call check_eligibility more than once per case, no matter what the tool returns.",
+     "vi": "Một quy tắc trong system prompt bảo model không bao giờ gọi check_eligibility quá một lần mỗi hồ sơ, bất kể tool trả về gì."
+    },
+    {
+     "en": "A longer 120-second tool timeout so slow payer responses have a better chance of completing before the agent gives up on the case.",
+     "vi": "Timeout của tool dài hơn, 120 giây, để các phản hồi chậm từ bên chi trả có cơ hội hoàn tất trước khi agent bỏ cuộc với hồ sơ."
+    },
+    {
+     "en": "A switch to the most capable model, which reasons better about outages and is less likely to keep retrying a failing tool during outages.",
+     "vi": "Chuyển sang model mạnh nhất, vốn suy luận tốt hơn về sự cố và ít có xu hướng tiếp tục gọi lại một tool đang lỗi khi có sự cố."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The dependency, not the model, is failing, so the fix belongs in the harness: a circuit breaker stops paying the 30-second timeout on every call, and a clear is_error tool_result lets the model tell staff the check is unavailable or park the case, while a hard per-run cap bounds cost deterministically. B relies on prompt compliance and also blocks legitimate retries after recovery. C makes each hang longer. D spends more per token and still waits on a dead service.",
+    "vi": "A đúng. Thứ đang lỗi là dependency chứ không phải model, nên cách sửa thuộc về harness: circuit breaker ngừng phải chịu timeout 30 giây ở mỗi lời gọi, và tool_result is_error rõ ràng giúp model báo nhân viên rằng việc kiểm tra tạm không khả dụng hoặc tạm gác hồ sơ, trong khi giới hạn cứng số lần gọi mỗi lượt chặn chi phí một cách tất định. B dựa vào việc model tuân thủ prompt và còn chặn cả retry hợp lệ sau khi dịch vụ phục hồi. C làm mỗi lần treo dài hơn. D tốn nhiều tiền hơn mỗi token mà vẫn phải chờ một dịch vụ đã chết."
+   }
+  },
+  {
+   "id": "d2-q45",
+   "skill": "d2s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A European telehealth provider runs its triage assistant on Claude through a cloud platform in two EU regions. Its contracts and regulator require that patient data is processed only inside the EU. An architect proposes adding automatic failover to whichever region or platform has capacity during an outage, including a US endpoint, because outages are rare and availability targets are strict. Which TWO design decisions should the team adopt? (Choose TWO.)",
+    "vi": "Một nhà cung cấp telehealth ở châu Âu chạy trợ lý phân loại bệnh nhân trên Claude qua một cloud platform tại hai region EU. Hợp đồng và cơ quan quản lý yêu cầu dữ liệu bệnh nhân chỉ được xử lý trong EU. Một kiến trúc sư đề xuất thêm failover tự động sang bất kỳ region hay platform nào còn capacity khi có sự cố, kể cả một endpoint ở Mỹ, vì sự cố hiếm và mục tiêu availability rất khắt khe. Team nên áp dụng HAI quyết định thiết kế nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Allow the US failover target, since a short outage is a reasonable exception and the request data is deleted after processing.",
+     "vi": "Cho phép đích failover ở Mỹ, vì một sự cố ngắn là ngoại lệ hợp lý và dữ liệu request sẽ bị xóa sau khi xử lý."
+    },
+    {
+     "en": "Encode the allowed regions as routing policy in the gateway so failover can only target approved EU endpoints.",
+     "vi": "Mã hóa các region được phép thành routing policy trong gateway để failover chỉ có thể nhắm tới các endpoint EU đã phê duyệt."
+    },
+    {
+     "en": "Ask each patient for consent to process their data abroad through a pop-up that appears only while an outage is ongoing.",
+     "vi": "Xin sự đồng ý của từng bệnh nhân cho việc xử lý dữ liệu ở nước ngoài qua một pop-up chỉ xuất hiện khi đang có sự cố."
+    },
+    {
+     "en": "Fail over to whichever endpoint answers fastest and review the residency impact in the postmortem after the incident.",
+     "vi": "Failover sang endpoint nào phản hồi nhanh nhất rồi xem xét ảnh hưởng về lưu trú dữ liệu trong postmortem sau sự cố."
+    },
+    {
+     "en": "When no compliant capacity remains, degrade: queue non-urgent cases and show a limited-mode notice with a human route.",
+     "vi": "Khi không còn capacity hợp lệ, hãy suy giảm có kiểm soát: xếp hàng ca không khẩn và hiện thông báo chế độ hạn chế kèm đường chuyển cho người."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. A fallback is only valid if the target satisfies the same compliance constraints as the primary, so data-residency rules must be enforced deterministically in routing (B), and when compliant capacity is exhausted the right move is graceful degradation with a human path rather than a non-compliant route (E). A treats a legal constraint as optional. C is not a valid basis for clinical data transfer in the middle of an outage and shifts risk onto patients. D discovers the violation after it has already happened.",
+    "vi": "B và E đúng. Một phương án fallback chỉ hợp lệ khi đích đến thỏa mãn cùng các ràng buộc compliance như đích chính, nên quy tắc lưu trú dữ liệu phải được thực thi tất định trong routing (B), và khi capacity hợp lệ đã cạn thì cách đúng là suy giảm có kiểm soát kèm đường chuyển cho người, chứ không phải định tuyến trái quy định (E). A coi ràng buộc pháp lý là tùy chọn. C không phải cơ sở hợp lệ để chuyển dữ liệu lâm sàng giữa lúc sự cố và đẩy rủi ro sang bệnh nhân. D chỉ phát hiện vi phạm sau khi nó đã xảy ra."
+   }
+  },
+  {
+   "id": "d2-q46",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A fintech payout agent has a create_transfer tool that calls the company's payments API. During a network blip, a tool call timed out on the client side even though the payments API had executed it. The harness treated the timeout as a failed turn and re-ran the whole agent turn, and the model called create_transfer again, producing duplicate payouts to 37 merchants. What is the most robust fix?",
+    "vi": "Một agent chi trả của công ty fintech có tool create_transfer gọi API thanh toán của công ty. Trong một lần mạng chập chờn, một lời gọi tool bị timeout phía client dù API thanh toán đã thực thi nó. Harness coi timeout là lượt thất bại và chạy lại toàn bộ lượt của agent, model gọi create_transfer lần nữa, gây chi trả trùng cho 37 merchant. Cách sửa vững chắc nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Disable retries for every tool call in the agent so that no request to any downstream system can ever be repeated.",
+     "vi": "Tắt retry cho mọi lời gọi tool trong agent để không request nào tới bất kỳ hệ thống downstream nào có thể bị lặp lại."
+    },
+    {
+     "en": "Instruct the model to check its conversation history for an earlier transfer before calling create_transfer again.",
+     "vi": "Hướng dẫn model kiểm tra lịch sử hội thoại xem đã có lệnh chuyển trước đó chưa trước khi gọi lại create_transfer."
+    },
+    {
+     "en": "Route payout conversations to the most capable model, which is less likely to issue a second transfer call by mistake during an outage.",
+     "vi": "Định tuyến các hội thoại chi trả sang model mạnh nhất, vốn ít có khả năng gọi lệnh chuyển lần hai do nhầm lẫn khi có sự cố."
+    },
+    {
+     "en": "Send an idempotency key per business operation that the payments API dedupes, and retry the tool call, not the whole turn.",
+     "vi": "Gửi idempotency key theo từng nghiệp vụ để API thanh toán khử trùng lặp, và chỉ retry lời gọi tool chứ không retry cả lượt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A timeout does not mean the side effect did not happen, so retries of side-effecting operations must be safe by construction: a deterministic idempotency key (for example derived from the payout request ID) lets the payments API return the original result instead of executing twice, and retrying at the tool layer avoids re-running model reasoning that may re-issue calls. A trades duplicates for lost payouts and breaks recovery from genuine transient errors. B and C rely on model behavior for a financial invariant, which is not deterministic enforcement.",
+    "vi": "D đúng. Timeout không có nghĩa là side effect chưa xảy ra, nên việc retry các thao tác có side effect phải an toàn ngay từ thiết kế: một idempotency key tất định (ví dụ suy ra từ ID yêu cầu chi trả) cho phép API thanh toán trả lại kết quả ban đầu thay vì thực thi hai lần, và retry ở tầng tool tránh chạy lại phần suy luận của model vốn có thể phát lại lời gọi. A đổi lỗi trùng lặp thành lỗi mất lệnh chi và phá vỡ khả năng phục hồi khi gặp lỗi tạm thời thực sự. B và C dựa vào hành vi của model cho một bất biến tài chính, không phải thực thi tất định."
+   }
+  },
+  {
+   "id": "d2-q47",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An investment-research firm generates long quarterly reports with a custom HTTP client that sends non-streaming Messages API requests with max_tokens set to 64,000. Requests pass through a corporate egress proxy. About a third of the longest reports fail after several minutes with a connection reset and no response body, and retries often fail the same way. Short requests are unaffected. What should the team change first?",
+    "vi": "Một công ty nghiên cứu đầu tư tạo báo cáo quý dài bằng một HTTP client tự viết, gửi request Messages API không streaming với max_tokens đặt 64.000. Request đi qua một egress proxy của công ty. Khoảng một phần ba số báo cáo dài nhất thất bại sau vài phút với lỗi connection reset và không có response body, và các lần retry thường thất bại y hệt. Request ngắn không bị ảnh hưởng. Team nên thay đổi điều gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Raise the client's retry count to ten so that at least one attempt eventually completes before the report deadline.",
+     "vi": "Tăng số lần retry của client lên mười để ít nhất một lần thử cuối cùng hoàn tất trước hạn nộp báo cáo."
+    },
+    {
+     "en": "Stream these long requests (or use Message Batches for offline runs) and enable TCP keep-alive on the client connection.",
+     "vi": "Dùng streaming cho các request dài này (hoặc Message Batches cho các lượt chạy offline) và bật TCP keep-alive trên kết nối client."
+    },
+    {
+     "en": "Lower max_tokens to 4,000 and accept shorter reports, since long outputs are inherently unreliable on corporate networks.",
+     "vi": "Giảm max_tokens xuống 4.000 và chấp nhận báo cáo ngắn hơn, vì output dài vốn không đáng tin cậy trên mạng doanh nghiệp."
+    },
+    {
+     "en": "Move the reports to a smaller and faster model so that each generation finishes before the proxy has a chance to intervene.",
+     "vi": "Chuyển báo cáo sang model nhỏ và nhanh hơn để mỗi lần sinh kết thúc trước khi proxy kịp can thiệp."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A non-streaming request with a large max_tokens keeps the connection idle until the whole response is ready, and some networks drop idle connections, so the request fails with no response. The docs recommend streaming or the Message Batches API for long requests and TCP keep-alive for direct integrations; the official SDK even validates non-streaming requests expected to exceed ten minutes. A repeats the same failure mode. C sacrifices the product requirement. D may reduce quality and still leaves long outputs exposed to idle timeouts.",
+    "vi": "B đúng. Request không streaming với max_tokens lớn giữ kết nối ở trạng thái rảnh cho đến khi toàn bộ phản hồi sẵn sàng, và một số mạng cắt các kết nối rảnh, nên request thất bại mà không có phản hồi. Tài liệu khuyến nghị dùng streaming hoặc Message Batches API cho request dài và TCP keep-alive cho tích hợp trực tiếp; SDK chính thức thậm chí kiểm tra các request không streaming dự kiến vượt mười phút. A lặp lại đúng kiểu lỗi cũ. C hy sinh yêu cầu sản phẩm. D có thể giảm chất lượng mà output dài vẫn chịu idle timeout."
+   }
+  },
+  {
+   "id": "d2-q48",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An edtech math tutor asks Claude to \"write out your full internal reasoning, every step you thought, before the final answer\" so students can see the thinking process. A growing share of responses end with stop_reason \"refusal\" and stop_details category \"reasoning_extraction\". The team added a fallback to a second model, but many requests are still refused and cost per session rose. What is the best fix?",
+    "vi": "Một ứng dụng dạy toán yêu cầu Claude \"viết ra toàn bộ suy luận nội bộ, mọi bước bạn đã nghĩ, trước câu trả lời cuối\" để học sinh thấy quá trình tư duy. Ngày càng nhiều phản hồi kết thúc với stop_reason \"refusal\" và stop_details có category \"reasoning_extraction\". Team đã thêm fallback sang model thứ hai, nhưng nhiều request vẫn bị từ chối và chi phí mỗi phiên tăng. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Change the prompt: keep reasoning in thinking blocks and ask for a student-facing worked solution instead of the internal reasoning.",
+     "vi": "Đổi prompt: để suy luận nằm trong thinking block và yêu cầu một lời giải mẫu dành cho học sinh thay vì suy luận nội bộ."
+    },
+    {
+     "en": "Add a third and a fourth fallback model to the chain so that at least one model in the sequence eventually answers.",
+     "vi": "Thêm fallback model thứ ba và thứ tư vào chuỗi để ít nhất một model trong chuỗi cuối cùng sẽ trả lời."
+    },
+    {
+     "en": "Retry the refused request on the same model three times with exponential backoff before falling back to the second one.",
+     "vi": "Retry request bị từ chối trên cùng model ba lần với exponential backoff trước khi fallback sang model thứ hai."
+    },
+    {
+     "en": "Disable thinking entirely, so that there is no internal reasoning left for the request to try to extract from the model in later turns.",
+     "vi": "Tắt hẳn thinking để không còn suy luận nội bộ nào cho request cố trích xuất từ model ở các lượt sau."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The docs single out the reasoning_extraction category: it needs a different prompt, not a different model, so the fix is to stop asking for the model's internal reasoning in the response and instead request a worked, student-facing explanation while reasoning stays in thinking blocks. B and C keep paying for attempts that address the wrong cause; the same model usually declines the same request again. D removes a capability without changing the prompt pattern that triggers the refusal, and it typically lowers answer quality on multi-step math.",
+    "vi": "A đúng. Tài liệu nêu riêng category reasoning_extraction: nó cần một prompt khác chứ không phải một model khác, nên cách sửa là ngừng yêu cầu suy luận nội bộ của model trong phản hồi và thay bằng yêu cầu một lời giải mẫu dành cho học sinh, còn suy luận vẫn nằm trong thinking block. B và C tiếp tục trả tiền cho các lần thử nhắm sai nguyên nhân; cùng một model thường từ chối lại cùng request. D bỏ một năng lực mà không đổi mẫu prompt gây ra refusal, và thường làm giảm chất lượng ở các bài toán nhiều bước."
+   }
+  },
+  {
+   "id": "d2-q49",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A legal-discovery platform enabled fallback on refused requests for its main chat endpoint, and the chat refusal rate seen by users dropped to near zero. Weekly audits still find refused, empty outputs reaching customers: in document summaries produced by background workers, and in answers from a subagent that a research tool invokes internally. Each service reads a shared \"fallback_enabled\" flag from a config cache. What should the team do?",
+    "vi": "Một nền tảng legal discovery đã bật fallback cho các request bị từ chối ở endpoint chat chính, và tỷ lệ refusal mà người dùng thấy ở chat giảm gần về không. Các đợt audit hằng tuần vẫn phát hiện output rỗng do bị từ chối đến tay khách hàng: trong các bản tóm tắt tài liệu do background worker tạo, và trong câu trả lời của một subagent mà một tool nghiên cứu gọi nội bộ. Mỗi service đọc một cờ dùng chung \"fallback_enabled\" từ config cache. Team nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Make the HTTP error-rate alert more sensitive so that the refused summaries and subagent answers page the on-call team.",
+     "vi": "Làm cảnh báo tỷ lệ lỗi HTTP nhạy hơn để các bản tóm tắt và câu trả lời subagent bị từ chối sẽ gọi đội on-call."
+    },
+    {
+     "en": "Route all traffic permanently to the fallback model, because it has already shown that it can answer these requests.",
+     "vi": "Định tuyến vĩnh viễn toàn bộ lưu lượng sang fallback model, vì nó đã chứng tỏ có thể trả lời các request này."
+    },
+    {
+     "en": "Set fallback on each request in every path, including workers and tool-internal calls, and track refusals vs fallback answers per path.",
+     "vi": "Đặt fallback trên từng request ở mọi đường gọi, kể cả worker và lời gọi bên trong tool, và theo dõi refusal so với câu trả lời từ fallback theo từng đường."
+    },
+    {
+     "en": "Keep the shared flag but refresh the config cache more often, so that every service picks up the setting within a minute of any change.",
+     "vi": "Giữ cờ dùng chung nhưng làm mới config cache thường xuyên hơn để mọi service nhận cấu hình trong vòng một phút sau mỗi thay đổi."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Refusals return HTTP 200, so every request path that calls a model needs its own fallback handling: retry handlers, background workers, subagents and model calls inside tools. The docs also advise setting fallback on the request itself, because a shared flag or cached setting can drift and leave a path uncovered with no error, and they recommend counting refusals separately from fallback-served answers. A cannot catch refusals, which are not HTTP errors. B gives up the primary model's quality for all traffic. D keeps the drift-prone design.",
+    "vi": "C đúng. Refusal trả về HTTP 200, nên mọi đường gọi model đều cần xử lý fallback riêng: retry handler, background worker, subagent và lời gọi model bên trong tool. Tài liệu cũng khuyên đặt fallback ngay trên request, vì cờ dùng chung hay cấu hình được cache có thể lệch và để một đường gọi không được bảo vệ mà không báo lỗi, đồng thời khuyến nghị đếm refusal tách biệt với câu trả lời do fallback phục vụ. A không bắt được refusal vì chúng không phải lỗi HTTP. B từ bỏ chất lượng của model chính cho toàn bộ lưu lượng. D giữ nguyên thiết kế dễ bị lệch."
+   }
+  },
+  {
+   "id": "d2-q50",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A chemistry-education app streams Claude's answers to students. Occasionally the stream delivers a few paragraphs and then the message_delta event reports stop_reason \"refusal\". The UI leaves the partial text on screen, and the backend saves it to the student's notes as a complete answer. The HTTP status was 200 and no error event was sent. What is the right handling?",
+    "vi": "Một ứng dụng giáo dục hóa học stream câu trả lời của Claude cho học sinh. Thỉnh thoảng stream gửi vài đoạn văn rồi sự kiện message_delta báo stop_reason \"refusal\". Giao diện để nguyên phần văn bản dang dở trên màn hình, và backend lưu nó vào ghi chú của học sinh như một câu trả lời hoàn chỉnh. HTTP status là 200 và không có error event nào được gửi. Cách xử lý đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Disable streaming for every request so that a refusal is always known before any text reaches the student's screen in the app.",
+     "vi": "Tắt streaming cho mọi request để refusal luôn được biết trước khi bất kỳ văn bản nào hiện lên màn hình học sinh trong ứng dụng."
+    },
+    {
+     "en": "Rely on the SDK's automatic retries, which resend the request whenever a streamed response finishes with a refusal.",
+     "vi": "Dựa vào cơ chế retry tự động của SDK, vốn gửi lại request mỗi khi một phản hồi stream kết thúc bằng refusal."
+    },
+    {
+     "en": "Add a client-side keyword filter that hides chemistry terms likely to trigger refusals before the text is displayed.",
+     "vi": "Thêm bộ lọc từ khóa phía client để ẩn các thuật ngữ hóa học dễ gây refusal trước khi văn bản được hiển thị."
+    },
+    {
+     "en": "Check stop_reason in message_delta; on refusal, retract the partial text, don't persist it, and show a notice or fall back.",
+     "vi": "Kiểm tra stop_reason trong message_delta; khi là refusal, thu hồi phần văn bản dang dở, không lưu nó, và hiện thông báo hoặc fallback."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. When streaming, the stop reason arrives in the message_delta event, and a refusal can come after text is already on screen; the documented handling is to discard partial output on a refusal and show an explanation or retry on a fallback model, never to persist it as complete. A gives up streaming latency for all users to handle a rare case. B is wrong because the SDK does not retry refusals, which are successful responses, nor errors inside a stream. C filters output text, which does not change the classifier decision and corrupts legitimate answers.",
+    "vi": "D đúng. Khi streaming, stop reason đến trong sự kiện message_delta, và refusal có thể đến sau khi văn bản đã hiện trên màn hình; cách xử lý theo tài liệu là bỏ phần output dang dở khi gặp refusal và hiện lời giải thích hoặc retry trên fallback model, không bao giờ lưu nó như câu trả lời hoàn chỉnh. A hy sinh lợi ích độ trễ của streaming cho mọi người dùng chỉ để xử lý một trường hợp hiếm. B sai vì SDK không retry refusal, vốn là phản hồi thành công, cũng không retry lỗi trong stream. C lọc văn bản output, không thay đổi quyết định của classifier và làm hỏng các câu trả lời hợp lệ."
+   }
+  },
+  {
+   "id": "d2-q51",
+   "skill": "d2s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "An insurer's LLM gateway serves claims tools from the first-party Claude API and from Amazon Bedrock. Post-incident analysis shows that Bedrock throttling exceptions were logged as generic 500 errors and retried immediately, that malformed requests from one tool were retried on both platforms, and that dashboards could not compare error rates across platforms. Which TWO changes should the platform team make? (Choose TWO.)",
+    "vi": "LLM gateway của một công ty bảo hiểm phục vụ các tool xử lý bồi thường từ Claude API first-party và từ Amazon Bedrock. Phân tích sau sự cố cho thấy các throttling exception của Bedrock bị ghi log như lỗi 500 chung chung và bị retry ngay lập tức, các request sai định dạng từ một tool bị retry trên cả hai platform, và dashboard không thể so sánh tỷ lệ lỗi giữa các platform. Team platform nên thực hiện HAI thay đổi nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Map each platform's native errors to one shared taxonomy (rate-limited, overloaded, invalid, auth, refusal) with platform labels.",
+     "vi": "Ánh xạ lỗi gốc của từng platform vào một taxonomy chung (rate-limited, overloaded, invalid, auth, refusal) kèm nhãn platform."
+    },
+    {
+     "en": "Treat every non-200 response as retryable on both platforms, so that the gateway maximizes eventual success for all of the claims tools.",
+     "vi": "Coi mọi phản hồi khác 200 là có thể retry trên cả hai platform, để gateway tối đa hóa khả năng thành công sau cùng cho tất cả các tool bồi thường."
+    },
+    {
+     "en": "Turn off gateway retries for Bedrock entirely, because the platform already applies its own throttling to incoming requests.",
+     "vi": "Tắt hẳn retry của gateway cho Bedrock, vì platform này đã tự áp dụng throttling cho các request đến."
+    },
+    {
+     "en": "Apply class-specific policy: backoff honoring server hints for throttling, no retry for invalid requests, a separate refusal path.",
+     "vi": "Áp dụng policy theo từng lớp lỗi: backoff theo gợi ý của server khi bị throttling, không retry request sai, đường xử lý riêng cho refusal."
+    },
+    {
+     "en": "Convert every upstream failure into a plain HTTP 500 for callers, so that client code only ever needs to handle one error.",
+     "vi": "Chuyển mọi lỗi upstream thành HTTP 500 đơn thuần cho bên gọi, để code client chỉ cần xử lý đúng một loại lỗi."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. Each platform reports throttling, overload and validation failures in its own shape, so a gateway must normalize them into one taxonomy (keeping platform and region labels for comparison) and then apply a policy per class: backoff for throttling and overload, no retry for invalid requests, and a dedicated path for refusals, which arrive as successful responses. B retries requests that can never succeed and amplifies load. C removes the client-side backoff that throttling requires. E destroys exactly the classification that callers and dashboards need.",
+    "vi": "A và D đúng. Mỗi platform báo throttling, quá tải và lỗi kiểm tra hợp lệ theo định dạng riêng, nên gateway phải chuẩn hóa chúng vào một taxonomy chung (giữ nhãn platform và region để so sánh) rồi áp policy theo từng lớp: backoff cho throttling và quá tải, không retry request sai, và đường xử lý riêng cho refusal, vốn đến dưới dạng phản hồi thành công. B retry những request không bao giờ thành công và khuếch đại tải. C bỏ cơ chế backoff phía client mà throttling đòi hỏi. E phá hủy chính việc phân loại mà bên gọi và dashboard cần."
+   }
+  },
+  {
+   "id": "d2-q52",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A multi-tenant contract-analysis service wraps its Claude calls in a circuit breaker that opens after 50 errors in a minute. Last week the breaker opened for all 300 tenants for 20 minutes, although the API was healthy. Traces show one tenant's integration sending oversized, malformed requests that returned 400 invalid_request_error, plus a cluster of refusals from a security-research tenant. How should the breaker be redesigned?",
+    "vi": "Một dịch vụ phân tích hợp đồng đa tenant bọc các lời gọi Claude trong một circuit breaker mở ra sau 50 lỗi trong một phút. Tuần trước breaker đã mở cho cả 300 tenant trong 20 phút, dù API vẫn khỏe. Trace cho thấy integration của một tenant gửi request quá lớn, sai định dạng và nhận 400 invalid_request_error, cùng một cụm refusal từ một tenant nghiên cứu bảo mật. Breaker nên được thiết kế lại thế nào?"
+   },
+   "options": [
+    {
+     "en": "Raise the trip threshold to 500 errors per minute so that a single noisy tenant can no longer open the breaker for everyone.",
+     "vi": "Nâng ngưỡng ngắt lên 500 lỗi mỗi phút để một tenant ồn ào không còn có thể mở breaker cho tất cả mọi người."
+    },
+    {
+     "en": "Count only provider-health signals (5xx, 529, timeouts) toward tripping, keep 4xx and refusals out, and probe in half-open state.",
+     "vi": "Chỉ tính các tín hiệu sức khỏe của nhà cung cấp (5xx, 529, timeout) vào việc ngắt, loại 4xx và refusal ra, và thăm dò ở trạng thái half-open."
+    },
+    {
+     "en": "Remove the circuit breaker, since the SDK's built-in retries already protect the service from upstream failures.",
+     "vi": "Gỡ bỏ circuit breaker, vì cơ chế retry sẵn có của SDK đã bảo vệ dịch vụ khỏi các lỗi upstream."
+    },
+    {
+     "en": "Keep counting all errors but reset the breaker automatically every ten seconds so that outages it causes stay short for tenants.",
+     "vi": "Vẫn đếm mọi lỗi nhưng tự động reset breaker mỗi mười giây để các sự cố do nó gây ra luôn ngắn với các tenant."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A circuit breaker should reflect the health of the dependency. 400 errors are caused by the caller's request and refusals are successful responses about content, so neither says anything about provider health; counting them lets one tenant open the breaker for everyone. Tripping only on 5xx, 529 and timeouts, with half-open probes to detect recovery, fixes the root cause (the bad tenant's requests should be fixed or rejected at admission). A merely delays the same failure. C removes protection during real outages. D makes the breaker flap and useless.",
+    "vi": "B đúng. Circuit breaker nên phản ánh sức khỏe của dependency. Lỗi 400 do request của bên gọi gây ra và refusal là phản hồi thành công liên quan đến nội dung, nên cả hai đều không nói gì về sức khỏe nhà cung cấp; đếm chúng khiến một tenant có thể mở breaker cho tất cả. Chỉ ngắt khi có 5xx, 529 và timeout, cùng các lần thăm dò half-open để phát hiện phục hồi, sẽ sửa tận gốc (request của tenant lỗi nên được sửa hoặc chặn ngay tại khâu tiếp nhận). A chỉ trì hoãn cùng một sự cố. C bỏ lớp bảo vệ khi có sự cố thật. D khiến breaker bật tắt liên tục và vô dụng."
+   }
+  },
+  {
+   "id": "d2-q53",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A bank's employee policy assistant retrieves from a vector database before answering. During a two-hour vector database outage, the retrieval call threw an exception that the code caught and logged, then the request continued without any documents. The assistant kept answering confidently from general knowledge, and several employees followed outdated expense rules. Which change best implements graceful degradation here?",
+    "vi": "Trợ lý chính sách nội bộ của một ngân hàng truy xuất từ một vector database trước khi trả lời. Trong hai giờ vector database gặp sự cố, lời gọi truy xuất ném exception, code bắt và ghi log rồi để request tiếp tục mà không có tài liệu nào. Trợ lý vẫn tự tin trả lời từ kiến thức chung, và nhiều nhân viên đã làm theo quy định chi phí lỗi thời. Thay đổi nào thể hiện tốt nhất graceful degradation ở đây?"
+   },
+   "options": [
+    {
+     "en": "Treat retrieval-unavailable as distinct from no-results: switch to a limited mode that declines policy specifics, and alert on-call.",
+     "vi": "Phân biệt truy xuất không khả dụng với không có kết quả: chuyển sang chế độ hạn chế từ chối chi tiết chính sách, và cảnh báo on-call."
+    },
+    {
+     "en": "Keep answering without retrieval but append a disclaimer that the information may be outdated during the current outage.",
+     "vi": "Tiếp tục trả lời không cần truy xuất nhưng thêm câu lưu ý rằng thông tin có thể đã lỗi thời trong lúc đang có sự cố."
+    },
+    {
+     "en": "Retry the vector database call in a loop until it responds, holding the employee's request open for as long as necessary.",
+     "vi": "Retry lời gọi vector database trong vòng lặp cho đến khi nó phản hồi, giữ request của nhân viên mở lâu bao nhiêu cũng được."
+    },
+    {
+     "en": "Fail over to a larger Claude model during retrieval outages, since its broader knowledge compensates for the missing internal documents.",
+     "vi": "Failover sang một model Claude lớn hơn khi truy xuất gặp sự cố, vì kiến thức rộng hơn của nó bù lại phần tài liệu nội bộ bị thiếu."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The real defect is that a dependency failure was silently converted into an ungrounded answer. Graceful degradation means detecting the failed dependency explicitly, reducing scope to what can still be served safely (general help, links, or a clear 'policy lookup unavailable' message), and alerting. B still serves wrong policy, and disclaimers are easily ignored. C converts a partial outage into hung requests. D cannot know the bank's internal, current rules, so it fails the same way.",
+    "vi": "A đúng. Lỗi thật sự là sự cố của dependency đã bị âm thầm biến thành câu trả lời không có căn cứ. Graceful degradation nghĩa là phát hiện rõ ràng dependency bị lỗi, thu hẹp phạm vi về những gì vẫn phục vụ an toàn được (trợ giúp chung, đường dẫn, hoặc thông báo rõ 'tra cứu chính sách tạm không khả dụng'), và phát cảnh báo. B vẫn đưa ra chính sách sai, còn lời lưu ý thì dễ bị bỏ qua. C biến sự cố một phần thành các request bị treo. D không thể biết quy định nội bộ hiện hành của ngân hàng, nên thất bại theo đúng cách cũ."
+   }
+  },
+  {
+   "id": "d2-q54",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A logistics company's dispatch agent returns tool results and then appends a short text block, \"Here are the tool results, continue.\", in the same user message. Some turns come back with stop_reason \"end_turn\" and no content. The harness treats end_turn as success and shows dispatchers a blank reply. An engineer proposes simply resending the same request whenever the content is empty. What should the team do?",
+    "vi": "Agent điều phối của một công ty logistics trả kết quả tool rồi nối thêm một text block ngắn, \"Here are the tool results, continue.\", trong cùng user message. Một số lượt trả về stop_reason \"end_turn\" mà không có nội dung. Harness coi end_turn là thành công và hiện cho điều phối viên một câu trả lời trống. Một kỹ sư đề xuất đơn giản là gửi lại y nguyên request mỗi khi nội dung rỗng. Team nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Resend the identical request whenever the content is empty, since the next attempt will usually produce a full answer.",
+     "vi": "Gửi lại y nguyên request mỗi khi nội dung rỗng, vì lần thử tiếp theo thường sẽ cho ra câu trả lời đầy đủ."
+    },
+    {
+     "en": "Raise max_tokens substantially, because an empty end_turn response indicates that the model ran out of output budget.",
+     "vi": "Tăng mạnh max_tokens, vì phản hồi end_turn rỗng cho thấy model đã hết ngân sách output."
+    },
+    {
+     "en": "Send only tool_result blocks with no trailing text, detect empty end_turn, and if needed add a continuation as a new user message.",
+     "vi": "Chỉ gửi các block tool_result mà không có text phía sau, phát hiện end_turn rỗng, và nếu cần thì thêm lời nhắc tiếp tục bằng một user message mới."
+    },
+    {
+     "en": "Switch the agent to streaming so that empty responses are detected earlier and the dispatcher sees a loading indicator in the console.",
+     "vi": "Chuyển agent sang streaming để phản hồi rỗng được phát hiện sớm hơn và điều phối viên thấy biểu tượng đang tải trên console."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The docs explain that adding text right after tool results teaches the model a pattern of user input after every tool use, so it ends its turn with an empty response; the fix is to send tool_result blocks only, treat an empty end_turn as a detectable failure, and, as a last resort, add a continuation prompt in a new user message. A does not work, because resending the same context leaves the model in the same 'done' state. B misdiagnoses the cause, since max_tokens would produce stop_reason max_tokens. D changes presentation, not the cause.",
+    "vi": "C đúng. Tài liệu giải thích rằng thêm text ngay sau kết quả tool dạy model một mẫu là luôn có input của người dùng sau mỗi lần dùng tool, nên model kết thúc lượt bằng phản hồi rỗng; cách sửa là chỉ gửi block tool_result, coi end_turn rỗng là lỗi có thể phát hiện, và phương án cuối cùng là thêm lời nhắc tiếp tục trong một user message mới. A không hiệu quả vì gửi lại cùng ngữ cảnh khiến model vẫn ở trạng thái 'đã xong'. B chẩn đoán sai, vì hết max_tokens sẽ cho stop_reason max_tokens. D chỉ thay đổi cách hiển thị, không xử lý nguyên nhân."
+   }
+  },
+  {
+   "id": "d2-q55",
+   "skill": "d2s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A market-research agent uses the web search server tool. Reliability dashboards show a 99.9% success rate because they count HTTP status codes, yet analysts complain that some reports cite no recent sources. Traces show HTTP 200 responses whose web_search_tool_result blocks contain an error object, and others whose result list is simply empty. Which TWO statements should guide the fix? (Choose TWO.)",
+    "vi": "Một agent nghiên cứu thị trường dùng server tool web search. Dashboard độ tin cậy hiển thị tỷ lệ thành công 99,9% vì chúng đếm theo HTTP status code, nhưng các chuyên viên phân tích phàn nàn rằng một số báo cáo không trích dẫn nguồn mới nào. Trace cho thấy các phản hồi HTTP 200 có block web_search_tool_result chứa một error object, và các phản hồi khác có danh sách kết quả đơn giản là rỗng. HAI phát biểu nào nên định hướng cách sửa? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Search rate limits surface as HTTP 429 responses from the Messages API, so the existing status-code alerts already cover them.",
+     "vi": "Rate limit của tìm kiếm hiện ra dưới dạng phản hồi HTTP 429 từ Messages API, nên các cảnh báo theo status code hiện có đã bao quát chúng."
+    },
+    {
+     "en": "Failed searches are billed like successful ones, so the cost dashboard already reveals how many searches are failing.",
+     "vi": "Các lần tìm kiếm thất bại vẫn bị tính phí như lần thành công, nên dashboard chi phí đã cho thấy bao nhiêu lần tìm kiếm thất bại."
+    },
+    {
+     "en": "Search errors such as too_many_requests or unavailable arrive inside a 200 response; parse the result block and count them as tool errors.",
+     "vi": "Lỗi tìm kiếm như too_many_requests hay unavailable nằm bên trong phản hồi 200; hãy phân tích block kết quả và đếm chúng là lỗi tool."
+    },
+    {
+     "en": "Setting both allowed_domains and blocked_domains on the tool narrows the search space and reduces these error responses.",
+     "vi": "Đặt đồng thời allowed_domains và blocked_domains trên tool sẽ thu hẹp phạm vi tìm kiếm và giảm các phản hồi lỗi này."
+    },
+    {
+     "en": "An empty result list means the search succeeded but matched nothing, so track it separately from search error codes.",
+     "vi": "Danh sách kết quả rỗng nghĩa là tìm kiếm thành công nhưng không khớp gì, nên hãy theo dõi nó tách biệt với mã lỗi tìm kiếm."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "C and E are correct. When the web search tool fails (for example too_many_requests, max_uses_exceeded or unavailable), the API still returns 200 and places a web_search_tool_result_error object inside the result block, so monitoring must parse it; a search that succeeds with no matches returns an empty content list instead, which is a coverage signal rather than an error. A is wrong: these are not HTTP 429s. B is wrong: a search that fails with an error is not billed. D is wrong: specifying both domain lists in one request returns a 400 error.",
+    "vi": "C và E đúng. Khi tool web search thất bại (ví dụ too_many_requests, max_uses_exceeded hay unavailable), API vẫn trả 200 và đặt một web_search_tool_result_error object bên trong block kết quả, nên việc giám sát phải phân tích nó; còn tìm kiếm thành công nhưng không khớp gì sẽ trả về danh sách content rỗng, đó là tín hiệu về độ bao phủ chứ không phải lỗi. A sai: đây không phải HTTP 429. B sai: tìm kiếm thất bại với lỗi không bị tính phí. D sai: đặt cả hai danh sách domain trong một request sẽ trả về lỗi 400."
+   }
+  },
+  {
+   "id": "d2-q56",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A travel marketplace's trip-planner page makes four Claude calls per view: the main itinerary answer, plus \"suggested follow-ups\", a \"trip mood\" tagline and a personalized upsell blurb. During a sustained period of 529 overloaded_error responses, the main itinerary calls fail at the same rate as the decorative calls, and conversion drops sharply. Capacity on the model is the constraint for the next few hours. What is the best immediate strategy?",
+    "vi": "Trang lập kế hoạch chuyến đi của một sàn du lịch thực hiện bốn lời gọi Claude mỗi lượt xem: câu trả lời lịch trình chính, cùng \"câu hỏi gợi ý tiếp theo\", một tagline \"tâm trạng chuyến đi\" và một đoạn upsell cá nhân hóa. Trong một giai đoạn kéo dài nhận phản hồi 529 overloaded_error, các lời gọi lịch trình chính thất bại cùng tỷ lệ với các lời gọi trang trí, và tỷ lệ chuyển đổi giảm mạnh. Capacity của model là ràng buộc trong vài giờ tới. Chiến lược tức thời tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Retry all four calls more aggressively so that each part of the page eventually renders for every visitor during the event window.",
+     "vi": "Retry cả bốn lời gọi quyết liệt hơn để mọi phần của trang cuối cùng đều hiển thị cho mọi khách trong suốt sự cố."
+    },
+    {
+     "en": "Move all four calls to the Message Batches API, which runs outside normal capacity and is therefore unaffected by the overload.",
+     "vi": "Chuyển cả bốn lời gọi sang Message Batches API, vốn chạy ngoài capacity thông thường nên không bị ảnh hưởng bởi đợt quá tải."
+    },
+    {
+     "en": "Return an error page for the whole planner until the overload ends, so that visitors are not shown a partial experience.",
+     "vi": "Trả trang lỗi cho toàn bộ trình lập kế hoạch cho đến khi hết quá tải, để khách không thấy một trải nghiệm thiếu sót."
+    },
+    {
+     "en": "Flag calls by criticality and switch off the decorative calls via feature flags, keeping capacity and retries for the itinerary.",
+     "vi": "Gắn nhãn mức quan trọng cho các lời gọi và tắt các lời gọi trang trí qua feature flag, dành capacity và retry cho lịch trình."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Graceful degradation under a capacity constraint means shedding the least valuable load first: three of the four calls are optional, so disabling them through pre-built feature flags cuts request volume sharply and concentrates the remaining capacity and retry budget on the call that drives conversion. A adds load during an overload and worsens it. B is wrong for an interactive page, because batch results can take hours and the page needs them in seconds. C discards the core value even though most of it could still be served.",
+    "vi": "D đúng. Suy giảm có kiểm soát khi bị ràng buộc capacity nghĩa là cắt phần tải ít giá trị nhất trước: ba trong bốn lời gọi là tùy chọn, nên tắt chúng qua các feature flag dựng sẵn sẽ giảm mạnh lượng request và dồn capacity cùng retry budget còn lại cho lời gọi tạo ra chuyển đổi. A thêm tải trong lúc quá tải và làm nó tệ hơn. B sai với một trang tương tác, vì kết quả batch có thể mất hàng giờ trong khi trang cần chúng trong vài giây. C bỏ đi giá trị cốt lõi dù phần lớn vẫn có thể phục vụ được."
+   }
+  },
+  {
+   "id": "d2-q57",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A telecom's support chat peaks at about 40 new conversations per second, and each streamed Claude request stays open for about 15 seconds on average. The service runs on two pods, each with an HTTP connection pool capped at 200 concurrent requests. At peak, throughput plateaus near 27 requests per second, queues grow, and yet there are no 429 errors and the rate-limit headers show ample remaining tokens and requests. What is the binding constraint and the right fix?",
+    "vi": "Kênh chat hỗ trợ của một công ty viễn thông đạt đỉnh khoảng 40 cuộc hội thoại mới mỗi giây, và mỗi request Claude dạng stream mở trung bình khoảng 15 giây. Dịch vụ chạy trên hai pod, mỗi pod có connection pool HTTP giới hạn 200 request đồng thời. Vào giờ cao điểm, thông lượng chững lại quanh 27 request mỗi giây, hàng đợi tăng, nhưng không hề có lỗi 429 và các header rate limit cho thấy còn dư nhiều token và request. Ràng buộc thực sự là gì và cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "The API's requests-per-minute limit is binding, so the team should request a higher usage tier from Anthropic before the next peak.",
+     "vi": "Giới hạn requests-per-minute của API là ràng buộc, nên team cần xin usage tier cao hơn từ Anthropic trước đợt cao điểm tiếp theo."
+    },
+    {
+     "en": "Client concurrency is binding: 40/s x 15 s needs ~600 in flight vs 400 allowed, so size pools above that with headroom.",
+     "vi": "Concurrency phía client là ràng buộc: 40/s x 15 s cần ~600 request đang chạy so với 400 được phép, nên định cỡ pool vượt mức đó và có dư địa."
+    },
+    {
+     "en": "Input tokens per minute are binding, so the team should enable prompt caching on the support system prompt to free headroom.",
+     "vi": "Input tokens per minute là ràng buộc, nên team cần bật prompt caching cho system prompt hỗ trợ để giải phóng dư địa."
+    },
+    {
+     "en": "Interactive capacity is exhausted, so the team should move peak-hour conversations onto the Message Batches API for throughput.",
+     "vi": "Capacity tương tác đã cạn, nên team cần chuyển các hội thoại giờ cao điểm sang Message Batches API để tăng thông lượng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Little's law (concurrency = arrival rate x duration) says 40 requests/s at 15 s each needs about 600 requests in flight, but the two pools allow only 400, which caps throughput at roughly 400/15 = 27 requests/s, exactly what is observed. With no 429s and ample header headroom, the provider limits are not binding. A and C target limits that the evidence shows are not being hit. D is wrong for live chat, since batches are asynchronous and can take far longer than a conversation allows.",
+    "vi": "B đúng. Định luật Little (concurrency = tốc độ đến x thời lượng) cho thấy 40 request/giây, mỗi request 15 giây, cần khoảng 600 request đang chạy, nhưng hai pool chỉ cho phép 400, giới hạn thông lượng ở khoảng 400/15 = 27 request/giây, đúng như quan sát. Không có 429 và header còn dư nhiều, nên giới hạn phía nhà cung cấp không phải ràng buộc. A và C nhắm vào các giới hạn mà bằng chứng cho thấy không hề bị chạm. D sai với chat trực tiếp, vì batch là bất đồng bộ và có thể mất lâu hơn nhiều so với một cuộc hội thoại cho phép."
+   }
+  },
+  {
+   "id": "d2-q58",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A credit bureau submits one Message Batch of 100,000 dispute summaries every night at 23:00 and needs the results by 07:00 for agents. Most nights the batch ends within an hour, but on several high-demand nights many requests came back as expired after 24 hours, and agents started the day with incomplete queues. The team assumed batches always finish within the hour. What is the most appropriate redesign?",
+    "vi": "Một công ty thông tin tín dụng gửi một Message Batch gồm 100.000 bản tóm tắt khiếu nại mỗi đêm lúc 23:00 và cần kết quả trước 07:00 cho nhân viên. Hầu hết các đêm batch kết thúc trong vòng một giờ, nhưng vào vài đêm nhu cầu cao, nhiều request bị trả về trạng thái expired sau 24 giờ, và nhân viên bắt đầu ngày làm việc với hàng đợi chưa đầy đủ. Team đã giả định batch luôn xong trong vòng một giờ. Thiết kế lại phù hợp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Cancel and resubmit the whole batch at 03:00 whenever it has not ended, so that it gets a fresh place in the processing queue.",
+     "vi": "Hủy và gửi lại toàn bộ batch lúc 03:00 bất cứ khi nào nó chưa kết thúc, để nó có vị trí mới trong hàng đợi xử lý."
+    },
+    {
+     "en": "Add max_tokens: 0 pre-warming requests at the start of the batch so that the remaining requests are processed faster.",
+     "vi": "Thêm các request pre-warming với max_tokens: 0 ở đầu batch để các request còn lại được xử lý nhanh hơn."
+    },
+    {
+     "en": "Move the whole nightly workload to synchronous Messages API calls at maximum concurrency to guarantee the morning deadline.",
+     "vi": "Chuyển toàn bộ khối việc hằng đêm sang lời gọi Messages API đồng bộ ở concurrency tối đa để đảm bảo hạn buổi sáng."
+    },
+    {
+     "en": "Submit earlier in smaller batches, track request_counts, and send what is unfinished near the cutoff to a synchronous lane.",
+     "vi": "Gửi sớm hơn dưới dạng các batch nhỏ hơn, theo dõi request_counts, và chuyển phần chưa xong gần giờ chốt sang một luồng đồng bộ."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Most batches finish within an hour, but processing can slow with demand and batches can take up to 24 hours or expire, so a hard deadline needs buffer and a contingency: start earlier, split the work, monitor request_counts, and send what is still unprocessed near the cutoff through a throttled synchronous lane. A throws away progress and restarts the wait. B is invalid, because max_tokens: 0 is not supported inside a batch, and it would not speed processing anyway. C gives up the 50% discount and risks rate-limit spillover every night.",
+    "vi": "D đúng. Hầu hết batch xong trong một giờ, nhưng tốc độ xử lý có thể chậm lại theo nhu cầu và batch có thể mất tới 24 giờ hoặc hết hạn, nên một deadline cứng cần có khoảng đệm và phương án dự phòng: bắt đầu sớm hơn, chia nhỏ công việc, theo dõi request_counts, và đưa phần chưa xử lý gần giờ chốt qua một luồng đồng bộ có điều tiết. A vứt bỏ tiến độ và bắt đầu chờ lại. B không hợp lệ vì max_tokens: 0 không được hỗ trợ trong batch, và dù sao cũng không làm xử lý nhanh hơn. C bỏ mất mức giảm 50% và có nguy cơ tràn rate limit mỗi đêm."
+   }
+  },
+  {
+   "id": "d2-q59",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "At a retail company, a data-science team running prompt experiments shares the production workspace and API key with the customer-facing assistant. Twice this month the experiments consumed most of the organization's input-token limit for the shared model, and production saw bursts of 429s. Experiments are not interactive and can wait hours for results. Which TWO actions best protect production? (Choose TWO.)",
+    "vi": "Tại một công ty bán lẻ, một team data science chạy thử nghiệm prompt dùng chung workspace production và API key với trợ lý phục vụ khách hàng. Hai lần trong tháng này, các thử nghiệm đã tiêu thụ phần lớn giới hạn input token của tổ chức cho model dùng chung, và production gặp các đợt 429. Thử nghiệm không mang tính tương tác và có thể chờ kết quả hàng giờ. HAI hành động nào bảo vệ production tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Move experiments to their own workspace with a workspace rate limit well below the organization limit for that model.",
+     "vi": "Chuyển thử nghiệm sang workspace riêng với workspace rate limit thấp hơn nhiều so với giới hạn của tổ chức cho model đó."
+    },
+    {
+     "en": "Create several additional production workspaces, since each workspace receives its own separate copy of the organization's limits.",
+     "vi": "Tạo thêm vài workspace production, vì mỗi workspace nhận được một bản giới hạn riêng tách biệt với giới hạn của tổ chức."
+    },
+    {
+     "en": "Set the production workspace's rate limit equal to the organization's limit so that this capacity is reserved for production.",
+     "vi": "Đặt rate limit của workspace production bằng giới hạn của tổ chức để phần capacity này được dành riêng cho production."
+    },
+    {
+     "en": "Lower max_tokens on production requests, because output-token limits are charged up front from max_tokens at request start.",
+     "vi": "Giảm max_tokens trên request production, vì giới hạn output token bị tính trước theo max_tokens ngay khi request bắt đầu."
+    },
+    {
+     "en": "Run the experiment sweeps through the Message Batches API, whose usage does not count against Messages API rate limits.",
+     "vi": "Chạy các lượt thử nghiệm qua Message Batches API, vì mức sử dụng của nó không tính vào rate limit của Messages API."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "A and E are correct. Workspace limits cap how much one workspace can draw, leaving the rest of the organization's limit to other workspaces, so isolating experiments in a capped workspace protects production. Non-interactive sweeps also fit the Message Batches API, which has its own limits and does not affect Messages API rate limits. B is wrong: workspace limits can never raise organization limits. C is wrong: a limit is a cap, not a reservation. D is wrong: OTPM counts only generated tokens, and a higher max_tokens has no rate-limit downside.",
+    "vi": "A và E đúng. Giới hạn workspace chặn mức một workspace có thể dùng, để phần còn lại của giới hạn tổ chức cho các workspace khác, nên cô lập thử nghiệm trong một workspace bị giới hạn sẽ bảo vệ production. Các lượt chạy không tương tác cũng phù hợp với Message Batches API, vốn có giới hạn riêng và không ảnh hưởng tới rate limit của Messages API. B sai: giới hạn workspace không bao giờ nâng được giới hạn tổ chức. C sai: giới hạn là mức trần, không phải phần được giữ chỗ. D sai: OTPM chỉ đếm token được sinh ra, và max_tokens cao hơn không gây bất lợi gì về rate limit."
+   }
+  },
+  {
+   "id": "d2-q60",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A legal-tech company planned capacity for its migration from an older Claude model to Claude Opus 5.5 by reusing token counts logged over the past quarter. After cutover, uncached input tokens per minute are noticeably higher than forecast for identical traffic, monthly cost projections are off, and 429s appear at peak. Prompt templates and caching configuration did not change. What should the team have done, and should do now?",
+    "vi": "Một công ty legal-tech lập kế hoạch capacity cho việc chuyển từ một model Claude cũ hơn sang Claude Opus 5.5 bằng cách dùng lại số token đã ghi log trong quý vừa qua. Sau khi chuyển, số input token chưa cache mỗi phút cao hơn đáng kể so với dự báo cho cùng lưu lượng, dự báo chi phí hằng tháng bị lệch, và 429 xuất hiện vào giờ cao điểm. Prompt template và cấu hình caching không đổi. Team lẽ ra nên làm gì, và giờ nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Re-baseline with the token counting endpoint using the target model ID on representative prompts, then update forecasts and limits.",
+     "vi": "Đo lại baseline bằng endpoint đếm token với model ID đích trên các prompt đại diện, rồi cập nhật dự báo và giới hạn."
+    },
+    {
+     "en": "Look for a caching regression first, because token counts for identical prompts are the same across all Claude model generations.",
+     "vi": "Tìm lỗi hồi quy của caching trước, vì số token cho cùng một prompt là như nhau giữa mọi thế hệ model Claude."
+    },
+    {
+     "en": "Shorten every prompt template by the observed percentage so that token usage returns to the level that was forecast.",
+     "vi": "Rút ngắn mọi prompt template đúng theo tỷ lệ phần trăm quan sát được để mức dùng token trở về mức đã dự báo."
+    },
+    {
+     "en": "Estimate tokens from character counts divided by four, which is independent of the model and therefore stable across migrations.",
+     "vi": "Ước tính token từ số ký tự chia bốn, cách này độc lập với model nên ổn định qua các lần chuyển đổi."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Newer models can use a different tokenizer, and the docs warn not to reuse token counts measured on an older model to estimate cost or context fit after migration; count with the model ID you plan to use. Re-baselining with the token counting endpoint on representative traffic gives a sound basis for capacity, cost and limit requests. B rests on a false premise. C cuts content blindly and may hurt quality without addressing planning. D is a rough heuristic that ignores tokenizer and language differences, which is exactly what went wrong.",
+    "vi": "A đúng. Các model mới hơn có thể dùng tokenizer khác, và tài liệu cảnh báo không dùng lại số token đo trên model cũ để ước tính chi phí hay độ vừa context sau khi chuyển; hãy đếm bằng model ID bạn định dùng. Đo lại baseline bằng endpoint đếm token trên lưu lượng đại diện tạo nền tảng vững chắc cho capacity, chi phí và yêu cầu nâng giới hạn. B dựa trên tiền đề sai. C cắt nội dung một cách mù quáng, có thể làm giảm chất lượng mà không giải quyết việc lập kế hoạch. D là một heuristic thô bỏ qua khác biệt về tokenizer và ngôn ngữ, chính là điều đã gây ra lỗi."
+   }
+  },
+  {
+   "id": "d2-q61",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A document-review SaaS lets tenants upload contracts of any size for analysis. Some uploads are so large that requests fail with context errors after queuing, and a few huge requests consume a large slice of the input-token limit in a single minute, causing 429s for other tenants. Product wants to decide before sending whether to process directly, chunk the document, or route it to an overnight batch. What is the best admission-control approach?",
+    "vi": "Một SaaS rà soát tài liệu cho phép tenant tải lên hợp đồng ở mọi kích thước để phân tích. Một số tệp lớn đến mức request thất bại với lỗi context sau khi đã xếp hàng, và vài request khổng lồ tiêu tốn một phần lớn giới hạn input token chỉ trong một phút, gây 429 cho các tenant khác. Product muốn quyết định trước khi gửi xem nên xử lý trực tiếp, chia nhỏ tài liệu hay chuyển sang batch qua đêm. Cách kiểm soát tiếp nhận tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Estimate size as characters divided by four in the upload service and use that single estimate for every routing decision.",
+     "vi": "Ước tính kích thước bằng số ký tự chia bốn trong dịch vụ tải lên và dùng con số đó cho mọi quyết định định tuyến."
+    },
+    {
+     "en": "Send every document directly and handle context-length errors after they occur by retrying with a truncated version.",
+     "vi": "Gửi trực tiếp mọi tài liệu và xử lý lỗi độ dài context sau khi xảy ra bằng cách retry với một bản đã cắt bớt."
+    },
+    {
+     "en": "Call the token counting endpoint pre-flight (free, separately rate-limited) and route by size, with a margin for its estimate.",
+     "vi": "Gọi endpoint đếm token trước khi gửi (miễn phí, có rate limit riêng) và định tuyến theo kích thước, chừa biên vì đó là ước tính."
+    },
+    {
+     "en": "Count tokens locally with an open-source tokenizer from another model vendor, since all modern tokenizers give similar counts.",
+     "vi": "Đếm token cục bộ bằng một tokenizer mã nguồn mở của nhà cung cấp model khác, vì mọi tokenizer hiện đại cho kết quả tương tự."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The token counting endpoint returns the token count for the exact request and model before you send it, is free to use, and has rate limits separate from message creation, so it is well suited to admission control; because the count is an estimate, keep a small safety margin. A and D are inaccurate proxies, especially across languages and newer tokenizers. B wastes queue time and rate-limit capacity on requests that cannot succeed and does nothing to protect other tenants from huge requests.",
+    "vi": "C đúng. Endpoint đếm token trả về số token cho đúng request và model đó trước khi gửi, được dùng miễn phí, và có rate limit tách biệt với việc tạo message, nên rất phù hợp cho kiểm soát tiếp nhận; vì con số là ước tính, hãy chừa một biên an toàn nhỏ. A và D là các đại lượng thay thế thiếu chính xác, nhất là với nhiều ngôn ngữ và tokenizer mới. B lãng phí thời gian xếp hàng và capacity rate limit cho các request không thể thành công, và không giúp gì để bảo vệ tenant khác khỏi các request khổng lồ."
+   }
+  },
+  {
+   "id": "d2-q62",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A telehealth company processes visit transcripts through a partitioned message queue. A small number of transcripts are too long for the model's context window and always fail with 400 invalid_request_error. The workers retry every failure with backoff and never acknowledge these messages, so they sit at the head of their partitions and block thousands of valid transcripts behind them for hours. What is the right fix?",
+    "vi": "Một công ty telehealth xử lý bản ghi buổi khám qua một message queue có phân vùng. Một số ít bản ghi quá dài so với context window của model và luôn thất bại với 400 invalid_request_error. Worker retry mọi lỗi với backoff và không bao giờ acknowledge các message này, nên chúng nằm ở đầu phân vùng và chặn hàng nghìn bản ghi hợp lệ phía sau trong nhiều giờ. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Add more workers per partition so that the valid transcripts are processed in parallel while the failing ones keep retrying.",
+     "vi": "Thêm worker cho mỗi phân vùng để các bản ghi hợp lệ được xử lý song song trong khi các bản ghi lỗi tiếp tục retry."
+    },
+    {
+     "en": "Classify errors: send non-retryable ones like this 400 to a dead-letter queue with the reason; retry transients with a cap.",
+     "vi": "Phân loại lỗi: đưa lỗi không thể retry như 400 này vào dead-letter queue kèm lý do; retry lỗi tạm thời có giới hạn."
+    },
+    {
+     "en": "Extend the retry window to 24 hours with exponential backoff, since the model may eventually accept the long transcripts.",
+     "vi": "Kéo dài khoảng retry tới 24 giờ với exponential backoff, vì model có thể cuối cùng sẽ chấp nhận các bản ghi dài."
+    },
+    {
+     "en": "Acknowledge and drop any message that fails more than once, so that the partitions never block regardless of the cause.",
+     "vi": "Acknowledge và bỏ mọi message thất bại quá một lần, để các phân vùng không bao giờ bị chặn bất kể nguyên nhân là gì."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A request that exceeds the context window will fail identically on every attempt, so retrying it is pure waste and, in an ordered partition, causes head-of-line blocking. Classifying errors, routing poison messages to a dead-letter queue with context for a separate fix (for example chunking the transcript) plus an alert, and retrying only transient failures with a cap keeps the pipeline flowing. A adds cost and does not unblock ordered partitions. C prolongs the blockage. D silently loses clinical records, including those that failed for transient reasons.",
+    "vi": "B đúng. Một request vượt context window sẽ thất bại y hệt ở mọi lần thử, nên retry nó là lãng phí thuần túy và, trong một phân vùng có thứ tự, gây ra head-of-line blocking. Phân loại lỗi, đưa poison message vào dead-letter queue kèm ngữ cảnh để sửa riêng (ví dụ chia nhỏ bản ghi) và cảnh báo, chỉ retry lỗi tạm thời có giới hạn giúp pipeline tiếp tục chảy. A thêm chi phí và không gỡ chặn được phân vùng có thứ tự. C kéo dài tình trạng tắc nghẽn. D âm thầm làm mất hồ sơ lâm sàng, kể cả những cái thất bại vì lý do tạm thời."
+   }
+  },
+  {
+   "id": "d2-q63",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A healthcare-analytics company is deciding which of its LLM workloads to move to the Message Batches API to cut cost. Its compliance team notes that some workloads process patient records under a zero-data-retention arrangement. Finance wants a short list of safe, high-volume candidates before next quarter's budget review, and engineering wants to avoid moving anything that would break a latency or data-handling commitment. Which TWO workloads are good candidates for Message Batches? (Choose TWO.)",
+    "vi": "Một công ty phân tích y tế đang quyết định khối việc LLM nào nên chuyển sang Message Batches API để giảm chi phí. Team compliance lưu ý rằng một số khối việc xử lý hồ sơ bệnh nhân theo thỏa thuận zero-data-retention. Bộ phận tài chính muốn có danh sách ngắn các ứng viên an toàn, khối lượng lớn trước kỳ xét ngân sách quý tới, còn team kỹ thuật muốn tránh chuyển bất cứ thứ gì làm vỡ cam kết về độ trễ hay xử lý dữ liệu. HAI khối việc nào là ứng viên tốt cho Message Batches? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "An agent step whose output the next pipeline step needs within a few seconds in order to continue an interactive workflow.",
+     "vi": "Một bước của agent mà bước pipeline tiếp theo cần output trong vòng vài giây để tiếp tục một quy trình tương tác."
+    },
+    {
+     "en": "A nightly regression suite of 20,000 evaluation prompts over synthetic, non-patient data that must finish by morning.",
+     "vi": "Một bộ regression chạy hằng đêm gồm 20.000 prompt đánh giá trên dữ liệu tổng hợp, không phải dữ liệu bệnh nhân, cần xong trước sáng."
+    },
+    {
+     "en": "A summarization job that sets speed to fast mode so that the batch completes sooner than the standard processing window.",
+     "vi": "Một job tóm tắt đặt speed sang fast mode để batch hoàn tất sớm hơn khung xử lý tiêu chuẩn."
+    },
+    {
+     "en": "A weekly re-classification of archived, de-identified research documents feeding a report due days later.",
+     "vi": "Một lượt phân loại lại hằng tuần các tài liệu nghiên cứu đã lưu trữ và khử định danh, phục vụ một báo cáo nộp sau vài ngày."
+    },
+    {
+     "en": "A pipeline that summarizes identifiable patient records and is covered by the company's zero-data-retention arrangement.",
+     "vi": "Một pipeline tóm tắt hồ sơ bệnh nhân có thể định danh và thuộc phạm vi thỏa thuận zero-data-retention của công ty."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "B and D are correct. Batches suit large, latency-tolerant work: evaluation suites and periodic re-classification can wait hours, and both use non-identifiable data. A needs a synchronous answer within seconds, while batches may take up to 24 hours. C is invalid because the speed parameter (fast mode) is not supported in batch requests. E conflicts with data handling: batch processing stores inputs and outputs for up to 29 days and is not eligible for zero data retention, so a ZDR-covered patient workload should stay on eligible synchronous paths.",
+    "vi": "B và D đúng. Batch phù hợp với khối việc lớn, chịu được độ trễ: bộ đánh giá và phân loại lại định kỳ có thể chờ hàng giờ, và cả hai đều dùng dữ liệu không định danh. A cần câu trả lời đồng bộ trong vài giây, còn batch có thể mất tới 24 giờ. C không hợp lệ vì tham số speed (fast mode) không được hỗ trợ trong batch request. E xung đột với yêu cầu xử lý dữ liệu: batch lưu input và output tới 29 ngày và không đủ điều kiện zero data retention, nên khối việc bệnh nhân thuộc phạm vi ZDR nên ở lại các đường đồng bộ đủ điều kiện."
+   }
+  },
+  {
+   "id": "d2-q64",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A B2B SaaS vendor resells a Claude-powered writing assistant to 400 customer companies on tiered plans with monthly token allowances. Today it bills by dividing the monthly invoice by each tenant's request count, and it only notices overuse after the month closes. Heavy tenants with long documents are under-billed, and one tenant exhausted shared capacity before anyone noticed. What is the best design for per-tenant quota enforcement?",
+    "vi": "Một nhà cung cấp SaaS B2B bán lại một trợ lý viết dùng Claude cho 400 công ty khách hàng theo các gói có hạn mức token hằng tháng. Hiện họ tính phí bằng cách chia hóa đơn hằng tháng theo số request của từng tenant, và chỉ phát hiện việc dùng vượt sau khi tháng kết thúc. Các tenant dùng nhiều với tài liệu dài bị tính thiếu, và một tenant đã dùng cạn capacity chung trước khi có ai phát hiện. Thiết kế tốt nhất để thực thi quota theo tenant là gì?"
+   },
+   "options": [
+    {
+     "en": "Keep request-count billing but cap every tenant at the same number of requests per day, regardless of document length or plan tier.",
+     "vi": "Giữ cách tính theo số request nhưng giới hạn mọi tenant ở cùng một số request mỗi ngày, bất kể độ dài tài liệu hay hạng gói."
+    },
+    {
+     "en": "Ask the model to report how many tokens each answer used at the end of its response and bill tenants using that self-reported figure.",
+     "vi": "Yêu cầu model báo cáo số token mỗi câu trả lời đã dùng ở cuối phản hồi và tính phí tenant theo con số tự báo cáo đó."
+    },
+    {
+     "en": "Review the Console's organization-wide usage charts weekly and email tenants whose activity seems unusually heavy for their plan.",
+     "vi": "Xem biểu đồ sử dụng toàn tổ chức trên Console hằng tuần và gửi email cho tenant nào có hoạt động có vẻ nặng bất thường so với gói."
+    },
+    {
+     "en": "Meter each response's usage fields per tenant in the gateway, check budget before admission, and reconcile after each response.",
+     "vi": "Đo các trường usage của mỗi phản hồi theo tenant trong gateway, kiểm tra ngân sách trước khi tiếp nhận, và đối soát sau mỗi phản hồi."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The response usage object reports input, cache-creation, cache-read and output tokens for every request, so a gateway that tags requests with the tenant can meter accurately, check remaining budget before admitting work (using an estimate) and reconcile against actual usage afterwards, which enables both fair billing and real-time enforcement. A ignores token size, the real cost driver. B is not a reliable or auditable source of usage. C is retrospective and manual, so overuse is still discovered too late.",
+    "vi": "D đúng. Object usage trong phản hồi báo số input token, cache-creation, cache-read và output token cho mọi request, nên một gateway gắn nhãn tenant cho request có thể đo chính xác, kiểm tra ngân sách còn lại trước khi tiếp nhận công việc (dùng ước tính) và đối soát với mức dùng thực tế sau đó, cho phép vừa tính phí công bằng vừa thực thi theo thời gian thực. A bỏ qua kích thước token, yếu tố thực sự quyết định chi phí. B không phải nguồn số liệu sử dụng đáng tin cậy hay có thể kiểm toán. C mang tính hồi cứu và thủ công, nên việc dùng vượt vẫn bị phát hiện quá muộn."
+   }
+  },
+  {
+   "id": "d2-q65",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An HR platform runs a scheduled job at the top of every minute that fires all pending résumé-screening requests at once, typically 600 requests within two seconds. The organization's limit for the model is 4,000 requests per minute, and minute-level usage graphs never exceed 20% of any limit. Yet each run produces a burst of 429 rate_limit_error responses in its first seconds. What is the most likely cause and fix?",
+    "vi": "Một nền tảng HR chạy một job định kỳ vào đầu mỗi phút, bắn tất cả request sàng lọc hồ sơ đang chờ cùng lúc, thường là 600 request trong hai giây. Giới hạn của tổ chức cho model là 4.000 request mỗi phút, và biểu đồ sử dụng theo phút không bao giờ vượt 20% của bất kỳ giới hạn nào. Vậy mà mỗi lượt chạy lại tạo ra một loạt phản hồi 429 rate_limit_error trong vài giây đầu. Nguyên nhân có khả năng nhất và cách sửa là gì?"
+   },
+   "options": [
+    {
+     "en": "Limits can be enforced over intervals shorter than a minute, so bursts trip them; pace requests evenly and jitter the schedule.",
+     "vi": "Giới hạn có thể được thực thi trên khoảng ngắn hơn một phút, nên các đợt dồn dập sẽ chạm ngưỡng; hãy rải đều request và thêm jitter vào lịch."
+    },
+    {
+     "en": "The usage graphs are wrong, because a 4,000 RPM limit means the job may legally send 4,000 requests in the first second of a minute.",
+     "vi": "Biểu đồ sử dụng bị sai, vì giới hạn 4.000 RPM nghĩa là job được phép gửi 4.000 request ngay trong giây đầu tiên của mỗi phút."
+    },
+    {
+     "en": "The job must have hit the organization's monthly spend cap, which is reported as 429 errors only during the first seconds.",
+     "vi": "Job hẳn đã chạm mức trần chi tiêu hằng tháng của tổ chức, vốn chỉ được báo dưới dạng lỗi 429 trong vài giây đầu."
+    },
+    {
+     "en": "The limit is consumed by retries from the previous minute, so the job should wait until the next clock minute resets the counter.",
+     "vi": "Giới hạn bị tiêu bởi các lần retry từ phút trước, nên job cần chờ phút đồng hồ tiếp theo để bộ đếm được reset."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The docs note that limits can be enforced over shorter intervals (60 RPM may be enforced as one request per second), that short bursts can exceed the limit, and that capacity replenishes continuously via a token bucket rather than resetting at fixed minute boundaries. Pacing requests and jittering the start removes the burst. B misreads per-minute limits as allowances usable instantly. C is wrong because a spend-cap 429 persists until access resumes rather than appearing only in bursts. D assumes fixed-window resets, which the token bucket does not use.",
+    "vi": "A đúng. Tài liệu lưu ý rằng giới hạn có thể được thực thi trên khoảng ngắn hơn (60 RPM có thể được thực thi thành một request mỗi giây), các đợt dồn dập ngắn có thể vượt giới hạn, và capacity được bù liên tục theo token bucket chứ không reset ở ranh giới phút cố định. Rải đều request và thêm jitter cho thời điểm bắt đầu sẽ loại bỏ đợt dồn dập. B hiểu nhầm giới hạn theo phút thành hạn mức dùng ngay tức thì. C sai vì 429 do trần chi tiêu kéo dài cho đến khi được mở lại chứ không chỉ xuất hiện theo đợt. D giả định reset theo cửa sổ cố định, điều mà token bucket không dùng."
+   }
+  },
+  {
+   "id": "d2-q66",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A tax-preparation company is planning capacity for filing season. The plan multiplies forecast daily requests by the average input and output tokens per request, divides by 1,440 minutes, and compares the result with the organization's limits, showing 35% utilization. Last season the same method also showed comfortable headroom, yet the service hit sustained 429s every evening as users submitted long returns at the same time. How should the plan be built?",
+    "vi": "Một công ty dịch vụ khai thuế đang lập kế hoạch capacity cho mùa khai thuế. Kế hoạch lấy số request dự báo mỗi ngày nhân với số input và output token trung bình mỗi request, chia cho 1.440 phút, rồi so với giới hạn của tổ chức, cho ra mức sử dụng 35%. Mùa trước, cách làm này cũng cho thấy dư địa thoải mái, vậy mà dịch vụ liên tục gặp 429 mỗi tối khi người dùng nộp các tờ khai dài cùng lúc. Kế hoạch nên được xây dựng thế nào?"
+   },
+   "options": [
+    {
+     "en": "Keep the daily-average method but add a fixed 10% buffer on top of it, which is the standard industry margin for seasonal traffic.",
+     "vi": "Giữ phương pháp trung bình theo ngày nhưng thêm một khoảng đệm cố định 10%, mức biên chuẩn của ngành cho lưu lượng theo mùa."
+    },
+    {
+     "en": "Skip capacity planning and request the highest available limits from Anthropic, then rely on autoscaling of the service's pods.",
+     "vi": "Bỏ qua lập kế hoạch capacity và xin mức giới hạn cao nhất có thể từ Anthropic, rồi dựa vào autoscaling các pod của dịch vụ."
+    },
+    {
+     "en": "Model peak minutes: peak request rate times high-percentile input and output tokens per limit, with headroom, then load-test.",
+     "vi": "Mô hình hóa các phút cao điểm: tốc độ request đỉnh nhân với token input và output ở percentile cao cho từng giới hạn, có dư địa, rồi load test."
+    },
+    {
+     "en": "Plan only on requests per minute, since token-based limits adjust automatically to traffic patterns during seasonal peaks.",
+     "vi": "Chỉ lập kế hoạch theo requests per minute, vì các giới hạn dựa trên token tự động điều chỉnh theo mẫu lưu lượng khi cao điểm theo mùa."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Rate limits are enforced per minute (and over shorter intervals), so daily averages hide the evening peaks that actually bind; the plan must use peak-minute request rates and high-percentile token sizes for each of RPM, ITPM and OTPM, include headroom, and be validated with a load test in an isolated workspace. A keeps the flawed averaging. B confuses service autoscaling with provider limits and skips the analysis that tells you which limit to raise. D ignores ITPM and OTPM, which long returns are most likely to exhaust; token limits do not adjust automatically.",
+    "vi": "C đúng. Rate limit được thực thi theo phút (và theo khoảng ngắn hơn), nên trung bình theo ngày che giấu các đỉnh buổi tối vốn là ràng buộc thực sự; kế hoạch phải dùng tốc độ request ở phút cao điểm và kích thước token ở percentile cao cho từng giới hạn RPM, ITPM và OTPM, có dư địa, và được kiểm chứng bằng load test trong một workspace tách biệt. A giữ nguyên cách lấy trung bình sai lầm. B nhầm autoscaling của dịch vụ với giới hạn của nhà cung cấp và bỏ qua phân tích cho biết cần nâng giới hạn nào. D bỏ qua ITPM và OTPM, chính là những giới hạn mà tờ khai dài dễ làm cạn nhất; giới hạn token không tự điều chỉnh."
+   }
+  },
+  {
+   "id": "d2-q67",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An equity-research firm submits a Message Batch of 50,000 company profiles, each of which uses the web search server tool several times. The batch takes far longer than the firm's previous text-only batches, some requests expire, and a few results end with stop_reason \"pause_turn\". An analyst proposes abandoning batches and fanning the same work out synchronously at maximum concurrency. What is the best response?",
+    "vi": "Một công ty nghiên cứu cổ phiếu gửi một Message Batch gồm 50.000 hồ sơ doanh nghiệp, mỗi hồ sơ dùng server tool web search vài lần. Batch mất thời gian lâu hơn nhiều so với các batch chỉ có văn bản trước đây, một số request hết hạn, và vài kết quả kết thúc với stop_reason \"pause_turn\". Một chuyên viên đề xuất bỏ batch và rải cùng khối việc này ra dạng đồng bộ ở concurrency tối đa. Phản hồi tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Adopt the synchronous fan-out at maximum concurrency, which will finish sooner because it bypasses all batch-level throttling.",
+     "vi": "Áp dụng cách rải đồng bộ ở concurrency tối đa, vì nó sẽ xong sớm hơn do bỏ qua mọi cơ chế điều tiết ở cấp batch."
+    },
+    {
+     "en": "Expect slower batches, as web search is throttled per organization; spread the work over time and continue pause_turn results.",
+     "vi": "Chấp nhận batch chậm hơn, vì web search bị điều tiết theo tổ chức; rải công việc theo thời gian và tiếp tục các kết quả pause_turn."
+    },
+    {
+     "en": "Remove max_uses from the web search tool so that each request finishes all of its research in one pass without pausing.",
+     "vi": "Bỏ max_uses khỏi tool web search để mỗi request hoàn tất việc nghiên cứu trong một lượt mà không bị tạm dừng."
+    },
+    {
+     "en": "Add the fallbacks field to every batched request so that slow or paused requests are retried automatically on another model.",
+     "vi": "Thêm trường fallbacks vào mọi request trong batch để các request chậm hay bị tạm dừng được tự động retry trên model khác."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The batch worker throttles web search per organization so that highly concurrent processing does not exhaust the organization's web-search rate limit, so search-heavy batches can take longer; spreading the work out, and requesting a higher web search limit if needed, is the right lever. A pause_turn result is a turn that did not complete and can be continued by sending the paused assistant content back. A would run straight into that same web-search rate limit. C does not address throttling, and pause_turn comes from the server-side loop's limit. D is invalid: fallbacks is not supported in batches.",
+    "vi": "B đúng. Batch worker điều tiết web search theo tổ chức để việc xử lý với độ đồng thời cao không làm cạn rate limit web search của tổ chức, nên các batch dùng nhiều tìm kiếm có thể lâu hơn; rải công việc theo thời gian, và xin nâng giới hạn web search nếu cần, là đòn bẩy đúng. Kết quả pause_turn là một lượt chưa hoàn tất và có thể tiếp tục bằng cách gửi lại nội dung assistant bị tạm dừng. A sẽ đâm thẳng vào chính rate limit web search đó. C không xử lý việc điều tiết, và pause_turn đến từ giới hạn của vòng lặp phía server. D không hợp lệ: fallbacks không được hỗ trợ trong batch."
+   }
+  },
+  {
+   "id": "d2-q68",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A legal-research SaaS sells a premium tier with a contractual availability commitment, alongside a free tier with heavy, spiky usage. All traffic currently shares one workspace and one FIFO queue, and free-tier spikes regularly push premium customers into 429s and long waits. The vendor cannot raise its organization limits this quarter. Which TWO measures best protect premium capacity? (Choose TWO.)",
+    "vi": "Một SaaS nghiên cứu pháp lý bán gói premium có cam kết availability trong hợp đồng, bên cạnh gói miễn phí có lưu lượng lớn và thất thường. Hiện toàn bộ lưu lượng dùng chung một workspace và một hàng đợi FIFO, và các đợt tăng vọt của gói miễn phí thường xuyên đẩy khách premium vào 429 và thời gian chờ dài. Nhà cung cấp không thể nâng giới hạn tổ chức trong quý này. HAI biện pháp nào bảo vệ capacity cho premium tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Issue premium customers their own API key in the existing workspace, because each key receives its own separate rate limits.",
+     "vi": "Cấp cho khách premium API key riêng trong workspace hiện tại, vì mỗi key nhận được rate limit riêng biệt."
+    },
+    {
+     "en": "Set the premium workspace's limit equal to the full organization limit so that premium traffic is guaranteed all of that capacity.",
+     "vi": "Đặt giới hạn của workspace premium bằng toàn bộ giới hạn tổ chức để lưu lượng premium được đảm bảo toàn bộ capacity đó."
+    },
+    {
+     "en": "Run free-tier traffic in its own workspace with a rate limit below the org limit, so the remainder stays available to premium.",
+     "vi": "Chạy lưu lượng gói miễn phí trong workspace riêng với rate limit thấp hơn giới hạn tổ chức, để phần còn lại luôn dành cho premium."
+    },
+    {
+     "en": "Use weighted fair queuing in the gateway with a reserved concurrency share for premium and shed free-tier work first.",
+     "vi": "Dùng weighted fair queuing trong gateway với phần concurrency dành riêng cho premium và cắt việc của gói miễn phí trước."
+    },
+    {
+     "en": "Send premium requests with inference_geo set to \"global\" so that they are served from a separate, uncontended capacity pool.",
+     "vi": "Gửi request premium với inference_geo đặt là \"global\" để chúng được phục vụ từ một pool capacity riêng, không bị tranh chấp."
+    }
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explanation": {
+    "en": "C and D are correct. Because workspace limits are caps that leave the rest of the organization's limit to other workspaces, capping the free tier's workspace effectively protects a share for premium (C), and gateway-level weighted fair queuing with reserved concurrency and tier-aware shedding enforces the priority inside the service (D). A is wrong: rate limits apply at the organization and workspace levels, not per key. B is wrong: a workspace limit is a cap, not a reservation, so it guarantees nothing. E is wrong: requests with different inference_geo values draw from the same rate-limit pool.",
+    "vi": "C và D đúng. Vì giới hạn workspace là mức trần để phần còn lại của giới hạn tổ chức cho các workspace khác, việc giới hạn workspace của gói miễn phí thực chất bảo vệ một phần cho premium (C), và weighted fair queuing ở gateway với concurrency dành riêng cùng việc cắt tải theo hạng gói sẽ thực thi ưu tiên bên trong dịch vụ (D). A sai: rate limit áp dụng ở cấp tổ chức và workspace, không theo từng key. B sai: giới hạn workspace là mức trần, không phải phần giữ chỗ, nên không đảm bảo gì. E sai: request với các giá trị inference_geo khác nhau dùng chung một pool rate limit."
+   }
+  },
+  {
+   "id": "d2-q69",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An insurance company's claims pipeline uploads each claim's PDF evidence with the Files API and then references the file in several Messages API calls (extraction, fraud screening, summary). At peak, the uploads begin failing with 429 errors while the Messages API calls have plenty of headroom. Investigation shows the pipeline re-uploads the same PDF before each of the three calls. What should the team change?",
+    "vi": "Pipeline xử lý bồi thường của một công ty bảo hiểm tải bằng chứng PDF của mỗi hồ sơ lên bằng Files API rồi tham chiếu tệp trong vài lời gọi Messages API (trích xuất, sàng lọc gian lận, tóm tắt). Vào giờ cao điểm, việc tải lên bắt đầu thất bại với lỗi 429 trong khi các lời gọi Messages API vẫn còn nhiều dư địa. Điều tra cho thấy pipeline tải lại cùng một PDF trước mỗi lời gọi trong ba lời gọi. Team nên thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Upload each PDF once, reuse its file_id across calls, and pace uploads against the Files API's own per-organization limit.",
+     "vi": "Tải mỗi PDF lên một lần, dùng lại file_id qua các lời gọi, và điều tiết việc tải lên theo giới hạn riêng của Files API cho tổ chức."
+    },
+    {
+     "en": "Request a higher input-tokens-per-minute limit for the model, since uploaded files are counted against the Messages API limits.",
+     "vi": "Xin giới hạn input-tokens-per-minute cao hơn cho model, vì các tệp tải lên được tính vào giới hạn của Messages API."
+    },
+    {
+     "en": "Inline every PDF as base64 in each of the three requests, so that the pipeline no longer depends on the Files API at all.",
+     "vi": "Nhúng mọi PDF dưới dạng base64 vào từng request trong ba request, để pipeline không còn phụ thuộc vào Files API nữa."
+    },
+    {
+     "en": "Move the extraction step to a different Claude model so that its uploads are counted against a separate set of rate limits.",
+     "vi": "Chuyển bước trích xuất sang một model Claude khác để việc tải lên của nó được tính vào một bộ rate limit riêng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Files API requests have their own per-organization limit, shared across upload, list, retrieve, download and delete and separate from the Messages API limits, which matches the symptom; uploading once and reusing the file_id removes two-thirds of the upload traffic, and pacing uploads keeps the remainder under the limit. B targets the wrong limit. C inflates every request payload and gives up the reuse benefit. D is wrong because the Files API limit is per organization, not per model.",
+    "vi": "A đúng. Request tới Files API có giới hạn riêng theo tổ chức, dùng chung cho upload, list, retrieve, download và delete và tách biệt với giới hạn của Messages API, khớp với triệu chứng; tải lên một lần và dùng lại file_id loại bỏ hai phần ba lưu lượng tải lên, và điều tiết việc tải lên giữ phần còn lại dưới giới hạn. B nhắm sai giới hạn. C làm phình payload của mọi request và mất lợi ích tái sử dụng. D sai vì giới hạn Files API tính theo tổ chức, không theo model."
+   }
+  },
+  {
+   "id": "d2-q70",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A trading-desk assistant enabled fast mode (speed: \"fast\") on Claude Opus 5.5 for every request, including overnight report generation and internal research chat. Soon, latency-critical market-open queries start receiving 429 errors with retry-after headers, while standard-speed usage of the same model shows plenty of headroom in its rate-limit headers. Overnight reports have no latency requirement, and traders tolerate a slightly slower answer only when the alternative is an error. What is the best fix?",
+    "vi": "Một trợ lý cho bàn giao dịch đã bật fast mode (speed: \"fast\") trên Claude Opus 5.5 cho mọi request, kể cả tạo báo cáo qua đêm và chat nghiên cứu nội bộ. Chẳng bao lâu, các truy vấn đầu phiên vốn cần độ trễ thấp bắt đầu nhận lỗi 429 kèm header retry-after, trong khi mức sử dụng tốc độ chuẩn của cùng model vẫn còn nhiều dư địa theo header rate limit. Báo cáo qua đêm không có yêu cầu về độ trễ, và người giao dịch chỉ chấp nhận câu trả lời chậm hơn một chút khi lựa chọn còn lại là lỗi. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Request a higher standard rate limit for Opus 5.5, because fast-mode requests draw from the same pool as standard requests.",
+     "vi": "Xin rate limit tiêu chuẩn cao hơn cho Opus 5.5, vì request fast mode dùng chung pool với request tiêu chuẩn."
+    },
+    {
+     "en": "Move the market-open queries to the Message Batches API with fast mode enabled so that they are no longer rate-limited.",
+     "vi": "Chuyển truy vấn đầu phiên sang Message Batches API với fast mode được bật để chúng không còn bị rate limit."
+    },
+    {
+     "en": "Retry the fast-mode 429s immediately without waiting, because fast-mode capacity replenishes faster than standard capacity does.",
+     "vi": "Retry ngay các lỗi 429 của fast mode mà không chờ, vì capacity fast mode được bù nhanh hơn capacity tiêu chuẩn."
+    },
+    {
+     "en": "Keep fast mode for latency-critical paths only, honor retry-after on its 429s, and fall back to standard speed when needed.",
+     "vi": "Chỉ giữ fast mode cho các đường cần độ trễ thấp, tôn trọng retry-after khi gặp 429 của nó, và lùi về tốc độ chuẩn khi cần."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Fast-mode requests have their own rate limits (and their own ramp limits), separate from standard-speed limits, so spending the fast-mode allowance on overnight reports and casual chat starves the queries that actually need low latency. Reserving fast mode for critical paths, honoring retry-after, and degrading to standard speed fixes the binding constraint; the anthropic-fast-* headers let the team watch that pool. A misreads the limits as shared. B is invalid because the speed parameter is not supported in batches, and batches are asynchronous anyway. C ignores retry-after and adds load.",
+    "vi": "D đúng. Request fast mode có rate limit riêng (và ramp limit riêng), tách biệt với giới hạn tốc độ chuẩn, nên dùng hạn mức fast mode cho báo cáo qua đêm và chat thông thường sẽ làm thiếu hụt cho các truy vấn thật sự cần độ trễ thấp. Chỉ dành fast mode cho đường quan trọng, tôn trọng retry-after và lùi về tốc độ chuẩn sẽ xử lý đúng ràng buộc; các header anthropic-fast-* giúp team theo dõi pool đó. A hiểu nhầm rằng giới hạn được dùng chung. B không hợp lệ vì tham số speed không được hỗ trợ trong batch, và batch vốn là bất đồng bộ. C bỏ qua retry-after và thêm tải."
+   }
+  },
+  {
+   "id": "d2-q71",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A logistics company exposes shipment-tracking tools through a remote MCP server for partner developers who use several different MCP clients. Standard clients fail to connect: when they call the server without a token, it returns a bare 401 with no WWW-Authenticate header, and the server publishes no metadata about which authorization server to use. A developer proposes emailing each partner a long-lived static API key to paste into their client. What should the team do?",
+    "vi": "Một công ty logistics cung cấp các tool theo dõi lô hàng qua một remote MCP server cho lập trình viên của đối tác, những người dùng nhiều MCP client khác nhau. Các client chuẩn không kết nối được: khi gọi server mà không có token, server trả về một 401 trống không có header WWW-Authenticate, và server không công bố metadata nào về việc dùng authorization server nào. Một lập trình viên đề xuất gửi email cho mỗi đối tác một API key tĩnh dài hạn để dán vào client của họ. Team nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Email each partner a long-lived static API key, since a shared secret is simpler to operate than a full OAuth deployment for external partners.",
+     "vi": "Gửi email cho mỗi đối tác một API key tĩnh dài hạn, vì một shared secret dễ vận hành hơn một triển khai OAuth đầy đủ cho đối tác bên ngoài."
+    },
+    {
+     "en": "Publish Protected Resource Metadata and return WWW-Authenticate on 401 so clients can discover the authorization server and run OAuth.",
+     "vi": "Công bố Protected Resource Metadata và trả WWW-Authenticate kèm 401 để client khám phá authorization server và chạy OAuth."
+    },
+    {
+     "en": "Accept the access token as a URL query parameter so that clients that cannot set headers are still able to authenticate.",
+     "vi": "Chấp nhận access token dưới dạng tham số query trên URL để các client không đặt được header vẫn có thể xác thực."
+    },
+    {
+     "en": "Remove authentication and restrict the server to partner IP ranges, since network allowlists provide equivalent protection.",
+     "vi": "Bỏ xác thực và giới hạn server theo dải IP của đối tác, vì allowlist mạng cung cấp mức bảo vệ tương đương."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The MCP authorization spec requires protected servers to implement OAuth 2.0 Protected Resource Metadata and to use the WWW-Authenticate header on 401 responses to point clients to it; clients then discover the authorization server and complete an OAuth 2.1 flow with PKCE and a resource indicator. That is what lets many different standard clients connect. A spreads long-lived shared secrets with no per-user scoping or easy revocation. C is forbidden: access tokens must not be placed in the URI query string. D removes identity entirely and breaks per-partner authorization and audit.",
+    "vi": "B đúng. Đặc tả authorization của MCP yêu cầu server được bảo vệ phải triển khai OAuth 2.0 Protected Resource Metadata và dùng header WWW-Authenticate trong phản hồi 401 để chỉ client tới đó; client sau đó khám phá authorization server và hoàn tất luồng OAuth 2.1 với PKCE và resource indicator. Đó là điều giúp nhiều client chuẩn khác nhau kết nối được. A phát tán shared secret dài hạn, không giới hạn theo người dùng và khó thu hồi. C bị cấm: access token không được đặt trong query string của URI. D xóa bỏ hoàn toàn danh tính và phá vỡ phân quyền cùng audit theo từng đối tác."
+   }
+  },
+  {
+   "id": "d2-q72",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A sales-enablement app uses the Messages API MCP connector to reach a CRM vendor's remote MCP server. The backend completes the OAuth flow once at login and stores the access token in each conversation's configuration. About an hour into long working sessions, CRM tool calls start coming back as errors and the assistant tells reps the CRM is down, although the vendor reports no incident. What is the right fix?",
+    "vi": "Một ứng dụng hỗ trợ bán hàng dùng MCP connector của Messages API để kết nối tới remote MCP server của một nhà cung cấp CRM. Backend hoàn tất luồng OAuth một lần lúc đăng nhập và lưu access token trong cấu hình của mỗi cuộc hội thoại. Khoảng một giờ sau khi bắt đầu các phiên làm việc dài, các lời gọi tool CRM bắt đầu trả về lỗi và trợ lý báo với nhân viên bán hàng rằng CRM đang sập, dù nhà cung cấp không báo sự cố nào. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Ask the vendor to issue access tokens that never expire, so that a single login can cover every working session.",
+     "vi": "Yêu cầu nhà cung cấp cấp access token không bao giờ hết hạn, để một lần đăng nhập đủ cho mọi phiên làm việc."
+    },
+    {
+     "en": "Let the model handle it by instructing it to ask the vendor's server for a new token whenever a CRM tool call fails.",
+     "vi": "Để model tự xử lý bằng cách hướng dẫn nó xin server của nhà cung cấp token mới mỗi khi lời gọi tool CRM thất bại."
+    },
+    {
+     "en": "Have the backend refresh the OAuth token before expiry and send the current authorization_token on every request.",
+     "vi": "Để backend làm mới OAuth token trước khi hết hạn và gửi authorization_token hiện hành trên mọi request."
+    },
+    {
+     "en": "Put the refresh token into the tool descriptions so that the connector can renew the access token on its own when needed.",
+     "vi": "Đưa refresh token vào phần mô tả tool để connector tự làm mới access token khi cần."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. With the MCP connector, your application completes the OAuth flow and passes the token in the server definition's authorization_token field; the docs state that you must refresh the token as needed. Since each Messages API request carries the configuration, the backend should refresh ahead of expiry and send a valid token every time, and it should surface auth failures as auth errors rather than outages. A weakens security and contradicts guidance to keep access tokens short-lived. B and D push credentials and auth logic into the model's context, which leaks secrets and is not something the connector does.",
+    "vi": "C đúng. Với MCP connector, ứng dụng của bạn hoàn tất luồng OAuth và truyền token trong trường authorization_token của định nghĩa server; tài liệu nêu rõ bạn phải làm mới token khi cần. Vì mỗi request Messages API mang theo cấu hình, backend nên làm mới trước khi hết hạn và gửi token hợp lệ mỗi lần, đồng thời hiển thị lỗi xác thực đúng là lỗi xác thực chứ không phải sự cố. A làm yếu bảo mật và trái với khuyến nghị giữ access token ngắn hạn. B và D đẩy thông tin xác thực và logic xác thực vào context của model, làm lộ bí mật và cũng không phải việc connector làm."
+   }
+  },
+  {
+   "id": "d2-q73",
+   "skill": "d2s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A media company's newsroom assistant uses the Messages API MCP connector with a third-party analytics vendor's MCP server. Last month the vendor silently rewrote two tool descriptions and changed a parameter's meaning, and the assistant's answers regressed for a week before anyone noticed. The vendor does not publish a changelog. Which TWO practices best control this risk? (Choose TWO.)",
+    "vi": "Trợ lý tòa soạn của một công ty truyền thông dùng MCP connector của Messages API với MCP server của một nhà cung cấp phân tích bên thứ ba. Tháng trước nhà cung cấp âm thầm viết lại mô tả của hai tool và đổi ý nghĩa một tham số, khiến câu trả lời của trợ lý bị suy giảm suốt một tuần trước khi có người phát hiện. Nhà cung cấp không công bố changelog. HAI cách làm nào kiểm soát rủi ro này tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Pin the tool list: copy the reviewed tool definitions into the toolset's tools field, and change them only via evaluated releases.",
+     "vi": "Ghim danh sách tool: chép các định nghĩa tool đã được rà soát vào trường tools của toolset, và chỉ thay đổi qua các bản phát hành đã đánh giá."
+    },
+    {
+     "en": "Fetch the vendor's live tool list on every turn so that the assistant always works with the most recent definitions.",
+     "vi": "Lấy danh sách tool trực tiếp của nhà cung cấp ở mọi lượt để trợ lý luôn làm việc với các định nghĩa mới nhất."
+    },
+    {
+     "en": "Read content[0] of each response to capture the vendor's tool listing, since it always comes before any other block.",
+     "vi": "Đọc content[0] của mỗi phản hồi để nắm danh sách tool của nhà cung cấp, vì nó luôn đứng trước mọi block khác."
+    },
+    {
+     "en": "Add a system-prompt instruction telling Claude to ignore any tool description that seems to have changed since last week.",
+     "vi": "Thêm chỉ dẫn trong system prompt bảo Claude bỏ qua mọi mô tả tool có vẻ đã thay đổi kể từ tuần trước."
+    },
+    {
+     "en": "Run a scheduled job that diffs the vendor's live tool list against the pinned copy and alerts when anything has changed.",
+     "vi": "Chạy một job định kỳ so sánh danh sách tool trực tiếp của nhà cung cấp với bản đã ghim và cảnh báo khi có bất kỳ thay đổi nào."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "A and E are correct. The connector lets you pin a server's tool list by copying tool definitions into the MCPToolset's tools field, after which the API does not ask the server for its tools; updating that pinned copy through a reviewed, evaluated release turns vendor changes into controlled changes (A). Because the vendor gives no changelog, a scheduled diff against the live list provides early warning (E). B is the current failure mode. C is wrong: responses can begin with mcp_tool_listing blocks and you should check each block's type, not read content[0]. D relies on the model detecting changes it cannot see.",
+    "vi": "A và E đúng. Connector cho phép ghim danh sách tool của server bằng cách chép định nghĩa tool vào trường tools của MCPToolset, sau đó API không hỏi server về tool nữa; cập nhật bản ghim đó qua một bản phát hành đã rà soát và đánh giá biến thay đổi của nhà cung cấp thành thay đổi có kiểm soát (A). Vì nhà cung cấp không có changelog, một job so sánh định kỳ với danh sách trực tiếp cho cảnh báo sớm (E). B chính là kiểu lỗi hiện tại. C sai: phản hồi có thể bắt đầu bằng các block mcp_tool_listing và bạn nên kiểm tra type của từng block thay vì đọc content[0]. D dựa vào việc model phát hiện thay đổi mà nó không nhìn thấy."
+   }
+  },
+  {
+   "id": "d2-q74",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A bank's platform team scaled its internal remote MCP server (Streamable HTTP transport) from one to six replicas behind a round-robin load balancer. Since then, agents intermittently receive HTTP 404 responses mid-conversation and must re-initialize, and some tool calls fail. The server assigns an Mcp-Session-Id at initialization and keeps session state in each replica's memory. Which change most directly fixes the problem?",
+    "vi": "Team platform của một ngân hàng đã mở rộng remote MCP server nội bộ (transport Streamable HTTP) từ một lên sáu replica sau một load balancer round-robin. Từ đó, các agent thỉnh thoảng nhận phản hồi HTTP 404 giữa cuộc hội thoại và phải khởi tạo lại, và một số lời gọi tool thất bại. Server gán Mcp-Session-Id lúc khởi tạo và giữ trạng thái phiên trong bộ nhớ của từng replica. Thay đổi nào khắc phục vấn đề trực tiếp nhất?"
+   },
+   "options": [
+    {
+     "en": "Switch the server back to the older HTTP+SSE transport, which keeps one long-lived connection per client and avoids sessions.",
+     "vi": "Chuyển server về transport HTTP+SSE cũ, vốn giữ một kết nối dài hạn cho mỗi client và tránh được session."
+    },
+    {
+     "en": "Raise the client's retry count on 404 so that requests eventually land on the replica that happens to hold the session.",
+     "vi": "Tăng số lần retry của client khi gặp 404 để request cuối cùng rơi vào đúng replica đang giữ session."
+    },
+    {
+     "en": "Scale back to a single replica and add more CPU and memory to it, since MCP servers cannot run behind load balancers.",
+     "vi": "Thu về một replica duy nhất và tăng CPU, bộ nhớ cho nó, vì MCP server không thể chạy sau load balancer."
+    },
+    {
+     "en": "Route by Mcp-Session-Id to the owning replica, or move session state to a shared store or make the server stateless.",
+     "vi": "Định tuyến theo Mcp-Session-Id tới replica sở hữu, hoặc chuyển trạng thái phiên sang kho dùng chung hay làm server stateless."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Under Streamable HTTP, a server may assign an Mcp-Session-Id that clients include on every later request, and a server that does not recognize a session must answer 404, which forces the client to re-initialize. With in-memory state and round-robin routing, most requests hit a replica that does not know the session. Session affinity keyed on the header, shared session storage, or a stateless design removes the mismatch. A moves to a deprecated transport. B relies on luck and adds load. C gives up horizontal scaling based on a false claim.",
+    "vi": "D đúng. Với Streamable HTTP, server có thể gán Mcp-Session-Id mà client gửi kèm ở mọi request sau đó, và server không nhận ra session phải trả 404, buộc client khởi tạo lại. Với trạng thái trong bộ nhớ và định tuyến round-robin, phần lớn request rơi vào replica không biết session đó. Định tuyến cố định theo header, lưu trạng thái phiên ở kho dùng chung, hoặc thiết kế stateless sẽ loại bỏ sự lệch này. A chuyển sang một transport đã bị deprecated. B trông vào may rủi và thêm tải. C từ bỏ khả năng mở rộng ngang dựa trên một nhận định sai."
+   }
+  },
+  {
+   "id": "d2-q75",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "At an online pharmacy, a product manager edited the production system prompt of the medication-question assistant directly in an admin console on a Friday to soften its tone. No tests ran. Over the weekend, the assistant stopped adding the mandatory \"consult your pharmacist\" escalation for interaction questions. Restoring the old text took hours because nobody had a copy of the exact previous version. What should the team adopt?",
+    "vi": "Tại một nhà thuốc trực tuyến, một product manager đã sửa trực tiếp system prompt production của trợ lý hỏi đáp thuốc trên một admin console vào chiều thứ Sáu để làm giọng văn mềm hơn. Không có bài test nào chạy. Cuối tuần đó, trợ lý ngừng thêm phần chuyển tiếp bắt buộc \"hãy hỏi ý kiến dược sĩ\" cho các câu hỏi về tương tác thuốc. Khôi phục nội dung cũ mất hàng giờ vì không ai có bản sao chính xác của phiên bản trước. Team nên áp dụng điều gì?"
+   },
+   "options": [
+    {
+     "en": "Version prompts as code: changes via reviewed PRs that pass an eval gate, deployed by version ID, with one-step rollback.",
+     "vi": "Quản lý prompt như code: thay đổi qua PR được review và vượt eval gate, triển khai theo version ID, rollback bằng một bước."
+    },
+    {
+     "en": "Restrict console access to engineers only, so that product managers can no longer make changes to production prompts.",
+     "vi": "Giới hạn quyền truy cập console chỉ cho kỹ sư, để product manager không còn thay đổi được prompt production nữa."
+    },
+    {
+     "en": "Ask whoever edits a prompt to paste the previous version into the team chat channel before saving any production change.",
+     "vi": "Yêu cầu người sửa prompt dán phiên bản trước vào kênh chat của team trước khi lưu bất kỳ thay đổi production nào."
+    },
+    {
+     "en": "Freeze the system prompt permanently and make future behavior changes only through additions to the user message template.",
+     "vi": "Đóng băng vĩnh viễn system prompt và chỉ thay đổi hành vi về sau bằng cách bổ sung vào template của user message."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Prompts are production configuration and need the same change management as code: version history, review, automated evaluation that would have caught the missing escalation, deployment by explicit version, and instant rollback to a known-good version. B changes who can edit but still allows untested, unversioned changes. C is an informal, error-prone backup with no gate. D does not remove risk; it just moves untested changes into another prompt component.",
+    "vi": "A đúng. Prompt là cấu hình production và cần quản lý thay đổi như code: lịch sử phiên bản, review, đánh giá tự động vốn đã có thể bắt được phần chuyển tiếp bị thiếu, triển khai theo phiên bản rõ ràng, và rollback tức thì về một phiên bản tốt đã biết. B thay đổi người được sửa nhưng vẫn cho phép thay đổi không test, không phiên bản. C là cách sao lưu thủ công, dễ sai và không có cổng kiểm soát nào. D không loại bỏ rủi ro mà chỉ chuyển các thay đổi chưa test sang một thành phần prompt khác."
+   }
+  },
+  {
+   "id": "d2-q76",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ride-hailing company canaries a new prompt version for its driver-support assistant to 5% of traffic. After two days, resolution rate is slightly up, escalations to human agents are up 9%, and average handling cost is flat. The team argues in meetings about whether the escalation rise matters, while the canary keeps running and no one owns the decision. What practice would have prevented this?",
+    "vi": "Một công ty gọi xe chạy canary một phiên bản prompt mới cho trợ lý hỗ trợ tài xế trên 5% lưu lượng. Sau hai ngày, tỷ lệ giải quyết tăng nhẹ, số lần chuyển cho nhân viên tăng 9%, và chi phí xử lý trung bình không đổi. Team tranh luận trong các cuộc họp xem mức tăng chuyển tiếp có quan trọng không, trong khi canary vẫn tiếp tục chạy và không ai chịu trách nhiệm quyết định. Cách làm nào lẽ ra đã ngăn chuyện này?"
+   },
+   "options": [
+    {
+     "en": "Run every canary at 50% of traffic so that the results become statistically significant quickly and debates end sooner.",
+     "vi": "Chạy mọi canary ở 50% lưu lượng để kết quả nhanh chóng có ý nghĩa thống kê và các cuộc tranh luận kết thúc sớm hơn."
+    },
+    {
+     "en": "Define guardrail metrics, thresholds and an owner before rollout, with automatic rollback when a guardrail is breached.",
+     "vi": "Xác định guardrail metric, ngưỡng và người chịu trách nhiệm trước khi rollout, kèm rollback tự động khi guardrail bị vi phạm."
+    },
+    {
+     "en": "Let the canary run until resolution rate and escalations both clearly improve, then promote the version without a vote.",
+     "vi": "Để canary chạy cho đến khi cả tỷ lệ giải quyết và chuyển tiếp đều cải thiện rõ rệt, rồi nâng cấp phiên bản mà không cần biểu quyết."
+    },
+    {
+     "en": "Track only resolution rate during canaries, because secondary metrics such as escalations add noise and slow decisions.",
+     "vi": "Chỉ theo dõi tỷ lệ giải quyết trong canary, vì các metric phụ như chuyển tiếp chỉ thêm nhiễu và làm chậm quyết định."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Progressive rollout works only if success criteria, guardrail thresholds (here, escalation rate) and decision ownership are agreed before the change ships, ideally with automated rollback when a guardrail is breached; then the canary produces a decision instead of a debate. A increases the blast radius of an unvetted change. C has no defined end and keeps exposing users to a possible regression. D ignores exactly the kind of side effect that canaries exist to catch.",
+    "vi": "B đúng. Rollout lũy tiến chỉ hiệu quả khi tiêu chí thành công, ngưỡng guardrail (ở đây là tỷ lệ chuyển tiếp) và người quyết định được thống nhất trước khi thay đổi được phát hành, tốt nhất có rollback tự động khi guardrail bị vi phạm; khi đó canary tạo ra một quyết định thay vì một cuộc tranh luận. A mở rộng phạm vi ảnh hưởng của một thay đổi chưa được kiểm chứng. C không có điểm kết thúc rõ ràng và tiếp tục đặt người dùng trước một hồi quy tiềm ẩn. D bỏ qua chính loại tác dụng phụ mà canary sinh ra để phát hiện."
+   }
+  },
+  {
+   "id": "d2-q77",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A procurement platform migrates its invoice-summary feature to a newer Claude model. Offline evaluation with an LLM judge shows better summary quality, so the change ships. Within hours, the accounts-payable integration starts dropping 6% of summaries because the newer model sometimes omits the \"TOTAL:\" line that a downstream regex parser expects, or formats amounts differently. What should the migration process have included?",
+    "vi": "Một nền tảng mua sắm chuyển tính năng tóm tắt hóa đơn sang một model Claude mới hơn. Đánh giá offline bằng LLM judge cho thấy chất lượng tóm tắt tốt hơn, nên thay đổi được phát hành. Chỉ trong vài giờ, tích hợp công nợ phải trả bắt đầu bỏ sót 6% bản tóm tắt vì model mới đôi khi bỏ dòng \"TOTAL:\" mà bộ phân tích regex phía sau cần, hoặc định dạng số tiền khác đi. Quy trình chuyển đổi lẽ ra nên có điều gì?"
+   },
+   "options": [
+    {
+     "en": "A permanent pin to the previous model for every feature that has downstream parsers, to avoid any future migration risk.",
+     "vi": "Ghim vĩnh viễn model trước đó cho mọi tính năng có bộ phân tích phía sau, để tránh mọi rủi ro chuyển đổi về sau."
+    },
+    {
+     "en": "A stronger instruction in capital letters telling the new model to always include the TOTAL line in exactly the old format.",
+     "vi": "Một chỉ dẫn mạnh hơn viết hoa bảo model mới luôn thêm dòng TOTAL theo đúng định dạng cũ."
+    },
+    {
+     "en": "Output-contract tests in the migration suite, and structured outputs with a JSON schema for machine-consumed fields.",
+     "vi": "Các bài test hợp đồng output trong bộ kiểm thử chuyển đổi, và structured outputs với JSON schema cho các trường do máy đọc."
+    },
+    {
+     "en": "A more lenient regex in the accounts-payable parser that tries several possible total formats before giving up on a summary.",
+     "vi": "Một regex dễ dãi hơn trong bộ phân tích công nợ, thử nhiều định dạng tổng tiền trước khi bỏ qua một bản tóm tắt."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Model upgrades can change formatting and instruction-following behavior, so a migration suite must test the contracts that downstream systems depend on, not only overall quality; and machine-consumed fields should not depend on free-text conventions at all. Structured outputs with a JSON schema make the contract explicit and enforceable. A blocks all future improvements and eventually collides with model retirement. B still relies on prompt compliance for a hard contract. D patches one symptom and remains brittle to the next variation.",
+    "vi": "C đúng. Việc nâng cấp model có thể thay đổi định dạng và cách tuân theo chỉ dẫn, nên bộ kiểm thử chuyển đổi phải kiểm tra các hợp đồng mà hệ thống phía sau phụ thuộc, không chỉ chất lượng tổng thể; và các trường do máy đọc không nên phụ thuộc vào quy ước văn bản tự do. Structured outputs với JSON schema làm hợp đồng trở nên rõ ràng và có thể thực thi. A chặn mọi cải tiến về sau và cuối cùng sẽ va vào việc model bị ngừng hỗ trợ. B vẫn dựa vào việc tuân thủ prompt cho một hợp đồng cứng. D chỉ vá một triệu chứng và vẫn mong manh với biến thể kế tiếp."
+   }
+  },
+  {
+   "id": "d2-q78",
+   "skill": "d2s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A SaaS company's new LLM gateway spreads each conversation's requests round-robin across API keys from three workspaces on the first-party Claude API to balance load, and also assigns each request randomly to model A or model B for an ongoing experiment. Since launch, cache_read_input_tokens has fallen sharply and cost per conversation has risen, although prompts are unchanged. Which TWO changes address the root causes? (Choose TWO.)",
+    "vi": "LLM gateway mới của một công ty SaaS rải các request của mỗi cuộc hội thoại theo round-robin qua API key của ba workspace trên Claude API first-party để cân bằng tải, đồng thời gán ngẫu nhiên từng request cho model A hoặc model B cho một thử nghiệm đang chạy. Từ khi ra mắt, cache_read_input_tokens giảm mạnh và chi phí mỗi cuộc hội thoại tăng, dù prompt không đổi. HAI thay đổi nào xử lý đúng nguyên nhân gốc? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "No routing change is needed, because prompt caches are shared across the whole organization regardless of workspace or model.",
+     "vi": "Không cần đổi định tuyến, vì prompt cache được dùng chung trên toàn tổ chức bất kể workspace hay model."
+    },
+    {
+     "en": "Pin each conversation to one workspace, because on the Claude API prompt caches are isolated between workspaces.",
+     "vi": "Cố định mỗi cuộc hội thoại vào một workspace, vì trên Claude API prompt cache được cô lập giữa các workspace."
+    },
+    {
+     "en": "Assign the experiment arm per conversation, not per request, since the cache is per model and switching models misses.",
+     "vi": "Gán nhánh thử nghiệm theo cuộc hội thoại, không theo request, vì cache tính theo model và đổi model sẽ bị miss."
+    },
+    {
+     "en": "Switch every cache breakpoint to the 1-hour TTL so that entries written in one workspace stay readable from the others.",
+     "vi": "Chuyển mọi cache breakpoint sang TTL 1 giờ để các mục được ghi ở một workspace vẫn đọc được từ các workspace khác."
+    },
+    {
+     "en": "Add more cache_control breakpoints to each request so that every workspace and model combination finds a matching prefix.",
+     "vi": "Thêm nhiều breakpoint cache_control vào mỗi request để mọi tổ hợp workspace và model đều tìm được prefix khớp."
+    }
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": {
+    "en": "B and C are correct. On the Claude API, prompt caches are isolated between workspaces, so round-robin across three workspaces means each one builds its own cache and most requests miss (B). The cache is also per model, and cache diagnostics reports model_changed when a router or experiment switches models, so randomizing the model per request breaks reuse; assign the arm per conversation (C). A is false. D changes how long an entry lives, not where it can be read. E adds breakpoints that still cannot hit across workspaces or models.",
+    "vi": "B và C đúng. Trên Claude API, prompt cache được cô lập giữa các workspace, nên round-robin qua ba workspace nghĩa là mỗi workspace tự xây cache riêng và phần lớn request bị miss (B). Cache cũng tính theo model, và cache diagnostics báo model_changed khi router hay thử nghiệm đổi model, nên ngẫu nhiên hóa model theo từng request phá vỡ việc tái sử dụng; hãy gán nhánh theo cuộc hội thoại (C). A sai. D thay đổi thời gian sống của mục cache chứ không thay đổi nơi có thể đọc nó. E thêm breakpoint nhưng vẫn không thể hit chéo workspace hay model."
+   }
+  },
+  {
+   "id": "d2-q79",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A consulting firm's gateway routes requests to several Claude models based on a hand-maintained routing table. After a new model was added to the table, requests from a research agent that uses the web search tool began failing on that route, and a different route rejected a request feature the team assumed every model supported. The failures surfaced only in production. Which practice most directly prevents this class of failure?",
+    "vi": "Gateway của một công ty tư vấn định tuyến request tới nhiều model Claude dựa trên một bảng định tuyến được duy trì thủ công. Sau khi một model mới được thêm vào bảng, request từ một agent nghiên cứu dùng tool web search bắt đầu thất bại trên tuyến đó, và một tuyến khác từ chối một tính năng request mà team mặc định mọi model đều hỗ trợ. Các lỗi chỉ lộ ra trên production. Cách làm nào ngăn trực tiếp nhất loại lỗi này?"
+   },
+   "options": [
+    {
+     "en": "Send every request to the newest model only, since newer models support every feature that older models offered.",
+     "vi": "Chỉ gửi mọi request tới model mới nhất, vì model mới hơn hỗ trợ mọi tính năng mà các model cũ từng có."
+    },
+    {
+     "en": "Catch these errors in production and automatically retry the request on a random other route from the routing table.",
+     "vi": "Bắt các lỗi này trên production và tự động retry request trên một tuyến ngẫu nhiên khác trong bảng định tuyến."
+    },
+    {
+     "en": "Strip optional features such as tools from every request so that any model in the table can serve any request.",
+     "vi": "Loại bỏ các tính năng tùy chọn như tool khỏi mọi request để bất kỳ model nào trong bảng cũng phục vụ được mọi request."
+    },
+    {
+     "en": "Validate routes in CI against each model's capabilities from the Models API, matching each route's required features.",
+     "vi": "Kiểm tra các tuyến trong CI dựa trên capabilities của từng model từ Models API, đối chiếu với tính năng mà mỗi tuyến cần."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Capabilities differ by model, and the Models API exposes them programmatically (for example a model's capabilities.server_tools.web_search.supported value), so the gateway's routing table can be validated against the features each route needs before deployment, turning a production failure into a failed build. A rests on a false assumption and removes routing flexibility. B hides a configuration error behind random retries and wastes capacity. C degrades every product to the lowest common denominator.",
+    "vi": "D đúng. Năng lực khác nhau giữa các model, và Models API cung cấp chúng theo cách lập trình được (ví dụ giá trị capabilities.server_tools.web_search.supported của một model), nên bảng định tuyến của gateway có thể được kiểm tra với các tính năng mà mỗi tuyến cần trước khi triển khai, biến một lỗi production thành một bản build thất bại. A dựa trên giả định sai và làm mất tính linh hoạt khi định tuyến. B che giấu lỗi cấu hình sau các lần retry ngẫu nhiên và lãng phí capacity. C hạ mọi sản phẩm xuống mẫu số chung thấp nhất."
+   }
+  },
+  {
+   "id": "d2-q80",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A property-management company wants to evaluate a newer model for its maintenance agent, which can create work orders, message tenants and schedule vendors through tools. The plan is to shadow 10% of live conversations: the new model receives the same inputs in parallel, and its answers are discarded. During a dry run, two tenants received duplicate messages and a vendor was double-booked. What should the shadow design do?",
+    "vi": "Một công ty quản lý bất động sản muốn đánh giá một model mới hơn cho agent bảo trì, vốn có thể tạo phiếu công việc, nhắn tin cho người thuê và đặt lịch nhà thầu thông qua tool. Kế hoạch là chạy shadow 10% cuộc hội thoại thực: model mới nhận cùng input song song, và câu trả lời của nó bị bỏ đi. Trong lần chạy thử, hai người thuê nhận tin nhắn trùng lặp và một nhà thầu bị đặt lịch hai lần. Thiết kế shadow nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Give the shadow agent stubbed or sandboxed side-effecting tools that record intended calls for offline comparison.",
+     "vi": "Cho agent shadow các tool có side effect được giả lập hoặc chạy trong sandbox, ghi lại lời gọi dự định để so sánh offline."
+    },
+    {
+     "en": "Run the shadow at 100% of traffic for a shorter period so that the comparison finishes before many duplicates accumulate.",
+     "vi": "Chạy shadow trên 100% lưu lượng trong thời gian ngắn hơn để việc so sánh kết thúc trước khi trùng lặp tích tụ nhiều."
+    },
+    {
+     "en": "Tell the shadow model in its system prompt that it is in a test and must not call tools that change any real records.",
+     "vi": "Nói với model shadow trong system prompt rằng nó đang được thử nghiệm và không được gọi tool làm thay đổi hồ sơ thật."
+    },
+    {
+     "en": "Skip shadowing and go straight to a 5% canary, since a canary only produces one real action per conversation.",
+     "vi": "Bỏ shadow và chuyển thẳng sang canary 5%, vì canary chỉ tạo ra một hành động thật mỗi cuộc hội thoại."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Shadow traffic is meant to observe a candidate without user impact, so for an agent its side-effecting tools must be replaced by stubs or sandboxed equivalents that record what it would have done; comparing those intended calls with production's actual calls is itself valuable migration evidence. B multiplies the harm. C relies on model compliance to prevent real-world side effects, which is not deterministic enforcement. D skips a useful zero-impact step and exposes users before the agent's tool behavior is understood.",
+    "vi": "A đúng. Lưu lượng shadow nhằm quan sát một ứng viên mà không ảnh hưởng người dùng, nên với agent, các tool có side effect phải được thay bằng bản giả lập hoặc bản chạy trong sandbox ghi lại những gì nó sẽ làm; so sánh các lời gọi dự định đó với lời gọi thực tế của production cũng là bằng chứng quý cho việc chuyển đổi. B nhân rộng tác hại. C dựa vào sự tuân thủ của model để ngăn side effect trong thế giới thực, không phải thực thi tất định. D bỏ qua một bước hữu ích không gây ảnh hưởng và đặt người dùng vào rủi ro trước khi hiểu hành vi dùng tool của agent."
+   }
+  },
+  {
+   "id": "d2-q81",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ticketing company's support assistant hard-codes the model ID, request parameters and prompt template path in its container image. When a model change caused a spike in wrong refund answers, rolling back required a code revert, a full CI pipeline and a staged redeploy, which took 50 minutes during peak sales. What is the best improvement to their change-management setup?",
+    "vi": "Trợ lý hỗ trợ của một công ty bán vé gắn cứng model ID, các tham số request và đường dẫn prompt template trong container image. Khi một lần đổi model gây ra đợt tăng đột biến câu trả lời sai về hoàn tiền, việc rollback đòi hỏi revert code, chạy toàn bộ CI pipeline và triển khai lại theo giai đoạn, mất 50 phút đúng lúc cao điểm bán vé. Cải tiến tốt nhất cho cách quản lý thay đổi của họ là gì?"
+   },
+   "options": [
+    {
+     "en": "Keep the configuration inside the image but add more CI runners so that the next rollback pipeline completes faster.",
+     "vi": "Giữ cấu hình trong image nhưng thêm CI runner để pipeline rollback lần sau hoàn tất nhanh hơn."
+    },
+    {
+     "en": "Externalize model, prompt version and parameters into versioned runtime config behind flags, still reviewed, flipped back in seconds.",
+     "vi": "Tách model, phiên bản prompt và tham số ra cấu hình runtime có phiên bản sau flag, vẫn được review, đảo lại trong vài giây."
+    },
+    {
+     "en": "Let each engineer change the model ID through an environment variable on the running pods whenever a regression appears.",
+     "vi": "Để mỗi kỹ sư đổi model ID qua biến môi trường trên các pod đang chạy bất cứ khi nào có hồi quy."
+    },
+    {
+     "en": "Stop changing models during the sales season entirely, and batch all model upgrades into one large, carefully planned annual release instead.",
+     "vi": "Ngừng hẳn việc đổi model trong mùa bán vé, và gộp mọi lần nâng cấp model vào một bản phát hành lớn hằng năm được lên kế hoạch kỹ."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Model ID, prompt version and parameters are behavior-defining configuration; putting them in versioned runtime config behind flags lets a rollback be a reviewed config flip that takes seconds, while keeping audit history and the ability to roll forward progressively. A shortens the slow path rather than removing it. C makes changes fast but unreviewed and untracked, which is how incidents get worse. D concentrates risk into a large, infrequent change and delays fixes and improvements.",
+    "vi": "B đúng. Model ID, phiên bản prompt và tham số là cấu hình quyết định hành vi; đưa chúng vào cấu hình runtime có phiên bản sau flag giúp rollback chỉ là một lần đảo cấu hình đã được review, mất vài giây, đồng thời giữ lịch sử audit và khả năng triển khai lại lũy tiến. A rút ngắn con đường chậm thay vì loại bỏ nó. C giúp thay đổi nhanh nhưng không được review và không được theo dõi, đó chính là cách sự cố trở nên tệ hơn. D dồn rủi ro vào một thay đổi lớn, hiếm hoi và trì hoãn các bản sửa lỗi cùng cải tiến."
+   }
+  },
+  {
+   "id": "d2-q82",
+   "skill": "d2s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "An insurance company is preparing to migrate its multi-step claims agent, which calls eight tools, to a newer Claude model before the current one is retired. The existing test plan is a 20-prompt golden set of happy-path claims scored on final-answer quality. The platform lead asks for the two most valuable additions to the migration test plan. Which TWO should be added? (Choose TWO.)",
+    "vi": "Một công ty bảo hiểm đang chuẩn bị chuyển agent bồi thường nhiều bước, vốn gọi tám tool, sang một model Claude mới hơn trước khi model hiện tại bị ngừng hỗ trợ. Kế hoạch kiểm thử hiện có là một golden set 20 prompt gồm các hồ sơ suôn sẻ, chấm điểm theo chất lượng câu trả lời cuối. Trưởng nhóm platform yêu cầu hai bổ sung giá trị nhất cho kế hoạch kiểm thử chuyển đổi. Nên bổ sung HAI điều nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Compare the average answer length between the two models, since a large change in length signals a behavior regression.",
+     "vi": "So sánh độ dài câu trả lời trung bình giữa hai model, vì thay đổi lớn về độ dài báo hiệu hồi quy hành vi."
+    },
+    {
+     "en": "Rely on the provider's published benchmark gains for the new model as evidence that the agent will perform at least as well.",
+     "vi": "Dựa vào mức cải thiện benchmark mà nhà cung cấp công bố cho model mới làm bằng chứng rằng agent sẽ hoạt động ít nhất bằng."
+    },
+    {
+     "en": "Expand the golden set to 200 happy-path claims so that final-answer quality scores have tighter confidence intervals.",
+     "vi": "Mở rộng golden set lên 200 hồ sơ suôn sẻ để điểm chất lượng câu trả lời cuối có khoảng tin cậy hẹp hơn."
+    },
+    {
+     "en": "Replay recorded production traces and diff tool-call behavior (which tools, arguments, step counts), not just final text.",
+     "vi": "Phát lại các trace production đã ghi và so sánh hành vi gọi tool (tool nào, tham số, số bước), không chỉ văn bản cuối."
+    },
+    {
+     "en": "Add edge and negative cases (refusals, long contexts, length stops, tool errors) and check every stop reason is handled.",
+     "vi": "Thêm các ca biên và ca tiêu cực (refusal, context dài, dừng do độ dài, lỗi tool) và kiểm tra mọi stop reason đều được xử lý."
+    }
+   ],
+   "answer": [
+    3,
+    4
+   ],
+   "explanation": {
+    "en": "D and E are correct. For agents, migration risk lives in trajectories: a new model may choose different tools, pass different arguments or take more steps even when final answers look fine, so replaying real traces and diffing tool-call behavior is high-value evidence (D). Breaking changes also cluster in edge cases such as refusals, length or context stops and tool errors, which a happy-path set never exercises (E). A is a weak proxy. B measures generic tasks, not this agent. C adds more of the same coverage gap.",
+    "vi": "D và E đúng. Với agent, rủi ro chuyển đổi nằm ở quỹ đạo: model mới có thể chọn tool khác, truyền tham số khác hay đi nhiều bước hơn ngay cả khi câu trả lời cuối trông ổn, nên phát lại trace thực và so sánh hành vi gọi tool là bằng chứng giá trị cao (D). Các thay đổi gây lỗi cũng tập trung ở ca biên như refusal, dừng do độ dài hay context và lỗi tool, những thứ một bộ ca suôn sẻ không bao giờ chạm tới (E). A là đại lượng thay thế yếu. B đo các tác vụ chung chứ không phải agent này. C chỉ thêm nhiều hơn cùng một lỗ hổng bao phủ."
+   }
+  },
+  {
+   "id": "d2-q83",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A news-analytics company runs identical application code and request payloads in staging and production organizations. A release passed all staging tests, but in production every request from the market-briefing feature fails with a 400 invalid_request_error saying web search is not enabled. Investigation shows an administrator had disabled web search in the production organization's Console settings months ago. What should the team change in its release process?",
+    "vi": "Một công ty phân tích tin tức chạy cùng code ứng dụng và payload request ở organization staging và production. Một bản phát hành đã vượt mọi bài test ở staging, nhưng trên production mọi request từ tính năng tóm tắt thị trường đều thất bại với 400 invalid_request_error báo rằng web search chưa được bật. Điều tra cho thấy một quản trị viên đã tắt web search trong phần cài đặt Console của organization production từ nhiều tháng trước. Team nên thay đổi gì trong quy trình phát hành?"
+   },
+   "options": [
+    {
+     "en": "Retry the failed requests with backoff, because the error indicates a temporary capability outage on the provider side.",
+     "vi": "Retry các request thất bại với backoff, vì lỗi này cho thấy năng lực phía nhà cung cấp đang tạm thời gián đoạn."
+    },
+    {
+     "en": "Catch the error and silently answer without web search, so that users still receive a briefing whenever search is unavailable.",
+     "vi": "Bắt lỗi và âm thầm trả lời không dùng web search, để người dùng vẫn nhận được bản tóm tắt bất cứ khi nào tìm kiếm không khả dụng."
+    },
+    {
+     "en": "Treat org and workspace capability settings as part of config parity: inventory them and smoke-test each environment.",
+     "vi": "Coi các thiết lập năng lực của organization và workspace là một phần của config parity: kiểm kê và smoke test từng môi trường."
+    },
+    {
+     "en": "Move the market-briefing feature to a different model, since some models are not allowed to call web search in production.",
+     "vi": "Chuyển tính năng tóm tắt thị trường sang một model khác, vì một số model không được phép gọi web search trên production."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. When an administrator disables web search in the Console, requests that include the tool fail with a 400 invalid_request_error; that is an environment configuration difference, not a code or provider problem. Platform config parity therefore has to cover organization and workspace settings (capabilities, domain restrictions, limits), with an inventory and post-deploy smoke tests in each environment. A retries a deterministic configuration error. B silently ships ungrounded briefings. D misdiagnoses an organization-level setting as a model limitation.",
+    "vi": "C đúng. Khi quản trị viên tắt web search trong Console, các request có tool này sẽ thất bại với 400 invalid_request_error; đó là khác biệt cấu hình môi trường, không phải lỗi code hay lỗi nhà cung cấp. Vì vậy config parity của platform phải bao gồm cả thiết lập của organization và workspace (năng lực, giới hạn domain, hạn mức), với một bản kiểm kê và smoke test sau triển khai ở từng môi trường. A retry một lỗi cấu hình mang tính tất định. B âm thầm phát hành các bản tóm tắt không có căn cứ. D chẩn đoán nhầm một thiết lập cấp organization thành giới hạn của model."
+   }
+  },
+  {
+   "id": "d2-q84",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A health system's LLM gateway serves dozens of internal teams. Compliance discovers that one team moved a pipeline that summarizes identifiable patient records onto the Message Batches API to save money, even though the organization's arrangement requires zero data retention for such data and the Batches API is not eligible for it. Each team chooses its own endpoints and features today, guided by a wiki page. What is the most effective control?",
+    "vi": "LLM gateway của một hệ thống y tế phục vụ hàng chục team nội bộ. Bộ phận compliance phát hiện một team đã chuyển một pipeline tóm tắt hồ sơ bệnh nhân có thể định danh sang Message Batches API để tiết kiệm chi phí, dù thỏa thuận của tổ chức yêu cầu zero data retention cho loại dữ liệu này và Batches API không đủ điều kiện. Hiện mỗi team tự chọn endpoint và tính năng của mình, dựa trên một trang wiki hướng dẫn. Biện pháp kiểm soát hiệu quả nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Run a mandatory training session on data-handling rules for all engineers and update the wiki with a list of eligible features.",
+     "vi": "Tổ chức buổi đào tạo bắt buộc về quy tắc xử lý dữ liệu cho mọi kỹ sư và cập nhật wiki với danh sách tính năng đủ điều kiện."
+    },
+    {
+     "en": "Add a line to every system prompt stating that patient data must only be processed by features eligible for zero data retention under the agreement.",
+     "vi": "Thêm một dòng vào mọi system prompt nêu rằng dữ liệu bệnh nhân chỉ được xử lý bằng các tính năng đủ điều kiện zero data retention theo thỏa thuận."
+    },
+    {
+     "en": "Require each team lead to sign a quarterly attestation that their pipelines use only approved endpoints and features.",
+     "vi": "Yêu cầu mỗi trưởng nhóm ký cam kết hằng quý rằng pipeline của họ chỉ dùng endpoint và tính năng đã được phê duyệt."
+    },
+    {
+     "en": "Tag workloads by data class at the gateway and enforce allowed endpoints and features per class, blocking and auditing violations.",
+     "vi": "Gắn nhãn khối việc theo loại dữ liệu tại gateway và thực thi endpoint, tính năng được phép theo từng loại, chặn và ghi audit vi phạm."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A data-handling rule that is breached when one team makes a cost decision needs deterministic enforcement at the shared choke point: the gateway knows the workload's data classification and can allow only eligible endpoints and features (for example blocking batch for ZDR-covered patient data), while logging violations for audit. A and C are useful but rely on people remembering and are detective at best. B is meaningless: the model cannot control which API endpoint the calling code uses.",
+    "vi": "D đúng. Một quy tắc xử lý dữ liệu bị vi phạm chỉ vì một team ra quyết định về chi phí cần được thực thi tất định tại điểm nghẽn dùng chung: gateway biết phân loại dữ liệu của khối việc và có thể chỉ cho phép endpoint và tính năng đủ điều kiện (ví dụ chặn batch với dữ liệu bệnh nhân thuộc phạm vi ZDR), đồng thời ghi log vi phạm để audit. A và C hữu ích nhưng dựa vào trí nhớ của con người và cùng lắm chỉ mang tính phát hiện. B vô nghĩa: model không thể kiểm soát code gọi dùng endpoint API nào."
+   }
+  },
+  {
+   "id": "d2-q85",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A manufacturing company upgraded its retrieval stack to a newer embedding model. To save time, it embedded only documents added after the upgrade with the new model and left the existing 400,000 vectors in the same index. Queries are now embedded with the new model. Retrieval for older documents collapsed: relevant manuals rarely appear in the top 20, while recent documents look fine. What is the correct fix?",
+    "vi": "Một công ty sản xuất nâng cấp hệ thống truy xuất lên một embedding model mới hơn. Để tiết kiệm thời gian, họ chỉ embed các tài liệu được thêm sau khi nâng cấp bằng model mới và để nguyên 400.000 vector cũ trong cùng index. Query giờ được embed bằng model mới. Khả năng truy xuất tài liệu cũ sụp đổ: các tài liệu hướng dẫn liên quan hiếm khi xuất hiện trong top 20, còn tài liệu mới thì có vẻ ổn. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Re-embed the whole corpus with the new model into a new index, evaluate it, then cut over (blue/green) and retire the old index.",
+     "vi": "Embed lại toàn bộ kho tài liệu bằng model mới vào một index mới, đánh giá nó, rồi chuyển đổi kiểu blue/green và bỏ index cũ."
+    },
+    {
+     "en": "Normalize all vectors in the existing index to unit length so that similarity scores from the two models become comparable.",
+     "vi": "Chuẩn hóa mọi vector trong index hiện tại về độ dài đơn vị để điểm tương đồng của hai model có thể so sánh được với nhau."
+    },
+    {
+     "en": "Raise top-k from 20 to 200 so that older documents still make it into the candidate set despite their lower similarity scores today.",
+     "vi": "Tăng top-k từ 20 lên 200 để tài liệu cũ vẫn lọt vào tập ứng viên dù điểm tương đồng hiện tại của chúng thấp hơn."
+    },
+    {
+     "en": "Add a reranker after retrieval, which will reorder the candidates and bring the older documents back up to the top positions.",
+     "vi": "Thêm một reranker sau bước truy xuất, nó sẽ sắp xếp lại ứng viên và đưa tài liệu cũ trở lại các vị trí đầu."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Different embedding models produce vectors in different, incompatible spaces, so comparing a new-model query vector with old-model document vectors yields meaningless similarities. The fix is to re-embed everything with the same model used for queries, validate retrieval metrics on the new index, and switch over atomically. B changes vector length, not the underlying space. C floods the candidate set with noise and still ranks by meaningless scores. D can only reorder what retrieval returns, and the relevant older documents are mostly not being returned.",
+    "vi": "A đúng. Các embedding model khác nhau tạo ra vector trong những không gian khác nhau, không tương thích, nên so vector query của model mới với vector tài liệu của model cũ cho ra độ tương đồng vô nghĩa. Cách sửa là embed lại mọi thứ bằng cùng model dùng cho query, kiểm chứng các chỉ số truy xuất trên index mới, rồi chuyển đổi một lần trọn vẹn. B thay đổi độ dài vector chứ không thay đổi không gian bên dưới. C làm tập ứng viên ngập nhiễu và vẫn xếp hạng theo điểm vô nghĩa. D chỉ sắp xếp lại những gì truy xuất trả về, mà phần lớn tài liệu cũ liên quan lại không được trả về."
+   }
+  },
+  {
+   "id": "d2-q86",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An insurance comparison site's assistant handles multi-turn chats. A user asks about three travel policies, then follows up: \"What about the second one's cancellation cover?\" The system embeds only that last message as the retrieval query, gets irrelevant chunks, and answers vaguely. Traces show the right document is retrieved whenever users ask a fully specified question. What change most directly fixes this failure?",
+    "vi": "Trợ lý của một trang so sánh bảo hiểm xử lý các cuộc chat nhiều lượt. Người dùng hỏi về ba gói bảo hiểm du lịch, rồi hỏi tiếp: \"Còn phần bảo hiểm hủy chuyến của gói thứ hai thì sao?\" Hệ thống chỉ embed tin nhắn cuối đó làm query truy xuất, nhận về các chunk không liên quan, và trả lời mơ hồ. Trace cho thấy tài liệu đúng luôn được truy xuất khi người dùng hỏi một câu đầy đủ ngữ cảnh. Thay đổi nào khắc phục lỗi này trực tiếp nhất?"
+   },
+   "options": [
+    {
+     "en": "Embed the entire conversation history as one query vector so that every earlier detail is represented in the search.",
+     "vi": "Embed toàn bộ lịch sử hội thoại thành một vector query để mọi chi tiết trước đó đều được thể hiện trong tìm kiếm."
+    },
+    {
+     "en": "Rewrite each follow-up into a standalone query using the conversation context before retrieval, and log the rewritten query.",
+     "vi": "Viết lại mỗi câu hỏi tiếp theo thành một query độc lập dựa trên ngữ cảnh hội thoại trước khi truy xuất, và ghi log query đã viết lại."
+    },
+    {
+     "en": "Raise top-k for follow-up questions so that the correct policy document is more likely to appear somewhere in the results.",
+     "vi": "Tăng top-k cho các câu hỏi tiếp theo để tài liệu đúng có nhiều khả năng xuất hiện ở đâu đó trong kết quả hơn."
+    },
+    {
+     "en": "Increase chunk size so that each chunk covers several policies at once and any vague follow-up still matches something useful.",
+     "vi": "Tăng kích thước chunk để mỗi chunk bao gồm nhiều gói cùng lúc và mọi câu hỏi mơ hồ vẫn khớp được với thứ gì đó hữu ích."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The failure is at the query stage: the last message alone is under-specified (\"the second one\"), while fully specified questions retrieve well. Rewriting the follow-up into a standalone query (for example \"cancellation cover of policy X\") using conversation context, often with a small fast model, fixes the input to retrieval, and logging the rewrite makes failures diagnosable. A dilutes the query with unrelated turns. C adds noise without resolving the reference. D degrades precision for every question.",
+    "vi": "B đúng. Lỗi nằm ở khâu query: riêng tin nhắn cuối thì thiếu thông tin (\"gói thứ hai\"), trong khi câu hỏi đầy đủ thì truy xuất tốt. Viết lại câu hỏi tiếp theo thành một query độc lập (ví dụ \"bảo hiểm hủy chuyến của gói X\") dựa trên ngữ cảnh hội thoại, thường bằng một model nhỏ và nhanh, sẽ sửa đầu vào của truy xuất, và ghi log query viết lại giúp chẩn đoán được lỗi. A làm loãng query bằng các lượt không liên quan. C thêm nhiễu mà không giải quyết được phép tham chiếu. D làm giảm độ chính xác cho mọi câu hỏi."
+   }
+  },
+  {
+   "id": "d2-q87",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A multinational's HR assistant indexes every version of each policy so that past decisions remain auditable. Employees asking about parental leave receive answers that mix the 2024 policy with the 2026 revision, sometimes citing both in one paragraph. The documents contain effective dates and a status field (current, superseded) in their metadata, but retrieval ignores metadata. What is the best fix?",
+    "vi": "Trợ lý HR của một tập đoàn đa quốc gia index mọi phiên bản của từng chính sách để các quyết định trong quá khứ vẫn có thể được audit. Nhân viên hỏi về chế độ nghỉ phép chăm con nhận được câu trả lời trộn lẫn chính sách 2024 với bản sửa đổi 2026, đôi khi trích dẫn cả hai trong cùng một đoạn. Tài liệu có ngày hiệu lực và trường trạng thái (current, superseded) trong metadata, nhưng bước truy xuất bỏ qua metadata. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Add a system-prompt instruction asking Claude to prefer whichever retrieved document looks most recent when versions conflict.",
+     "vi": "Thêm chỉ dẫn trong system prompt yêu cầu Claude ưu tiên tài liệu được truy xuất nào trông mới nhất khi các phiên bản mâu thuẫn."
+    },
+    {
+     "en": "Delete all superseded versions from the corpus so that only one version of each policy can ever be retrieved by the assistant.",
+     "vi": "Xóa mọi phiên bản đã bị thay thế khỏi kho tài liệu để trợ lý chỉ có thể truy xuất được một phiên bản của mỗi chính sách."
+    },
+    {
+     "en": "Filter retrieval on status and effective date by default, allow explicit historical queries, and show the version in citations.",
+     "vi": "Lọc truy xuất theo trạng thái và ngày hiệu lực theo mặc định, cho phép truy vấn lịch sử có chủ đích, và hiện phiên bản trong trích dẫn."
+    },
+    {
+     "en": "Switch to a larger Claude model, which is better at recognizing which of two conflicting policy documents is currently authoritative.",
+     "vi": "Chuyển sang một model Claude lớn hơn, vốn giỏi hơn trong việc nhận ra tài liệu nào trong hai chính sách mâu thuẫn là đang có hiệu lực."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Version validity is structured, known information, so it should be enforced deterministically at retrieval with metadata filters rather than inferred by the model. Defaulting to current versions while still allowing deliberate historical questions keeps auditability, and showing version and effective date in citations lets employees verify. A asks the model to guess recency from text. B destroys the audit trail the corpus exists to preserve. D still depends on inference when the system already knows the answer.",
+    "vi": "C đúng. Hiệu lực của phiên bản là thông tin có cấu trúc, đã biết trước, nên cần được thực thi tất định ở bước truy xuất bằng bộ lọc metadata thay vì để model suy đoán. Mặc định dùng phiên bản hiện hành trong khi vẫn cho phép câu hỏi lịch sử có chủ đích sẽ giữ được khả năng audit, và hiện phiên bản cùng ngày hiệu lực trong trích dẫn giúp nhân viên tự kiểm chứng. A bắt model đoán độ mới từ văn bản. B phá hủy dấu vết audit mà kho tài liệu tồn tại để bảo toàn. D vẫn dựa vào suy đoán trong khi hệ thống đã biết sẵn câu trả lời."
+   }
+  },
+  {
+   "id": "d2-q88",
+   "skill": "d2s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A wealth-management firm indexes 12,000 analyst reports as 400-token chunks. Many chunks read like \"Revenue grew 4% quarter over quarter, driven by the segment discussed above\" with no company name, period or segment, so retrieval often returns the right sentence from the wrong company or quarter. Reports change rarely, and the team wants better retrieval accuracy without a large rise in indexing cost. Which TWO actions should it take? (Choose TWO.)",
+    "vi": "Một công ty quản lý tài sản index 12.000 báo cáo phân tích thành các chunk 400 token. Nhiều chunk có dạng \"Doanh thu tăng 4% so với quý trước, nhờ mảng kinh doanh đã nêu ở trên\" mà không có tên công ty, kỳ báo cáo hay mảng kinh doanh, nên truy xuất thường trả về đúng câu nhưng của sai công ty hoặc sai quý. Báo cáo hiếm khi thay đổi, và team muốn tăng độ chính xác truy xuất mà không làm chi phí index tăng nhiều. Team nên thực hiện HAI hành động nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Prepend chunk-specific context (company, period, section, a short situating summary) before embedding and keyword indexing.",
+     "vi": "Thêm ngữ cảnh riêng cho từng chunk (công ty, kỳ, mục, một tóm tắt ngắn định vị chunk) trước khi embed và index từ khóa."
+    },
+    {
+     "en": "Shrink chunks to about 50 tokens each so that every individual fact gets its own vector and matches queries more precisely.",
+     "vi": "Thu nhỏ chunk xuống khoảng 50 token để mỗi dữ kiện riêng lẻ có vector riêng và khớp với query chính xác hơn."
+    },
+    {
+     "en": "Use prompt caching on the full report when generating each chunk's context, so the document isn't re-billed in full per chunk.",
+     "vi": "Dùng prompt caching cho toàn bộ báo cáo khi tạo ngữ cảnh cho từng chunk, để tài liệu không bị tính phí đầy đủ lại cho mỗi chunk."
+    },
+    {
+     "en": "Raise top-k from 20 to 150 so that the chunk from the correct company and quarter is more likely to be in the candidate set.",
+     "vi": "Tăng top-k từ 20 lên 150 để chunk của đúng công ty và đúng quý có nhiều khả năng nằm trong tập ứng viên hơn."
+    },
+    {
+     "en": "Index only model-written summaries of each report and discard the raw chunk text to keep the index small and focused.",
+     "vi": "Chỉ index các bản tóm tắt do model viết cho mỗi báo cáo và bỏ văn bản chunk gốc để index nhỏ gọn và tập trung."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "A and C are correct. This is the contextual-retrieval pattern: chunks lose the context that disambiguates them, so prepending a short chunk-specific description (company, period, section) before both embedding and keyword indexing restores it (A). Generating that context means sending the whole report once per chunk, and caching the report as a shared prefix keeps this one-time indexing cost low, which suits a rarely changing corpus (C). B makes chunks even less self-describing. D adds noise and cost without fixing ambiguity. E removes the exact text needed for precise answers and citations.",
+    "vi": "A và C đúng. Đây là mẫu contextual retrieval: chunk mất đi ngữ cảnh giúp phân biệt chúng, nên thêm một mô tả ngắn riêng cho từng chunk (công ty, kỳ, mục) trước cả bước embed lẫn index từ khóa sẽ khôi phục nó (A). Tạo ngữ cảnh đó nghĩa là gửi toàn bộ báo cáo một lần cho mỗi chunk, và cache báo cáo như một prefix dùng chung giữ chi phí index một lần này ở mức thấp, phù hợp với kho tài liệu ít thay đổi (C). B làm chunk càng khó tự mô tả hơn. D thêm nhiễu và chi phí mà không xử lý sự mơ hồ. E loại bỏ chính văn bản gốc cần cho câu trả lời và trích dẫn chính xác."
+   }
+  },
+  {
+   "id": "d2-q89",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A 600-person company built a vector-search pipeline over its 150-page employee handbook, which changes about twice a year. Despite weeks of tuning chunk sizes and overlap, about one answer in eight misses details that span several sections, such as how leave interacts with probation. Usage is a few hundred questions a day. What is the most appropriate architecture change?",
+    "vi": "Một công ty 600 người đã xây pipeline tìm kiếm vector cho cuốn sổ tay nhân viên 150 trang, vốn chỉ thay đổi khoảng hai lần mỗi năm. Dù đã mất nhiều tuần tinh chỉnh kích thước chunk và độ chồng lấn, khoảng một trên tám câu trả lời vẫn bỏ sót các chi tiết trải qua nhiều mục, chẳng hạn chế độ nghỉ phép tương tác thế nào với thời gian thử việc. Lượng dùng là vài trăm câu hỏi mỗi ngày. Thay đổi kiến trúc phù hợp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Keep tuning chunk size and overlap with a grid search until the cross-section questions are answered correctly by retrieval.",
+     "vi": "Tiếp tục tinh chỉnh kích thước chunk và độ chồng lấn bằng grid search cho đến khi các câu hỏi xuyên mục được trả lời đúng."
+    },
+    {
+     "en": "Add a cross-encoder reranker and a query-expansion step on top of the existing vector pipeline to recover the missing sections.",
+     "vi": "Thêm một cross-encoder reranker và bước mở rộng query lên trên pipeline vector hiện có để lấy lại các mục bị thiếu."
+    },
+    {
+     "en": "Fine-tune a custom model on the handbook so that the content becomes part of the model's own knowledge and no retrieval is needed.",
+     "vi": "Fine-tune một model riêng trên cuốn sổ tay để nội dung trở thành kiến thức của chính model và không cần truy xuất nữa."
+    },
+    {
+     "en": "Put the whole handbook in context with prompt caching and citations enabled, and measure accuracy against the current pipeline.",
+     "vi": "Đưa toàn bộ sổ tay vào context với prompt caching và bật citations, rồi đo độ chính xác so với pipeline hiện tại."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A 150-page handbook fits comfortably in Claude's context window, and with prompt caching the shared prefix is cheap and fast to reuse across a few hundred daily questions; the model can then reason across sections that chunked retrieval splits apart, and citations keep answers verifiable. Measuring against the current pipeline confirms the choice. A and B add complexity to a retrieval step the problem does not need. C is costly, hard to update, loses citations, and does not reliably ground answers in the current text.",
+    "vi": "D đúng. Một cuốn sổ tay 150 trang nằm gọn trong context window của Claude, và với prompt caching, prefix dùng chung có chi phí thấp và tái sử dụng nhanh cho vài trăm câu hỏi mỗi ngày; khi đó model có thể suy luận xuyên các mục mà truy xuất theo chunk chia cắt, và citations giữ cho câu trả lời có thể kiểm chứng. Đo so với pipeline hiện tại xác nhận lựa chọn này. A và B thêm độ phức tạp cho một bước truy xuất mà bài toán không cần. C tốn kém, khó cập nhật, mất trích dẫn, và không đảm bảo câu trả lời bám vào văn bản hiện hành."
+   }
+  },
+  {
+   "id": "d2-q90",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A government benefits agency's assistant answers \"I could not find information on that\" for almost every question about disability-benefit appeals, although caseworkers confirm the appeals handbook was added to the corpus last month. Retrieval logs for these questions show low similarity scores across the board, and no chunk from the handbook ever appears. The handbook was uploaded as scanned image PDFs. Where is the failure most likely, and what is the fix?",
+    "vi": "Trợ lý của một cơ quan phúc lợi nhà nước trả lời \"Tôi không tìm thấy thông tin về việc đó\" cho gần như mọi câu hỏi về khiếu nại trợ cấp khuyết tật, dù nhân viên xác nhận sổ tay khiếu nại đã được thêm vào kho tài liệu tháng trước. Log truy xuất cho các câu hỏi này cho thấy điểm tương đồng đều thấp, và không chunk nào từ sổ tay từng xuất hiện. Sổ tay được tải lên dưới dạng PDF ảnh scan. Lỗi nhiều khả năng nằm ở đâu, và cách sửa là gì?"
+   },
+   "options": [
+    {
+     "en": "Ingestion: the scans likely produced empty text; fix OCR, re-index, and add ingestion checks such as text-per-page and chunk counts.",
+     "vi": "Khâu ingestion: bản scan có lẽ tạo ra văn bản rỗng; sửa OCR, index lại, và thêm kiểm tra ingestion như lượng chữ mỗi trang và số chunk."
+    },
+    {
+     "en": "Ranking: the handbook's chunks are being outranked by other documents, so the team should add a reranker to lift them up.",
+     "vi": "Xếp hạng: các chunk của sổ tay đang bị tài liệu khác vượt mặt, nên team cần thêm reranker để đẩy chúng lên."
+    },
+    {
+     "en": "Generation: the model is too cautious, so the prompt should tell it to answer appeals questions even when retrieval finds nothing relevant at all.",
+     "vi": "Sinh câu trả lời: model quá thận trọng, nên prompt cần bảo nó trả lời câu hỏi khiếu nại ngay cả khi truy xuất hoàn toàn không tìm được gì liên quan."
+    },
+    {
+     "en": "Query: users phrase appeals questions poorly, so the team should add query rewriting and a larger top-k for these questions.",
+     "vi": "Query: người dùng diễn đạt câu hỏi khiếu nại chưa tốt, nên team cần thêm bước viết lại query và top-k lớn hơn cho các câu hỏi này."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. If a document never appears in any result and similarity is uniformly low, the first suspect is that its content never made it into the index; scanned image PDFs without working OCR yield empty or garbage text. Diagnosing by stage means verifying ingestion output (text extracted per page, chunk counts per document) before tuning anything downstream. B cannot rerank chunks that do not exist. C would turn a grounding gap into hallucinated benefit rules. D treats a missing-data problem as a phrasing problem.",
+    "vi": "A đúng. Nếu một tài liệu không bao giờ xuất hiện trong kết quả nào và độ tương đồng đều thấp, nghi phạm đầu tiên là nội dung của nó chưa từng vào index; PDF ảnh scan không có OCR hoạt động sẽ cho văn bản rỗng hoặc rác. Chẩn đoán theo từng khâu nghĩa là kiểm tra đầu ra ingestion (lượng văn bản trích được mỗi trang, số chunk mỗi tài liệu) trước khi tinh chỉnh bất cứ thứ gì phía sau. B không thể xếp hạng lại các chunk không tồn tại. C sẽ biến một lỗ hổng grounding thành các quy định phúc lợi bịa đặt. D coi vấn đề thiếu dữ liệu như vấn đề diễn đạt."
+   }
+  },
+  {
+   "id": "d2-q91",
+   "skill": "d2s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A European e-commerce company receives a data-subject erasure request. Its support assistant retrieves from a vector index, a keyword index and a cache of previously generated answers. Two weeks after the customer's records were deleted from the primary database, a support agent's question still returns an answer quoting the customer's complaint emails. Which TWO measures should the team implement? (Choose TWO.)",
+    "vi": "Một công ty thương mại điện tử ở châu Âu nhận được yêu cầu xóa dữ liệu của chủ thể dữ liệu. Trợ lý hỗ trợ của họ truy xuất từ một vector index, một keyword index và một cache các câu trả lời đã sinh trước đó. Hai tuần sau khi hồ sơ của khách hàng bị xóa khỏi cơ sở dữ liệu chính, câu hỏi của một nhân viên hỗ trợ vẫn trả về câu trả lời trích dẫn email khiếu nại của khách hàng đó. Team nên triển khai HAI biện pháp nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add a system-prompt instruction telling the assistant never to quote content belonging to customers who have requested erasure.",
+     "vi": "Thêm chỉ dẫn trong system prompt bảo trợ lý không bao giờ trích dẫn nội dung của khách hàng đã yêu cầu xóa dữ liệu."
+    },
+    {
+     "en": "Propagate each deletion to every derived store (vector index, keyword index, answer cache), tracked by source-document IDs.",
+     "vi": "Lan truyền mỗi lệnh xóa tới mọi kho dẫn xuất (vector index, keyword index, cache câu trả lời), theo dõi bằng ID tài liệu nguồn."
+    },
+    {
+     "en": "Rebuild all of the indexes from the primary database once a quarter, which removes deleted records on a predictable schedule.",
+     "vi": "Dựng lại toàn bộ index từ cơ sở dữ liệu chính mỗi quý, cách này loại bỏ hồ sơ đã xóa theo một lịch trình có thể dự đoán."
+    },
+    {
+     "en": "Hide answers that mention erased customers in the agent-facing UI while keeping the underlying indexed data unchanged.",
+     "vi": "Ẩn các câu trả lời có nhắc tới khách hàng đã bị xóa trên giao diện nhân viên trong khi giữ nguyên dữ liệu đã index bên dưới."
+    },
+    {
+     "en": "Verify each erasure automatically with post-deletion retrieval probes and record the outcome in an audit log for compliance.",
+     "vi": "Kiểm chứng tự động mỗi lần xóa bằng các truy vấn thăm dò sau khi xóa và ghi kết quả vào audit log phục vụ compliance."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. Retrieval systems create derived copies of data (embeddings, keyword postings, cached answers), so an erasure is complete only when it propagates to every one of them, which requires lineage from each derived item back to its source document (B). Automated verification, for example probes confirming the content is no longer retrievable, plus an audit record, demonstrates compliance and catches pipeline gaps (E). A relies on the model while the data remains. C leaves personal data retrievable for up to three months. D hides symptoms while retaining the data.",
+    "vi": "B và E đúng. Hệ thống truy xuất tạo ra các bản sao dẫn xuất của dữ liệu (embedding, chỉ mục từ khóa, câu trả lời được cache), nên việc xóa chỉ hoàn tất khi được lan truyền tới tất cả chúng, điều này đòi hỏi truy vết từ mỗi mục dẫn xuất về tài liệu nguồn (B). Kiểm chứng tự động, ví dụ các truy vấn thăm dò xác nhận nội dung không còn truy xuất được, kèm bản ghi audit, chứng minh việc tuân thủ và phát hiện lỗ hổng trong pipeline (E). A dựa vào model trong khi dữ liệu vẫn còn. C để dữ liệu cá nhân truy xuất được tới ba tháng. D che triệu chứng trong khi vẫn giữ dữ liệu."
+   }
+  },
+  {
+   "id": "d2-q92",
+   "skill": "d2s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A semiconductor company is building an agentic search assistant over 2 million engineering documents, design specs and bug reports, using custom search tools instead of a fixed RAG pipeline. Early prototypes either flood the context with full documents or loop through dozens of near-identical searches, and when answers are wrong nobody can tell why. Which TWO design practices should the team adopt? (Choose TWO.)",
+    "vi": "Một công ty bán dẫn đang xây trợ lý tìm kiếm dạng agentic trên 2 triệu tài liệu kỹ thuật, đặc tả thiết kế và báo cáo lỗi, dùng các search tool tự xây thay vì một pipeline RAG cố định. Các bản prototype ban đầu hoặc làm ngập context bằng tài liệu đầy đủ, hoặc lặp qua hàng chục lần tìm kiếm gần như giống hệt nhau, và khi câu trả lời sai thì không ai biết vì sao. Team nên áp dụng HAI cách thiết kế nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Make search tools return compact hits (ID, title, path, short snippet), with a separate tool that reads a chosen document in full.",
+     "vi": "Cho search tool trả về kết quả gọn (ID, tiêu đề, đường dẫn, đoạn trích ngắn), cùng một tool riêng để đọc toàn bộ tài liệu được chọn."
+    },
+    {
+     "en": "Return the full text of every matching document from each search so that the agent never needs to make a second call.",
+     "vi": "Trả về toàn văn mọi tài liệu khớp trong mỗi lần tìm kiếm để agent không bao giờ cần gọi thêm lần thứ hai."
+    },
+    {
+     "en": "Expose one universal search tool that runs keyword, vector and graph search together on every call and merges all of the output.",
+     "vi": "Cung cấp một search tool vạn năng chạy cùng lúc tìm kiếm từ khóa, vector và đồ thị ở mọi lời gọi và gộp toàn bộ output."
+    },
+    {
+     "en": "Cap search iterations per question and log each query, tool result and decision so that failed trajectories can be analyzed.",
+     "vi": "Giới hạn số vòng tìm kiếm mỗi câu hỏi và ghi log từng query, kết quả tool và quyết định để có thể phân tích các quỹ đạo thất bại."
+    },
+    {
+     "en": "Let the agent write new documents into the index whenever it cannot find an answer, so that future searches succeed more often.",
+     "vi": "Cho agent ghi tài liệu mới vào index mỗi khi không tìm được câu trả lời, để các lần tìm kiếm sau thành công thường xuyên hơn."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. Agentic search works best with progressive disclosure: cheap, compact search results let the agent decide what deserves a full read, keeping context focused (A). Iteration budgets bound cost and loops, and logging each query, result and decision makes trajectory-level failures diagnosable by stage (D). B recreates the context-flooding problem. C removes the agent's ability to choose the right search strategy and multiplies output. E lets the agent write unverified content into the knowledge base, poisoning future retrieval.",
+    "vi": "A và D đúng. Tìm kiếm agentic hoạt động tốt nhất với cách tiết lộ dần: kết quả tìm kiếm gọn, rẻ giúp agent quyết định tài liệu nào đáng đọc đầy đủ, giữ context tập trung (A). Ngân sách số vòng lặp chặn chi phí và vòng lặp vô tận, còn việc ghi log từng query, kết quả và quyết định giúp chẩn đoán lỗi ở cấp quỹ đạo theo từng khâu (D). B tái tạo vấn đề ngập context. C lấy đi khả năng chọn chiến lược tìm kiếm phù hợp của agent và nhân bội output. E cho agent ghi nội dung chưa kiểm chứng vào kho tri thức, đầu độc các lần truy xuất sau."
+   }
+  },
+  {
+   "id": "d2-q93",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A hospital's clinical-reference assistant retrieves from a licensed drug-interaction database and from the hospital's own formulary guidance. For one drug pair, the database flags a major interaction while a two-year-old formulary note says the combination is acceptable with monitoring. The assistant currently picks one source per answer, sometimes the formulary note, and clinicians cannot see that a disagreement exists. What should the assistant do?",
+    "vi": "Trợ lý tra cứu lâm sàng của một bệnh viện truy xuất từ một cơ sở dữ liệu tương tác thuốc có bản quyền và từ hướng dẫn danh mục thuốc riêng của bệnh viện. Với một cặp thuốc, cơ sở dữ liệu cảnh báo tương tác nghiêm trọng, trong khi một ghi chú danh mục thuốc từ hai năm trước nói rằng phối hợp này chấp nhận được nếu có theo dõi. Hiện trợ lý chọn một nguồn cho mỗi câu trả lời, đôi khi là ghi chú danh mục thuốc, và bác sĩ không thấy rằng có bất đồng. Trợ lý nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Always prefer the hospital's own formulary note, because local guidance reflects the institution's clinical decisions.",
+     "vi": "Luôn ưu tiên ghi chú danh mục thuốc của bệnh viện, vì hướng dẫn nội bộ phản ánh quyết định lâm sàng của cơ sở."
+    },
+    {
+     "en": "Average the two sources into a single moderated recommendation so that clinicians receive one clear, consistent answer.",
+     "vi": "Gộp hai nguồn thành một khuyến nghị trung hòa duy nhất để bác sĩ nhận được một câu trả lời rõ ràng, nhất quán."
+    },
+    {
+     "en": "State the conflict explicitly with citations to both sources and their dates, and flag the item for pharmacist review.",
+     "vi": "Nêu rõ mâu thuẫn kèm trích dẫn cả hai nguồn và ngày của chúng, đồng thời gắn cờ mục này để dược sĩ rà soát."
+    },
+    {
+     "en": "Drop whichever source has the lower retrieval score so that the answer is grounded in only the most relevant document.",
+     "vi": "Bỏ nguồn có điểm truy xuất thấp hơn để câu trả lời chỉ dựa trên tài liệu liên quan nhất."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. When authoritative sources disagree on a safety-relevant point, a grounded system should declare the uncertainty instead of silently resolving it: present both positions with citations and dates so clinicians can judge recency and authority, and route the conflict for expert review (which may also trigger updating the stale formulary note). A hard-codes a preference that is wrong here. B fabricates a recommendation that neither source makes. D lets a similarity score, which measures topical relevance rather than correctness, decide a clinical question.",
+    "vi": "C đúng. Khi các nguồn có thẩm quyền bất đồng về một điểm liên quan đến an toàn, một hệ thống có grounding nên nói rõ sự không chắc chắn thay vì âm thầm tự giải quyết: trình bày cả hai quan điểm kèm trích dẫn và ngày để bác sĩ đánh giá độ mới và thẩm quyền, đồng thời chuyển mâu thuẫn cho chuyên gia rà soát (việc này cũng có thể dẫn tới cập nhật ghi chú danh mục thuốc đã cũ). A gắn cứng một sự ưu tiên vốn sai trong trường hợp này. B bịa ra một khuyến nghị mà không nguồn nào đưa ra. D để điểm tương đồng, vốn đo mức liên quan về chủ đề chứ không phải tính đúng đắn, quyết định một câu hỏi lâm sàng."
+   }
+  },
+  {
+   "id": "d2-q94",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An e-commerce search team adds hybrid retrieval by summing each document's BM25 score with its cosine similarity from the dense index. After launch, results are dominated by keyword matches: product questions phrased in natural language return items that merely repeat query words. BM25 scores range from 0 to about 40, while cosine similarities fall between 0.2 and 0.9. What is the best fix?",
+    "vi": "Team tìm kiếm của một sàn thương mại điện tử thêm truy xuất hybrid bằng cách cộng điểm BM25 của mỗi tài liệu với độ tương đồng cosine từ dense index. Sau khi ra mắt, kết quả bị lấn át bởi các khớp từ khóa: câu hỏi sản phẩm viết bằng ngôn ngữ tự nhiên trả về các mặt hàng chỉ lặp lại từ trong query. Điểm BM25 nằm trong khoảng 0 đến khoảng 40, còn độ tương đồng cosine nằm trong khoảng 0,2 đến 0,9. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Multiply the cosine similarity by ten based on intuition, so that the dense signal carries roughly the same weight as BM25.",
+     "vi": "Nhân độ tương đồng cosine với mười theo cảm tính, để tín hiệu dense có trọng số gần tương đương BM25."
+    },
+    {
+     "en": "Remove the BM25 leg entirely and rely only on dense retrieval, since natural-language questions are the majority of traffic.",
+     "vi": "Bỏ hẳn nhánh BM25 và chỉ dựa vào truy xuất dense, vì câu hỏi bằng ngôn ngữ tự nhiên chiếm phần lớn lưu lượng."
+    },
+    {
+     "en": "Rerank only the top three combined results with a cross-encoder, leaving the rest of the fused ranking exactly as it is.",
+     "vi": "Chỉ rerank ba kết quả kết hợp đầu tiên bằng cross-encoder, giữ nguyên phần còn lại của bảng xếp hạng đã gộp."
+    },
+    {
+     "en": "Fuse by rank, e.g. reciprocal rank fusion, or normalize scores first, then tune fusion weights on a labeled query set.",
+     "vi": "Gộp theo thứ hạng, ví dụ reciprocal rank fusion, hoặc chuẩn hóa điểm trước, rồi tinh chỉnh trọng số gộp trên một tập query có nhãn."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Raw scores from lexical and dense retrievers are on different, non-comparable scales, so summing them lets the larger-range BM25 score dominate. Rank-based fusion such as reciprocal rank fusion sidesteps the scale problem (or scores can be normalized first), and any weights should be tuned against labeled relevance data rather than guessed. A replaces one arbitrary scale with another. B throws away the exact-match strength that hybrid search exists to add. C cannot fix a candidate list that is already skewed.",
+    "vi": "D đúng. Điểm thô từ bộ truy xuất từ vựng và bộ truy xuất dense nằm trên các thang khác nhau, không so sánh được, nên cộng chúng lại khiến điểm BM25 có biên độ lớn hơn lấn át. Gộp theo thứ hạng như reciprocal rank fusion tránh được vấn đề thang đo (hoặc có thể chuẩn hóa điểm trước), và mọi trọng số nên được tinh chỉnh dựa trên dữ liệu mức liên quan có nhãn thay vì phỏng đoán. A thay một thang tùy ý bằng một thang tùy ý khác. B vứt bỏ thế mạnh khớp chính xác mà tìm kiếm hybrid sinh ra để bổ sung. C không thể sửa một danh sách ứng viên vốn đã bị lệch."
+   }
+  },
+  {
+   "id": "d2-q95",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A telecom's support-knowledge assistant has a 14% wrong-answer rate. For two months the team has iterated on the generation prompt, adding instructions and examples, with little improvement. They have no measurement of retrieval quality, only end-to-end answer correctness from user thumbs-down. A new tech lead wants to know where to invest next. What should the team do first?",
+    "vi": "Trợ lý tri thức hỗ trợ của một công ty viễn thông có tỷ lệ trả lời sai 14%. Suốt hai tháng, team liên tục chỉnh prompt sinh câu trả lời, thêm chỉ dẫn và ví dụ, mà gần như không cải thiện. Họ không đo chất lượng truy xuất, chỉ có độ đúng của câu trả lời cuối dựa trên lượt bấm không thích của người dùng. Một tech lead mới muốn biết nên đầu tư vào đâu tiếp theo. Team nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Build a labeled set of queries with their relevant documents and measure recall@k separately from answer correctness.",
+     "vi": "Xây một tập query có nhãn kèm tài liệu liên quan và đo recall@k tách biệt với độ đúng của câu trả lời."
+    },
+    {
+     "en": "Switch to the largest available model, since generation quality is the most likely cause when prompt changes stop helping.",
+     "vi": "Chuyển sang model lớn nhất hiện có, vì chất lượng sinh câu trả lời là nguyên nhân khả dĩ nhất khi chỉnh prompt không còn hiệu quả."
+    },
+    {
+     "en": "Keep iterating on the prompt but add more few-shot examples, because two months may not have been enough to converge.",
+     "vi": "Tiếp tục chỉnh prompt nhưng thêm nhiều ví dụ few-shot hơn, vì hai tháng có thể chưa đủ để hội tụ."
+    },
+    {
+     "en": "Replace the vector database with a different vendor's product, which benchmarks show has higher retrieval accuracy.",
+     "vi": "Thay vector database bằng sản phẩm của nhà cung cấp khác, vốn có độ chính xác truy xuất cao hơn theo benchmark."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. End-to-end correctness cannot tell you which stage fails; if the relevant document is not retrieved, no prompt change can fix the answer. A labeled query-to-document set lets the team measure retrieval (for example recall@k and rank of the first relevant hit) independently, and then split errors into retrieval misses and generation errors to invest where the failures are. B and C keep guessing at the generation stage without evidence. D swaps a component based on generic benchmarks before knowing whether retrieval is the problem.",
+    "vi": "A đúng. Độ đúng đầu cuối không cho biết khâu nào thất bại; nếu tài liệu liên quan không được truy xuất, không thay đổi prompt nào sửa được câu trả lời. Một tập query gắn với tài liệu có nhãn giúp team đo truy xuất (ví dụ recall@k và thứ hạng của kết quả liên quan đầu tiên) một cách độc lập, rồi tách lỗi thành truy xuất bỏ sót và lỗi sinh câu trả lời để đầu tư đúng chỗ thất bại. B và C tiếp tục phỏng đoán ở khâu sinh câu trả lời mà không có bằng chứng. D thay một thành phần dựa trên benchmark chung chung trước khi biết truy xuất có phải là vấn đề hay không."
+   }
+  },
+  {
+   "id": "d2-q96",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A Vietnamese fintech's assistant answers customer questions in Vietnamese from a knowledge base written entirely in English. Retrieval uses BM25 plus an English-only embedding model. Vietnamese questions such as \"phí chuyển tiền quốc tế là bao nhiêu\" retrieve almost nothing relevant, while the same question asked in English works well. Answers must be in Vietnamese. What change most directly fixes retrieval?",
+    "vi": "Trợ lý của một công ty fintech Việt Nam trả lời câu hỏi của khách hàng bằng tiếng Việt từ một knowledge base viết hoàn toàn bằng tiếng Anh. Bước truy xuất dùng BM25 cùng một embedding model chỉ hỗ trợ tiếng Anh. Các câu hỏi tiếng Việt như \"phí chuyển tiền quốc tế là bao nhiêu\" gần như không truy xuất được gì liên quan, trong khi cùng câu hỏi đó bằng tiếng Anh thì hoạt động tốt. Câu trả lời phải bằng tiếng Việt. Thay đổi nào sửa truy xuất trực tiếp nhất?"
+   },
+   "options": [
+    {
+     "en": "Instruct the model to always answer in Vietnamese and to try harder to find relevant passages in whatever is retrieved.",
+     "vi": "Hướng dẫn model luôn trả lời bằng tiếng Việt và cố gắng hơn để tìm đoạn liên quan trong bất cứ thứ gì được truy xuất."
+    },
+    {
+     "en": "Use a multilingual embedding model and translate the query to English for the keyword leg; evaluate retrieval per language.",
+     "vi": "Dùng embedding model đa ngôn ngữ và dịch query sang tiếng Anh cho nhánh từ khóa; đánh giá truy xuất theo từng ngôn ngữ."
+    },
+    {
+     "en": "Raise top-k for Vietnamese queries so that at least some English passages related to the question appear in the results.",
+     "vi": "Tăng top-k cho query tiếng Việt để ít nhất một vài đoạn tiếng Anh liên quan đến câu hỏi xuất hiện trong kết quả."
+    },
+    {
+     "en": "Manually translate the entire English knowledge base into Vietnamese before any other change, then re-index everything from scratch.",
+     "vi": "Dịch thủ công toàn bộ knowledge base tiếng Anh sang tiếng Việt trước mọi thay đổi khác, rồi index lại tất cả từ đầu."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The failure is cross-lingual: an English-only embedding model cannot map Vietnamese queries near English passages, and BM25 has no shared terms to match. A multilingual embedding model aligns meaning across languages, and translating the query (for example with a fast model) restores the lexical leg; measuring retrieval per language confirms the fix. A changes generation, not retrieval. C adds noise without fixing the language mismatch. D is slow, expensive to maintain as the English source changes, and unnecessary.",
+    "vi": "B đúng. Lỗi mang tính xuyên ngôn ngữ: embedding model chỉ hỗ trợ tiếng Anh không thể đặt query tiếng Việt gần các đoạn tiếng Anh, còn BM25 không có từ chung nào để khớp. Embedding model đa ngôn ngữ căn chỉnh ý nghĩa giữa các ngôn ngữ, và dịch query (ví dụ bằng một model nhanh) khôi phục nhánh từ vựng; đo truy xuất theo từng ngôn ngữ xác nhận cách sửa. A thay đổi khâu sinh câu trả lời, không phải truy xuất. C thêm nhiễu mà không xử lý sự lệch ngôn ngữ. D chậm, tốn kém để duy trì khi nguồn tiếng Anh thay đổi, và không cần thiết."
+   }
+  },
+  {
+   "id": "d2-q97",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A consumer health app adds the web search tool so its assistant can answer questions about recent drug recalls and guideline updates. Reviewers find that many answers cite personal blogs and supplement-seller pages. The product owner wants answers grounded only in a defined set of regulators and medical publishers, and wants users to be able to check each source. Which configuration best meets this goal?",
+    "vi": "Một ứng dụng sức khỏe tiêu dùng thêm tool web search để trợ lý có thể trả lời câu hỏi về các đợt thu hồi thuốc gần đây và cập nhật hướng dẫn điều trị. Người rà soát phát hiện nhiều câu trả lời trích dẫn blog cá nhân và trang của người bán thực phẩm chức năng. Product owner muốn câu trả lời chỉ dựa trên một tập xác định các cơ quan quản lý và nhà xuất bản y khoa, và muốn người dùng kiểm tra được từng nguồn. Cấu hình nào đáp ứng mục tiêu này tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Set both allowed_domains with the approved publishers and blocked_domains with known blogs, for defense in depth.",
+     "vi": "Đặt cả allowed_domains với các nhà xuất bản được duyệt và blocked_domains với các blog đã biết, để phòng thủ nhiều lớp."
+    },
+    {
+     "en": "Add a system-prompt instruction to use only reputable medical sources, and keep web search otherwise unrestricted for coverage.",
+     "vi": "Thêm chỉ dẫn trong system prompt chỉ dùng nguồn y khoa uy tín, và để web search không bị giới hạn ở các mặt khác để bao phủ rộng."
+    },
+    {
+     "en": "Set allowed_domains to the approved regulators and publishers, and display the returned citations alongside each answer.",
+     "vi": "Đặt allowed_domains là các cơ quan quản lý và nhà xuất bản được duyệt, và hiển thị các trích dẫn trả về bên cạnh mỗi câu trả lời."
+    },
+    {
+     "en": "Set max_uses to 1 so that the assistant runs a single search and is less likely to wander onto low-quality pages.",
+     "vi": "Đặt max_uses bằng 1 để trợ lý chỉ chạy một lần tìm kiếm và ít có khả năng lạc sang các trang kém chất lượng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. allowed_domains deterministically restricts search results to the approved sites, which enforces the grounding policy outside the model, and web search responses always include citations (URL, title, cited text) that the app should display so users can verify sources. A is invalid: a request may use allowed_domains or blocked_domains but not both, and including both returns a 400 error. B leaves source selection to model judgment. D reduces coverage without controlling which domains appear.",
+    "vi": "C đúng. allowed_domains giới hạn kết quả tìm kiếm vào các trang được duyệt một cách tất định, thực thi chính sách grounding bên ngoài model, và phản hồi của web search luôn kèm trích dẫn (URL, tiêu đề, đoạn được trích) mà ứng dụng nên hiển thị để người dùng kiểm chứng nguồn. A không hợp lệ: một request có thể dùng allowed_domains hoặc blocked_domains nhưng không được dùng cả hai, và dùng cả hai sẽ trả lỗi 400. B để việc chọn nguồn cho phán đoán của model. D giảm độ bao phủ mà không kiểm soát domain nào xuất hiện."
+   }
+  },
+  {
+   "id": "d2-q98",
+   "skill": "d2s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A patent-law firm indexes patents as 150-token chunks, which gives precise retrieval of individual claims. However, answers often misinterpret a claim because the chunk omits the definitions and dependent-claim references found in the surrounding section, and when several chunks from the same section are retrieved, the prompt fills with overlapping fragments. Which TWO changes best address both problems? (Choose TWO.)",
+    "vi": "Một hãng luật sáng chế index các bằng sáng chế thành chunk 150 token, giúp truy xuất chính xác từng điểm yêu cầu bảo hộ. Tuy nhiên, câu trả lời thường hiểu sai một điểm yêu cầu vì chunk thiếu các định nghĩa và tham chiếu tới điểm yêu cầu phụ thuộc nằm trong phần xung quanh, và khi nhiều chunk từ cùng một phần được truy xuất, prompt bị lấp đầy bởi các mảnh trùng lặp. HAI thay đổi nào xử lý tốt nhất cả hai vấn đề? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Increase chunk size to 4,000 tokens across the whole corpus so that every chunk carries all of the context it could need.",
+     "vi": "Tăng kích thước chunk lên 4.000 token trên toàn bộ kho tài liệu để mỗi chunk mang theo mọi ngữ cảnh có thể cần."
+    },
+    {
+     "en": "Raise top-k from 10 to 100 so that the definitions and dependent claims are also likely to be retrieved as separate chunks.",
+     "vi": "Tăng top-k từ 10 lên 100 để các định nghĩa và điểm yêu cầu phụ thuộc cũng có khả năng được truy xuất thành các chunk riêng."
+    },
+    {
+     "en": "Keep retrieving on small chunks but pass the model the parent section (or an expanded window) around each matched chunk.",
+     "vi": "Vẫn truy xuất trên chunk nhỏ nhưng đưa cho model phần cha (hoặc một cửa sổ mở rộng) quanh mỗi chunk khớp."
+    },
+    {
+     "en": "Deduplicate by parent: when several matched chunks share a section, include that section once in the assembled context.",
+     "vi": "Khử trùng lặp theo phần cha: khi nhiều chunk khớp cùng thuộc một phần, chỉ đưa phần đó vào context đã ghép một lần."
+    },
+    {
+     "en": "Remove citations from the answers to free context space for more chunks, since attorneys can look up the source themselves.",
+     "vi": "Bỏ trích dẫn khỏi câu trả lời để giải phóng chỗ trong context cho thêm chunk, vì luật sư có thể tự tra nguồn."
+    }
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explanation": {
+    "en": "C and D are correct. Small-to-big (parent-document) retrieval keeps the precision of matching on small chunks while giving the model the surrounding section it needs to interpret a claim correctly (C). When multiple hits come from the same section, expanding each one separately duplicates text, so context assembly should collapse hits to their shared parent and include it once (D). A sacrifices retrieval precision for every query. B adds noise and still hopes the right context ranks highly. E removes verifiability, which is essential in legal work, to address a problem that deduplication solves.",
+    "vi": "C và D đúng. Truy xuất small-to-big (parent-document) giữ độ chính xác khi khớp trên chunk nhỏ, đồng thời cho model phần xung quanh cần thiết để hiểu đúng một điểm yêu cầu (C). Khi nhiều kết quả cùng đến từ một phần, việc mở rộng từng cái riêng sẽ lặp văn bản, nên bước ghép context cần gộp các kết quả về phần cha chung và chỉ đưa nó vào một lần (D). A hy sinh độ chính xác truy xuất cho mọi query. B thêm nhiễu và vẫn chỉ hy vọng ngữ cảnh đúng được xếp hạng cao. E loại bỏ khả năng kiểm chứng, vốn thiết yếu trong công việc pháp lý, để xử lý một vấn đề mà khử trùng lặp đã giải quyết được."
+   }
   }
  ]
 }

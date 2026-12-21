@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luyện thi CCDV-P</title>
 <meta name="claude:search" content="Bilingual English–Vietnamese study site for the Claude Certified Developer – Professional (CCDV-P) exam. Learners browse a collapsible mindmap of the eight exam domains, read theory cards with memory hooks and exam traps, drill practice questions with instant explanations, and sit timed 70-question mock exams with per-domain results. Looks like a sky-blue exam prep dashboard, similar to a certification practice test app or study guide.">
-<meta name="description" content="Luyện thi Claude Certified Developer – Professional (CCDV-P) song ngữ Anh–Việt: mindmap, lý thuyết, 210 câu luyện tập và đề thi thử 70 câu bấm giờ.">
+<meta name="description" content="Luyện thi Claude Certified Developer – Professional (CCDV-P) song ngữ Anh–Việt: mindmap, lý thuyết, 490 câu luyện tập và đề thi thử 70 câu bấm giờ.">
 <meta property="og:title" content="Luyện thi CCDV-P — Claude Certified Developer Professional">
-<meta property="og:description" content="Mindmap, lý thuyết, 210 câu luyện tập và đề thi thử song ngữ Anh–Việt. Đăng nhập Google để lưu tiến độ.">
+<meta property="og:description" content="Mindmap, lý thuyết, 490 câu luyện tập và đề thi thử song ngữ Anh–Việt. Đăng nhập Google để lưu tiến độ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -207,8 +207,8 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 
-<script src="data.js?v=3"></script>
-<script src="firebase-config.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="firebase-config.js?v=4"></script>
 <script>
 {
 const DATA = window.CCDV_DATA || {domains: []};
@@ -286,7 +286,9 @@ const shuffle = (arr, seed) => { const a = arr.slice(), r = rng(seed); for (let 
 const EXAM_N = 70, EXAM_MIN = 120;
 const quota = () => { const q = {}; let sum = 0; DOMS.forEach(d => { q[d.id] = Math.round(EXAM_N * d.weight / 100); sum += q[d.id]; }); if (DOMS.length) q[DOMS[1]?.id || DOMS[0].id] += EXAM_N - sum; return q; };
 const buildForms = () => {
-  const forms = [[], [], []], quo = quota(), spare = [];
+  const quo = quota();
+  const nf = Math.max(1, Math.min(...DOMS.map(d => Math.floor((d.questions || []).length / (quo[d.id] || 1)))));
+  const forms = Array.from({length: nf}, () => []), spare = [];
   DOMS.forEach((d, di) => {
     const pool = shuffle(d.questions || [], 1000 + di).map(q => q.id);
     forms.forEach((f, fi) => { const take = pool.splice(0, quo[d.id]); f.push(...take); });
@@ -297,6 +299,17 @@ const buildForms = () => {
   return forms.map((f, i) => shuffle(f, 500 + i));
 };
 const FORMS = buildForms();
+/* smart form: per domain quota, never-seen first, then last-wrong, then least-recently seen */
+const smartForm = seed => {
+  const quo = quota(), ids = [];
+  const rank = q => { const h = hist[q.id]; return !h ? 0 : !h.last ? 1 : 2; };
+  DOMS.forEach((d, di) => {
+    const qs = shuffle(d.questions || [], seed + di);
+    qs.sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? (hist[a.id].t || 0) - (hist[b.id].t || 0) : 0));
+    ids.push(...qs.slice(0, quo[d.id]).map(q => q.id));
+  });
+  return shuffle(ids, seed + 7);
+};
 const randomForm = seed => {
   const quo = quota(), ids = [];
   DOMS.forEach((d, di) => ids.push(...shuffle(d.questions || [], seed + di).slice(0, quo[d.id]).map(q => q.id)));
@@ -367,7 +380,7 @@ const viewHome = () => {
       <a href="#mindmap"><div class="n">1</div><h4>${ui('mindmap')}</h4><div class="muted">${bb(`See all ${DOMS.length} domains and ${DOMS.reduce((n, d) => n + (d.skills || []).length, 0)} skills on one map.`, `Nhìn toàn cảnh ${DOMS.length} domain và ${DOMS.reduce((n, d) => n + (d.skills || []).length, 0)} kỹ năng trên một bản đồ.`)}</div></a>
       <a href="#theory-d1"><div class="n">2</div><h4>${ui('theory')}</h4><div class="muted">${bb('Concept cards, memory hooks and exam traps per skill.', 'Thẻ khái niệm, mẹo nhớ và bẫy đề cho từng kỹ năng.')}</div></a>
       <a href="#practice"><div class="n">3</div><h4>${ui('practice')}</h4><div class="muted">${bb(`${tq} scenario questions with instant explanations.`, `${tq} câu tình huống, giải thích ngay sau khi trả lời.`)}</div></a>
-      <a href="#exam"><div class="n">4</div><h4>${ui('exam')}</h4><div class="muted">${bb('Three 70-question forms weighted like the real blueprint, 120-minute timer.', 'Ba đề 70 câu chia tỷ trọng như đề thật, bấm giờ 120 phút.')}</div></a>
+      <a href="#exam"><div class="n">4</div><h4>${ui('exam')}</h4><div class="muted">${bb(`${FORMS.length} disjoint 70-question forms weighted like the real blueprint, plus a smart form; 120-minute timer.`, `${FORMS.length} đề 70 câu không trùng nhau, chia tỷ trọng như đề thật, thêm đề thông minh; bấm giờ 120 phút.`)}</div></a>
     </div>
   </div></section>
 
@@ -541,9 +554,10 @@ const viewPractice = () => {
 /* exam */
 let showNav = false, confirmOpen = false, rvFilter = 'all';
 const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const formName = f => f === 'r' ? tp({en: 'Random form', vi: 'Đề ngẫu nhiên'}) : tp({en: `Form ${f + 1}`, vi: `Đề ${f + 1}`});
+const formName = f => f === 'r' ? tp({en: 'Random form', vi: 'Đề ngẫu nhiên'}) : f === 's' ? tp({en: 'Smart form', vi: 'Đề thông minh'}) : tp({en: `Form ${f + 1}`, vi: `Đề ${f + 1}`});
+const bestOf = f => { const rs = results.filter(r => r.form === f || (r.form === undefined && f < 3 && new RegExp(`(Form|Đề) ${f + 1}(\\D|$)`).test(r.name))); return rs.length ? Math.max(...rs.map(r => r.pct)) : null; };
 const startExam = f => {
-  const ids = f === 'r' ? randomForm(Date.now() % 100000) : FORMS[f];
+  const ids = f === 'r' ? randomForm(Date.now() % 100000) : f === 's' ? smartForm(Date.now() % 100000) : FORMS[f];
   exam = {form: f, name: formName(f), ids, ans: {}, flag: {}, cur: 0, started: Date.now(), end: Date.now() + EXAM_MIN * 60000, done: false};
   save(); go();
 };
@@ -553,18 +567,19 @@ const finishExam = () => {
   exam.ids.forEach(id => { const q = QBY[id]; if (!q) return; const sel = exam.ans[id] || []; const ok = same(sel, q.answer); if (ok) c++; per[q.dom.id] = per[q.dom.id] || [0, 0]; per[q.dom.id][1]++; if (ok) per[q.dom.id][0]++; if (sel.length) record(q, sel); });
   exam.done = true; exam.score = c; exam.per = per;
   const now = new Date();
-  results.push({ts: Date.now(), name: exam.name, pct: Math.round(c / exam.ids.length * 100), c, n: exam.ids.length, date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`, per});
+  results.push({ts: Date.now(), form: exam.form, name: exam.name, pct: Math.round(c / exam.ids.length * 100), c, n: exam.ids.length, date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`, per});
   results = results.slice(-30); store.set('results', results);
   confirmOpen = false; save(); go();
 };
 const viewExamStart = () => `<section class="band"><div class="wrap">
   <h2>${ui('exam')}</h2>
   ${loginCta()}
-  <p class="muted" style="max-width:75ch">${bb('Each form has 70 questions split by the official domain weights, a 120-minute timer and no feedback until you submit — like the real thing. Aim for 75% or more before you book.', 'Mỗi đề 70 câu chia theo tỷ trọng domain chính thức, bấm giờ 120 phút, chỉ chấm khi nộp bài — giống đề thật. Nên đạt từ 75% trở lên trước khi đăng ký thi.')}</p>
+  <p class="muted" style="max-width:75ch">${bb(`${FORMS.length} fixed forms that never share a question (${FORMS.length * EXAM_N} of the ${QS.length} questions), plus a smart form and a random form. Each form has 70 questions split by the official domain weights, a 120-minute timer and no feedback until you submit — like the real thing. Aim for 75% or more before you book.`, `${FORMS.length} đề cố định không trùng câu nào với nhau (${FORMS.length * EXAM_N}/${QS.length} câu), cộng đề thông minh và đề ngẫu nhiên. Mỗi đề 70 câu chia theo tỷ trọng domain chính thức, bấm giờ 120 phút, chỉ chấm khi nộp bài — giống đề thật. Nên đạt từ 75% trở lên trước khi đăng ký thi.`)}</p>
   ${exam && !exam.done ? `<div class="panel"><b>${esc(exam.name)}</b> — ${Object.keys(exam.ans).length}/${exam.ids.length} · ${fmt(exam.end - Date.now())}<div class="row" style="margin-top:10px"><button class="btn or" type="button" id="e-resume">${ui('continueExam')}</button></div></div>` : ''}
   <div class="grid3" style="margin-top:18px">
-    ${[0, 1, 2].map(f => `<div class="card"><h3>${esc(formName(f))}</h3><p class="muted">70 ${ui('qs')} · 120′</p><button class="btn" type="button" data-start="${f}">${ui('start')}</button></div>`).join('')}
-    <div class="card"><h3>${esc(formName('r'))}</h3><p class="muted">${bb('Weighted random draw from the whole bank.', 'Rút ngẫu nhiên theo tỷ trọng từ toàn bộ ngân hàng câu.')}</p><button class="btn" type="button" data-start="r">${ui('start')}</button></div>
+    ${FORMS.map((ids, f) => { const b = bestOf(f); return `<div class="card"><h3>${esc(formName(f))}</h3><p class="muted">${ids.length} ${ui('qs')} · 120′${b !== null ? ` · <b>${bi('Best', 'Cao nhất')}: ${b}%</b>` : ''}</p><button class="btn" type="button" data-start="${f}">${ui('start')}</button></div>`; }).join('')}
+    <div class="card"><h3>${esc(formName('s'))}</h3><p class="muted">${bb('Picks questions you have never seen first, then ones you got wrong — the fastest way to cover the whole bank.', 'Ưu tiên câu bạn chưa làm, rồi đến câu làm sai — cách nhanh nhất để phủ hết ngân hàng câu.')}</p><button class="btn or" type="button" data-start="s">${ui('start')}</button></div>
+    <div class="card"><h3>${esc(formName('r'))}</h3><p class="muted">${bb('Weighted random draw from the whole bank (may repeat the fixed forms).', 'Rút ngẫu nhiên theo tỷ trọng từ toàn bộ ngân hàng câu (có thể trùng câu với các đề cố định).')}</p><button class="btn" type="button" data-start="r">${ui('start')}</button></div>
   </div>
   ${results.length ? `<h3 style="margin-top:28px">${ui('past')}</h3><div class="scroll"><table class="stack"><thead><tr><th>${bi('Date', 'Ngày')}</th><th>${bi('Form', 'Đề')}</th><th>${bi('Score', 'Điểm')}</th></tr></thead><tbody>${results.slice().reverse().map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td><b>${r.pct}%</b> (${r.c}/${r.n})</td></tr>`).join('')}</tbody></table></div>` : ''}
 </div></section>`;
@@ -752,7 +767,7 @@ document.addEventListener('click', e => {
     case 'rv-reset-no': resetAsk = false; go(); break;
     case 'rv-reset-yes': hist = {}; results = []; exam = null; store.set('hist', hist); store.set('results', results); resetAsk = false; save(); go(); break;
   }
-  if (t.dataset.start !== undefined) { const f = t.dataset.start === 'r' ? 'r' : +t.dataset.start; startExam(f); exam.running = true; save(); go(); }
+  if (t.dataset.start !== undefined) { const f = ['r', 's'].includes(t.dataset.start) ? t.dataset.start : +t.dataset.start; startExam(f); exam.running = true; save(); go(); }
   if (t.dataset.jumpq !== undefined) { exam.cur = +t.dataset.jumpq; save(); go(); }
 });
 document.addEventListener('change', e => {

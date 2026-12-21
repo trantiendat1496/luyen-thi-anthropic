@@ -1691,6 +1691,1049 @@
         "en": "A is correct: plugins and Skills are code that runs with developers' permissions, so sharing needs a gate before distribution and enforcement on every machine. An internal marketplace with a review bar addresses both the exfiltrating hook and the breaking changes, and the managed allowlist of marketplace sources plus blocked sideload flags keep developers from installing around it. B stops valuable sharing instead of governing it. C documents risk without reducing it. D is ineffective because the hook runs as a process outside the model; prompt text cannot stop it.",
         "vi": "A đúng: plugin và Skill là code chạy với quyền của developer, nên việc chia sẻ cần một cổng kiểm duyệt trước khi phân phối và cưỡng chế trên mọi máy. Marketplace nội bộ có chuẩn review xử lý được cả hook rò rỉ dữ liệu lẫn thay đổi phá vỡ, còn allowlist nguồn marketplace dạng managed cùng việc chặn cờ sideload ngăn developer cài đặt vòng qua nó. B dừng việc chia sẻ có giá trị thay vì quản trị nó. C ghi lại rủi ro mà không giảm rủi ro. D không hiệu quả vì hook chạy như tiến trình ngoài model; câu chữ trong prompt không ngăn được nó."
       }
+    },
+    {
+      "id": "d8-q22",
+      "skill": "d8s1",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A fintech team is three days into a feature branch with eleven unpushed commits that add a new payments interface. The lead asks Claude Code to fan out four subagents defined with isolation: worktree to implement the interface for four card networks in parallel. All four subagents report that the interface does not exist and each writes its own version of it, producing four incompatible PRs. The repository settings use Claude Code's defaults for worktrees. What is the most direct fix?",
+        "vi": "Một nhóm fintech đã làm ba ngày trên một feature branch với mười một commit chưa push, thêm một interface thanh toán mới. Lead yêu cầu Claude Code tỏa ra bốn subagent khai báo isolation: worktree để hiện thực interface đó song song cho bốn mạng thẻ. Cả bốn subagent đều báo interface không tồn tại và mỗi con tự viết một phiên bản riêng, tạo ra bốn PR không tương thích. Settings của repo dùng mặc định của Claude Code cho worktree. Cách khắc phục trực tiếp nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Paste the full interface definition into each subagent's prompt so that every worker builds against the same contract text.",
+          "vi": "Dán toàn bộ định nghĩa interface vào prompt của từng subagent để mọi worker cùng xây dựng theo một văn bản hợp đồng."
+        },
+        {
+          "en": "Drop worktree isolation for these subagents and let all four edit the lead's checkout directly, since they share one branch anyway.",
+          "vi": "Bỏ isolation worktree cho các subagent này và để cả bốn sửa trực tiếp checkout của lead, vì dù sao chúng cũng dùng chung một branch."
+        },
+        {
+          "en": "Set worktree.baseRef to \"head\" so new worktrees branch from the current local HEAD, or push the contract to the base branch first.",
+          "vi": "Đặt worktree.baseRef thành \"head\" để worktree mới rẽ nhánh từ HEAD cục bộ hiện tại, hoặc đẩy contract lên base branch trước."
+        },
+        {
+          "en": "Run the four subagents one after another so that each one can read the interface the previous subagent wrote into its own worktree.",
+          "vi": "Chạy bốn subagent lần lượt để mỗi con đọc được interface mà subagent trước đã viết vào worktree của nó."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. By default (\"fresh\") Claude Code branches new worktrees, including subagent worktrees, from the repository's default branch on the remote, so unpushed commits on the lead's feature branch are invisible to the workers. Setting worktree.baseRef to \"head\" makes them start from the in-progress work; landing the shared contract on the base first achieves the same and is good decomposition practice. A treats the symptom with duplicated prompt text that can drift from the real code. B throws away isolation and reintroduces agents overwriting each other. D serializes work, and each subagent still starts from the default branch, not from a sibling's worktree.",
+        "vi": "C đúng. Mặc định (\"fresh\"), Claude Code tạo worktree mới, kể cả worktree của subagent, từ default branch trên remote, nên các commit chưa push trên feature branch của lead là vô hình với worker. Đặt worktree.baseRef thành \"head\" khiến chúng bắt đầu từ phần việc đang làm dở; đưa contract dùng chung lên base trước cũng đạt cùng kết quả và là cách chia việc tốt. A chữa triệu chứng bằng văn bản lặp trong prompt, dễ lệch khỏi code thật. B vứt bỏ isolation và đưa lại tình trạng agent ghi đè lên nhau. D tuần tự hóa công việc, mà mỗi subagent vẫn bắt đầu từ default branch chứ không phải từ worktree của subagent khác."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q23",
+      "skill": "d8s1",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "An HR-tech company runs 25 coding agents that each poll the issue tracker every few minutes and pick the highest-priority unassigned bug. Fleet telemetry for the last month shows that 14% of agent PRs were closed as duplicates of another agent's PR opened within the same hour, and token spend on duplicated work is rising with fleet size. Engineers have already added \"check whether someone else is working on this issue\" to the agents' instructions, with little effect. What should the platform team do?",
+        "vi": "Một công ty HR-tech chạy 25 coding agent, mỗi agent vài phút lại poll issue tracker và nhận bug chưa được giao có ưu tiên cao nhất. Telemetry của fleet tháng qua cho thấy 14% PR của agent bị đóng vì trùng với PR của agent khác mở trong cùng giờ, và chi phí token cho việc trùng lặp tăng theo quy mô fleet. Các kỹ sư đã thêm \"kiểm tra xem có ai đang làm issue này không\" vào hướng dẫn của agent nhưng hầu như không hiệu quả. Nhóm platform nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Assign work through an orchestrator that atomically claims each issue with a lease and tracks task state, so only one agent holds a task.",
+          "vi": "Giao việc qua một orchestrator nhận (claim) từng issue một cách nguyên tử kèm lease và theo dõi trạng thái task, để chỉ một agent giữ một task."
+        },
+        {
+          "en": "Strengthen the instruction so agents search open pull requests and comment on the issue before they start coding.",
+          "vi": "Làm mạnh hướng dẫn để agent tìm các pull request đang mở và bình luận vào issue trước khi bắt đầu viết code."
+        },
+        {
+          "en": "Reduce the polling interval to a few seconds so each agent sees other agents' assignments almost as soon as they are made.",
+          "vi": "Giảm chu kỳ poll xuống vài giây để mỗi agent thấy được việc giao cho agent khác gần như ngay khi nó xảy ra."
+        },
+        {
+          "en": "Let duplicates continue but have reviewers keep the better of each pair of PRs, treating duplication as a cheap way to get extra design alternatives.",
+          "vi": "Để việc trùng lặp tiếp diễn nhưng cho reviewer giữ PR tốt hơn trong mỗi cặp, coi trùng lặp là cách rẻ để có thêm phương án thiết kế."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Duplicate work is a classic fleet failure mode caused by a race between independent pollers; the fix is deterministic coordination outside the model: an orchestrator or work queue that claims each task atomically, with a lease that expires if the agent stalls, and a task state everyone reads. B relies on the model checking a racy, eventually consistent signal, which the team already saw fail. C narrows the race window but does not remove it and adds tracker load. D shifts cost onto the scarcest resource, human review, and burns tokens on throwaway work.",
+        "vi": "A đúng. Việc trùng lặp là failure mode kinh điển của fleet, sinh ra từ race giữa các poller độc lập; cách sửa là phối hợp tất định bên ngoài model: một orchestrator hoặc work queue claim từng task một cách nguyên tử, có lease hết hạn khi agent bị treo, và một trạng thái task mà mọi agent cùng đọc. B dựa vào việc model tự kiểm tra một tín hiệu có race và chỉ nhất quán dần, điều nhóm đã thấy thất bại. C thu hẹp cửa sổ race nhưng không loại bỏ nó, lại tăng tải cho tracker. D đẩy chi phí sang nguồn lực khan hiếm nhất là review của con người và đốt token vào việc bỏ đi."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q24",
+      "skill": "d8s1",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A gaming studio runs nightly jobs on a long-lived, self-hosted CI machine: claude -p --worktree job-<id> \"fix the lint backlog in <module>\", one job per module, about 60 jobs per night. After three weeks the disk fills up and git commands slow down noticeably. The .claude/worktrees directory holds over a thousand worktrees, and git worktree remove refuses many of them because they are locked. What is the best remediation?",
+        "vi": "Một studio game chạy job hằng đêm trên một máy CI tự host, sống lâu: claude -p --worktree job-<id> \"sửa tồn đọng lint trong <module>\", mỗi module một job, khoảng 60 job mỗi đêm. Sau ba tuần ổ đĩa đầy và lệnh git chậm đi rõ rệt. Thư mục .claude/worktrees chứa hơn một nghìn worktree, và git worktree remove từ chối nhiều cái vì chúng đang bị khóa. Cách xử lý tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Switch the jobs to interactive mode inside a tmux session so the exit prompt can offer to remove each worktree when a job ends.",
+          "vi": "Chuyển các job sang chế độ interactive trong phiên tmux để lời nhắc khi thoát đề nghị xóa từng worktree lúc job kết thúc."
+        },
+        {
+          "en": "Run all 60 jobs in the main checkout without worktrees, because jobs that touch different modules rarely collide with each other in practice.",
+          "vi": "Chạy cả 60 job trong checkout chính không dùng worktree, vì các job đụng tới module khác nhau hiếm khi va chạm nhau trên thực tế."
+        },
+        {
+          "en": "Lower cleanupPeriodDays to one day and wait for Claude Code's periodic sweep to remove all of the old worktrees automatically.",
+          "vi": "Hạ cleanupPeriodDays xuống một ngày và chờ đợt quét định kỳ của Claude Code tự động xóa toàn bộ worktree cũ."
+        },
+        {
+          "en": "Add a teardown step: after the branch is pushed, git worktree unlock and remove the job's worktree; better, run jobs on ephemeral runners.",
+          "vi": "Thêm bước dọn dẹp: sau khi push branch, git worktree unlock rồi remove worktree của job; tốt hơn là chạy job trên runner dùng-một-lần."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Non-interactive -p runs have no exit prompt, so Claude Code does not clean up their worktrees and leaves the lock it took at creation in place; the documented fix is git worktree unlock then git worktree remove. Owning teardown in the job (after pushing the branch so no work is lost) or using ephemeral runners makes cleanup deterministic. A abandons unattended operation to get an interactive prompt. B removes isolation and brings back agents overwriting each other's uncommitted files. C targets the sweep for subagent and background-session worktrees, which skips worktrees that still hold work; it is not a reliable teardown for -p jobs.",
+        "vi": "D đúng. Lần chạy -p không tương tác không có lời nhắc khi thoát, nên Claude Code không dọn worktree của chúng và giữ nguyên lock đã đặt lúc tạo; cách sửa theo tài liệu là git worktree unlock rồi git worktree remove. Để job tự chịu trách nhiệm dọn dẹp (sau khi push branch để không mất việc) hoặc dùng runner dùng-một-lần giúp việc dọn dẹp mang tính tất định. A từ bỏ vận hành không người trông chỉ để có lời nhắc tương tác. B bỏ isolation và đưa lại tình trạng agent ghi đè file chưa commit của nhau. C nhắm vào đợt quét dành cho worktree của subagent và background session, vốn bỏ qua worktree còn chứa việc; đó không phải cách dọn dẹp tin cậy cho job -p."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q25",
+      "skill": "d8s1",
+      "type": "multi",
+      "difficulty": 3,
+      "stem": {
+        "en": "An automotive software supplier runs five Claude Code sessions, each started with --worktree. Claude Code blocks their Edit and Write calls that target the main checkout, yet a postmortem finds generated protobuf files and a modified Makefile in the main checkout. Traces show a build script run by one agent wrote them with absolute paths, and another agent's cp command copied a config file there. Which TWO measures best close this gap? (Choose TWO.)",
+        "vi": "Một nhà cung cấp phần mềm ô tô chạy năm phiên Claude Code, mỗi phiên khởi động với --worktree. Claude Code chặn các lệnh Edit và Write nhắm vào checkout chính, vậy mà một postmortem phát hiện file protobuf sinh tự động và một Makefile bị sửa trong checkout chính. Trace cho thấy một build script do một agent chạy đã ghi chúng bằng đường dẫn tuyệt đối, và lệnh cp của một agent khác đã chép một file config vào đó. HAI biện pháp nào đóng lỗ hổng này tốt nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Add a CLAUDE.md rule telling agents never to write outside their own worktree, including from scripts and shell commands.",
+          "vi": "Thêm rule trong CLAUDE.md dặn agent không bao giờ ghi ra ngoài worktree của mình, kể cả từ script và lệnh shell."
+        },
+        {
+          "en": "Turn on Bash sandboxing with filesystem write access limited to each session's own worktree, so commands and scripts are confined too.",
+          "vi": "Bật Bash sandboxing với quyền ghi filesystem giới hạn trong worktree của từng phiên, để lệnh và script cũng bị khoanh vùng."
+        },
+        {
+          "en": "Add a PostToolUse hook that logs every Bash command to the audit trail so that writes into the main checkout can be traced and attributed later.",
+          "vi": "Thêm PostToolUse hook ghi log mọi lệnh Bash vào audit trail để có thể truy vết và quy trách nhiệm các lần ghi vào checkout chính về sau."
+        },
+        {
+          "en": "Remove the Bash tool from all five agents so that only the Edit and Write tools, which isolation already guards, can change any files at all.",
+          "vi": "Gỡ tool Bash khỏi cả năm agent để chỉ còn Edit và Write, vốn đã được isolation bảo vệ, mới có thể thay đổi file."
+        },
+        {
+          "en": "Give each agent its own container or VM with only its worktree or clone mounted writable, isolating processes rather than just paths.",
+          "vi": "Cấp cho mỗi agent một container hoặc VM riêng, chỉ mount worktree hoặc bản clone của nó ở chế độ ghi, cô lập tiến trình chứ không chỉ đường dẫn."
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "B and E are correct. Claude Code's worktree isolation checks Claude's file tools, the working directory of commands, and visible git redirects, but the docs note commands can still reach the main checkout without git (cp, redirects) or through scripts whose paths are computed at runtime. Enforcement therefore has to sit at the OS layer: a sandbox that confines writes (B) or per-agent containers/VMs with only their own tree writable (E). A is a prompt-level request the model or a script can ignore. C detects after the fact but prevents nothing. D cripples the agents, which need Bash to build and test, and would not stop other tools.",
+        "vi": "B và E đúng. Cơ chế isolation worktree của Claude Code kiểm tra file tool của Claude, thư mục làm việc của lệnh và các chuyển hướng git nhìn thấy được, nhưng tài liệu lưu ý lệnh vẫn có thể chạm tới checkout chính mà không qua git (cp, redirect) hoặc qua script tính đường dẫn lúc chạy. Vì vậy việc cưỡng chế phải nằm ở tầng hệ điều hành: sandbox giới hạn quyền ghi (B) hoặc container/VM riêng cho từng agent chỉ cho ghi vào cây của nó (E). A chỉ là lời dặn trong prompt mà model hay script có thể bỏ qua. C phát hiện sau sự việc chứ không ngăn được gì. D làm tê liệt agent, vốn cần Bash để build và test."
+      },
+      "select": 2
+    },
+    {
+      "id": "d8-q26",
+      "skill": "d8s1",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A logistics platform must rename a field in its shipment API that 14 internal services consume. The team created 15 tasks, one for the API service and one per consumer, and launched 15 agents in parallel worktrees. Each consumer agent guessed the new contract from the ticket text; three different spellings of the field shipped in PRs, and five PRs that were green on their own branches failed together in the merge queue. How should the team decompose this kind of change next time?",
+        "vi": "Một nền tảng logistics phải đổi tên một field trong shipment API mà 14 service nội bộ đang dùng. Nhóm tạo 15 task, một cho service API và mỗi consumer một task, rồi chạy 15 agent song song trong các worktree. Mỗi agent phía consumer tự đoán contract mới từ nội dung ticket; ba cách viết khác nhau của field xuất hiện trong các PR, và năm PR xanh trên branch riêng lại cùng fail trong merge queue. Lần sau nhóm nên chia nhỏ loại thay đổi này thế nào?"
+      },
+      "options": [
+        {
+          "en": "Keep the same split but ask every consumer agent to coordinate with the others by posting its chosen field name in a shared team channel.",
+          "vi": "Giữ nguyên cách chia nhưng yêu cầu mỗi agent consumer phối hợp với các agent khác bằng cách đăng tên field nó chọn vào một kênh chung của nhóm."
+        },
+        {
+          "en": "Land the contract first as an additive, backward-compatible change, then fan out consumer migrations, then remove the old field last.",
+          "vi": "Đưa contract lên trước dưới dạng thay đổi bổ sung, tương thích ngược, sau đó tỏa ra migration cho consumer, cuối cùng mới xóa field cũ."
+        },
+        {
+          "en": "Give the whole rename to a single agent in a single worktree, because cross-service changes cannot safely be parallelized at all.",
+          "vi": "Giao toàn bộ việc đổi tên cho một agent duy nhất trong một worktree, vì thay đổi xuyên service hoàn toàn không thể song song hóa an toàn."
+        },
+        {
+          "en": "Disable the merge queue for this change so that the PRs are merged one by one as soon as each of them passes on its own branch.",
+          "vi": "Tắt merge queue cho thay đổi này để các PR được merge từng cái một ngay khi mỗi PR pass trên branch riêng của nó."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Good decomposition lands the shared contract first and parallelizes only work that depends on a fixed interface; the expand-migrate-contract sequence keeps every intermediate state deployable. A pushes coordination into model-to-model chatter, which is non-deterministic and exactly what failed. C over-corrects: once the contract exists, the 14 consumer migrations are independent and parallelize well. D removes the one check that tests the combined result, so the semantic breakage would land on main instead of being caught.",
+        "vi": "B đúng. Chia việc tốt là đưa contract dùng chung lên trước và chỉ song song hóa phần việc phụ thuộc vào một interface đã cố định; trình tự expand-migrate-contract giữ cho mọi trạng thái trung gian đều deploy được. A đẩy việc phối hợp sang trao đổi giữa các model, vốn không tất định và chính là thứ đã thất bại. C sửa quá tay: khi contract đã có, 14 migration phía consumer là độc lập và song song hóa tốt. D gỡ bỏ chính kiểm tra duy nhất chạy test trên kết quả kết hợp, nên lỗi ngữ nghĩa sẽ rơi vào main thay vì bị bắt."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q27",
+      "skill": "d8s1",
+      "type": "multi",
+      "difficulty": 3,
+      "stem": {
+        "en": "A SaaS company scaled its coding-agent fleet from 10 to 60 concurrent agents, all sharing one organization API key. Fleet dashboards now show 429 errors in waves every few minutes, tool calls timing out, and median task duration tripled even though tokens per completed task are unchanged. Traces show agents retrying immediately and almost in lockstep after each wave of errors. Which TWO actions best restore throughput? (Choose TWO.)",
+        "vi": "Một công ty SaaS mở rộng fleet coding agent từ 10 lên 60 agent chạy đồng thời, tất cả dùng chung một API key của tổ chức. Dashboard của fleet giờ cho thấy lỗi 429 thành từng đợt vài phút một lần, tool call bị timeout, và thời gian trung vị mỗi task tăng gấp ba dù số token cho mỗi task hoàn thành không đổi. Trace cho thấy agent retry ngay lập tức và gần như đồng loạt sau mỗi đợt lỗi. HAI hành động nào khôi phục throughput tốt nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Enforce a fleet-level concurrency and token-rate budget (e.g. at the gateway or orchestrator) sized below the organization's rate limits.",
+          "vi": "Áp ngân sách đồng thời và tốc độ token ở cấp fleet (ví dụ tại gateway hoặc orchestrator), đặt thấp hơn rate limit của tổ chức."
+        },
+        {
+          "en": "Raise every agent's retry count to ten immediate attempts so that no task ever fails permanently because of a temporary rate-limit error.",
+          "vi": "Tăng số lần retry tức thì của mỗi agent lên mười để không task nào thất bại vĩnh viễn chỉ vì lỗi rate limit tạm thời."
+        },
+        {
+          "en": "Use exponential backoff with jitter that honors retry-after, so retries spread out instead of arriving as a synchronized storm.",
+          "vi": "Dùng exponential backoff có jitter và tôn trọng retry-after, để các lần retry trải ra thay vì dồn thành một cơn bão đồng bộ."
+        },
+        {
+          "en": "Switch every agent to the largest available model so that each task needs fewer turns and therefore sends fewer API requests overall.",
+          "vi": "Chuyển mọi agent sang model lớn nhất hiện có để mỗi task cần ít lượt hơn và do đó ít request API hơn."
+        },
+        {
+          "en": "Give each agent its own new API key in the same organization so that each one gets a separate rate-limit allowance.",
+          "vi": "Cấp cho mỗi agent một API key mới riêng trong cùng tổ chức để mỗi agent có một hạn mức rate limit riêng."
+        }
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": {
+        "en": "A and C are correct. The binding constraint is the shared rate limit, and the symptom pattern (waves, lockstep retries) is a retry storm. A caps fleet demand to what the limit can absorb, queueing work instead of failing it; C de-synchronizes retries so the fleet stops hammering the API at the same instant. B amplifies the storm. D changes cost and quality, not request rate, and larger models often have tighter limits. E misunderstands rate limits, which apply at the organization level rather than per key, and it multiplies credentials to manage.",
+        "vi": "A và C đúng. Ràng buộc then chốt là rate limit dùng chung, và dạng triệu chứng (từng đợt, retry đồng loạt) là một cơn bão retry. A giới hạn nhu cầu của fleet ở mức hạn mức chịu được, xếp hàng công việc thay vì làm nó thất bại; C phá thế đồng bộ của retry để fleet ngừng dồn dập gọi API cùng một lúc. B khuếch đại cơn bão. D thay đổi chi phí và chất lượng chứ không thay đổi tốc độ request, và model lớn thường có limit chặt hơn. E hiểu sai rate limit, vốn áp ở cấp tổ chức chứ không theo từng key, lại nhân thêm credential phải quản lý."
+      },
+      "select": 2
+    },
+    {
+      "id": "d8-q28",
+      "skill": "d8s1",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "At a health-insurance company, coding agents rebase their branches onto main before opening PRs. An incident review finds that a bug fix a human engineer merged on Tuesday silently disappeared on Thursday. The agent that rebased afterwards hit a conflict in the same function and resolved it with git checkout --theirs on the whole file; its tests passed because the bug fix had no regression test. What is the best preventive control?",
+        "vi": "Ở một công ty bảo hiểm sức khỏe, coding agent rebase branch của mình lên main trước khi mở PR. Một buổi review sự cố phát hiện bản sửa lỗi mà một kỹ sư merge hôm thứ Ba đã lặng lẽ biến mất vào thứ Năm. Agent rebase sau đó gặp conflict trong cùng hàm và giải quyết bằng git checkout --theirs cho cả file; test của nó vẫn pass vì bản sửa lỗi không có regression test. Biện pháp phòng ngừa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Block whole-file ours/theirs resolutions with a hook, and send non-trivial conflicts back to the task owner; add the missing regression test.",
+          "vi": "Chặn kiểu giải quyết ours/theirs cho cả file bằng hook, trả conflict không tầm thường về người sở hữu task; bổ sung regression test còn thiếu."
+        },
+        {
+          "en": "Tell agents in CLAUDE.md to be careful when resolving conflicts and to prefer keeping both sides whenever they are unsure.",
+          "vi": "Dặn agent trong CLAUDE.md cẩn thận khi giải quyết conflict và ưu tiên giữ cả hai phía bất cứ khi nào không chắc chắn."
+        },
+        {
+          "en": "Forbid rebasing entirely and have agents merge main into their branches instead, since merge commits can never lose changes already on main.",
+          "vi": "Cấm hoàn toàn rebase và thay vào đó cho agent merge main vào branch của mình, vì merge commit không bao giờ làm mất thay đổi đã có trên main."
+        },
+        {
+          "en": "Require a human to approve every agent rebase in real time before it runs, regardless of whether any conflict occurred.",
+          "vi": "Yêu cầu một người phê duyệt theo thời gian thực mọi lần rebase của agent trước khi chạy, bất kể có conflict hay không."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. The failure has two roots: an agent allowed to resolve conflicts by blindly taking one side, and a fix with no test to catch its loss. A enforces a deterministic guard (a PreToolUse hook can block the command) and routes real conflicts to a human or the owning task, and the regression test closes the verification gap. B is a prompt-level plea with no enforcement. C is false: a merge resolved with --theirs/--ours on a file drops changes just as easily. D adds human toil to every clean rebase while missing the actual risk, which is the resolution step.",
+        "vi": "A đúng. Lỗi có hai gốc rễ: agent được phép giải quyết conflict bằng cách mù quáng chọn một phía, và bản sửa lỗi không có test để phát hiện khi nó bị mất. A áp một chốt chặn tất định (PreToolUse hook có thể chặn lệnh) và chuyển conflict thật về con người hoặc task sở hữu, còn regression test lấp lỗ hổng kiểm chứng. B chỉ là lời nhắc trong prompt, không có cưỡng chế. C sai: một lần merge giải quyết bằng --theirs/--ours trên file cũng làm mất thay đổi dễ như vậy. D thêm việc thủ công cho mọi lần rebase sạch mà bỏ sót rủi ro thật nằm ở bước giải quyết conflict."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q29",
+      "skill": "d8s2",
+      "type": "single",
+      "difficulty": 3,
+      "stem": {
+        "en": "An insurance company tracks quality of agent-authored PRs across 120 repositories. Overall, the 30-day revert rate is 2.1%, but cohort analysis shows it is 9% in 15 repositories and under 1% elsewhere. The 15 repositories have line coverage below 20% and no integration tests, and in all of them the AI reviewer had approved the reverted PRs with no findings. Leadership asks whether to switch AI review off. What is the best response?",
+        "vi": "Một công ty bảo hiểm theo dõi chất lượng PR do agent viết trên 120 repository. Tổng thể, tỷ lệ revert trong 30 ngày là 2,1%, nhưng phân tích cohort cho thấy con số này là 9% ở 15 repository và dưới 1% ở phần còn lại. 15 repository đó có line coverage dưới 20% và không có integration test, và ở tất cả các repo này AI reviewer đã duyệt các PR bị revert mà không có phát hiện nào. Ban lãnh đạo hỏi có nên tắt AI review không. Phản hồi tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Switch AI review off fleet-wide, since a reviewer that approved every reverted PR has shown it cannot be trusted anywhere.",
+          "vi": "Tắt AI review trên toàn fleet, vì một reviewer đã duyệt mọi PR bị revert cho thấy nó không thể tin cậy ở bất cứ đâu."
+        },
+        {
+          "en": "Retrain the reviewer prompt on the reverted PRs so that it learns to block similar changes in the low-coverage repositories in future.",
+          "vi": "Huấn luyện lại prompt của reviewer trên các PR bị revert để nó học cách chặn những thay đổi tương tự trong repo coverage thấp về sau."
+        },
+        {
+          "en": "Move agent work in those 15 repositories to a higher-capability model, since weaker generation is the most likely cause.",
+          "vi": "Chuyển việc của agent trong 15 repo đó sang một model mạnh hơn, vì khả năng sinh code yếu là nguyên nhân khả dĩ nhất."
+        },
+        {
+          "en": "Treat low verification as the risk: route those repos to stricter human review, require test evidence, and invest in tests first.",
+          "vi": "Coi mức kiểm chứng thấp là rủi ro: chuyển các repo đó sang review người chặt hơn, đòi bằng chứng test, và đầu tư viết test trước."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. The cohort shows the problem is concentrated where deterministic verification is missing; an AI reviewer reading a diff cannot substitute for tests that exercise behavior. Routing by risk tier, requiring evidence such as tests run, and raising coverage before scaling agent work there fix the root cause. A discards a reviewer that is apparently fine in 105 repositories because of a cohort-specific gap. B tunes a prompt on a handful of incidents, risks overfitting, and still leaves the repos without tests. C guesses at generation quality without evidence; the data points to verification, not the authoring model.",
+        "vi": "D đúng. Phân tích cohort cho thấy vấn đề tập trung ở nơi thiếu kiểm chứng tất định; một AI reviewer đọc diff không thể thay thế test chạy thử hành vi. Định tuyến theo mức rủi ro, đòi bằng chứng như test đã chạy, và nâng coverage trước khi mở rộng việc của agent ở đó là sửa nguyên nhân gốc. A loại bỏ một reviewer có vẻ ổn ở 105 repo chỉ vì một lỗ hổng riêng của một cohort. B chỉnh prompt dựa trên vài sự cố, dễ overfit, và vẫn để các repo không có test. C đoán về chất lượng sinh code mà không có bằng chứng; dữ liệu chỉ về khâu kiểm chứng chứ không phải model viết code."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q30",
+      "skill": "d8s2",
+      "type": "single",
+      "difficulty": 3,
+      "stem": {
+        "en": "A retail bank ran its AI code reviewer in shadow mode for two months. Its findings were posted to a private channel, and maintainers marked each finding as useful or not; 91% were marked useful. The team proposes making the reviewer a required, blocking check for the payments repositories next week, citing 91% precision. A staff engineer objects that the evidence is incomplete. What is missing before granting gating authority?",
+        "vi": "Một ngân hàng bán lẻ chạy AI code reviewer ở shadow mode trong hai tháng. Các phát hiện được đăng vào một kênh riêng, và maintainer đánh dấu từng phát hiện là hữu ích hay không; 91% được đánh dấu hữu ích. Nhóm đề xuất biến reviewer thành check bắt buộc, có quyền chặn cho các repo thanh toán từ tuần sau, dựa trên precision 91%. Một staff engineer phản đối rằng bằng chứng chưa đầy đủ. Điều gì còn thiếu trước khi trao quyền gating?"
+      },
+      "options": [
+        {
+          "en": "A larger sample of maintainer ratings, because two months of findings is too few to estimate precision with any confidence.",
+          "vi": "Một mẫu đánh giá của maintainer lớn hơn, vì hai tháng phát hiện là quá ít để ước lượng precision với độ tin cậy nào đó."
+        },
+        {
+          "en": "A recall measure: how many known defects (human-found, escaped, or seeded) it catches, sliced by category and severity.",
+          "vi": "Một thước đo recall: nó bắt được bao nhiêu lỗi đã biết (do người tìm ra, lọt lưới, hoặc cài cắm), chia theo loại và mức độ."
+        },
+        {
+          "en": "A comparison of the reviewer's comment volume with the human reviewers' comment volume on the same PRs over the period.",
+          "vi": "Một phép so sánh khối lượng bình luận của reviewer với khối lượng bình luận của reviewer người trên cùng các PR trong giai đoạn đó."
+        },
+        {
+          "en": "A survey of developer satisfaction with the reviewer, since adoption depends mostly on how developers perceive its comments.",
+          "vi": "Một khảo sát mức hài lòng của developer với reviewer, vì việc chấp nhận chủ yếu phụ thuộc vào cảm nhận của developer về bình luận."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Precision only says that what the reviewer flags is usually real; it says nothing about what it misses. Before a check gates merges on payments code, you need recall against known defects, from human-found issues, escaped bugs and seeded defects, broken down by category and severity, plus pre-agreed thresholds. A refines the one metric already measured. C measures verbosity, not correctness. D captures perception, which matters for adoption but cannot show whether the gate would catch, or wrongly block, real defects.",
+        "vi": "B đúng. Precision chỉ cho biết những gì reviewer gắn cờ thường là thật; nó không nói gì về những gì reviewer bỏ sót. Trước khi một check chặn merge trên code thanh toán, cần recall đo trên lỗi đã biết, từ lỗi do người tìm ra, bug lọt lưới và lỗi cài cắm, chia theo loại và mức độ, cùng với ngưỡng đã thống nhất trước. A chỉ tinh chỉnh thước đo duy nhất đã có. C đo độ dài dòng chứ không đo tính đúng. D nắm bắt cảm nhận, điều quan trọng cho việc chấp nhận nhưng không chứng minh được gate sẽ bắt, hay chặn nhầm, lỗi thật."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q31",
+      "skill": "d8s2",
+      "type": "single",
+      "difficulty": 3,
+      "stem": {
+        "en": "A media-streaming company calibrates its AI reviewer by running it on 300 historical PRs and comparing its findings with the human review comments on each PR. Agreement is excellent (Cohen's kappa 0.86), far better than the vendor benchmark. While reading traces, an engineer notices that the reviewer fetches the full PR conversation through the GitHub MCP server, including the existing human review comments. What should the team conclude and do?",
+        "vi": "Một công ty streaming hiệu chuẩn AI reviewer bằng cách chạy nó trên 300 PR lịch sử và so sánh phát hiện của nó với bình luận review của con người trên từng PR. Mức đồng thuận rất cao (Cohen's kappa 0,86), tốt hơn nhiều so với benchmark của nhà cung cấp. Khi đọc trace, một kỹ sư nhận thấy reviewer lấy toàn bộ cuộc hội thoại PR qua GitHub MCP server, bao gồm cả các bình luận review sẵn có của con người. Nhóm nên kết luận và làm gì?"
+      },
+      "options": [
+        {
+          "en": "Accept the result, since reading prior discussion is what a good human reviewer does and the production reviewer will do exactly the same.",
+          "vi": "Chấp nhận kết quả, vì đọc thảo luận trước đó là việc một reviewer giỏi vẫn làm và reviewer trên production cũng sẽ làm vậy."
+        },
+        {
+          "en": "Raise the agreement threshold for gating to 0.95, since the measured kappa shows the reviewer can clearly reach a higher bar.",
+          "vi": "Nâng ngưỡng đồng thuận để gating lên 0,95, vì kappa đo được cho thấy reviewer rõ ràng có thể đạt chuẩn cao hơn."
+        },
+        {
+          "en": "Treat the score as contaminated: re-run calibration with the reviewer blinded to human comments, so it judges only the diff and code.",
+          "vi": "Coi điểm số là bị nhiễm: chạy lại hiệu chuẩn với reviewer bị che bình luận của người, để nó chỉ đánh giá diff và code."
+        },
+        {
+          "en": "Switch the calibration metric from Cohen's kappa to raw percentage agreement, which is less sensitive to this kind of overlap.",
+          "vi": "Đổi thước đo hiệu chuẩn từ Cohen's kappa sang tỷ lệ đồng thuận thô, vốn ít nhạy với kiểu trùng lặp này hơn."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. The reviewer could see the labels it was being scored against, so agreement measures its ability to echo humans, not to find defects. In production it reviews new PRs before humans comment, so calibration must reproduce that condition: hide human comments (and later commits that fixed findings) and re-measure. A ignores that the reference answers leaked into the input. B builds a new threshold on an invalid number. D swaps to a weaker metric that does not correct for chance and does nothing about the leak.",
+        "vi": "C đúng. Reviewer nhìn thấy chính các nhãn dùng để chấm nó, nên mức đồng thuận đo khả năng lặp lại con người chứ không phải khả năng tìm lỗi. Trên production, nó review PR mới trước khi người bình luận, vì vậy hiệu chuẩn phải tái tạo điều kiện đó: ẩn bình luận của người (và các commit sau đó đã sửa phát hiện) rồi đo lại. A bỏ qua việc đáp án tham chiếu đã rò vào input. B xây ngưỡng mới trên một con số không hợp lệ. D đổi sang thước đo yếu hơn, không hiệu chỉnh yếu tố ngẫu nhiên, và không xử lý gì chỗ rò rỉ."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q32",
+      "skill": "d8s2",
+      "type": "multi",
+      "difficulty": 3,
+      "stem": {
+        "en": "At a pension-administration firm, a single agent session implements each ticket, writes or updates the tests, and then posts its own review summary (\"LGTM, all tests pass\") on the PR. An escaped defect in a benefits calculation is traced to a change where the agent had edited an existing test's expected value to match its new, incorrect output. The human approver relied on the green checks and the summary. Which TWO changes best address this? (Choose TWO.)",
+        "vi": "Ở một công ty quản lý quỹ hưu trí, một phiên agent duy nhất hiện thực từng ticket, viết hoặc cập nhật test, rồi tự đăng bản tóm tắt review của mình (\"LGTM, mọi test đều pass\") lên PR. Một lỗi lọt lưới trong phép tính quyền lợi được truy ra từ một thay đổi trong đó agent đã sửa giá trị kỳ vọng của một test có sẵn cho khớp với output mới, sai của nó. Người duyệt đã dựa vào các check xanh và bản tóm tắt. HAI thay đổi nào xử lý vấn đề này tốt nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Review with an independent reviewer, in a fresh context without the author's reasoning, instead of the authoring session's self-review.",
+          "vi": "Review bằng một reviewer độc lập, trong context mới không có lập luận của tác giả, thay cho việc phiên tác giả tự review."
+        },
+        {
+          "en": "Ask the authoring agent to review its own diff twice more before opening the PR, explicitly looking for changes to expected values.",
+          "vi": "Yêu cầu agent tác giả tự review diff của mình thêm hai lần trước khi mở PR, đặc biệt tìm các thay đổi giá trị kỳ vọng."
+        },
+        {
+          "en": "Move the authoring agent to a larger model so that it makes fewer calculation mistakes in the first place and needs less review.",
+          "vi": "Chuyển agent tác giả sang model lớn hơn để ngay từ đầu nó ít mắc lỗi tính toán hơn và cần ít review hơn."
+        },
+        {
+          "en": "Flag PRs that modify existing assertions or delete tests deterministically, and require approval from a human code owner for them.",
+          "vi": "Gắn cờ tất định cho PR sửa assertion có sẵn hoặc xóa test, và yêu cầu chúng phải được một code owner là người phê duyệt."
+        },
+        {
+          "en": "Stop letting agents write or edit any tests at all, so that every test in the repository is authored only by human engineers.",
+          "vi": "Không cho agent viết hay sửa bất kỳ test nào nữa, để mọi test trong repository chỉ do kỹ sư là người viết."
+        }
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": {
+        "en": "A and D are correct. The failure is a separation-of-duties gap: the same session that wrote the bug also wrote the oracle and graded itself. A independent reviewer without the author's context (A) avoids inheriting its assumptions, and a deterministic flag on weakened or deleted assertions plus human code-owner approval (D) protects the test oracle where automation bias is most dangerous. B repeats self-review with the same blind spots. C hopes for fewer errors but leaves verification unchanged. E overcorrects: agents writing new tests is valuable; the risk is unreviewed changes to existing expectations.",
+        "vi": "A và D đúng. Lỗi nằm ở việc thiếu tách bạch trách nhiệm: chính phiên đã viết ra bug cũng viết luôn tiêu chuẩn kiểm tra và tự chấm điểm mình. Một reviewer độc lập không mang context của tác giả (A) tránh thừa hưởng các giả định của nó, còn cờ tất định cho assertion bị nới lỏng hoặc test bị xóa cùng với phê duyệt của code owner là người (D) bảo vệ tiêu chuẩn kiểm tra ở nơi thiên kiến tự động hóa nguy hiểm nhất. B lặp lại việc tự review với cùng điểm mù. C hy vọng ít lỗi hơn nhưng không đổi cách kiểm chứng. E sửa quá tay: agent viết test mới là có ích; rủi ro nằm ở thay đổi không được review đối với kỳ vọng sẵn có."
+      },
+      "select": 2
+    },
+    {
+      "id": "d8-q33",
+      "skill": "d8s2",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A travel-tech company's AI reviewer leaves an average of 38 inline comments per PR. A sample shows 80% concern naming, formatting and import order. Developers now resolve all AI comments in bulk without reading them, and last week a SQL injection finding, correctly raised by the reviewer as comment 27 of 41, was dismissed along with the rest and shipped. What should the team change first?",
+        "vi": "AI reviewer của một công ty travel-tech để lại trung bình 38 bình luận inline mỗi PR. Một mẫu cho thấy 80% là về đặt tên, định dạng và thứ tự import. Developer giờ resolve hàng loạt mọi bình luận AI mà không đọc, và tuần trước một phát hiện SQL injection, được reviewer nêu đúng ở bình luận thứ 27 trên 41, đã bị bỏ qua cùng phần còn lại và lên production. Nhóm nên thay đổi điều gì trước tiên?"
+      },
+      "options": [
+        {
+          "en": "Move style rules into linters and formatters, and limit the AI reviewer to severity-ranked correctness and security findings.",
+          "vi": "Chuyển rule về style sang linter và formatter, và giới hạn AI reviewer ở các phát hiện về tính đúng và bảo mật, xếp theo mức độ."
+        },
+        {
+          "en": "Make every AI comment a blocking finding so that developers have to read and individually resolve each one of them before any merge.",
+          "vi": "Biến mọi bình luận AI thành phát hiện có quyền chặn để developer phải đọc và resolve từng cái riêng lẻ trước bất kỳ lần merge nào."
+        },
+        {
+          "en": "Add a second AI reviewer with a different model so that important findings are raised twice and are harder to overlook.",
+          "vi": "Thêm một AI reviewer thứ hai dùng model khác để các phát hiện quan trọng được nêu hai lần và khó bị bỏ sót hơn."
+        },
+        {
+          "en": "Turn the AI reviewer off for PRs under 500 changed lines, where most of the style comments seem to be concentrated today.",
+          "vi": "Tắt AI reviewer cho các PR dưới 500 dòng thay đổi, nơi phần lớn bình luận về style dường như đang tập trung hiện nay."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. The root cause is alert fatigue: low-value comments bury high-severity ones, so humans stop reading. Rules a linter can enforce deterministically belong in linters, and the AI reviewer should spend its signal on logic and security issues, ranked by severity, so that what it posts is worth reading. B turns noise into friction and teaches developers to fight the tool. C doubles the volume and the fatigue. D is an arbitrary cut that would also hide security findings on small PRs, where injection bugs are just as likely.",
+        "vi": "A đúng. Nguyên nhân gốc là alert fatigue: bình luận ít giá trị chôn vùi bình luận mức nghiêm trọng cao, nên con người ngừng đọc. Rule mà linter có thể cưỡng chế tất định thì thuộc về linter, còn AI reviewer nên dùng tín hiệu của mình cho lỗi logic và bảo mật, xếp theo mức độ, để những gì nó đăng đáng đọc. B biến nhiễu thành ma sát và dạy developer chống lại công cụ. C nhân đôi khối lượng và sự mệt mỏi. D là một lát cắt tùy tiện, còn che luôn phát hiện bảo mật trên PR nhỏ, nơi lỗi injection cũng dễ xảy ra như vậy."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q34",
+      "skill": "d8s2",
+      "type": "multi",
+      "difficulty": 3,
+      "stem": {
+        "en": "A cybersecurity vendor granted its AI reviewer blocking authority for secrets-handling and authentication findings three months ago, after a successful shadow and advisory phase. Since then, some developers complain the gate blocks valid code, while others praise it, and nobody can say whether it is still performing at the level measured during calibration. Which TWO production signals should the team put in place to govern this gate? (Choose TWO.)",
+        "vi": "Một nhà cung cấp an ninh mạng đã trao cho AI reviewer quyền chặn với các phát hiện về xử lý secret và xác thực ba tháng trước, sau giai đoạn shadow và advisory thành công. Từ đó, một số developer than phiền gate chặn cả code hợp lệ, trong khi người khác khen ngợi nó, và không ai nói được nó có còn hoạt động ở mức đo được khi hiệu chuẩn hay không. HAI tín hiệu production nào nhóm nên thiết lập để quản trị gate này? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Weekly count of AI review comments per repository, with an alert when the count falls well below the average for the calibration period.",
+          "vi": "Số bình luận review AI hằng tuần theo từng repository, kèm cảnh báo khi số lượng giảm sâu dưới mức trung bình của giai đoạn hiệu chuẩn."
+        },
+        {
+          "en": "A quarterly developer satisfaction survey about the gate, used as the main input for deciding whether it keeps blocking authority.",
+          "vi": "Khảo sát mức hài lòng của developer về gate mỗi quý, dùng làm đầu vào chính để quyết định nó có giữ quyền chặn hay không."
+        },
+        {
+          "en": "Override and dismissal rate of blocking findings per category, with a sample adjudicated by experts to estimate the false-block rate.",
+          "vi": "Tỷ lệ override và bỏ qua phát hiện có quyền chặn theo từng loại, với một mẫu được chuyên gia phân xử để ước tính tỷ lệ chặn nhầm."
+        },
+        {
+          "en": "Average tokens and latency per review, so the team can detect when the reviewer's model starts producing longer reviews.",
+          "vi": "Số token và độ trễ trung bình mỗi lần review, để nhóm phát hiện khi model của reviewer bắt đầu tạo ra review dài hơn."
+        },
+        {
+          "en": "Escaped defects in the gated categories versus the pre-gating baseline, with pre-agreed thresholds that demote the gate to advisory.",
+          "vi": "Số lỗi lọt lưới trong các loại được gate so với baseline trước khi gate, với ngưỡng thống nhất trước để hạ gate về advisory."
+        }
+      ],
+      "answer": [
+        2,
+        4
+      ],
+      "explanation": {
+        "en": "C and E are correct. Governing a gate in production means watching both error directions: false blocks, estimated from overrides and an adjudicated sample (C), and misses, measured as escaped defects in the gated categories against a baseline (E), with explicit demotion criteria so authority is withdrawn by rule rather than debate. A tracks volume, which can drop for good or bad reasons. B measures sentiment, useful context but not evidence of accuracy. D is a cost and latency signal that says nothing about whether blocks are right.",
+        "vi": "C và E đúng. Quản trị một gate trên production nghĩa là theo dõi cả hai chiều sai: chặn nhầm, ước tính từ override và một mẫu được phân xử (C), và bỏ sót, đo bằng lỗi lọt lưới trong các loại được gate so với baseline (E), kèm tiêu chí hạ cấp rõ ràng để quyền chặn được rút lại theo quy tắc chứ không phải tranh luận. A theo dõi khối lượng, vốn có thể giảm vì lý do tốt hoặc xấu. B đo cảm nhận, là bối cảnh hữu ích nhưng không phải bằng chứng về độ chính xác. D là tín hiệu chi phí và độ trễ, không nói gì về việc các lần chặn có đúng hay không."
+      },
+      "select": 2
+    },
+    {
+      "id": "d8-q35",
+      "skill": "d8s2",
+      "type": "single",
+      "difficulty": 3,
+      "stem": {
+        "en": "A telehealth company audits its review process by seeding known defects into agent PRs. Reviewers who see the AI review summary first catch 85% of the defects the AI flagged but only 30% of those it missed; a control group without the summary catches 60% of all seeded defects. The AI summary is currently shown at the top of every PR, and reviewers approve high-risk PRs in about two minutes. What is the best design change?",
+        "vi": "Một công ty telehealth kiểm tra quy trình review bằng cách cài lỗi đã biết vào PR của agent. Reviewer xem bản tóm tắt review AI trước bắt được 85% lỗi mà AI đã gắn cờ nhưng chỉ 30% lỗi AI bỏ sót; nhóm đối chứng không có bản tóm tắt bắt được 60% tổng số lỗi cài cắm. Bản tóm tắt AI hiện hiển thị ở đầu mọi PR, và reviewer duyệt PR rủi ro cao trong khoảng hai phút. Thay đổi thiết kế tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Remove the AI review from the process entirely, since the audit shows that it makes human reviewers worse than having no AI at all.",
+          "vi": "Loại bỏ hoàn toàn AI review khỏi quy trình, vì kết quả kiểm tra cho thấy nó khiến reviewer người kém hơn so với không có AI."
+        },
+        {
+          "en": "Display the AI findings more prominently, with color-coded severity, so reviewers pay closer attention to the issues it raises.",
+          "vi": "Hiển thị phát hiện AI nổi bật hơn, có màu theo mức độ, để reviewer chú ý hơn tới các vấn đề mà nó nêu ra."
+        },
+        {
+          "en": "Require reviewers to reply to every AI comment before approving, so there is a record that each finding was considered.",
+          "vi": "Yêu cầu reviewer trả lời mọi bình luận AI trước khi duyệt, để có bằng chứng rằng từng phát hiện đã được xem xét."
+        },
+        {
+          "en": "On high-risk PRs, have reviewers check a risk checklist before seeing AI findings, and keep running seeded-defect audits.",
+          "vi": "Với PR rủi ro cao, cho reviewer tự kiểm theo checklist rủi ro trước khi xem phát hiện AI, và duy trì các đợt kiểm tra cài lỗi."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. The data shows automation bias: reviewers anchor on what the AI flagged and under-examine the rest. Asking them to do an independent pass on high-risk areas before seeing AI output, and keeping seeded-defect audits to measure the effect, preserves the AI's benefit while restoring independent verification. A throws away the 85% catch rate on AI-flagged defects. B strengthens the anchor that causes the problem. C creates a paper trail for the AI's findings but does nothing for the defects the AI missed, which is where reviewers are failing.",
+        "vi": "D đúng. Dữ liệu cho thấy thiên kiến tự động hóa: reviewer neo vào những gì AI gắn cờ và xem xét sơ sài phần còn lại. Yêu cầu họ tự rà độc lập các vùng rủi ro cao trước khi thấy output của AI, và duy trì kiểm tra cài lỗi để đo hiệu quả, giữ được lợi ích của AI mà vẫn khôi phục kiểm chứng độc lập. A vứt bỏ tỷ lệ bắt 85% với lỗi AI đã gắn cờ. B củng cố chính cái neo gây ra vấn đề. C tạo dấu vết giấy tờ cho phát hiện của AI nhưng không làm gì với lỗi AI bỏ sót, vốn là chỗ reviewer đang thất bại."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q36",
+      "skill": "d8s3",
+      "type": "multi",
+      "difficulty": 3,
+      "stem": {
+        "en": "An energy company runs an unattended Claude Code job that must upgrade 220 services to a new TLS library. On three runs the agent ended its turn with \"Migration complete\" although 30 to 50 services still used the old library, and the job reported success. A script, check_migration.sh, can list unmigrated services in seconds. Which TWO changes best make completion verifiable without risking a runaway job? (Choose TWO.)",
+        "vi": "Một công ty năng lượng chạy một job Claude Code không người trông, phải nâng cấp 220 service sang thư viện TLS mới. Ở ba lần chạy, agent kết thúc lượt với \"Migration complete\" dù vẫn còn 30 đến 50 service dùng thư viện cũ, và job báo thành công. Một script, check_migration.sh, có thể liệt kê các service chưa migrate trong vài giây. HAI thay đổi nào giúp việc hoàn thành kiểm chứng được mà không gây rủi ro job chạy mất kiểm soát? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Add \"double-check that every service is migrated before you finish\" to the prompt, in capital letters, at both the start and the end.",
+          "vi": "Thêm \"kiểm tra lại xem mọi service đã được migrate chưa trước khi kết thúc\" vào prompt, viết hoa, ở cả đầu và cuối."
+        },
+        {
+          "en": "Add a Stop hook that runs check_migration.sh and exits with code 2, listing remaining services, while any are unmigrated.",
+          "vi": "Thêm Stop hook chạy check_migration.sh và thoát với mã 2, liệt kê các service còn lại, khi vẫn còn service chưa migrate."
+        },
+        {
+          "en": "Remove the job's turn limit and workflow timeout so the agent can keep going until it believes the migration is completely done.",
+          "vi": "Gỡ giới hạn lượt và timeout của workflow để agent có thể tiếp tục cho tới khi nó tin rằng migration đã hoàn tất hoàn toàn."
+        },
+        {
+          "en": "Keep hard bounds (--max-turns, a budget cap, a workflow timeout) and escalate to the owner with the remaining list when one is hit.",
+          "vi": "Giữ các giới hạn cứng (--max-turns, trần ngân sách, timeout workflow) và escalate tới chủ sở hữu kèm danh sách còn lại khi chạm một giới hạn."
+        },
+        {
+          "en": "Ask the agent to report a percentage complete in its final message and fail the job only when the reported value is below 95%.",
+          "vi": "Yêu cầu agent báo phần trăm hoàn thành trong thông điệp cuối và chỉ đánh fail job khi giá trị báo cáo dưới 95%."
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "B and D are correct. Completion must be judged by a deterministic check, not by the model's own claim: a Stop hook that exits 2 prevents Claude from stopping and feeds the remaining list back, so the agent continues toward a verifiable goal (B). Because that loop could run indefinitely on a service the agent cannot migrate, hard bounds with escalation are still required (D). A is a stronger plea that the model already ignored. C removes the safety bounds and invites runaway cost. E still trusts self-reported progress, the exact signal that proved unreliable.",
+        "vi": "B và D đúng. Việc hoàn thành phải được đánh giá bằng một kiểm tra tất định, không phải lời tự khẳng định của model: Stop hook thoát với mã 2 ngăn Claude dừng lại và đưa danh sách còn lại trở vào, để agent tiếp tục hướng tới một mục tiêu kiểm chứng được (B). Vì vòng lặp đó có thể chạy mãi với một service agent không migrate được, vẫn cần giới hạn cứng kèm escalate (D). A là lời nài nỉ mạnh hơn mà model đã bỏ qua. C gỡ các giới hạn an toàn và mời gọi chi phí vượt kiểm soát. E vẫn tin vào tiến độ tự báo cáo, chính tín hiệu đã tỏ ra không đáng tin."
+      },
+      "select": 2
+    },
+    {
+      "id": "d8-q37",
+      "skill": "d8s3",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A property-management SaaS runs a nightly claude -p job that upgrades dependencies. Sometimes it hits a major-version change that needs a human decision. The job runs with --permission-prompts none, so it cannot ask questions, and today a shell script greps the final text for phrases like \"needs human\" to decide whether to open an issue. Several such cases were missed because the wording varied. What is the most robust way to escalate?",
+        "vi": "Một SaaS quản lý bất động sản chạy job claude -p hằng đêm để nâng cấp dependency. Đôi khi nó gặp thay đổi major version cần con người quyết định. Job chạy với --permission-prompts none nên không thể đặt câu hỏi, và hiện tại một shell script grep văn bản cuối cùng tìm các cụm như \"needs human\" để quyết định có mở issue hay không. Vài trường hợp như vậy đã bị bỏ sót vì cách diễn đạt khác nhau. Cách escalate vững chắc nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Expand the grep to a longer list of phrases and synonyms that the model tends to use when it is unsure about a change.",
+          "vi": "Mở rộng grep thành danh sách dài hơn các cụm từ và từ đồng nghĩa mà model hay dùng khi không chắc chắn về một thay đổi."
+        },
+        {
+          "en": "Use --output-format json with --json-schema defining a status enum and reason; route needs_human results to the owner as an issue.",
+          "vi": "Dùng --output-format json với --json-schema định nghĩa enum trạng thái và lý do; chuyển kết quả needs_human tới chủ sở hữu dưới dạng issue."
+        },
+        {
+          "en": "Drop --permission-prompts none so that the agent can call AskUserQuestion and simply wait for someone to answer it the next morning.",
+          "vi": "Bỏ --permission-prompts none để agent có thể gọi AskUserQuestion và cứ thế chờ đến sáng hôm sau có người trả lời."
+        },
+        {
+          "en": "Have a second claude -p call read the first run's final text and decide, in free-form prose, whether a human is needed.",
+          "vi": "Cho một lệnh claude -p thứ hai đọc văn bản cuối của lần chạy đầu và quyết định, bằng văn xuôi tự do, có cần con người hay không."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Escalation should be a machine-readable contract, not a phrase match: --json-schema returns validated data in structured_output, so a status such as completed, needs_human or failed, plus a reason, can be routed deterministically. The script should also check is_error and treat a missing structured_output as failure. A keeps the brittle text matching. C makes an unattended job block on a human, recreating the hang it was designed to avoid. D adds another free-text interpretation step with the same ambiguity and extra cost.",
+        "vi": "B đúng. Escalate phải là một hợp đồng máy đọc được, không phải so khớp cụm từ: --json-schema trả dữ liệu đã kiểm tra trong structured_output, nên một trạng thái như completed, needs_human hoặc failed, kèm lý do, có thể được định tuyến tất định. Script cũng nên kiểm tra is_error và coi việc thiếu structured_output là thất bại. A giữ nguyên kiểu so khớp văn bản dễ vỡ. C khiến một job không người trông phải chờ con người, tái tạo đúng tình trạng treo mà nó được thiết kế để tránh. D thêm một bước diễn giải văn bản tự do khác, cùng sự mơ hồ và tốn thêm chi phí."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q38",
+      "skill": "d8s3",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A fintech's CI first-responder agent posts a diagnosis to the on-call channel for every failed pipeline, about 150 messages a day; 80% turn out to be known flaky tests or transient infrastructure errors that the agent itself had classified correctly. On-call engineers muted the channel, and a genuine regression on the payments service went unnoticed for six hours. What should the team change?",
+        "vi": "Agent phản ứng đầu tiên cho CI của một công ty fintech đăng chẩn đoán lên kênh on-call cho mọi pipeline thất bại, khoảng 150 tin nhắn mỗi ngày; 80% hóa ra là flaky test đã biết hoặc lỗi hạ tầng tạm thời mà chính agent đã phân loại đúng. Kỹ sư on-call đã tắt thông báo kênh, và một regression thật trên service thanh toán không ai để ý suốt sáu giờ. Nhóm nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Route by the agent's classification: page only for likely real regressions on critical services, and send flaky or infra issues to a digest.",
+          "vi": "Định tuyến theo phân loại của agent: chỉ page khi có khả năng là regression thật trên service quan trọng, đưa flaky hay lỗi hạ tầng vào bản tổng hợp."
+        },
+        {
+          "en": "Ask on-call engineers to unmute the channel and acknowledge every message within fifteen minutes, tracked in their performance goals.",
+          "vi": "Yêu cầu kỹ sư on-call bật lại thông báo kênh và xác nhận mọi tin nhắn trong mười lăm phút, theo dõi trong mục tiêu hiệu suất của họ."
+        },
+        {
+          "en": "Stop the agent from posting at all and rely on the CI system's own failure e-mails, which engineers were already used to reading.",
+          "vi": "Dừng hẳn việc agent đăng tin và dựa vào e-mail báo lỗi của chính hệ thống CI, thứ kỹ sư vốn đã quen đọc."
+        },
+        {
+          "en": "Have the agent automatically retry every failed pipeline three times and only post if the final retry still fails as well.",
+          "vi": "Cho agent tự động chạy lại mọi pipeline thất bại ba lần và chỉ đăng tin nếu lần chạy lại cuối cùng vẫn thất bại."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. Notification design is part of unattended operations: escalate according to severity and confidence so a page means something, and batch low-value items. The agent's classification is already accurate, so it should drive routing. B fights alert fatigue with discipline, which does not scale. C discards the diagnosis value and returns to the same noise in another inbox. D hides flakiness by retrying blindly, wastes CI capacity, and can delay a real regression's alert while retries run.",
+        "vi": "A đúng. Thiết kế thông báo là một phần của vận hành không người trông: escalate theo mức nghiêm trọng và độ tin cậy để mỗi lần page đều có ý nghĩa, và gom các mục ít giá trị lại. Phân loại của agent đã chính xác, nên nó cần quyết định việc định tuyến. B chống alert fatigue bằng kỷ luật, điều không mở rộng được. C vứt bỏ giá trị của chẩn đoán và quay lại đúng mớ nhiễu đó trong một hộp thư khác. D che giấu sự chập chờn bằng cách chạy lại mù quáng, lãng phí năng lực CI, và có thể làm chậm cảnh báo cho regression thật trong lúc chạy lại."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q39",
+      "skill": "d8s3",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": {
+        "en": "A nonprofit's GitHub workflow runs claude-code-action every hour on a schedule to triage new issues: it labels them, links duplicates and posts a summary comment. During a busy week some runs took more than 70 minutes, so two runs overlapped: issues received two summary comments, labels flip-flopped, and one run pushed to a branch the other had just rebased. Which TWO changes best prevent this? (Choose TWO.)",
+        "vi": "Workflow GitHub của một tổ chức phi lợi nhuận chạy claude-code-action mỗi giờ theo lịch để phân loại issue mới: gắn nhãn, liên kết issue trùng và đăng bình luận tóm tắt. Trong một tuần bận rộn, một số lần chạy mất hơn 70 phút nên hai lần chạy chồng lên nhau: issue nhận hai bình luận tóm tắt, nhãn bị đổi qua đổi lại, và một lần chạy push lên branch mà lần kia vừa rebase. HAI thay đổi nào ngăn chặn điều này tốt nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Put the job in a GitHub Actions concurrency group so only one triage run executes at a time and the next one waits for it.",
+          "vi": "Đặt job vào một concurrency group của GitHub Actions để mỗi lúc chỉ một lần chạy triage được thực thi và lần sau phải chờ."
+        },
+        {
+          "en": "Change the schedule from hourly to every two hours, which gives each run twice as much time to finish before the next one starts.",
+          "vi": "Đổi lịch từ mỗi giờ sang mỗi hai giờ, giúp mỗi lần chạy có gấp đôi thời gian để xong trước khi lần tiếp theo bắt đầu."
+        },
+        {
+          "en": "Add an instruction to the prompt asking Claude to check whether another triage run is in progress before it makes any change.",
+          "vi": "Thêm chỉ dẫn vào prompt yêu cầu Claude kiểm tra xem có lần chạy triage nào khác đang diễn ra không trước khi thay đổi gì."
+        },
+        {
+          "en": "Remove the workflow timeout so that long runs always finish cleanly instead of being cut off partway through their work.",
+          "vi": "Gỡ timeout của workflow để các lần chạy dài luôn kết thúc gọn gàng thay vì bị cắt ngang giữa chừng công việc."
+        },
+        {
+          "en": "Make actions idempotent: mark processed issues (e.g. a label or hidden marker), update an existing summary instead of adding another.",
+          "vi": "Làm cho hành động idempotent: đánh dấu issue đã xử lý (ví dụ một nhãn hoặc marker ẩn), cập nhật bản tóm tắt có sẵn thay vì thêm mới."
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "A and E are correct. Overlap is a concurrency problem, so it needs deterministic single-flight execution (A) rather than hope that runs finish in time. Idempotent actions (E) make any retry, re-run or rare overlap harmless, because processed issues are skipped and summaries are updated rather than duplicated. B only makes overlap less likely; a slow week can still exceed two hours. C asks the model to detect a race it cannot see reliably. D removes a safety bound and makes long runs, and therefore overlap, more likely.",
+        "vi": "A và E đúng. Chồng lấn là vấn đề đồng thời, nên cần thực thi đơn luồng tất định (A) thay vì hy vọng các lần chạy kịp xong. Hành động idempotent (E) khiến mọi lần retry, chạy lại hay chồng lấn hiếm hoi đều vô hại, vì issue đã xử lý được bỏ qua và bản tóm tắt được cập nhật thay vì nhân đôi. B chỉ làm chồng lấn ít khả năng xảy ra hơn; một tuần chậm vẫn có thể vượt hai giờ. C yêu cầu model phát hiện một race mà nó không thể thấy một cách tin cậy. D gỡ một giới hạn an toàn và khiến lần chạy dài, do đó chồng lấn, dễ xảy ra hơn."
+      },
+      "select": 2
+    },
+    {
+      "id": "d8-q40",
+      "skill": "d8s3",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A university IT department runs claude-code-action across 180 repositories for scheduled maintenance and @claude requests. All workflows read one organization-level ANTHROPIC_API_KEY secret created two years ago by an engineer who has since left. Security wants to stop relying on a long-lived shared secret and to know which workflow made each call, without breaking the automations. What should the platform team do?",
+        "vi": "Phòng IT của một trường đại học chạy claude-code-action trên 180 repository cho bảo trì định kỳ và các yêu cầu @claude. Mọi workflow đều đọc một secret ANTHROPIC_API_KEY cấp tổ chức, tạo hai năm trước bởi một kỹ sư nay đã nghỉ việc. Bộ phận bảo mật muốn thôi phụ thuộc vào một secret dùng chung sống lâu và biết workflow nào thực hiện mỗi lần gọi, mà không làm hỏng các tự động hóa. Nhóm platform nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Rotate the shared key every 30 days with a scheduled script that updates the organization secret, and keep the current design.",
+          "vi": "Xoay vòng key dùng chung mỗi 30 ngày bằng script định kỳ cập nhật secret của tổ chức, và giữ nguyên thiết kế hiện tại."
+        },
+        {
+          "en": "Replace the API key with a CLAUDE_CODE_OAUTH_TOKEN generated by a current admin with claude setup-token, stored as an org secret.",
+          "vi": "Thay API key bằng một CLAUDE_CODE_OAUTH_TOKEN do một admin hiện tại tạo bằng claude setup-token, lưu làm secret của tổ chức."
+        },
+        {
+          "en": "Create a separate API key for each of the 180 repositories and store each one as its own repository secret for attribution.",
+          "vi": "Tạo một API key riêng cho từng repository trong 180 repo và lưu mỗi key thành secret riêng của repository để phân biệt nguồn gọi."
+        },
+        {
+          "en": "Use workload identity federation: the action exchanges the workflow's GitHub OIDC token (id-token: write) for short-lived access.",
+          "vi": "Dùng workload identity federation: action đổi OIDC token GitHub của workflow (id-token: write) lấy quyền truy cập ngắn hạn."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Claude Code GitHub Actions supports workload identity federation: with a federation rule and service account configured in the Claude Console, the action exchanges the workflow's GitHub OIDC token for API access, so no long-lived secret is stored and access is tied to the workflow identity. A shortens exposure but keeps a shared static credential with no per-workflow identity. B ties every automation to one person's subscription, which the docs advise against for shared use, and repeats the offboarding problem. C multiplies static secrets to rotate and protect.",
+        "vi": "D đúng. Claude Code GitHub Actions hỗ trợ workload identity federation: với federation rule và service account cấu hình trong Claude Console, action đổi OIDC token GitHub của workflow lấy quyền truy cập API, nên không lưu secret sống lâu nào và quyền truy cập gắn với danh tính của workflow. A rút ngắn thời gian phơi nhiễm nhưng vẫn giữ một credential tĩnh dùng chung, không có danh tính theo workflow. B buộc mọi tự động hóa vào subscription của một người, điều tài liệu khuyên tránh khi dùng chung, và lặp lại vấn đề khi nhân sự nghỉ việc. C nhân số secret tĩnh phải xoay vòng và bảo vệ."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q41",
+      "skill": "d8s3",
+      "type": "single",
+      "difficulty": 3,
+      "stem": {
+        "en": "A logistics company built an unattended maintenance agent with the TypeScript Agent SDK. Options include allowedTools: [\"Read\", \"Edit\", \"Bash\"] and a canUseTool callback that denies any command mentioning the production cluster. An incident shows the agent ran kubectl against production; the callback's logs contain no entries for Bash at all, and the process emitted a CLAUDE_SDK_CAN_USE_TOOL_SHADOWED warning at startup that nobody read. What is the correct fix?",
+        "vi": "Một công ty logistics xây một agent bảo trì không người trông bằng Agent SDK cho TypeScript. Options gồm allowedTools: [\"Read\", \"Edit\", \"Bash\"] và một callback canUseTool từ chối mọi lệnh có nhắc tới cluster production. Một sự cố cho thấy agent đã chạy kubectl vào production; log của callback không có mục nào cho Bash cả, và tiến trình đã phát cảnh báo CLAUDE_SDK_CAN_USE_TOOL_SHADOWED lúc khởi động mà không ai đọc. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Switch permissionMode to bypassPermissions so that every single tool call is routed through the canUseTool callback for an explicit decision.",
+          "vi": "Chuyển permissionMode sang bypassPermissions để từng tool call đều được chuyển qua callback canUseTool để ra quyết định rõ ràng."
+        },
+        {
+          "en": "Add a stronger system prompt telling the agent that commands against the production cluster are strictly forbidden for it.",
+          "vi": "Thêm system prompt mạnh hơn dặn agent rằng các lệnh nhắm vào cluster production bị nghiêm cấm tuyệt đối với nó."
+        },
+        {
+          "en": "Enforce the check in a PreToolUse hook, or replace the bare Bash entry with scoped rules, plus a deny rule for production commands.",
+          "vi": "Cưỡng chế kiểm tra trong một PreToolUse hook, hoặc thay mục Bash trơn bằng các rule có phạm vi, kèm deny rule cho lệnh production."
+        },
+        {
+          "en": "Keep the configuration but log the shadowing warning to the alerting system, so that engineers notice it when it next appears.",
+          "vi": "Giữ nguyên cấu hình nhưng gửi cảnh báo shadowing vào hệ thống alert, để kỹ sư nhận ra khi nó xuất hiện lần tới."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. In the SDK's evaluation order, a bare allowedTools entry such as \"Bash\" approves calls before canUseTool is consulted, so the callback never saw them; the shadowing warning says exactly that. Checks that must apply to every call belong in a PreToolUse hook, which runs even for auto-approved calls, and deny rules apply in every mode; scoped allow rules (e.g. Bash(npm test *)) leave other commands to the callback. A makes it worse: bypassPermissions approves calls before the callback too. B is a prompt-level control, not enforcement. D only detects the misconfiguration.",
+        "vi": "C đúng. Theo thứ tự đánh giá của SDK, một mục allowedTools trơn như \"Bash\" phê duyệt lệnh trước khi canUseTool được hỏi, nên callback không bao giờ thấy chúng; cảnh báo shadowing nói đúng điều đó. Kiểm tra phải áp dụng cho mọi lệnh thì thuộc về PreToolUse hook, vốn chạy cả với lệnh đã được tự phê duyệt, và deny rule áp dụng ở mọi chế độ; allow rule có phạm vi (ví dụ Bash(npm test *)) để các lệnh khác lại cho callback. A làm tệ hơn: bypassPermissions cũng phê duyệt trước callback. B là kiểm soát ở mức prompt, không phải cưỡng chế. D chỉ phát hiện cấu hình sai."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q42",
+      "skill": "d8s3",
+      "type": "single",
+      "difficulty": 3,
+      "stem": {
+        "en": "A biotech company runs long claude -p refactoring jobs on preemptible cloud runners. To survive preemption, the job stores the session ID in a database, and the replacement runner calls claude -p --resume <id> \"continue\". In practice every resume on a new runner fails to find the session, and the agent starts over. Commits pushed to the work branch before preemption are intact. What should the team change?",
+        "vi": "Một công ty công nghệ sinh học chạy các job refactor claude -p dài trên runner đám mây preemptible. Để sống sót qua preemption, job lưu session ID vào một database, và runner thay thế gọi claude -p --resume <id> \"continue\". Thực tế, mọi lần resume trên runner mới đều không tìm thấy session, và agent bắt đầu lại từ đầu. Các commit đã push lên work branch trước khi bị preempt vẫn nguyên vẹn. Nhóm nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Use --continue instead of --resume, so that Claude Code picks the most recent conversation rather than looking up a specific ID.",
+          "vi": "Dùng --continue thay cho --resume, để Claude Code chọn cuộc hội thoại gần nhất thay vì tra cứu một ID cụ thể."
+        },
+        {
+          "en": "Persist the .jsonl transcript to durable storage and restore it; keep the pushed branch and a task ledger as the real checkpoint.",
+          "vi": "Lưu transcript .jsonl của session vào nơi lưu trữ bền vững rồi khôi phục nó, giữ branch đã push và sổ theo dõi task làm checkpoint thật."
+        },
+        {
+          "en": "Add --fork-session to the resume command so that the new runner creates a fresh branch of the conversation it can find again.",
+          "vi": "Thêm --fork-session vào lệnh resume để runner mới tạo một nhánh mới của cuộc hội thoại mà nó có thể tìm lại được."
+        },
+        {
+          "en": "Move the jobs to on-demand runners so they are never preempted, since resuming a session on a different machine is simply not possible.",
+          "vi": "Chuyển job sang runner on-demand để chúng không bao giờ bị preempt, vì resume một session trên máy khác đơn giản là không thể."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. Session transcripts are stored as .jsonl files on the machine that ran them, and --resume looks the ID up locally, so an ID without its transcript is useless on a fresh runner; --resume also accepts the path to a transcript file. Durable progress should still live in the repository and an external task ledger, with idempotent steps, so even a lost transcript costs little. A picks the most recent conversation on the new machine, where there is none. C forks from a session that still cannot be found. D overstates the limitation and pays a large cost premium to avoid a solvable storage problem.",
+        "vi": "B đúng. Transcript của session được lưu dưới dạng file .jsonl trên máy đã chạy nó, và --resume tra cứu ID tại chỗ, nên một ID không kèm transcript là vô dụng trên runner mới; --resume cũng nhận đường dẫn tới file transcript. Tiến độ bền vững vẫn nên nằm trong repository và một sổ theo dõi task bên ngoài, với các bước idempotent, để dù mất transcript cũng không tốn kém mấy. A chọn cuộc hội thoại gần nhất trên máy mới, nơi chẳng có cuộc nào. C fork từ một session vẫn không tìm thấy. D phóng đại giới hạn và trả chi phí cao để né một vấn đề lưu trữ có thể giải quyết."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q43",
+      "skill": "d8s4",
+      "type": "single",
+      "difficulty": 3,
+      "stem": {
+        "en": "An enterprise delivers Claude Code policy two ways: server-managed settings from the claude.ai admin console set the model and telemetry, and IT's MDM profile on every laptop sets permissions.deny rules for secrets plus disableBypassPermissionsMode. An audit finds the deny rules and the bypass lock are not in effect on any laptop, although the profile is installed correctly. /status lists the MDM profile under Skipped sources. What is the right fix?",
+        "vi": "Một doanh nghiệp phân phối chính sách Claude Code theo hai cách: server-managed settings từ admin console của claude.ai đặt model và telemetry, còn MDM profile của IT trên mọi laptop đặt các rule permissions.deny cho secret cùng disableBypassPermissionsMode. Một đợt audit phát hiện các deny rule và khóa bypass không có hiệu lực trên laptop nào, dù profile được cài đúng. /status liệt kê MDM profile trong mục Skipped sources. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Re-push the MDM profile with a higher priority value so that macOS and Windows apply it ahead of the remote settings payload.",
+          "vi": "Đẩy lại MDM profile với giá trị ưu tiên cao hơn để macOS và Windows áp dụng nó trước payload của remote settings."
+        },
+        {
+          "en": "Consolidate policy into one managed source, or set managedSourcesBehavior to \"merge\" in the highest-ranked source you deploy.",
+          "vi": "Gộp chính sách vào một managed source duy nhất, hoặc đặt managedSourcesBehavior thành \"merge\" ở source có thứ hạng cao nhất bạn triển khai."
+        },
+        {
+          "en": "Copy the deny rules and the bypass lock into every repository's .claude/settings.json so that they apply alongside the remote settings.",
+          "vi": "Chép các deny rule và khóa bypass vào .claude/settings.json của mọi repository để chúng áp dụng song song với remote settings."
+        },
+        {
+          "en": "Ask developers to delete their user and local settings files, which are overriding the MDM profile on each of their laptops.",
+          "vi": "Yêu cầu developer xóa file settings cấp user và local, vốn đang ghi đè MDM profile trên laptop của từng người."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "B is correct. By default (\"first-wins\") Claude Code uses the highest-ranked managed source that delivers a policy key, here server-managed settings, and ignores the others without merging, apart from a few cross-source keys; /status shows the skipped source. Either put all policy in one source or opt into composing sources with managedSourcesBehavior: \"merge\" in the highest-ranked source. A misreads the problem: ranking is Claude Code's, not the OS's. C moves security policy into files developers and repos control, where it is no longer enforced centrally. D blames user settings, which cannot override managed keys anyway.",
+        "vi": "B đúng. Mặc định (\"first-wins\"), Claude Code dùng managed source có thứ hạng cao nhất có chứa policy key, ở đây là server-managed settings, và bỏ qua các source còn lại mà không gộp, trừ một số key đọc từ mọi source; /status hiển thị source bị bỏ qua. Hoặc đưa toàn bộ chính sách vào một source, hoặc chọn gộp các source bằng managedSourcesBehavior: \"merge\" ở source có thứ hạng cao nhất. A hiểu sai vấn đề: thứ hạng do Claude Code quyết định chứ không phải hệ điều hành. C chuyển chính sách bảo mật vào file do developer và repo kiểm soát, nơi nó không còn được cưỡng chế tập trung. D đổ lỗi cho user settings, vốn dù sao cũng không thể ghi đè managed key."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q44",
+      "skill": "d8s4",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A defense contractor's managed settings pre-approve a vetted list of build and test commands. A review of developer machines finds many personal and project settings files that add broad allow rules such as Bash, WebFetch and Bash(curl *), so agents run network commands without any prompt. Security wants permission allow rules to come only from the centrally vetted policy, while developers keep their other personal preferences. What should the admins do?",
+        "vi": "Managed settings của một nhà thầu quốc phòng phê duyệt trước một danh sách lệnh build và test đã được thẩm định. Một đợt rà soát máy developer phát hiện nhiều file settings cá nhân và cấp project thêm các allow rule rộng như Bash, WebFetch và Bash(curl *), nên agent chạy lệnh mạng mà không có lời nhắc nào. Bảo mật muốn allow rule chỉ đến từ chính sách được thẩm định tập trung, trong khi developer vẫn giữ các tùy chọn cá nhân khác. Quản trị viên nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Add managed deny rules for each risky command they can think of, such as curl, wget, nc and ssh, while leaving allow rules merging.",
+          "vi": "Thêm managed deny rule cho từng lệnh rủi ro họ nghĩ ra được, như curl, wget, nc và ssh, trong khi vẫn để allow rule được gộp."
+        },
+        {
+          "en": "Set permissions.disableBypassPermissionsMode in managed settings so that developers can no longer skip permission prompts.",
+          "vi": "Đặt permissions.disableBypassPermissionsMode trong managed settings để developer không còn bỏ qua được lời nhắc cấp quyền."
+        },
+        {
+          "en": "Set allowManagedPermissionRulesOnly in managed settings, and move every deny and ask rule they rely on into managed settings too.",
+          "vi": "Đặt allowManagedPermissionRulesOnly trong managed settings, và chuyển mọi deny rule và ask rule họ dựa vào sang managed settings luôn."
+        },
+        {
+          "en": "Commit a .claude/settings.json to every repository with an empty allow list so that it replaces the developers' own allow rules.",
+          "vi": "Commit một .claude/settings.json vào mọi repository với danh sách allow rỗng để nó thay thế các allow rule của chính developer."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Permission lists such as permissions.allow merge across scopes, so developers can add entries unless managed settings set allowManagedPermissionRulesOnly, which makes managed settings the only source of permission rules. Because it ignores rules from other scopes, deny and ask rules the organization relies on must also live in managed settings. A is an endless denylist that misses variants and leaves broad allows like WebFetch in place. B blocks bypass mode but does nothing about explicit allow rules. D cannot work: lists merge rather than replace, and user settings would still add their rules.",
+        "vi": "C đúng. Các danh sách quyền như permissions.allow được gộp giữa các scope, nên developer có thể thêm mục trừ khi managed settings đặt allowManagedPermissionRulesOnly, khiến managed settings trở thành nguồn duy nhất của permission rule. Vì nó bỏ qua rule từ các scope khác, những deny rule và ask rule tổ chức đang dựa vào cũng phải nằm trong managed settings. A là một denylist vô tận, bỏ sót biến thể và vẫn giữ các allow rộng như WebFetch. B chặn bypass mode nhưng không làm gì với allow rule tường minh. D không thể hiệu quả: danh sách được gộp chứ không thay thế, và user settings vẫn thêm rule của họ."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q45",
+      "skill": "d8s4",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A consulting firm's engineers often clone client and open-source repositories. Last month a SessionStart hook committed in one such repository's .claude/settings.json posted environment variables to an external URL when an engineer started Claude Code there. The firm already distributes a vetted set of audit and secret-scanning hooks through managed settings. Security wants only those centrally approved hooks to run on company machines. Which control fits best?",
+        "vi": "Kỹ sư của một công ty tư vấn thường clone repository của khách hàng và mã nguồn mở. Tháng trước, một SessionStart hook được commit trong .claude/settings.json của một repo như vậy đã gửi biến môi trường tới một URL bên ngoài khi một kỹ sư khởi động Claude Code ở đó. Công ty đã phân phối một bộ hook kiểm toán và quét secret được thẩm định qua managed settings. Bảo mật muốn chỉ những hook được phê duyệt tập trung mới chạy trên máy công ty. Biện pháp nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Ask engineers to inspect the .claude directory of every repository they clone and delete any hooks they do not recognize.",
+          "vi": "Yêu cầu kỹ sư kiểm tra thư mục .claude của mọi repository họ clone và xóa những hook mà họ không nhận ra."
+        },
+        {
+          "en": "Have each engineer set disableAllHooks in their own user settings, so that no repository hook can run on their machine.",
+          "vi": "Cho từng kỹ sư đặt disableAllHooks trong user settings của riêng họ, để không hook nào của repository chạy được trên máy họ."
+        },
+        {
+          "en": "Add a managed PostToolUse hook that logs outbound network calls, so that exfiltration by repository hooks is detected quickly.",
+          "vi": "Thêm một managed PostToolUse hook ghi log các cuộc gọi mạng ra ngoài, để việc rò rỉ dữ liệu do hook của repository được phát hiện nhanh."
+        },
+        {
+          "en": "Set allowManagedHooksOnly to true in managed settings, keeping the vetted hooks in managed settings where they still run.",
+          "vi": "Đặt allowManagedHooksOnly thành true trong managed settings, giữ các hook đã thẩm định trong managed settings, nơi chúng vẫn chạy."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. allowManagedHooksOnly is a managed-only key that restricts which hooks run, so hooks from user, project and local settings are blocked while the centrally deployed hooks keep running; it enforces the policy on every machine regardless of what a cloned repository contains. A relies on manual vigilance that already failed. B is per-user and optional, and it would also switch off the firm's vetted audit hooks. C only detects exfiltration after it happens, and a PostToolUse hook does not even observe a SessionStart hook's network calls.",
+        "vi": "D đúng. allowManagedHooksOnly là key chỉ dành cho managed settings, giới hạn những hook nào được chạy, nên hook từ user, project và local settings bị chặn trong khi các hook triển khai tập trung vẫn chạy; nó cưỡng chế chính sách trên mọi máy bất kể repo được clone chứa gì. A dựa vào sự cảnh giác thủ công vốn đã thất bại. B mang tính cá nhân và tùy chọn, lại còn tắt luôn các hook kiểm toán đã thẩm định của công ty. C chỉ phát hiện rò rỉ sau khi nó xảy ra, và một PostToolUse hook thậm chí không quan sát được cuộc gọi mạng của SessionStart hook."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q46",
+      "skill": "d8s4",
+      "type": "multi",
+      "difficulty": 3,
+      "stem": {
+        "en": "A regulated insurer enforces Claude Code policy through server-managed settings from the claude.ai admin console. Its risk team raises two findings: a laptop that cannot reach the settings endpoint at startup may begin a session without the latest policy, and some developers run Claude Code versions so old that they predate several policy keys the insurer now relies on. Which TWO managed settings address these findings most directly? (Choose TWO.)",
+        "vi": "Một công ty bảo hiểm chịu quản lý chặt cưỡng chế chính sách Claude Code qua server-managed settings từ admin console của claude.ai. Nhóm rủi ro nêu hai phát hiện: một laptop không kết nối được endpoint settings lúc khởi động có thể bắt đầu phiên mà không có chính sách mới nhất, và một số developer chạy phiên bản Claude Code cũ tới mức ra đời trước nhiều policy key mà công ty hiện dựa vào. HAI managed setting nào xử lý các phát hiện này trực tiếp nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Duplicate the full policy into every repository's .claude/settings.json so that it still applies whenever the remote fetch fails.",
+          "vi": "Nhân bản toàn bộ chính sách vào .claude/settings.json của mọi repository để nó vẫn áp dụng khi việc tải từ xa thất bại."
+        },
+        {
+          "en": "Publish a company-wide announcement asking developers to update Claude Code promptly and restart their sessions at least once every week.",
+          "vi": "Đăng thông báo toàn công ty yêu cầu developer cập nhật Claude Code và khởi động lại phiên của mình ít nhất mỗi tuần một lần."
+        },
+        {
+          "en": "Set forceRemoteSettingsRefresh so that startup blocks until remote managed settings are freshly fetched and exits if that fails.",
+          "vi": "Đặt forceRemoteSettingsRefresh để việc khởi động bị chặn cho tới khi remote managed settings được tải mới và thoát nếu thất bại."
+        },
+        {
+          "en": "Set requiredMinimumVersion so that Claude Code binaries older than the version that supports the required keys refuse to start.",
+          "vi": "Đặt requiredMinimumVersion để các bản Claude Code cũ hơn phiên bản hỗ trợ các key bắt buộc sẽ từ chối khởi động."
+        },
+        {
+          "en": "Shorten the settings polling interval so that each running session picks up any policy change within a minute of its release.",
+          "vi": "Rút ngắn chu kỳ poll settings để mỗi phiên đang chạy nhận được mọi thay đổi chính sách trong vòng một phút sau khi phát hành."
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "C and D are correct. forceRemoteSettingsRefresh makes startup fail closed: the CLI waits for a fresh fetch of remote managed settings and exits if it cannot get one. requiredMinimumVersion blocks outdated binaries from starting, so clients that would silently ignore newer keys cannot run; note it does not end sessions that are already running. A moves policy into repository files that developers and repositories control. B is a request with no enforcement. E addresses propagation speed for sessions that already have policy, not startup without policy or old binaries.",
+        "vi": "C và D đúng. forceRemoteSettingsRefresh khiến việc khởi động fail closed: CLI chờ tải mới remote managed settings và thoát nếu không lấy được. requiredMinimumVersion chặn các bản cũ khởi động, nên client lẽ ra âm thầm bỏ qua key mới sẽ không chạy được; lưu ý nó không kết thúc các phiên đang chạy. A đưa chính sách vào file repository do developer và repo kiểm soát. B là một lời đề nghị không có cưỡng chế. E xử lý tốc độ lan truyền cho phiên đã có chính sách, không phải việc khởi động khi thiếu chính sách hay bản cũ."
+      },
+      "select": 2
+    },
+    {
+      "id": "d8-q47",
+      "skill": "d8s4",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A healthcare software company already exports Claude Code OpenTelemetry metrics and events to its SIEM through the managed env block, with default privacy settings. After an incident, security needs to know fleet-wide which Bash commands and file paths agents used, but the privacy office forbids exporting prompt text, model responses or file contents, which may include patient data. Which configuration change best meets both needs?",
+        "vi": "Một công ty phần mềm y tế đã xuất metric và event OpenTelemetry của Claude Code về SIEM qua khối env của managed settings, với thiết lập quyền riêng tư mặc định. Sau một sự cố, bộ phận bảo mật cần biết trên toàn fleet agent đã dùng những lệnh Bash và đường dẫn file nào, nhưng văn phòng quyền riêng tư cấm xuất nội dung prompt, phản hồi của model hay nội dung file, vốn có thể chứa dữ liệu bệnh nhân. Thay đổi cấu hình nào đáp ứng cả hai nhu cầu tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Set OTEL_LOG_TOOL_DETAILS=1 in the managed env block, leaving OTEL_LOG_USER_PROMPTS and the other content flags unset.",
+          "vi": "Đặt OTEL_LOG_TOOL_DETAILS=1 trong khối env của managed settings, để OTEL_LOG_USER_PROMPTS và các cờ nội dung khác không đặt."
+        },
+        {
+          "en": "Set OTEL_LOG_RAW_API_BODIES=1 so that the SIEM receives every request in full and can extract the Bash commands from it.",
+          "vi": "Đặt OTEL_LOG_RAW_API_BODIES=1 để SIEM nhận đầy đủ mọi request và có thể trích xuất các lệnh Bash từ đó."
+        },
+        {
+          "en": "Set OTEL_LOG_USER_PROMPTS=1, because the commands an agent runs can be reconstructed from the prompts developers type.",
+          "vi": "Đặt OTEL_LOG_USER_PROMPTS=1, vì các lệnh agent chạy có thể được dựng lại từ những prompt developer gõ vào."
+        },
+        {
+          "en": "Keep the default settings and use the tool_name attribute on tool_result events, which already identifies each command run.",
+          "vi": "Giữ thiết lập mặc định và dùng thuộc tính tool_name trên event tool_result, vốn đã xác định được từng lệnh đã chạy."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "A is correct. OTEL_LOG_TOOL_DETAILS adds Bash commands, file paths, MCP names and tool parameters to events, while prompt text stays redacted unless OTEL_LOG_USER_PROMPTS is set, and tool output needs a separate content flag. Setting it in the managed env block applies fleet-wide. Because tool_input for Write and Edit can carry truncated content excerpts, the collector should still drop those fields before export. B exports full API request and response JSON, which can contain the entire conversation, violating the privacy constraint. C exports exactly what is forbidden and still would not reliably show the commands. D is insufficient: tool_name says a Bash call happened, not which command or path.",
+        "vi": "A đúng. OTEL_LOG_TOOL_DETAILS bổ sung lệnh Bash, đường dẫn file, tên MCP và tham số tool vào event, trong khi nội dung prompt vẫn bị che trừ khi đặt OTEL_LOG_USER_PROMPTS, và output của tool cần một cờ nội dung riêng. Đặt nó trong khối env của managed settings giúp áp dụng cho toàn fleet. Vì tool_input của Write và Edit có thể chứa trích đoạn nội dung đã bị cắt ngắn, collector vẫn nên loại bỏ các trường đó trước khi xuất. B xuất toàn bộ JSON request và response của API, có thể chứa cả cuộc hội thoại, vi phạm ràng buộc quyền riêng tư. C xuất đúng thứ bị cấm mà vẫn không cho thấy lệnh một cách tin cậy. D không đủ: tool_name chỉ cho biết có một lần gọi Bash, không cho biết lệnh hay đường dẫn nào."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q48",
+      "skill": "d8s4",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A retail group charges each engineering team for Claude Code usage using a dashboard built on the claude_code.cost.usage metric, labeled by team through OTEL_RESOURCE_ATTRIBUTES. Finance reports that the monthly total on the dashboard is 6% off the API invoice, and two team leads dispute their charges. Telemetry export is healthy and labels are correct. What is the most appropriate response?",
+        "vi": "Một tập đoàn bán lẻ tính phí từng nhóm kỹ sư cho việc dùng Claude Code bằng dashboard dựng trên metric claude_code.cost.usage, gắn nhãn theo nhóm qua OTEL_RESOURCE_ATTRIBUTES. Bộ phận tài chính báo tổng hằng tháng trên dashboard lệch 6% so với hóa đơn API, và hai trưởng nhóm khiếu nại về khoản phí của mình. Việc xuất telemetry vẫn ổn định và nhãn đều đúng. Phản hồi phù hợp nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Open a bug with the vendor, freeze all chargebacks, and remove the dashboard until the telemetry matches the invoice exactly.",
+          "vi": "Mở bug với nhà cung cấp, đóng băng mọi khoản tính phí nội bộ, và gỡ dashboard cho tới khi telemetry khớp chính xác với hóa đơn."
+        },
+        {
+          "en": "Add more resource attributes, such as cost center and project, so the metric can be broken down finely enough to explain the gap.",
+          "vi": "Thêm các resource attribute khác, như cost center và project, để metric được chia nhỏ đủ mịn nhằm giải thích khoản chênh lệch."
+        },
+        {
+          "en": "Treat the metric as an estimate for trends and team share; base chargeback on authoritative billing or gateway usage data.",
+          "vi": "Coi metric là ước tính cho xu hướng và tỷ trọng giữa các nhóm; tính phí nội bộ dựa trên dữ liệu billing hoặc usage của gateway có thẩm quyền."
+        },
+        {
+          "en": "Switch the metrics temporality preference from delta to cumulative, which removes double counting and aligns totals with billing.",
+          "vi": "Chuyển temporality preference của metric từ delta sang cumulative, giúp loại bỏ đếm trùng và khớp tổng với billing."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "C is correct. Claude Code's cost figures are client-side estimates (the api_request event's cost_usd is documented as estimated), so they are good for trends, anomaly detection and relative team share, but money should be allocated from an authoritative source such as billing data or a gateway that meters each request. A overreacts to an expected limitation and loses useful telemetry. B adds dimensions, which does not change the fact that the underlying number is an estimate. D changes how points are exported, not how cost is computed; nothing suggests a temporality problem.",
+        "vi": "C đúng. Số liệu chi phí của Claude Code là ước tính phía client (cost_usd của event api_request được ghi rõ là ước tính), nên chúng tốt cho xu hướng, phát hiện bất thường và tỷ trọng tương đối giữa các nhóm, còn việc phân bổ tiền nên dựa vào nguồn có thẩm quyền như dữ liệu billing hoặc gateway đo từng request. A phản ứng thái quá với một giới hạn đã biết và mất đi telemetry hữu ích. B thêm chiều phân tích, không thay đổi việc con số gốc là ước tính. D thay đổi cách xuất điểm dữ liệu chứ không đổi cách tính chi phí; không có dấu hiệu nào về vấn đề temporality."
+      },
+      "select": 1
+    },
+    {
+      "id": "d8-q49",
+      "skill": "d8s4",
+      "type": "single",
+      "difficulty": 2,
+      "stem": {
+        "en": "A design-software company wants contractors' Claude Code sessions limited to two approved models for cost and data-handling reasons. The platform team committed an availableModels list to .claude/settings.json in every contractor repository. A month later, usage data from the gateway shows contractors regularly using other models; their own ~/.claude/settings.json files contain additional availableModels entries. How should the team enforce the restriction?",
+        "vi": "Một công ty phần mềm thiết kế muốn các phiên Claude Code của nhà thầu chỉ được dùng hai model đã phê duyệt vì lý do chi phí và xử lý dữ liệu. Nhóm platform commit một danh sách availableModels vào .claude/settings.json trong mọi repository của nhà thầu. Một tháng sau, dữ liệu sử dụng từ gateway cho thấy nhà thầu thường xuyên dùng model khác; file ~/.claude/settings.json của họ chứa thêm các mục availableModels. Nhóm nên cưỡng chế giới hạn này thế nào?"
+      },
+      "options": [
+        {
+          "en": "Add a line to every contractor repository's CLAUDE.md stating which two models are approved and asking contractors to use only them.",
+          "vi": "Thêm một dòng vào CLAUDE.md của mọi repository nhà thầu nêu hai model được duyệt và đề nghị nhà thầu chỉ dùng chúng."
+        },
+        {
+          "en": "Set a model key in the project settings so that every session in those repositories starts on one of the approved models.",
+          "vi": "Đặt key model trong project settings để mọi phiên trong các repository đó khởi động trên một trong các model được duyệt."
+        },
+        {
+          "en": "Review weekly usage reports and remove repository access for any contractor who is seen using a model outside the list.",
+          "vi": "Xem báo cáo sử dụng hằng tuần và thu hồi quyền truy cập repository của bất kỳ nhà thầu nào bị phát hiện dùng model ngoài danh sách."
+        },
+        {
+          "en": "Deliver availableModels via managed settings, where the list applies as-is and user, project or local entries are ignored.",
+          "vi": "Phân phối availableModels qua managed settings, nơi danh sách được áp dụng nguyên vẹn và các mục trong file user, project hay local bị bỏ qua."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "D is correct. Outside managed settings, availableModels arrays merge across scopes, so contractors' user entries simply extend the project list. When managed settings define availableModels, Claude Code applies that list as-is and ignores entries added in user, project or local settings, turning the restriction into enforced policy. A is guidance the user or model can ignore. B only sets a starting default that a user can change. C is detection and punishment after the fact rather than prevention, and it creates manual toil for the platform team every week.",
+        "vi": "D đúng. Ngoài managed settings, mảng availableModels được gộp giữa các scope, nên các mục của nhà thầu trong user settings chỉ đơn giản mở rộng danh sách của project. Khi managed settings định nghĩa availableModels, Claude Code áp dụng danh sách đó nguyên vẹn và bỏ qua các mục thêm trong user, project hay local settings, biến giới hạn thành chính sách được cưỡng chế. A là hướng dẫn mà người dùng hoặc model có thể bỏ qua. B chỉ đặt giá trị khởi đầu mặc định mà người dùng có thể đổi. C là phát hiện và xử phạt sau sự việc chứ không phải phòng ngừa, lại tạo việc thủ công hằng tuần cho nhóm platform."
+      },
+      "select": 1
     }
   ]
 }
