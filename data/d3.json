@@ -1,0 +1,1630 @@
+{
+ "id": "d3",
+ "num": 3,
+ "weight": 12,
+ "title": {
+  "en": "Observability and Production Monitoring",
+  "vi": "Observability (khả năng quan sát) và Giám sát Production"
+ },
+ "tagline": {
+  "en": "You cannot fix what you cannot see: every model call, tool call and token must leave a trace you can count, correlate and slice — without leaking what you promised to keep private.",
+  "vi": "Không thấy thì không sửa được: mọi lần gọi model, gọi tool và mọi token đều phải để lại dấu vết để đếm, đối chiếu và cắt lát — mà không làm lộ dữ liệu bạn đã cam kết giữ kín."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>T-R-A-C-E</b>: <b>T</b>okens split four ways (uncached, cache write, cache read, output) · <b>R</b>equest-id on every log line · <b>A</b>lert on SLO burn, not on every 529 · <b>C</b>ontent capture is opt-in (metadata by default, ZDR/HIPAA aware) · <b>E</b>xamine cohorts, not single traces.",
+   "vi": "<b>T-R-A-C-E</b>: <b>T</b>oken tách bốn loại (uncached, cache write, cache read, output) · <b>R</b>equest-id trên mọi dòng log · <b>A</b>lert theo tốc độ đốt SLO, không phải theo từng lỗi 529 · <b>C</b>ontent (nội dung prompt/response) chỉ thu khi opt-in (mặc định chỉ metadata, nhớ ZDR/HIPAA) · <b>E</b>xamine cohort (nhóm), đừng soi từng trace lẻ."
+  },
+  "analogy": {
+   "en": "Think of an airline. Each flight's black box is a single trace — perfect for explaining one crash. The control-tower radar is your dashboards and SLO alerts — it tells you a plane is drifting before it crashes. And the safety board that studies every incident of one aircraft model is cohort analysis — it finds the faulty part that no single black box could reveal.",
+   "vi": "Hãy nghĩ tới một hãng hàng không. Hộp đen của mỗi chuyến bay là một trace — tuyệt vời để giải thích một vụ tai nạn. Radar ở tháp điều khiển là dashboard và cảnh báo SLO — báo cho bạn biết máy bay đang lệch hướng trước khi rơi. Còn ủy ban an toàn nghiên cứu mọi sự cố của cùng một dòng máy bay chính là phân tích cohort — tìm ra linh kiện lỗi mà không hộp đen đơn lẻ nào tiết lộ được."
+  },
+  "goldenRules": [
+   {
+    "en": "Every model call and tool call is a span; every span carries the request-id.",
+    "vi": "Mỗi lần gọi model và gọi tool là một span; mỗi span mang theo request-id."
+   },
+   {
+    "en": "Total input = input_tokens + cache_creation + cache_read — count all three or your cost math lies.",
+    "vi": "Tổng input = input_tokens + cache_creation + cache_read — thiếu một trong ba là phép tính chi phí sai."
+   },
+   {
+    "en": "Metadata by default, content by decision: redact, restrict, expire.",
+    "vi": "Mặc định chỉ metadata; thu nội dung là một quyết định có chủ đích: che PII, giới hạn quyền, đặt hạn xóa."
+   },
+   {
+    "en": "A 200 OK can still be a failure: watch stop_reason, not just HTTP status.",
+    "vi": "200 OK vẫn có thể là thất bại: theo dõi stop_reason chứ không chỉ HTTP status."
+   },
+   {
+    "en": "Alert on user-facing SLO burn; graph the raw errors.",
+    "vi": "Cảnh báo theo mức đốt SLO mà người dùng cảm nhận; lỗi thô thì để trên biểu đồ."
+   },
+   {
+    "en": "Sample traces, never metrics — and keep every error, refusal and outlier.",
+    "vi": "Lấy mẫu trace, đừng lấy mẫu metric — và giữ lại mọi lỗi, refusal và outlier."
+   },
+   {
+    "en": "One trace tells a story; a thousand traces tell the truth — slice by cohort.",
+    "vi": "Một trace kể một câu chuyện; một nghìn trace mới nói lên sự thật — hãy cắt theo cohort."
+   }
+  ]
+ },
+ "skills": [
+  {
+   "id": "d3s1",
+   "title": {
+    "en": "Telemetry and Instrumentation",
+    "vi": "Telemetry và Instrumentation (gắn đo đạc)"
+   },
+   "objective": {
+    "en": "Instrument agent loops and tool calls with distributed traces; emit correct token, cost and cache metrics; make grounding and decisions traceable; design structured log events; and configure content capture under privacy constraints such as zero data retention (ZDR).",
+    "vi": "Gắn distributed trace cho vòng lặp agent và lời gọi tool; phát ra metric token, chi phí và cache chính xác; làm cho nguồn grounding và các quyết định có thể truy vết; thiết kế structured log event; và cấu hình việc thu nội dung (content capture) dưới ràng buộc quyền riêng tư như zero data retention (ZDR)."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "Trace anatomy of an agent loop (OTel GenAI)",
+      "vi": "Giải phẫu trace của vòng lặp agent (OTel GenAI)"
+     },
+     "body": {
+      "en": "Model one user request as one trace: a root span from your service, an <b>agent invocation</b> span (<code>invoke_agent</code>), a CLIENT span per model call (operation such as <code>chat</code>, with <code>gen_ai.provider.name = \"anthropic\"</code>, <code>gen_ai.request.model</code>, <code>gen_ai.response.model</code>, <code>gen_ai.response.finish_reasons</code>, token usage) and an <code>execute_tool</code> span per tool call (<code>gen_ai.tool.name</code>, <code>gen_ai.tool.call.id</code>, <code>error.type</code> when the result has <code>is_error</code>). Subagents become child agent spans. Propagate the W3C <code>traceparent</code> across queues, workers and MCP calls, or the trace breaks into orphans. The GenAI conventions are still marked <b>Development</b>, so pin the semconv version you emit.",
+      "vi": "Mô hình hóa một request của người dùng thành một trace: root span từ service của bạn, một span <b>gọi agent</b> (<code>invoke_agent</code>), một CLIENT span cho mỗi lần gọi model (operation như <code>chat</code>, với <code>gen_ai.provider.name = \"anthropic\"</code>, <code>gen_ai.request.model</code>, <code>gen_ai.response.model</code>, <code>gen_ai.response.finish_reasons</code>, token usage) và một span <code>execute_tool</code> cho mỗi lần gọi tool (<code>gen_ai.tool.name</code>, <code>gen_ai.tool.call.id</code>, <code>error.type</code> khi kết quả có <code>is_error</code>). Subagent là span agent con. Phải truyền W3C <code>traceparent</code> qua queue, worker và lời gọi MCP, nếu không trace sẽ vỡ thành các mảnh mồ côi. Bộ GenAI conventions vẫn ở trạng thái <b>Development</b>, nên hãy cố định phiên bản semconv bạn phát ra."
+     }
+    },
+    {
+     "term": {
+      "en": "Claude API + SDK tracing",
+      "vi": "Tracing phía Claude API + SDK"
+     },
+     "body": {
+      "en": "The Claude API can export OpenTelemetry spans to an OTLP/HTTP <b>destination</b> configured by an org admin (Console or Admin API, scoped to selected workspaces); the SDK emits client spans in your process. API spans include <code>anthropic.messages.create</code>, one <code>anthropic.model_request</code> per model run, and tool spans for server/MCP tools. Pass <code>traceparent</code> to nest them under your own spans — if its <b>sampled flag is off, the API emits no spans</b> for that request. Delivery is <b>at-least-once and best-effort</b>: dedupe by trace ID + span ID and never treat spans as your billing record.",
+      "vi": "Claude API có thể xuất span OpenTelemetry tới một <b>destination</b> OTLP/HTTP do admin tổ chức cấu hình (qua Console hoặc Admin API, áp cho các workspace được chọn); SDK phát client span ngay trong process của bạn. Span phía API gồm <code>anthropic.messages.create</code>, một <code>anthropic.model_request</code> cho mỗi lượt chạy model, và span tool cho server tool/MCP tool. Truyền <code>traceparent</code> để các span này nằm dưới span của bạn — nếu <b>cờ sampled tắt thì API không phát span nào</b> cho request đó. Việc gửi là <b>at-least-once và best-effort</b>: khử trùng lặp bằng trace ID + span ID và đừng bao giờ coi span là sổ sách tính tiền."
+     }
+    },
+    {
+     "term": {
+      "en": "The usage object — four token buckets",
+      "vi": "Đối tượng usage — bốn “ngăn” token"
+     },
+     "body": {
+      "en": "Every Messages response (and the <code>message_start</code> event when streaming) carries <code>usage</code>: <code>input_tokens</code> = only tokens <b>after the last cache breakpoint</b> (not read from or written to cache), <code>cache_creation_input_tokens</code> (with a <code>cache_creation</code> split into <code>ephemeral_5m_input_tokens</code> / <code>ephemeral_1h_input_tokens</code>), <code>cache_read_input_tokens</code>, and <code>output_tokens</code>. <b>Total input = input + cache_creation + cache_read.</b> The OTel Anthropic conventions say the same: <code>gen_ai.usage.input_tokens</code> MUST include cache reads and writes, which are also reported separately.",
+      "vi": "Mọi response của Messages API (và event <code>message_start</code> khi streaming) đều có <code>usage</code>: <code>input_tokens</code> = chỉ các token <b>sau cache breakpoint cuối cùng</b> (không đọc từ cache, không ghi vào cache), <code>cache_creation_input_tokens</code> (kèm object <code>cache_creation</code> tách thành <code>ephemeral_5m_input_tokens</code> / <code>ephemeral_1h_input_tokens</code>), <code>cache_read_input_tokens</code>, và <code>output_tokens</code>. <b>Tổng input = input + cache_creation + cache_read.</b> Convention OTel cho Anthropic cũng nói vậy: <code>gen_ai.usage.input_tokens</code> PHẢI bao gồm token đọc và ghi cache, đồng thời các giá trị này cũng được báo cáo riêng."
+     }
+    },
+    {
+     "term": {
+      "en": "Cost metrics and the Usage & Cost Analytics API",
+      "vi": "Metric chi phí và Usage & Cost Analytics API"
+     },
+     "body": {
+      "en": "Compute per-request cost in your own telemetry: each token bucket × its price (cache writes cost more than base input and differ by TTL; cache reads cost much less), tagged with tenant, feature, prompt version and the model actually served. That is your <b>real-time</b> signal. The Admin <b>Usage and Cost Analytics API</b> (<code>/v1/organizations/analytics/usage</code> and <code>/cost</code>) groups org usage by model, workspace, API key, actor, service tier and more — but data typically refreshes within hours (up to a day) and values can still change, so use it for <b>reconciliation, chargeback and audits</b>, not paging.",
+      "vi": "Tính chi phí từng request trong telemetry của chính bạn: mỗi ngăn token × đơn giá của nó (ghi cache đắt hơn input thường và khác nhau theo TTL; đọc cache rẻ hơn nhiều), gắn tag tenant, tính năng, phiên bản prompt và model thực sự phục vụ. Đó là tín hiệu <b>thời gian thực</b>. <b>Usage and Cost Analytics API</b> (Admin, <code>/v1/organizations/analytics/usage</code> và <code>/cost</code>) nhóm usage của tổ chức theo model, workspace, API key, actor, service tier... — nhưng dữ liệu thường chỉ làm mới sau vài giờ (có thể tới một ngày) và còn có thể thay đổi, nên dùng nó để <b>đối soát, chargeback và kiểm toán</b>, không dùng để page on-call."
+     }
+    },
+    {
+     "term": {
+      "en": "Cache-performance diagnostics",
+      "vi": "Chẩn đoán hiệu năng cache"
+     },
+     "body": {
+      "en": "Track <b>cache hit ratio = cache_read / total input</b> per route. Patterns: both cache fields 0 → prompt below the model's minimum cacheable length or no breakpoint; <code>cache_creation</code> on every call → the prefix changes (timestamp or request ID in the system prompt, tools reordered, non-deterministic JSON key order, changed <code>tool_choice</code>/thinking/effort); misses on parallel fan-out → the entry only exists after the first response starts. The <b>cache diagnostics</b> beta (<code>diagnostics.previous_message_id</code>) returns a <code>cache_miss_reason</code> such as <code>system_changed</code>, <code>tools_changed</code>, <code>messages_changed</code> or <code>model_changed</code>.",
+      "vi": "Theo dõi <b>tỷ lệ cache hit = cache_read / tổng input</b> theo từng route. Các mẫu thường gặp: cả hai trường cache bằng 0 → prompt ngắn hơn độ dài tối thiểu có thể cache của model hoặc không đặt breakpoint; <code>cache_creation</code> xuất hiện ở mọi lần gọi → prefix bị thay đổi (timestamp hay request ID trong system prompt, tool bị đổi thứ tự, JSON key không ổn định, đổi <code>tool_choice</code>/thinking/effort); miss khi fan-out song song → entry chỉ tồn tại sau khi response đầu tiên bắt đầu. Bản beta <b>cache diagnostics</b> (<code>diagnostics.previous_message_id</code>) trả về <code>cache_miss_reason</code> như <code>system_changed</code>, <code>tools_changed</code>, <code>messages_changed</code> hoặc <code>model_changed</code>."
+     }
+    },
+    {
+     "term": {
+      "en": "Request IDs and structured log events",
+      "vi": "Request ID và structured log event"
+     },
+     "body": {
+      "en": "Every API response has a unique <code>request-id</code> header (e.g. <code>req_…</code>), echoed as <code>request_id</code> in error bodies and exposed by the Python/TypeScript SDKs as <code>_request_id</code>. On Claude Platform on AWS you get two: <code>x-amzn-requestid</code> (CloudTrail) and <code>request-id</code> (Anthropic support). Emit one structured event per model call with a stable schema: trace/span ID, request-id, model requested and served, prompt version, <code>stop_reason</code>, HTTP status + <code>error.type</code> + <code>error_code</code>, retry attempt, TTFT and total latency, all four token buckets.",
+      "vi": "Mọi response từ API đều có header <code>request-id</code> duy nhất (ví dụ <code>req_…</code>), được lặp lại thành <code>request_id</code> trong body lỗi và SDK Python/TypeScript cung cấp qua <code>_request_id</code>. Trên Claude Platform on AWS có hai ID: <code>x-amzn-requestid</code> (tra CloudTrail) và <code>request-id</code> (gửi support Anthropic). Phát một structured event cho mỗi lần gọi model với schema ổn định: trace/span ID, request-id, model yêu cầu và model thực phục vụ, phiên bản prompt, <code>stop_reason</code>, HTTP status + <code>error.type</code> + <code>error_code</code>, lần retry thứ mấy, TTFT và tổng latency, đủ bốn ngăn token."
+     }
+    },
+    {
+     "term": {
+      "en": "Grounding and decision traceability",
+      "vi": "Truy vết grounding và quyết định"
+     },
+     "body": {
+      "en": "For retrieval-grounded answers, record a retrieval span with query, index version, returned document/chunk IDs, scores and rerank order; record the citations the model returned and map them to those IDs. For agents, record each tool decision (tool name, argument hash, result status) and the prompt/tool-schema versions in force. This lets an auditor answer <b>“which source produced this claim, under which configuration?”</b> without relying on the model's self-explanation — reasoning text may be summarized or omitted and is not a reliable audit log.",
+      "vi": "Với câu trả lời có grounding từ retrieval, ghi một retrieval span gồm query, phiên bản index, ID tài liệu/chunk trả về, điểm số và thứ tự rerank; ghi lại các citation model trả về và ánh xạ chúng tới các ID đó. Với agent, ghi mỗi quyết định gọi tool (tên tool, hash tham số, trạng thái kết quả) và phiên bản prompt/tool schema đang dùng. Nhờ vậy kiểm toán viên trả lời được <b>“nguồn nào sinh ra khẳng định này, dưới cấu hình nào?”</b> mà không phải dựa vào lời tự giải thích của model — phần reasoning có thể bị tóm tắt hoặc ẩn và không phải audit log đáng tin."
+     }
+    },
+    {
+     "term": {
+      "en": "Content capture under ZDR and privacy rules",
+      "vi": "Thu nội dung dưới ZDR và quy định quyền riêng tư"
+     },
+     "body": {
+      "en": "In OTel GenAI, prompt/response attributes (<code>gen_ai.input.messages</code>, <code>gen_ai.output.messages</code>, <code>gen_ai.system_instructions</code>, tool call arguments/results) are <b>Opt-In</b>; <code>*_ref</code> variants point to content kept in your own store. Claude API destinations default to <b>Metadata only</b>; <b>Full content</b> is a choice, and orgs with a HIPAA/FERPA restriction export metadata only regardless. ZDR limits what <b>Anthropic</b> stores — once you export content, your observability vendor's retention and access rules apply. Under ZDR, Anthropic cannot replay a prompt for you later, so your metadata (request-id, tokens, stop_reason) must be complete. Managed Agents is not ZDR-eligible.",
+      "vi": "Trong OTel GenAI, các attribute chứa prompt/response (<code>gen_ai.input.messages</code>, <code>gen_ai.output.messages</code>, <code>gen_ai.system_instructions</code>, tham số/kết quả tool) đều là <b>Opt-In</b>; biến thể <code>*_ref</code> trỏ tới nội dung lưu trong kho của chính bạn. Destination của Claude API mặc định <b>Metadata only</b>; <b>Full content</b> là lựa chọn có chủ đích, và tổ chức có ràng buộc HIPAA/FERPA chỉ xuất metadata bất kể cấu hình. ZDR giới hạn những gì <b>Anthropic</b> lưu — khi bạn đã xuất nội dung ra ngoài, chính sách lưu giữ và phân quyền của nhà cung cấp observability mới là cái áp dụng. Dưới ZDR, Anthropic không thể “phát lại” prompt cho bạn sau này, nên metadata của bạn (request-id, token, stop_reason) phải đầy đủ. Managed Agents không đủ điều kiện ZDR."
+     }
+    },
+    {
+     "term": {
+      "en": "Claude Code and Agent SDK telemetry",
+      "vi": "Telemetry của Claude Code và Agent SDK"
+     },
+     "body": {
+      "en": "Claude Code exports OpenTelemetry metrics and log events when <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code> plus OTEL exporters/endpoints are set; tracing is a beta. Useful signals: <code>claude_code.token.usage</code>, <code>claude_code.cost.usage</code>, <code>claude_code.session.count</code>, and events such as <code>claude_code.user_prompt</code>, <code>api_request</code>, <code>api_error</code>, <code>tool_result</code>; join events by <code>prompt.id</code>. Prompt text and tool details are <b>redacted unless</b> <code>OTEL_LOG_USER_PROMPTS</code> / <code>OTEL_LOG_TOOL_DETAILS</code> are enabled. Admins enforce the config through the <code>env</code> block of <b>managed settings</b>; cardinality toggles like <code>OTEL_METRICS_INCLUDE_SESSION_ID</code> control label explosion.",
+      "vi": "Claude Code xuất metric và log event OpenTelemetry khi đặt <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code> cùng các exporter/endpoint OTEL; tracing đang ở dạng beta. Tín hiệu hữu ích: <code>claude_code.token.usage</code>, <code>claude_code.cost.usage</code>, <code>claude_code.session.count</code>, và các event như <code>claude_code.user_prompt</code>, <code>api_request</code>, <code>api_error</code>, <code>tool_result</code>; nối các event bằng <code>prompt.id</code>. Nội dung prompt và chi tiết tool <b>bị che trừ khi</b> bật <code>OTEL_LOG_USER_PROMPTS</code> / <code>OTEL_LOG_TOOL_DETAILS</code>. Admin áp cấu hình bắt buộc qua khối <code>env</code> của <b>managed settings</b>; các công tắc cardinality như <code>OTEL_METRICS_INCLUDE_SESSION_ID</code> giúp tránh bùng nổ label."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Spans: agent → model → tool",
+     "vi": "Span: agent → model → tool"
+    },
+    {
+     "en": "Propagate traceparent everywhere",
+     "vi": "Truyền traceparent mọi nơi"
+    },
+    {
+     "en": "4 token buckets in usage",
+     "vi": "4 ngăn token trong usage"
+    },
+    {
+     "en": "Cache hit ratio + miss reason",
+     "vi": "Tỷ lệ cache hit + lý do miss"
+    },
+    {
+     "en": "Log request-id + stop_reason",
+     "vi": "Log request-id + stop_reason"
+    },
+    {
+     "en": "Cite source IDs, not reasoning",
+     "vi": "Ghi ID nguồn, không dựa reasoning"
+    },
+    {
+     "en": "Metadata-only by default",
+     "vi": "Mặc định chỉ metadata"
+    },
+    {
+     "en": "Claude Code OTel via managed settings",
+     "vi": "OTel Claude Code qua managed settings"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Treating <code>input_tokens</code> as total input — it excludes cache reads/writes, so caching looks like a magic 90% drop.",
+     "vi": "Coi <code>input_tokens</code> là tổng input — nó không gồm token đọc/ghi cache, nên bật cache trông như giảm “thần kỳ” 90%."
+    },
+    {
+     "en": "“We have ZDR, so exporting full prompts to our tracing vendor is fine” — ZDR governs Anthropic, not your vendor.",
+     "vi": "“Có ZDR rồi nên xuất toàn bộ prompt sang vendor tracing cũng ổn” — ZDR chỉ ràng buộc Anthropic, không ràng buộc vendor của bạn."
+    },
+    {
+     "en": "Summing token attributes on every span (client + server + model_request) and double- or triple-counting.",
+     "vi": "Cộng attribute token trên mọi span (client + server + model_request) và đếm trùng gấp đôi, gấp ba."
+    },
+    {
+     "en": "Asking the model to explain itself and logging that as the audit trail instead of recording source IDs and tool decisions.",
+     "vi": "Bắt model tự giải thích rồi log lại làm audit trail thay vì ghi ID nguồn và quyết định gọi tool."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Signal source",
+      "vi": "Nguồn tín hiệu"
+     },
+     {
+      "en": "Freshness",
+      "vi": "Độ tươi"
+     },
+     {
+      "en": "Use it for",
+      "vi": "Dùng cho"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "<code>usage</code> + headers in each response (your telemetry)",
+       "vi": "<code>usage</code> + header trong từng response (telemetry của bạn)"
+      },
+      {
+       "en": "Real time",
+       "vi": "Thời gian thực"
+      },
+      {
+       "en": "Per-request cost, cache ratio, alerts, tenant attribution",
+       "vi": "Chi phí từng request, tỷ lệ cache, cảnh báo, phân bổ theo tenant"
+      }
+     ],
+     [
+      {
+       "en": "Claude API / SDK OpenTelemetry spans",
+       "vi": "Span OpenTelemetry từ Claude API / SDK"
+      },
+      {
+       "en": "Near real time, best-effort, at-least-once",
+       "vi": "Gần thời gian thực, best-effort, at-least-once"
+      },
+      {
+       "en": "Debugging traces, latency breakdown, tool failures",
+       "vi": "Debug trace, phân rã latency, lỗi tool"
+      }
+     ],
+     [
+      {
+       "en": "Usage & Cost Analytics API (Admin)",
+       "vi": "Usage & Cost Analytics API (Admin)"
+      },
+      {
+       "en": "Hours (can take up to a day; may still change)",
+       "vi": "Vài giờ (có thể tới một ngày; còn có thể thay đổi)"
+      },
+      {
+       "en": "Reconciliation, chargeback, per-key audits",
+       "vi": "Đối soát, chargeback, kiểm toán theo từng key"
+      }
+     ],
+     [
+      {
+       "en": "Claude Code OTel metrics/events",
+       "vi": "Metric/event OTel của Claude Code"
+      },
+      {
+       "en": "Periodic export (metrics) / seconds (events)",
+       "vi": "Xuất định kỳ (metric) / vài giây (event)"
+      },
+      {
+       "en": "Developer fleet adoption, cost per team, tool decisions",
+       "vi": "Mức dùng của đội dev, chi phí theo team, quyết định tool"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "d3s2",
+   "title": {
+    "en": "Production Monitoring and Alerting",
+    "vi": "Giám sát Production và Cảnh báo"
+   },
+   "objective": {
+    "en": "Define SLIs/SLOs for LLM services, build alerts and dashboards that include token and cost telemetry, and detect quality drift, behavioral regressions, anomalous usage and drift after model updates.",
+    "vi": "Định nghĩa SLI/SLO cho dịch vụ LLM, xây cảnh báo và dashboard có cả telemetry token và chi phí, đồng thời phát hiện quality drift, hồi quy hành vi, mức dùng bất thường và drift sau khi cập nhật model."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "SLIs that fit an LLM service",
+      "vi": "SLI phù hợp cho dịch vụ LLM"
+     },
+     "body": {
+      "en": "Classic SLIs are not enough. Track: <ul><li><b>Availability</b> of the user task after retries/fallbacks (not raw upstream errors)</li><li><b>Latency</b>: TTFT and total latency at p50/p95/p99</li><li><b>Quality</b>: task success, schema-valid rate, groundedness score, refusal and truncation rates</li><li><b>Cost</b>: cost and tokens per successful task</li></ul> Define a “good event” precisely, e.g. HTTP 2xx <i>and</i> an expected <code>stop_reason</code> <i>and</i> valid output.",
+      "vi": "SLI truyền thống là chưa đủ. Cần theo dõi: <ul><li><b>Availability</b> của tác vụ người dùng sau khi đã retry/fallback (không phải lỗi thô từ upstream)</li><li><b>Latency</b>: TTFT và tổng latency ở p50/p95/p99</li><li><b>Chất lượng</b>: tỷ lệ hoàn thành tác vụ, tỷ lệ đúng schema, điểm groundedness, tỷ lệ refusal và bị cắt cụt</li><li><b>Chi phí</b>: chi phí và token trên mỗi tác vụ thành công</li></ul> Định nghĩa “good event” thật rõ, ví dụ HTTP 2xx <i>và</i> <code>stop_reason</code> nằm trong tập mong đợi <i>và</i> output hợp lệ."
+     }
+    },
+    {
+     "term": {
+      "en": "A 200 can be a failure: stop reasons as signals",
+      "vi": "200 vẫn có thể là thất bại: stop reason là tín hiệu"
+     },
+     "body": {
+      "en": "A refusal returns HTTP 200 with <code>stop_reason: \"refusal\"</code>; truncation returns 200 with <code>max_tokens</code> or <code>model_context_window_exceeded</code>; <code>pause_turn</code> means a server-tool loop must be continued. None of these appear in an HTTP error-rate SLI. Chart the <b>stop_reason mix</b> per route and alert on shifts — a sudden rise in <code>max_tokens</code> after a prompt change or in refusals after a model update is a regression, not noise.",
+      "vi": "Một refusal trả về HTTP 200 với <code>stop_reason: \"refusal\"</code>; bị cắt cụt trả về 200 với <code>max_tokens</code> hoặc <code>model_context_window_exceeded</code>; <code>pause_turn</code> nghĩa là vòng lặp server tool cần được tiếp tục. Không cái nào hiện trong SLI tỷ lệ lỗi HTTP. Hãy vẽ <b>tỷ trọng stop_reason</b> theo route và cảnh báo khi nó dịch chuyển — <code>max_tokens</code> tăng vọt sau khi đổi prompt hay refusal tăng sau khi cập nhật model là hồi quy, không phải nhiễu."
+     }
+    },
+    {
+     "term": {
+      "en": "Alert on SLO burn, not on every error",
+      "vi": "Cảnh báo theo mức đốt SLO, không theo từng lỗi"
+     },
+     "body": {
+      "en": "Page on <b>multi-window, multi-burn-rate</b> alerts against the user-facing SLO (fast burn → page, slow burn → ticket). Raw upstream 429/529 bursts that retries and fallbacks absorb belong on dashboards, not pagers. Classify errors before alerting: a rate-limit 429 needs backoff; a 429 whose <code>error_code</code> is <code>enforced_spend_limit_reached</code> (tier spend cap, no <code>retry-after</code>) will not recover by retrying and needs a billing owner; a spend limit you set returns 400. Every alert links a runbook and the relevant dashboard.",
+      "vi": "Page on-call bằng cảnh báo <b>multi-window, multi-burn-rate</b> trên SLO mà người dùng cảm nhận (đốt nhanh → page, đốt chậm → tạo ticket). Các đợt 429/529 thô từ upstream mà retry và fallback đã hấp thụ thì để trên dashboard, không đánh thức ai. Phân loại lỗi trước khi cảnh báo: 429 do rate limit cần backoff; 429 có <code>error_code</code> là <code>enforced_spend_limit_reached</code> (chạm trần chi tiêu của tier, không có <code>retry-after</code>) sẽ không tự hết khi retry và cần người phụ trách billing; spend limit do bạn tự đặt thì trả về 400. Mỗi cảnh báo phải kèm runbook và dashboard liên quan."
+     }
+    },
+    {
+     "term": {
+      "en": "Token and cost dashboards, anomalous usage",
+      "vi": "Dashboard token/chi phí, mức dùng bất thường"
+     },
+     "body": {
+      "en": "Dashboards should show spend rate per tenant/feature/API key against a baseline, tokens per request as a <b>distribution</b> (not an average), output-token drift, cache hit ratio, and agent steps per task. Anomaly alerts (e.g. a key spending 20× its baseline at 3 a.m.) must come from your <b>real-time</b> gateway telemetry; the Usage & Cost Analytics API grouped by <code>api_key_id</code> confirms and scopes the incident later. Pair alerts with hard budget controls (workspace spend limits, per-tenant quotas, Managed Agents session budgets).",
+      "vi": "Dashboard cần thể hiện tốc độ chi tiêu theo tenant/tính năng/API key so với baseline, token mỗi request dưới dạng <b>phân phối</b> (không phải trung bình), drift của output token, tỷ lệ cache hit và số bước agent mỗi tác vụ. Cảnh báo bất thường (ví dụ một key chi gấp 20 lần baseline lúc 3 giờ sáng) phải đến từ telemetry gateway <b>thời gian thực</b> của bạn; Usage & Cost Analytics API nhóm theo <code>api_key_id</code> dùng để xác nhận và khoanh vùng sự cố sau đó. Kết hợp cảnh báo với các biện pháp chặn cứng về ngân sách (spend limit của workspace, quota theo tenant, session budget của Managed Agents)."
+     }
+    },
+    {
+     "term": {
+      "en": "Detecting quality drift",
+      "vi": "Phát hiện quality drift"
+     },
+     "body": {
+      "en": "Quality degrades silently, so measure it continuously: sample live traffic for a <b>calibrated</b> LLM judge or human review, run scheduled <b>canary/golden probes</b> with known answers, and track behavioral proxies (output length, refusal rate, tool-call rate, stop_reason mix, language, user feedback). Compare against a baseline window with statistical tests and segment by cohort — an aggregate can stay flat while one tenant or language collapses.",
+      "vi": "Chất lượng xuống cấp một cách âm thầm, nên phải đo liên tục: lấy mẫu traffic thật cho LLM judge <b>đã hiệu chuẩn</b> hoặc người chấm, chạy định kỳ các <b>canary/golden probe</b> có đáp án biết trước, và theo dõi các chỉ báo hành vi (độ dài output, tỷ lệ refusal, tỷ lệ gọi tool, tỷ trọng stop_reason, ngôn ngữ, phản hồi người dùng). So với cửa sổ baseline bằng kiểm định thống kê và tách theo cohort — số tổng có thể đi ngang trong khi một tenant hay một ngôn ngữ đang sụp đổ."
+     }
+    },
+    {
+     "term": {
+      "en": "Drift after model updates and config changes",
+      "vi": "Drift sau khi cập nhật model và thay đổi cấu hình"
+     },
+     "body": {
+      "en": "Pin model snapshot IDs, record <code>gen_ai.response.model</code> on every call, and <b>annotate dashboards</b> with every model, prompt, tool-schema and SDK deploy so change points line up with metric shifts. Roll new versions out as a canary cohort and compare quality, refusal, length, latency and cost <b>by version label</b> side by side. Separate “the model changed” from “the inputs changed”: if the version is pinned, check input distributions (length, language, document type, tenant mix) before blaming the model.",
+      "vi": "Cố định snapshot ID của model, ghi <code>gen_ai.response.model</code> ở mọi lần gọi, và <b>chú thích (annotate) dashboard</b> mỗi lần deploy model, prompt, tool schema và SDK để điểm thay đổi khớp với dịch chuyển của metric. Triển khai phiên bản mới theo cohort canary và so sánh chất lượng, refusal, độ dài, latency, chi phí <b>theo nhãn phiên bản</b> cạnh nhau. Tách bạch “model đã đổi” với “đầu vào đã đổi”: nếu phiên bản đã được ghim, hãy kiểm tra phân phối đầu vào (độ dài, ngôn ngữ, loại tài liệu, cơ cấu tenant) trước khi đổ lỗi cho model."
+     }
+    },
+    {
+     "term": {
+      "en": "Monitor the monitoring pipeline",
+      "vi": "Giám sát chính đường ống giám sát"
+     },
+     "body": {
+      "en": "Silence is not health. Claude API telemetry destinations show a delivery state (<b>Healthy / Failing / No data / Disabled</b>); a destination is disabled after 24 hours of failed deliveries or on a 3xx redirect, and spans dropped while disabled are <b>not backfilled</b>. A failing Claude Code <code>otelHeadersHelper</code> makes exports fail quietly. Add absence/heartbeat alerts that compare span or event volume with request volume from your gateway, and subscribe owners to delivery-failure notifications.",
+      "vi": "Im lặng không có nghĩa là khỏe mạnh. Telemetry destination của Claude API hiển thị trạng thái gửi (<b>Healthy / Failing / No data / Disabled</b>); destination bị vô hiệu hóa sau 24 giờ gửi thất bại hoặc khi endpoint trả redirect 3xx, và span bị bỏ trong lúc bị vô hiệu hóa sẽ <b>không được gửi bù</b>. Một <code>otelHeadersHelper</code> của Claude Code bị lỗi khiến việc xuất dữ liệu thất bại âm thầm. Hãy thêm cảnh báo vắng dữ liệu/heartbeat so sánh lượng span hoặc event với lượng request từ gateway, và cho người phụ trách nhận thông báo khi gửi thất bại."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "SLI = task success, not HTTP 200",
+     "vi": "SLI = tác vụ thành công, không phải HTTP 200"
+    },
+    {
+     "en": "Watch stop_reason mix",
+     "vi": "Theo dõi tỷ trọng stop_reason"
+    },
+    {
+     "en": "Burn-rate alerts, runbooks",
+     "vi": "Cảnh báo burn-rate, runbook"
+    },
+    {
+     "en": "Classify 429: rate vs spend cap",
+     "vi": "Phân loại 429: rate limit vs trần chi tiêu"
+    },
+    {
+     "en": "Real-time spend per key/tenant",
+     "vi": "Chi tiêu real-time theo key/tenant"
+    },
+    {
+     "en": "Canaries + calibrated judge sampling",
+     "vi": "Canary + judge hiệu chuẩn trên mẫu"
+    },
+    {
+     "en": "Annotate deploys, compare by version",
+     "vi": "Annotate deploy, so theo phiên bản"
+    },
+    {
+     "en": "Alert on missing telemetry",
+     "vi": "Cảnh báo khi mất telemetry"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Paging on every 429/529 burst even when retries and fallbacks kept users whole — alert fatigue, not reliability.",
+     "vi": "Page on-call cho mọi đợt 429/529 dù retry và fallback đã giữ trải nghiệm người dùng ổn — chỉ gây mệt mỏi vì cảnh báo, không tăng độ tin cậy."
+    },
+    {
+     "en": "Using an HTTP error-rate SLI as the quality signal: refusals and truncations are 200 OK.",
+     "vi": "Dùng SLI tỷ lệ lỗi HTTP làm tín hiệu chất lượng: refusal và cắt cụt đều là 200 OK."
+    },
+    {
+     "en": "Polling the Usage & Cost Analytics API for real-time paging — it lags by hours.",
+     "vi": "Poll Usage & Cost Analytics API để page real-time — dữ liệu trễ hàng giờ."
+    },
+    {
+     "en": "“Quality dropped, switch to a bigger model” before checking whether the inputs or the configuration changed.",
+     "vi": "“Chất lượng giảm, chuyển sang model lớn hơn” trước khi kiểm tra đầu vào hay cấu hình có thay đổi không."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Symptom",
+      "vi": "Triệu chứng"
+     },
+     {
+      "en": "Likely class",
+      "vi": "Nhóm lỗi khả dĩ"
+     },
+     {
+      "en": "Monitoring response",
+      "vi": "Phản ứng giám sát"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "429 with <code>retry-after</code>",
+       "vi": "429 có <code>retry-after</code>"
+      },
+      {
+       "en": "Rate limit",
+       "vi": "Rate limit"
+      },
+      {
+       "en": "Dashboard + backoff; alert only if SLO burns",
+       "vi": "Dashboard + backoff; chỉ cảnh báo khi đốt SLO"
+      }
+     ],
+     [
+      {
+       "en": "429, <code>enforced_spend_limit_reached</code>",
+       "vi": "429, <code>enforced_spend_limit_reached</code>"
+      },
+      {
+       "en": "Tier spend cap",
+       "vi": "Trần chi tiêu của tier"
+      },
+      {
+       "en": "Page billing owner; stop retrying",
+       "vi": "Page người phụ trách billing; ngừng retry"
+      }
+     ],
+     [
+      {
+       "en": "200 + <code>refusal</code> rising",
+       "vi": "200 + <code>refusal</code> tăng"
+      },
+      {
+       "en": "Behavioral / safety regression",
+       "vi": "Hồi quy hành vi / an toàn"
+      },
+      {
+       "en": "Quality alert, cohort by version and route",
+       "vi": "Cảnh báo chất lượng, chia cohort theo phiên bản và route"
+      }
+     ],
+     [
+      {
+       "en": "200 + <code>max_tokens</code> rising",
+       "vi": "200 + <code>max_tokens</code> tăng"
+      },
+      {
+       "en": "Output budget / prompt change",
+       "vi": "Ngân sách output / thay đổi prompt"
+      },
+      {
+       "en": "Correlate with deploy annotations",
+       "vi": "Đối chiếu với annotation deploy"
+      }
+     ],
+     [
+      {
+       "en": "Span volume ≪ request volume",
+       "vi": "Lượng span ≪ lượng request"
+      },
+      {
+       "en": "Telemetry pipeline failure",
+       "vi": "Hỏng đường ống telemetry"
+      },
+      {
+       "en": "Absence alert; check destination health",
+       "vi": "Cảnh báo vắng dữ liệu; kiểm tra sức khỏe destination"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "d3s3",
+   "title": {
+    "en": "Trace Analysis at Scale",
+    "vi": "Phân tích Trace ở Quy mô lớn"
+   },
+   "objective": {
+    "en": "Choose sampling strategies, aggregate trace data correctly, and use failure-cohort analysis to surface systemic issues that are invisible in any single trace.",
+    "vi": "Chọn chiến lược sampling, tổng hợp dữ liệu trace đúng cách, và dùng phân tích failure cohort (nhóm lỗi) để làm lộ ra các vấn đề mang tính hệ thống mà không trace đơn lẻ nào cho thấy."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "Head vs tail sampling",
+      "vi": "Head sampling vs tail sampling"
+     },
+     "body": {
+      "en": "<b>Head sampling</b> decides at the start of a trace (cheap, consistent, but blind to outcome — a 1% rate keeps only 1% of rare failures). <b>Tail sampling</b> decides at the collector after the trace completes, so you can keep 100% of errors, refusals, truncations, slow, expensive or low-quality-score traces plus a small random baseline. Tail sampling needs buffering and <b>all spans of a trace routed to the same collector instance</b> (e.g. load-balance by trace ID).",
+      "vi": "<b>Head sampling</b> quyết định ngay khi trace bắt đầu (rẻ, nhất quán, nhưng không biết kết quả — tỷ lệ 1% chỉ giữ 1% các lỗi hiếm). <b>Tail sampling</b> quyết định ở collector sau khi trace kết thúc, nên có thể giữ 100% trace lỗi, refusal, bị cắt cụt, chậm, đắt hoặc có điểm chất lượng thấp, cộng một baseline ngẫu nhiên nhỏ. Tail sampling cần bộ đệm và <b>mọi span của một trace phải tới cùng một instance collector</b> (ví dụ cân bằng tải theo trace ID)."
+     }
+    },
+    {
+     "term": {
+      "en": "Sampling meets the Claude API",
+      "vi": "Sampling khi đi qua Claude API"
+     },
+     "body": {
+      "en": "The Claude API honors the W3C <code>traceparent</code> sampled flag: when it is off, the API emits <b>no spans</b> for that request (it still forwards <code>traceparent</code> to MCP servers via <code>params._meta</code>). So if your edge head-samples at 1%, 99% of requests have no API-side spans and no tail sampler can recover them. To tail-sample on outcomes, keep the flag on and drop at your collector — and budget for the volume.",
+      "vi": "Claude API tôn trọng cờ sampled trong W3C <code>traceparent</code>: khi cờ tắt, API <b>không phát span nào</b> cho request đó (vẫn chuyển tiếp <code>traceparent</code> tới MCP server qua <code>params._meta</code>). Vì vậy nếu edge của bạn head-sample 1% thì 99% request không có span phía API và không tail sampler nào cứu được. Muốn tail-sample theo kết quả, hãy để cờ bật rồi loại bỏ ở collector của bạn — và tính trước chi phí cho lượng dữ liệu đó."
+     }
+    },
+    {
+     "term": {
+      "en": "Metrics from 100%, traces from a sample",
+      "vi": "Metric từ 100%, trace từ mẫu"
+     },
+     "body": {
+      "en": "Compute rates, percentiles, token and cost totals from <b>unsampled</b> metrics or per-request events; use sampled traces for explanation. If you must compute from traces, record the sampling probability on each kept trace and <b>re-weight</b>. Never compare raw trace counts across a sampling-config change — annotate such changes like a deploy. Keep metric labels low-cardinality (model, route, prompt version, stop_reason, error class) and link to example traces with <b>exemplars</b> instead of putting session or user IDs in labels.",
+      "vi": "Tính tỷ lệ, percentile, tổng token và chi phí từ metric <b>không lấy mẫu</b> hoặc event theo từng request; dùng trace đã lấy mẫu để giải thích. Nếu buộc phải tính từ trace, ghi xác suất lấy mẫu vào mỗi trace được giữ và <b>tái trọng số (re-weight)</b>. Đừng bao giờ so số lượng trace thô qua một lần đổi cấu hình sampling — hãy annotate thay đổi đó như một lần deploy. Giữ label của metric ở cardinality thấp (model, route, phiên bản prompt, stop_reason, nhóm lỗi) và liên kết tới trace mẫu bằng <b>exemplar</b> thay vì nhét session ID hay user ID vào label."
+     }
+    },
+    {
+     "term": {
+      "en": "Counting correctly across spans",
+      "vi": "Đếm đúng qua nhiều span"
+     },
+     "body": {
+      "en": "One request can carry token usage on several spans (SDK client span, API server span, each <code>anthropic.model_request</code>). Anthropic's guidance: sum <code>gen_ai.usage.*</code> only on the model-request spans (plus compaction/outcome-evaluation spans), or on the SDK client span only when a request has no API spans; input tokens there already include cache reads and writes. Spans are <b>at-least-once</b> (dedupe on trace ID + span ID) and <b>best-effort</b> (some are lost) — reconcile totals against the Usage & Cost Analytics API.",
+      "vi": "Một request có thể mang token usage trên nhiều span (client span của SDK, server span của API, mỗi <code>anthropic.model_request</code>). Hướng dẫn của Anthropic: chỉ cộng <code>gen_ai.usage.*</code> trên các span model-request (cộng span compaction/outcome-evaluation), hoặc trên client span của SDK chỉ khi request không có span phía API; input token ở đó đã gồm token đọc và ghi cache. Span được gửi <b>at-least-once</b> (khử trùng lặp bằng trace ID + span ID) và <b>best-effort</b> (có thể mất) — đối soát tổng với Usage & Cost Analytics API."
+     }
+    },
+    {
+     "term": {
+      "en": "Failure-cohort analysis",
+      "vi": "Phân tích failure cohort"
+     },
+     "body": {
+      "en": "Label every failed task with a class (rate limit, overload, refusal, truncation, tool error, schema-invalid, empty retrieval, loop limit, low judge score). Then compare failure rate per cohort against the baseline — by model version, prompt version, tool and tool-schema version, tenant, language, platform/region, context length bucket, number of tools loaded. Cohorts with high <b>lift</b> (e.g. 6× the failure rate when more than 40 tools are loaded) reveal systemic causes that look random trace by trace. Confirm with a controlled replay or eval before changing production.",
+      "vi": "Gắn nhãn mỗi tác vụ thất bại theo nhóm (rate limit, overload, refusal, cắt cụt, lỗi tool, sai schema, retrieval rỗng, chạm giới hạn vòng lặp, điểm judge thấp). Sau đó so tỷ lệ lỗi của từng cohort với baseline — theo phiên bản model, phiên bản prompt, tool và phiên bản tool schema, tenant, ngôn ngữ, nền tảng/region, nhóm độ dài context, số tool được nạp. Cohort có <b>lift</b> cao (ví dụ tỷ lệ lỗi gấp 6 lần khi nạp hơn 40 tool) làm lộ nguyên nhân hệ thống mà nhìn từng trace thì tưởng ngẫu nhiên. Xác nhận bằng replay có kiểm soát hoặc eval trước khi thay đổi production."
+     }
+    },
+    {
+     "term": {
+      "en": "Agent-trajectory aggregates",
+      "vi": "Chỉ số tổng hợp trên quỹ đạo agent"
+     },
+     "body": {
+      "en": "Agent problems live in shapes, not single spans. Aggregate: steps and model calls per task, tool calls per tool, <b>repeated identical tool calls</b> (same tool + argument hash) as a loop signal, tool error rate per tool, share of time in tools vs model, context growth per turn, compaction events, and how often tasks hit iteration limits or <code>pause_turn</code>. Compare successful vs failed trajectories to find the <b>divergence step</b> where they start to differ.",
+      "vi": "Vấn đề của agent nằm ở “hình dạng” quỹ đạo, không ở một span đơn lẻ. Hãy tổng hợp: số bước và số lần gọi model mỗi tác vụ, số lần gọi theo từng tool, <b>các lần gọi tool giống hệt nhau lặp lại</b> (cùng tool + hash tham số) như tín hiệu vòng lặp, tỷ lệ lỗi theo tool, tỷ trọng thời gian ở tool so với model, mức tăng context mỗi lượt, số lần compaction, và tần suất tác vụ chạm giới hạn vòng lặp hoặc <code>pause_turn</code>. So quỹ đạo thành công với thất bại để tìm <b>bước phân kỳ</b> nơi chúng bắt đầu khác nhau."
+     }
+    },
+    {
+     "term": {
+      "en": "Finding unknown failure modes",
+      "vi": "Tìm các kiểu lỗi chưa biết"
+     },
+     "body": {
+      "en": "Known classes come from rules; unknown ones come from <b>clustering</b> failed or low-score transcripts (embeddings or LLM-assisted labeling) and reviewing the biggest clusters. LLM-generated labels must be <b>calibrated against a human-labeled sample</b> before they drive decisions. Run this on redacted or access-controlled data consistent with your capture policy, then turn each confirmed cluster into a named failure class, a monitor and a regression eval.",
+      "vi": "Nhóm lỗi đã biết đến từ luật; nhóm chưa biết đến từ việc <b>phân cụm (clustering)</b> các transcript thất bại hoặc điểm thấp (bằng embedding hoặc gắn nhãn có LLM hỗ trợ) rồi xem xét các cụm lớn nhất. Nhãn do LLM sinh phải được <b>hiệu chuẩn với một mẫu do người gắn nhãn</b> trước khi dùng để ra quyết định. Thực hiện trên dữ liệu đã che PII hoặc được kiểm soát truy cập, đúng chính sách thu nội dung, rồi biến mỗi cụm đã xác nhận thành một nhóm lỗi có tên, một monitor và một regression eval."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Tail-sample errors, keep baseline",
+     "vi": "Tail-sample lỗi, giữ baseline"
+    },
+    {
+     "en": "Sampled flag off = no API spans",
+     "vi": "Cờ sampled tắt = không có span API"
+    },
+    {
+     "en": "Metrics unsampled, traces sampled",
+     "vi": "Metric không lấy mẫu, trace lấy mẫu"
+    },
+    {
+     "en": "Dedupe; sum model_request only",
+     "vi": "Khử trùng lặp; chỉ cộng model_request"
+    },
+    {
+     "en": "Failure rate by cohort (lift)",
+     "vi": "Tỷ lệ lỗi theo cohort (lift)"
+    },
+    {
+     "en": "Loops: repeated tool+args",
+     "vi": "Vòng lặp: tool+tham số lặp lại"
+    },
+    {
+     "en": "Cluster unknowns, calibrate labels",
+     "vi": "Phân cụm lỗi lạ, hiệu chuẩn nhãn"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Raising the head-sampling rate to “catch more errors” — tail sampling on outcome is the targeted fix.",
+     "vi": "Tăng tỷ lệ head sampling để “bắt thêm lỗi” — tail sampling theo kết quả mới là cách xử lý trúng đích."
+    },
+    {
+     "en": "Reading twenty random traces and declaring the failures random — aggregate by cohort first.",
+     "vi": "Đọc hai mươi trace ngẫu nhiên rồi kết luận lỗi là ngẫu nhiên — hãy tổng hợp theo cohort trước."
+    },
+    {
+     "en": "Putting session_id/user_id in metric labels — cardinality explosion; use traces/logs and exemplars.",
+     "vi": "Đưa session_id/user_id vào label của metric — bùng nổ cardinality; hãy dùng trace/log và exemplar."
+    },
+    {
+     "en": "Comparing trace counts before and after a sampling change as if they were real rates.",
+     "vi": "So số lượng trace trước và sau khi đổi cấu hình sampling như thể đó là tỷ lệ thật."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Strategy",
+      "vi": "Chiến lược"
+     },
+     {
+      "en": "Strength",
+      "vi": "Điểm mạnh"
+     },
+     {
+      "en": "Weakness",
+      "vi": "Điểm yếu"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Head (probabilistic)",
+       "vi": "Head (xác suất)"
+      },
+      {
+       "en": "Cheap, simple, consistent across services",
+       "vi": "Rẻ, đơn giản, nhất quán giữa các service"
+      },
+      {
+       "en": "Drops rare failures at the same rate as successes",
+       "vi": "Bỏ lỗi hiếm với cùng tỷ lệ như request thành công"
+      }
+     ],
+     [
+      {
+       "en": "Tail (rule-based at collector)",
+       "vi": "Tail (theo luật ở collector)"
+      },
+      {
+       "en": "Keeps all errors/slow/expensive traces",
+       "vi": "Giữ mọi trace lỗi/chậm/đắt"
+      },
+      {
+       "en": "Needs buffering and trace-ID-aware routing",
+       "vi": "Cần bộ đệm và định tuyến theo trace ID"
+      }
+     ],
+     [
+      {
+       "en": "Unsampled metrics + exemplars",
+       "vi": "Metric không lấy mẫu + exemplar"
+      },
+      {
+       "en": "Exact rates; jump to example trace",
+       "vi": "Tỷ lệ chính xác; nhảy tới trace minh họa"
+      },
+      {
+       "en": "No per-request detail by itself",
+       "vi": "Tự nó không có chi tiết từng request"
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "d3-q01",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A fintech team enabled prompt caching on a 30k-token compliance system prompt used by its transaction-explanation service. The next day the team's cost dashboard, which multiplies <code>usage.input_tokens</code> by the base input price and adds output cost, shows input spend down 92%. Finance's projection, built from the Usage & Cost Analytics API, shows a much smaller saving, and right after each prompt deploy it is even higher than before caching. The platform lead asks which view is wrong and why. What is the MOST accurate diagnosis?",
+    "vi": "Một đội fintech bật prompt caching cho system prompt tuân thủ dài 30k token của dịch vụ giải thích giao dịch. Ngày hôm sau, dashboard chi phí của đội — vốn lấy <code>usage.input_tokens</code> nhân với giá input cơ bản rồi cộng chi phí output — cho thấy chi phí input giảm 92%. Bản dự báo của bộ phận tài chính, dựng từ Usage & Cost Analytics API, lại cho thấy mức tiết kiệm nhỏ hơn nhiều, và ngay sau mỗi lần deploy prompt thì còn cao hơn cả trước khi bật cache. Trưởng nhóm platform hỏi góc nhìn nào sai và vì sao. Chẩn đoán nào CHÍNH XÁC NHẤT?"
+   },
+   "options": [
+    {
+     "en": "The Analytics API is the wrong view: its data refreshes hours later and is still being revised, while the dashboard reads usage from every live response, so the 92% saving is the more trustworthy figure.",
+     "vi": "Analytics API mới là góc nhìn sai: dữ liệu của nó làm mới chậm hàng giờ và còn bị điều chỉnh, trong khi dashboard đọc usage từ mọi response thật, nên con số tiết kiệm 92% đáng tin hơn."
+    },
+    {
+     "en": "The dashboard is wrong: <code>input_tokens</code> excludes cache writes and reads, billed separately (writes above base price, reads below), so it overstates savings and hides post-deploy write spikes.",
+     "vi": "Dashboard sai: <code>input_tokens</code> không gồm cache write và cache read, vốn tính tiền riêng (ghi đắt hơn giá cơ bản, đọc rẻ hơn), nên nó phóng đại mức tiết kiệm và che mất cú tăng chi phí ghi cache sau deploy."
+    },
+    {
+     "en": "Caching is silently not being applied, so the dashboard only sees the short uncached user turns; the team should re-check that the <code>cache_control</code> markers sit on the 30k-token system prompt block.",
+     "vi": "Cache thực ra đang không được áp dụng nên dashboard chỉ thấy các lượt user ngắn không cache; đội nên kiểm tra lại xem marker <code>cache_control</code> có nằm đúng trên khối system prompt 30k token không."
+    },
+    {
+     "en": "Both views are correct; the gap exists because the Analytics API prices 1-hour cache entries at the base input rate while the dashboard applies the 5-minute rate, so they never reconcile exactly.",
+     "vi": "Cả hai đều đúng; chênh lệch là do Analytics API tính entry cache 1 giờ theo giá input cơ bản còn dashboard áp giá 5 phút, nên hai bên không bao giờ khớp hoàn toàn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. In the <code>usage</code> object, <code>input_tokens</code> counts only tokens after the last cache breakpoint; <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> are reported separately, and total input is the sum of all three. Cache writes cost more than base input and reads cost much less, so a dashboard that ignores both overstates the saving and hides the write spike after each deploy, when the changed prefix is re-cached. <b>A</b> blames freshness, but lag cannot explain a systematic gap that persists for days. <b>C</b> contradicts the evidence: a 92% drop in <code>input_tokens</code> shows caching is working. <b>D</b> invents a billing rule; the TTL changes the write price, it does not make writes free of the premium.",
+    "vi": "<b>B</b> đúng. Trong object <code>usage</code>, <code>input_tokens</code> chỉ đếm token sau cache breakpoint cuối; <code>cache_creation_input_tokens</code> và <code>cache_read_input_tokens</code> được báo riêng, và tổng input là tổng cả ba. Ghi cache đắt hơn input cơ bản còn đọc cache rẻ hơn nhiều, nên dashboard bỏ qua cả hai sẽ phóng đại mức tiết kiệm và che mất cú tăng chi phí ghi cache sau mỗi lần deploy, khi prefix thay đổi phải cache lại. <b>A</b> đổ cho độ trễ, nhưng độ trễ không giải thích được khoảng chênh có hệ thống kéo dài nhiều ngày. <b>C</b> mâu thuẫn với dữ kiện: <code>input_tokens</code> giảm 92% chứng tỏ cache đang hoạt động. <b>D</b> bịa ra quy tắc tính tiền; TTL làm thay đổi giá ghi, không khiến việc ghi hết bị tính phí cao hơn."
+   }
+  },
+  {
+   "id": "d3-q02",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hospital network's appointment assistant sends a system prompt whose first line is <code>Current time: {now} | Request: {request_id}</code>, followed by 12k tokens of clinic policies marked with <code>cache_control</code>. Telemetry shows <code>cache_creation_input_tokens</code> of about 12k on nearly every request and <code>cache_read_input_tokens</code> at 0, even during peak hours with several requests per second. Latency and cost are higher than the business case assumed. What should the team do FIRST?",
+    "vi": "Trợ lý đặt lịch khám của một chuỗi bệnh viện gửi system prompt có dòng đầu là <code>Current time: {now} | Request: {request_id}</code>, theo sau là 12k token chính sách phòng khám được đánh dấu <code>cache_control</code>. Telemetry cho thấy <code>cache_creation_input_tokens</code> khoảng 12k ở gần như mọi request và <code>cache_read_input_tokens</code> bằng 0, kể cả giờ cao điểm với nhiều request mỗi giây. Latency và chi phí cao hơn mức mà business case giả định. Đội nên làm gì TRƯỚC TIÊN?"
+   },
+   "options": [
+    {
+     "en": "Switch the breakpoint to the 1-hour TTL so entries survive longer between requests, accepting the higher write price in exchange for fewer expirations during quiet periods.",
+     "vi": "Chuyển breakpoint sang TTL 1 giờ để entry sống lâu hơn giữa các request, chấp nhận giá ghi cao hơn để đổi lấy việc ít bị hết hạn trong các giai đoạn vắng traffic."
+    },
+    {
+     "en": "Queue and batch incoming requests so that more of them arrive within the default 5-minute cache lifetime, turning the repeated cache writes into cache reads.",
+     "vi": "Đưa request vào hàng đợi và gom lô để nhiều request rơi vào thời gian sống mặc định 5 phút của cache hơn, biến các lần ghi cache lặp lại thành lần đọc cache."
+    },
+    {
+     "en": "Move the timestamp and request ID out of the cached prefix (e.g. into the latest user turn) and confirm with cache diagnostics that <code>system_changed</code> misses stop.",
+     "vi": "Đưa timestamp và request ID ra khỏi prefix được cache (ví dụ vào lượt user mới nhất) và dùng cache diagnostics xác nhận các miss <code>system_changed</code> không còn."
+    },
+    {
+     "en": "Add extra <code>cache_control</code> breakpoints inside the 12k-token policy text, so that when the full prefix misses, a shorter partial prefix can still be read from cache.",
+     "vi": "Thêm các breakpoint <code>cache_control</code> bên trong phần chính sách 12k token, để khi prefix đầy đủ bị miss thì một prefix ngắn hơn vẫn có thể được đọc từ cache."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Prompt caching matches an exact prefix. A value that changes on every request at the very top of the system prompt makes every prefix unique, so each call writes a new entry and none is ever read — the signature “cache writes on every call, zero reads, even at high request rates.” Cache diagnostics would report <code>system_changed</code>. <b>A</b> and <b>B</b> treat the problem as expiry; with several requests per second expiry is not the cause, and a longer TTL only makes the useless writes more expensive. <b>D</b> fails for the same reason: every breakpoint sits after the changing first line, so every candidate prefix still differs.",
+    "vi": "<b>C</b> đúng. Prompt caching so khớp chính xác theo prefix. Một giá trị thay đổi ở mỗi request nằm ngay đầu system prompt khiến mọi prefix đều khác nhau, nên mỗi lần gọi đều ghi entry mới mà không bao giờ đọc được — đúng “chữ ký” “ghi cache mọi lần, đọc bằng 0, kể cả khi tần suất request cao”. Cache diagnostics sẽ báo <code>system_changed</code>. <b>A</b> và <b>B</b> coi đây là vấn đề hết hạn; với vài request mỗi giây thì hết hạn không phải nguyên nhân, và TTL dài hơn chỉ làm các lần ghi vô ích đắt hơn. <b>D</b> thất bại vì cùng lý do: mọi breakpoint đều nằm sau dòng đầu đang thay đổi, nên mọi prefix ứng viên vẫn khác nhau."
+   }
+  },
+  {
+   "id": "d3-q03",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An e-commerce returns agent works like this: an API front end accepts a customer request and enqueues a job; a worker pool picks it up, runs a Claude agent loop with two subagents, and calls an internal inventory MCP server. In the tracing backend, worker spans appear as separate root traces with no link to the front-end request, and MCP server spans form yet another set of traces. On-call engineers cannot follow one customer's request end to end during incidents. Which change MOST directly fixes this?",
+    "vi": "Một agent xử lý đổi trả của sàn thương mại điện tử hoạt động thế này: API front end nhận request của khách và đẩy job vào queue; một worker pool lấy job, chạy vòng lặp agent Claude với hai subagent, và gọi một MCP server tồn kho nội bộ. Trong backend tracing, span của worker xuất hiện thành các root trace riêng không liên kết với request ở front end, còn span của MCP server lại tạo thành một nhóm trace khác nữa. Kỹ sư on-call không thể theo dõi trọn vẹn một request của khách khi có sự cố. Thay đổi nào khắc phục TRỰC TIẾP NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Propagate W3C <code>traceparent</code> through the queue message into the worker and on MCP calls, so agent, model, tool and MCP spans become children of the original request.",
+     "vi": "Truyền W3C <code>traceparent</code> qua message trong queue vào worker và trên các lời gọi MCP, để span agent, model, tool và MCP trở thành con của request gốc."
+    },
+    {
+     "en": "Add the customer ID and order ID as attributes on every span, then join the front-end, worker and MCP traces by those IDs in saved queries that on-call uses during incidents.",
+     "vi": "Thêm customer ID và order ID làm attribute trên mọi span, rồi nối trace của front end, worker và MCP bằng các ID đó trong các truy vấn lưu sẵn mà on-call dùng khi có sự cố."
+    },
+    {
+     "en": "Set the worker and MCP server samplers to always-on (100%) so that none of their spans are dropped before the tracing backend can stitch the traces together.",
+     "vi": "Đặt sampler của worker và MCP server ở chế độ luôn bật (100%) để không span nào bị bỏ trước khi backend tracing kịp ghép các trace lại với nhau."
+    },
+    {
+     "en": "Log the full prompt, model output and every tool result at each agent step with timestamps, so on-call can reconstruct any customer's request from the logs.",
+     "vi": "Log toàn bộ prompt, output của model và mọi kết quả tool ở từng bước agent kèm timestamp, để on-call dựng lại được request của bất kỳ khách nào từ log."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Orphaned root traces at an asynchronous boundary are a context-propagation failure: the worker starts a new trace because it never received the parent context. Carrying <code>traceparent</code> through the queue (and on MCP requests — the Claude API's MCP connector, for example, forwards it in <code>params._meta</code>) restores the parent-child tree, so timing and failures line up in one trace. <b>B</b> gives a join key but no causal structure, and one customer can have many concurrent requests. <b>C</b> keeps more spans but does not link them. <b>D</b> increases privacy risk and still provides no span hierarchy or timing breakdown.",
+    "vi": "<b>A</b> đúng. Root trace mồ côi tại ranh giới bất đồng bộ là lỗi truyền context: worker tạo trace mới vì không hề nhận được context cha. Mang <code>traceparent</code> qua queue (và trên các request MCP — ví dụ MCP connector của Claude API chuyển tiếp nó trong <code>params._meta</code>) sẽ khôi phục cây cha-con, để thời gian và lỗi hiện thẳng hàng trong một trace. <b>B</b> cho khóa để nối nhưng không có cấu trúc nhân quả, và một khách có thể có nhiều request đồng thời. <b>C</b> giữ nhiều span hơn nhưng không liên kết chúng. <b>D</b> tăng rủi ro quyền riêng tư mà vẫn không có phân cấp span hay phân rã thời gian."
+   }
+  },
+  {
+   "id": "d3-q04",
+   "skill": "d3s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A government benefits agency has a zero data retention (ZDR) arrangement with Anthropic and runs an eligibility agent on the Messages API. Engineers need enough telemetry to debug failed applications. The privacy officer requires that citizen data never leave agency-controlled systems, and auditors must be able to tie any response back to the exact API request. Which TWO choices best satisfy all three needs? (Choose TWO.)",
+    "vi": "Một cơ quan trợ cấp xã hội có thỏa thuận zero data retention (ZDR) với Anthropic và chạy một agent xét điều kiện trên Messages API. Kỹ sư cần đủ telemetry để debug các hồ sơ bị lỗi. Cán bộ phụ trách quyền riêng tư yêu cầu dữ liệu công dân không bao giờ rời khỏi hệ thống do cơ quan kiểm soát, và kiểm toán viên phải truy được mọi response về đúng API request. HAI lựa chọn nào đáp ứng tốt nhất cả ba nhu cầu? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Export spans in metadata-only mode — trace IDs, timings, model, <code>stop_reason</code>, token usage and request-id — to the agency's own tracing backend.",
+     "vi": "Xuất span ở chế độ chỉ metadata — trace ID, thời gian, model, <code>stop_reason</code>, token usage và request-id — về backend tracing của chính cơ quan."
+    },
+    {
+     "en": "Enable full-content export to a SaaS tracing vendor; because the agency has ZDR with Anthropic, prompts exported through telemetry are covered by the same retention commitment and need no extra controls.",
+     "vi": "Bật xuất toàn bộ nội dung sang một vendor tracing SaaS; vì cơ quan có ZDR với Anthropic nên prompt xuất qua telemetry cũng nằm trong cùng cam kết lưu giữ và không cần thêm biện pháp kiểm soát nào."
+    },
+    {
+     "en": "Rely on Anthropic support to retrieve the prompt and response for a given request-id whenever an investigation needs content, so the agency never has to store any content itself.",
+     "vi": "Dựa vào support của Anthropic để lấy lại prompt và response theo request-id mỗi khi điều tra cần nội dung, để cơ quan không bao giờ phải tự lưu bất kỳ nội dung nào."
+    },
+    {
+     "en": "For investigations, write redacted content to an agency-controlled store with restricted access and short retention, and reference it from spans by ID.",
+     "vi": "Phục vụ điều tra, ghi nội dung đã che PII vào kho do cơ quan kiểm soát với quyền truy cập hạn chế và lưu ngắn hạn, rồi tham chiếu nó từ span bằng ID."
+    },
+    {
+     "en": "Move the workflow to Claude Managed Agents so that the Console session viewer provides complete transcripts, tool calls and per-session usage for every debugging investigation.",
+     "vi": "Chuyển workflow sang Claude Managed Agents để session viewer trên Console cung cấp transcript đầy đủ, các lời gọi tool và usage theo từng session cho mọi cuộc điều tra debug."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. Metadata-only spans with the request-id give correlation and audit linkage without moving citizen content, and a redacted, access-controlled, short-retention store referenced by ID (the pattern behind OTel's <code>*_ref</code> attributes) gives investigators content while keeping it inside agency systems. <b>B</b> misreads ZDR: it limits what Anthropic stores; once content is exported, the vendor's retention and access rules apply, and the data has left the agency. <b>C</b> fails because under ZDR Anthropic does not keep prompts and responses at rest, so there is nothing to retrieve. <b>E</b> is wrong because Managed Agents is not ZDR-eligible — session transcripts persist on the platform.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Span chỉ metadata kèm request-id cho phép đối chiếu và liên kết kiểm toán mà không di chuyển nội dung của công dân; còn một kho đã che PII, kiểm soát truy cập, lưu ngắn hạn và được tham chiếu bằng ID (đúng tinh thần các attribute <code>*_ref</code> của OTel) cho điều tra viên xem nội dung mà dữ liệu vẫn nằm trong hệ thống của cơ quan. <b>B</b> hiểu sai ZDR: ZDR giới hạn những gì Anthropic lưu; khi nội dung đã được xuất, chính sách lưu giữ và phân quyền của vendor mới áp dụng, và dữ liệu đã rời cơ quan. <b>C</b> sai vì dưới ZDR, Anthropic không lưu prompt và response, nên không có gì để lấy lại. <b>E</b> sai vì Managed Agents không đủ điều kiện ZDR — transcript của session được lưu trên nền tảng."
+   }
+  },
+  {
+   "id": "d3-q05",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "An insurer calls Claude through Claude Platform on AWS. A claims-summary endpoint intermittently returns HTTP 500. The security team wants to look the failing calls up in CloudTrail, and Anthropic support has asked for identifiers of specific failed requests. Today the application logs only its own correlation ID, so neither team can locate the failing calls. What should the team start logging on every call?",
+    "vi": "Một công ty bảo hiểm gọi Claude qua Claude Platform on AWS. Endpoint tóm tắt hồ sơ bồi thường thỉnh thoảng trả HTTP 500. Đội bảo mật muốn tra các lời gọi lỗi trong CloudTrail, còn support của Anthropic yêu cầu định danh của từng request bị lỗi. Hiện ứng dụng chỉ log correlation ID của chính nó, nên không đội nào xác định được các lời gọi bị lỗi. Đội nên bắt đầu log gì ở mọi lời gọi?"
+   },
+   "options": [
+    {
+     "en": "Only <code>x-amzn-requestid</code>, because it is the primary request ID on Claude Platform on AWS, is indexed in CloudTrail, and can also be quoted to Anthropic support.",
+     "vi": "Chỉ <code>x-amzn-requestid</code>, vì đây là request ID chính trên Claude Platform on AWS, được đánh chỉ mục trong CloudTrail và cũng có thể gửi cho support Anthropic."
+    },
+    {
+     "en": "Only the Anthropic <code>request-id</code>, because it is returned on every response and in the <code>request_id</code> field of error bodies, so one ID can serve both teams.",
+     "vi": "Chỉ <code>request-id</code> của Anthropic, vì nó có trong mọi response và trong trường <code>request_id</code> của body lỗi, nên một ID phục vụ được cả hai đội."
+    },
+    {
+     "en": "The full request and response payloads for every failed call, so security and Anthropic support can reproduce the exact call without needing any identifier.",
+     "vi": "Toàn bộ payload request và response của mọi lời gọi lỗi, để đội bảo mật và support Anthropic tái hiện đúng lời gọi mà không cần định danh nào."
+    },
+    {
+     "en": "Both: <code>x-amzn-requestid</code> for CloudTrail and the Anthropic <code>request-id</code> for support tickets, next to the app's own trace ID.",
+     "vi": "Cả hai: <code>x-amzn-requestid</code> để tra CloudTrail và <code>request-id</code> của Anthropic cho ticket support, đặt cạnh trace ID của ứng dụng."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. On Claude Platform on AWS each response carries two IDs: the AWS request ID (<code>x-amzn-requestid</code>), which is indexed in CloudTrail, and the Anthropic <code>request-id</code>, which Anthropic support uses. Logging both next to your own trace ID lets each audience find the same call. <b>A</b> and <b>B</b> each serve only one of the two audiences. <b>C</b> adds sensitive claims data to logs, increasing privacy exposure, and is not what support needs to locate a request.",
+    "vi": "<b>D</b> đúng. Trên Claude Platform on AWS, mỗi response mang hai ID: request ID của AWS (<code>x-amzn-requestid</code>), được đánh chỉ mục trong CloudTrail, và <code>request-id</code> của Anthropic mà support Anthropic sử dụng. Log cả hai cạnh trace ID của bạn giúp mỗi bên tìm được cùng một lời gọi. <b>A</b> và <b>B</b> mỗi phương án chỉ phục vụ một trong hai bên. <b>C</b> đưa dữ liệu bồi thường nhạy cảm vào log, tăng rủi ro lộ dữ liệu, và cũng không phải thứ support cần để xác định một request."
+   }
+  },
+  {
+   "id": "d3-q06",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A bank is rolling out Claude Code to 600 engineers. The platform team must report weekly token usage and cost per team and see how often tool permission prompts are accepted or rejected. The CISO forbids collecting prompt text, shell commands or file paths in telemetry, and engineers must not be able to disable telemetry or send it elsewhere. Which configuration BEST meets these requirements?",
+    "vi": "Một ngân hàng triển khai Claude Code cho 600 kỹ sư. Đội platform phải báo cáo hàng tuần lượng token và chi phí theo từng team, đồng thời xem tần suất các yêu cầu cấp quyền tool được chấp nhận hay từ chối. CISO cấm thu thập nội dung prompt, lệnh shell hay đường dẫn file trong telemetry, và kỹ sư không được phép tắt telemetry hoặc gửi nó đi nơi khác. Cấu hình nào đáp ứng TỐT NHẤT các yêu cầu này?"
+   },
+   "options": [
+    {
+     "en": "Publish an internal setup guide asking every engineer to export <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code> and the corporate OTLP endpoint in their shell profile, checked by a quarterly audit.",
+     "vi": "Phát hành hướng dẫn nội bộ yêu cầu mọi kỹ sư export <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code> và OTLP endpoint của công ty trong shell profile, có kiểm tra định kỳ hằng quý."
+    },
+    {
+     "en": "Set <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code>, the OTLP endpoint and a team attribute in the managed settings <code>env</code> block, leaving the prompt and tool-detail logging flags unset.",
+     "vi": "Đặt <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code>, OTLP endpoint và một attribute ghi team trong khối <code>env</code> của managed settings, không bật các cờ log nội dung prompt và chi tiết tool."
+    },
+    {
+     "en": "Commit a <code>.claude/settings.json</code> to every repository that enables telemetry, sets the corporate OTLP endpoint and adds a team attribute, protected by CODEOWNERS review.",
+     "vi": "Commit file <code>.claude/settings.json</code> vào mọi repository để bật telemetry, đặt OTLP endpoint của công ty và thêm attribute team, được bảo vệ bằng review CODEOWNERS."
+    },
+    {
+     "en": "Enable <code>OTEL_LOG_TOOL_DETAILS</code> so tool activity is fully visible, then strip commands, file paths and prompt fragments in a collector processor before storage.",
+     "vi": "Bật <code>OTEL_LOG_TOOL_DETAILS</code> để thấy đầy đủ hoạt động tool, rồi lọc bỏ lệnh, đường dẫn file và mẩu prompt bằng một processor ở collector trước khi lưu."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Managed settings are enforced by administrators, and when they set the OTLP endpoint or credentials Claude Code ignores conflicting developer values, so engineers cannot switch telemetry off or redirect it. Token and cost metrics and tool-decision signals are emitted without content, while prompt text stays redacted and tool parameters, commands and paths stay out unless the two <code>OTEL_LOG_*</code> flags are enabled. <b>A</b> is voluntary and easy to undo. <b>C</b> fails because repository settings cannot enable telemetry or choose its destination, and any developer can edit them. <b>D</b> collects exactly the data the CISO forbids; scrubbing after the fact means it has already left the laptop.",
+    "vi": "<b>B</b> đúng. Managed settings do admin áp đặt, và khi chúng đặt OTLP endpoint hoặc thông tin xác thực thì Claude Code bỏ qua các giá trị xung đột do lập trình viên đặt, nên kỹ sư không thể tắt hay chuyển hướng telemetry. Metric token, chi phí và tín hiệu quyết định tool được phát ra không kèm nội dung; nội dung prompt vẫn bị che, còn tham số tool, lệnh và đường dẫn không được ghi trừ khi bật hai cờ <code>OTEL_LOG_*</code>. <b>A</b> mang tính tự nguyện và dễ bị gỡ bỏ. <b>C</b> sai vì settings ở cấp repository không thể bật telemetry hay chọn đích đến, và lập trình viên nào cũng sửa được. <b>D</b> thu đúng loại dữ liệu CISO cấm; lọc sau nghĩa là dữ liệu đã rời khỏi máy."
+   }
+  },
+  {
+   "id": "d3-q07",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A SaaS analytics company turned on both Anthropic SDK tracing in its services and a Claude API telemetry destination. FinOps then built a token dashboard by summing <code>gen_ai.usage.input_tokens</code> and <code>gen_ai.usage.output_tokens</code> across every span that has them. For the same week, the dashboard reports roughly 2–3× the tokens shown by the Usage & Cost Analytics API, and the ratio is highest for the agentic services that loop through many tool calls. What is the BEST fix?",
+    "vi": "Một công ty SaaS phân tích dữ liệu bật cả SDK tracing của Anthropic trong các service lẫn một telemetry destination của Claude API. Bộ phận FinOps sau đó dựng dashboard token bằng cách cộng <code>gen_ai.usage.input_tokens</code> và <code>gen_ai.usage.output_tokens</code> trên mọi span có các attribute này. Trong cùng một tuần, dashboard báo số token gấp khoảng 2–3 lần so với Usage & Cost Analytics API, và tỷ lệ cao nhất ở các service dạng agent lặp qua nhiều lời gọi tool. Cách khắc phục TỐT NHẤT là gì?"
+   },
+   "options": [
+    {
+     "en": "Divide the dashboard totals by a per-service correction factor that is recalibrated each month against the invoice, so the dashboard and the Analytics API stay aligned.",
+     "vi": "Chia tổng trên dashboard cho một hệ số hiệu chỉnh theo từng service, được hiệu chỉnh lại mỗi tháng theo hóa đơn, để dashboard và Analytics API luôn khớp nhau."
+    },
+    {
+     "en": "Sum only the cache read and cache write attributes plus output tokens, because the span-level <code>input_tokens</code> value already counts the cached prefix a second time.",
+     "vi": "Chỉ cộng các attribute cache read, cache write và output token, vì giá trị <code>input_tokens</code> ở cấp span đã đếm prefix được cache thêm một lần nữa."
+    },
+    {
+     "en": "Sum usage only on model-request-level spans (or the SDK client span when no API spans exist), dedupe by trace ID + span ID, and reconcile with the Analytics API.",
+     "vi": "Chỉ cộng usage trên span cấp model-request (hoặc client span của SDK khi không có span phía API), khử trùng lặp bằng trace ID + span ID, và đối soát với Analytics API."
+    },
+    {
+     "en": "Disable SDK tracing so only the Claude API's own spans remain, which removes the client-side copy of each request's usage and with it all the duplication.",
+     "vi": "Tắt SDK tracing để chỉ còn span của chính Claude API, qua đó loại bỏ bản sao usage phía client của mỗi request và cùng với nó là mọi trùng lặp."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. A single request carries usage on several spans — the SDK client span, the API request span and each model-request span — so summing all of them double- or triple-counts, and agent loops with many model runs inflate it further. Anthropic's guidance is to count only the model-request-level spans (or the client span when no API spans exist), dedupe because delivery is at-least-once, and remember spans are best-effort, so reconcile with the Analytics API. <b>A</b> hides an error that varies by service. <b>B</b> is backwards: span input tokens already include cache reads and writes, so summing only the cache attributes undercounts. <b>D</b> loses client-side tool and application context and still does not define which remaining span is authoritative.",
+    "vi": "<b>C</b> đúng. Một request mang usage trên nhiều span — client span của SDK, span request phía API và từng span model-request — nên cộng tất cả sẽ đếm trùng gấp đôi hoặc gấp ba, và vòng lặp agent với nhiều lượt chạy model làm số liệu càng phình. Hướng dẫn của Anthropic là chỉ đếm span cấp model-request (hoặc client span khi không có span phía API), khử trùng lặp vì việc gửi là at-least-once, và nhớ rằng span là best-effort nên cần đối soát với Analytics API. <b>A</b> che giấu một sai số thay đổi theo từng service. <b>B</b> ngược đời: input token trên span đã gồm cache read và write, nên chỉ cộng attribute cache sẽ đếm thiếu. <b>D</b> mất ngữ cảnh tool phía client và ứng dụng, mà vẫn chưa xác định span nào còn lại là nguồn chuẩn."
+   }
+  },
+  {
+   "id": "d3-q08",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A legal-research platform answers lawyers' questions with retrieval-grounded summaries and citations. A regulator now requires that, for any answer, the firm can show which documents supported each claim, which index snapshot was searched and which prompt version was live. Today the platform logs only the final answer text, and the prompt asks the model to append a short “Reasoning:” paragraph explaining its sources. Which instrumentation BEST satisfies the requirement?",
+    "vi": "Một nền tảng nghiên cứu pháp lý trả lời câu hỏi của luật sư bằng các bản tóm tắt có grounding từ retrieval kèm trích dẫn. Cơ quan quản lý nay yêu cầu: với bất kỳ câu trả lời nào, công ty phải chỉ ra được tài liệu nào hỗ trợ từng khẳng định, snapshot index nào đã được tìm kiếm và phiên bản prompt nào đang chạy. Hiện nền tảng chỉ log văn bản câu trả lời cuối cùng, và prompt yêu cầu model thêm một đoạn “Reasoning:” ngắn giải thích nguồn. Cách instrumentation nào đáp ứng yêu cầu TỐT NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Emit a retrieval span (index snapshot, chunk IDs, scores, rerank order); record the model's citations mapped to those IDs and the prompt version, linked by trace ID.",
+     "vi": "Phát một retrieval span (snapshot index, ID chunk, điểm số, thứ tự rerank); ghi các citation của model đã ánh xạ tới các ID đó và phiên bản prompt, liên kết bằng trace ID."
+    },
+    {
+     "en": "Keep the “Reasoning:” paragraph, also enable thinking, and store both the paragraph and the thinking text for every answer as the regulator-facing audit trail.",
+     "vi": "Giữ đoạn “Reasoning:”, bật thêm thinking, và lưu cả đoạn đó lẫn phần thinking của mọi câu trả lời làm audit trail nộp cho cơ quan quản lý."
+    },
+    {
+     "en": "Store the final answer together with the full text of every retrieved passage in one log line per request, so an auditor can later re-read exactly what the model saw.",
+     "vi": "Lưu câu trả lời cuối cùng cùng toàn văn mọi đoạn được truy xuất trong một dòng log cho mỗi request, để sau này kiểm toán viên đọc lại đúng những gì model đã thấy."
+    },
+    {
+     "en": "Ask the model to output a confidence score and the title of the supporting document for each claim, and log both next to the answer for the auditors.",
+     "vi": "Yêu cầu model xuất điểm tin cậy và tiêu đề tài liệu hỗ trợ cho từng khẳng định, rồi log cả hai cạnh câu trả lời cho kiểm toán viên."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Auditable lineage needs deterministic records produced by the system: which index snapshot was queried, which document IDs came back, which of them the model cited, and which prompt version ran, all tied together by the trace ID. <b>B</b> relies on the model's self-description; explanations are not guaranteed to be faithful, and thinking output may be summarized or omitted, so it is not a reliable audit log. <b>C</b> stores large amounts of content but still lacks index and prompt versions and the claim-to-source mapping. <b>D</b> adds a confidence signal, which is not provenance and does not identify any source.",
+    "vi": "<b>A</b> đúng. Dòng dõi dữ liệu có thể kiểm toán cần các bản ghi tất định do hệ thống tạo ra: snapshot index nào được truy vấn, ID tài liệu nào được trả về, model đã trích dẫn những ID nào, và phiên bản prompt nào đang chạy, tất cả gắn với nhau bằng trace ID. <b>B</b> dựa vào việc model tự mô tả; lời giải thích không đảm bảo trung thực, và output thinking có thể bị tóm tắt hoặc ẩn, nên không phải audit log đáng tin. <b>C</b> lưu nhiều nội dung nhưng vẫn thiếu phiên bản index, phiên bản prompt và ánh xạ khẳng định-nguồn. <b>D</b> thêm tín hiệu độ tin cậy, nhưng đó không phải nguồn gốc và không xác định được nguồn nào."
+   }
+  },
+  {
+   "id": "d3-q09",
+   "skill": "d3s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A travel-booking assistant's weekly report says about 4% of tasks fail, but the team cannot tell platform problems from model behavior, so every failure review turns into guesswork. The current per-call log event contains a timestamp, latency, the model name, the user's email and the full prompt. Which TWO fields, added to the per-call structured event, would MOST directly let the team split failures into actionable classes? (Choose TWO.)",
+    "vi": "Báo cáo hàng tuần của một trợ lý đặt vé du lịch cho biết khoảng 4% tác vụ thất bại, nhưng đội không phân biệt được lỗi nền tảng với hành vi của model, nên mọi buổi rà soát lỗi đều thành đoán mò. Log event cho mỗi lời gọi hiện gồm timestamp, latency, tên model, email người dùng và toàn bộ prompt. HAI trường nào, khi thêm vào structured event của mỗi lời gọi, giúp đội tách lỗi thành các nhóm có thể hành động TRỰC TIẾP NHẤT? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The sampling temperature and top_p used for the call, so the team can see whether nondeterministic sampling settings correlate with the failed tasks.",
+     "vi": "Giá trị temperature và top_p của lời gọi, để đội xem các thiết lập sampling không tất định có tương quan với các tác vụ thất bại không."
+    },
+    {
+     "en": "The response's <code>stop_reason</code> (for example <code>max_tokens</code> or <code>refusal</code>), plus stop details when present.",
+     "vi": "<code>stop_reason</code> của response (ví dụ <code>max_tokens</code> hoặc <code>refusal</code>), kèm stop details nếu có."
+    },
+    {
+     "en": "The full response text for every call, so failure classes can be inferred later by having engineers or a model read through the stored responses.",
+     "vi": "Toàn văn response của mọi lời gọi, để sau này suy ra nhóm lỗi bằng cách cho kỹ sư hoặc một model đọc lại các response đã lưu."
+    },
+    {
+     "en": "The user's email as a label on the failure-count metric, so dashboards can show which individual users experience failures most often.",
+     "vi": "Email người dùng làm label trên metric đếm lỗi, để dashboard cho thấy người dùng cụ thể nào gặp lỗi thường xuyên nhất."
+    },
+    {
+     "en": "The HTTP status with <code>error.type</code> and <code>error_code</code> (if any), plus the retry attempt number.",
+     "vi": "HTTP status kèm <code>error.type</code> và <code>error_code</code> (nếu có), cộng số thứ tự lần retry."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. <code>stop_reason</code> separates model-side outcomes that arrive as HTTP 200 — refusals, <code>max_tokens</code> truncation, context-window stops, unfinished tool loops — from clean completions. HTTP status with <code>error.type</code> and <code>error_code</code> separates platform conditions: a rate-limit 429, a spend-cap 429, 529 overload, 500 errors and 400 invalid requests, and the retry attempt shows whether retries amplified a problem. <b>A</b> rarely explains why a task failed. <b>C</b> adds privacy exposure and produces unstructured data that still has to be classified. <b>D</b> puts PII into a high-cardinality metric label, which is both a privacy and a cost problem.",
+    "vi": "<b>B</b> và <b>E</b> đúng. <code>stop_reason</code> tách các kết cục phía model trả về dưới dạng HTTP 200 — refusal, bị cắt do <code>max_tokens</code>, dừng vì cửa sổ context, vòng lặp tool chưa xong — khỏi các lần hoàn thành bình thường. HTTP status kèm <code>error.type</code> và <code>error_code</code> tách các tình trạng nền tảng: 429 do rate limit, 429 do chạm trần chi tiêu, 529 quá tải, lỗi 500 và 400 do request không hợp lệ; số lần retry cho biết retry có làm vấn đề trầm trọng hơn không. <b>A</b> hiếm khi giải thích được vì sao tác vụ thất bại. <b>C</b> tăng rủi ro quyền riêng tư và tạo ra dữ liệu phi cấu trúc vẫn phải phân loại lại. <b>D</b> đưa PII vào label metric có cardinality cao, vừa là vấn đề quyền riêng tư vừa là vấn đề chi phí."
+   }
+  },
+  {
+   "id": "d3-q10",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A multi-tenant HR SaaS sends all 300 customer tenants' traffic through one Anthropic workspace and API key. Finance needs monthly per-tenant chargeback, and product wants an alert within 15 minutes whenever any tenant's spend rate triples. Usage is growing quickly, and the CFO wants the numbers to match the Anthropic invoice. An engineer proposes polling the Usage & Cost Analytics API every five minutes to serve both needs. What is the BEST approach?",
+    "vi": "Một SaaS nhân sự đa tenant gửi toàn bộ traffic của 300 tenant khách hàng qua một workspace và một API key Anthropic. Bộ phận tài chính cần chargeback theo từng tenant hàng tháng, còn bộ phận sản phẩm muốn có cảnh báo trong vòng 15 phút khi tốc độ chi tiêu của bất kỳ tenant nào tăng gấp ba. Mức sử dụng đang tăng nhanh, và giám đốc tài chính muốn số liệu khớp với hóa đơn của Anthropic. Một kỹ sư đề xuất poll Usage & Cost Analytics API mỗi năm phút để phục vụ cả hai nhu cầu. Cách tiếp cận TỐT NHẤT là gì?"
+   },
+   "options": [
+    {
+     "en": "Adopt the proposal: group the Analytics API by API key and workspace at five-minute polling, and split the shared key's cost across tenants by their share of requests.",
+     "vi": "Áp dụng đề xuất: nhóm Analytics API theo API key và workspace với chu kỳ poll năm phút, rồi chia chi phí của key dùng chung cho các tenant theo tỷ lệ số request."
+    },
+    {
+     "en": "Create a separate Anthropic organization for each of the 300 tenants so the Analytics API can report every tenant's usage and cost directly without custom code.",
+     "vi": "Tạo một organization Anthropic riêng cho từng tenant trong 300 tenant để Analytics API báo cáo trực tiếp usage và chi phí của mỗi tenant mà không cần code tự viết."
+    },
+    {
+     "en": "Use the legacy Usage and Cost API's daily cost report for both needs, since it is simpler to consume and daily granularity is enough to spot a tripling of spend.",
+     "vi": "Dùng báo cáo chi phí theo ngày của Usage and Cost API (legacy) cho cả hai nhu cầu, vì nó dễ dùng hơn và độ chi tiết theo ngày là đủ để thấy chi tiêu tăng gấp ba."
+    },
+    {
+     "en": "Compute per-request cost in the gateway from each response's <code>usage</code>, tagged by tenant, for alerts and chargeback; reconcile totals with the Analytics API.",
+     "vi": "Tính chi phí từng request tại gateway từ <code>usage</code> của mỗi response, gắn tag tenant, để cảnh báo và chargeback; đối soát tổng với Analytics API."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The Analytics API groups by Anthropic-side dimensions such as workspace, API key, actor and model; it has no notion of your tenants on a shared key, and its data typically refreshes within hours and can take up to a day, so it cannot drive a 15-minute alert. Per-request usage tagged with the tenant in your own gateway is real-time and tenant-aware; the Analytics API then serves as the reconciliation source. <b>A</b> fails on both counts: no tenant dimension and too much lag. <b>B</b> is heavy operational overreach and still lags. <b>C</b> cannot meet a 15-minute alert with daily data and still lacks a tenant dimension.",
+    "vi": "<b>D</b> đúng. Analytics API nhóm theo các chiều phía Anthropic như workspace, API key, actor và model; nó không biết tới tenant của bạn khi dùng chung key, và dữ liệu thường chỉ làm mới sau vài giờ, có thể tới một ngày, nên không thể dùng cho cảnh báo 15 phút. Usage theo từng request được gắn tenant ngay tại gateway của bạn vừa thời gian thực vừa biết tenant; Analytics API khi đó đóng vai trò nguồn đối soát. <b>A</b> hỏng cả hai mặt: không có chiều tenant và quá trễ. <b>B</b> là phương án vận hành nặng nề quá mức mà vẫn trễ. <b>C</b> không thể đáp ứng cảnh báo 15 phút bằng dữ liệu theo ngày và vẫn thiếu chiều tenant."
+   }
+  },
+  {
+   "id": "d3-q11",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A customer-support summarization service has an availability SLO of 99.5%, measured as HTTP 2xx responses divided by all responses. The dashboard is green at 99.9%, yet support agents report that about 3% of summaries are empty or cut off mid-sentence. Traces show those responses returned HTTP 200 with <code>stop_reason</code> values of <code>refusal</code> or <code>max_tokens</code>. The SRE lead wants the SLI to reflect what users actually experience. What should change?",
+    "vi": "Một dịch vụ tóm tắt hội thoại chăm sóc khách hàng có SLO availability 99.5%, đo bằng số response HTTP 2xx chia cho tổng response. Dashboard xanh ở mức 99.9%, nhưng nhân viên hỗ trợ báo khoảng 3% bản tóm tắt bị rỗng hoặc bị cắt giữa câu. Trace cho thấy các response đó trả về HTTP 200 với <code>stop_reason</code> là <code>refusal</code> hoặc <code>max_tokens</code>. Trưởng nhóm SRE muốn SLI phản ánh đúng trải nghiệm thật của người dùng. Cần thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Keep the SLI as it is; refusals and truncations are model-quality issues that belong in the offline eval suite and release gates, not in production SLOs.",
+     "vi": "Giữ nguyên SLI; refusal và cắt cụt là vấn đề chất lượng model, thuộc về bộ eval offline và cổng phát hành, không thuộc SLO production."
+    },
+    {
+     "en": "Count a good event only when the response is 2xx, has an expected <code>stop_reason</code> and passes validation; track refusal and truncation rates separately.",
+     "vi": "Chỉ tính good event khi response là 2xx, có <code>stop_reason</code> mong đợi và qua kiểm tra hợp lệ; theo dõi riêng tỷ lệ refusal và cắt cụt."
+    },
+    {
+     "en": "Raise <code>max_tokens</code> on every request well above the longest observed summary, so truncations disappear and the current status-code SLI becomes accurate.",
+     "vi": "Tăng <code>max_tokens</code> cho mọi request lên cao hơn hẳn bản tóm tắt dài nhất từng thấy, để hết bị cắt cụt và SLI dựa trên status code hiện tại trở nên chính xác."
+    },
+    {
+     "en": "Retry every refusal automatically until a non-refusal response is returned, so refusals never reach users and the existing SLI stays meaningful.",
+     "vi": "Tự động retry mọi refusal cho tới khi nhận được response không phải refusal, để refusal không bao giờ tới tay người dùng và SLI hiện tại vẫn có ý nghĩa."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Refusals and <code>max_tokens</code> truncations arrive as HTTP 200, so a status-code SLI counts them as successes while users see broken output. A good-event definition that also requires an expected stop reason and valid output aligns the SLO with user experience, and separate refusal and truncation indicators show which failure mode is moving. <b>A</b> leaves a user-visible failure outside production monitoring; offline evals do not see live traffic. <b>C</b> treats one symptom by spending more tokens, does nothing for refusals, and still leaves the SLI blind. <b>D</b> hides a behavioral signal and can loop on content that will keep being refused; it is a handling decision, not a measurement fix.",
+    "vi": "<b>B</b> đúng. Refusal và cắt cụt do <code>max_tokens</code> đều trả về HTTP 200, nên SLI dựa trên status code đếm chúng là thành công trong khi người dùng thấy output hỏng. Định nghĩa good event yêu cầu thêm stop reason mong đợi và output hợp lệ sẽ khớp SLO với trải nghiệm người dùng, còn các chỉ số refusal và cắt cụt riêng cho thấy kiểu lỗi nào đang dịch chuyển. <b>A</b> để một lỗi người dùng nhìn thấy nằm ngoài giám sát production; eval offline không thấy traffic thật. <b>C</b> chữa một triệu chứng bằng cách tốn thêm token, không giúp gì cho refusal, và SLI vẫn mù. <b>D</b> che mất tín hiệu hành vi và có thể lặp vô hạn với nội dung sẽ tiếp tục bị từ chối; đó là quyết định xử lý, không phải sửa cách đo."
+   }
+  },
+  {
+   "id": "d3-q12",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A logistics company's dispatch-planning agent calls Claude with retries and a cross-region fallback. On-call is paged whenever upstream 529 overloaded errors exceed 20 per minute. Last month that page fired 31 times, yet the user-facing task-success SLO was met on every one of those occasions. The SLO was breached twice that month — both times the fallback path itself was failing quietly and nobody was paged. What alerting change is BEST?",
+    "vi": "Agent lập kế hoạch điều phối của một công ty logistics gọi Claude với cơ chế retry và fallback sang region khác. On-call bị page mỗi khi lỗi 529 overloaded từ upstream vượt 20 lần mỗi phút. Tháng trước cảnh báo này kêu 31 lần, nhưng SLO hoàn thành tác vụ phía người dùng vẫn đạt trong tất cả những lần đó. SLO bị vi phạm hai lần trong tháng — cả hai lần đều do chính đường fallback hỏng âm thầm và không ai bị page. Thay đổi cảnh báo nào là TỐT NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Page on multi-window burn rate of the user-facing task-success SLO (fast burn pages, slow burn tickets); keep raw 529 counts on a dashboard.",
+     "vi": "Page theo burn rate nhiều cửa sổ của SLO hoàn thành tác vụ phía người dùng (đốt nhanh thì page, đốt chậm thì tạo ticket); giữ số đếm 529 thô trên dashboard."
+    },
+    {
+     "en": "Raise the 529 paging threshold to 100 per minute, sustained for five minutes, to cut noise while keeping the same upstream-error alert in place.",
+     "vi": "Nâng ngưỡng page cho 529 lên 100 lần mỗi phút, kéo dài năm phút, để giảm nhiễu nhưng vẫn giữ nguyên cảnh báo lỗi upstream đó."
+    },
+    {
+     "en": "Add a second page for fallback-path errors above 20 per minute, so that the primary and fallback paths each alert independently of each other.",
+     "vi": "Thêm một cảnh báo page thứ hai cho lỗi trên đường fallback vượt 20 lần mỗi phút, để đường chính và đường fallback cảnh báo độc lập với nhau."
+    },
+    {
+     "en": "Mute the 529 alert during known peak hours, when overload errors are expected, and re-enable it automatically for the rest of the day.",
+     "vi": "Tắt cảnh báo 529 trong các khung giờ cao điểm đã biết, khi lỗi quá tải là điều dự kiến, và tự động bật lại cho thời gian còn lại trong ngày."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. The page fired on a cause that retries and fallback already absorbed (31 false alarms) and missed the two real incidents. Alerting on the burn rate of the user-facing SLO pages exactly when users are hurt, whatever the cause — including a silently failing fallback — while raw 529s stay available for diagnosis. <b>B</b> keeps a cause-based alert: fewer false pages, but it still would not have caught the fallback failures. <b>C</b> adds another cause-based alert with an arbitrary threshold; it might catch this failure mode but not the next, and it increases paging noise. <b>D</b> blinds on-call exactly when load, and therefore risk, is highest.",
+    "vi": "<b>A</b> đúng. Cảnh báo cũ kêu theo một nguyên nhân mà retry và fallback đã hấp thụ (31 lần báo động giả) và bỏ lỡ hai sự cố thật. Cảnh báo theo burn rate của SLO phía người dùng sẽ page đúng lúc người dùng bị ảnh hưởng, bất kể nguyên nhân — kể cả fallback hỏng âm thầm — trong khi số 529 thô vẫn còn để chẩn đoán. <b>B</b> vẫn là cảnh báo theo nguyên nhân: ít page giả hơn nhưng vẫn không bắt được lỗi fallback. <b>C</b> thêm một cảnh báo theo nguyên nhân với ngưỡng tùy ý; có thể bắt được kiểu lỗi này nhưng không bắt được kiểu tiếp theo, và còn tăng nhiễu. <b>D</b> làm on-call mù đúng lúc tải — và rủi ro — cao nhất."
+   }
+  },
+  {
+   "id": "d3-q13",
+   "skill": "d3s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A tax-preparation platform calls Claude through a model alias. When the alias moved to a newer snapshot, nothing broke: no new errors, unchanged latency. Over the next two weeks, however, tickets complaining about “overly cautious, vague answers” doubled, and the team could not tell when behavior had changed or which traffic was affected. Which TWO practices would MOST directly have detected and localized this regression? (Choose TWO.)",
+    "vi": "Một nền tảng khai thuế gọi Claude thông qua một model alias. Khi alias chuyển sang một snapshot mới hơn, không có gì hỏng: không lỗi mới, latency không đổi. Tuy nhiên trong hai tuần sau, số ticket phàn nàn về “câu trả lời quá thận trọng, mơ hồ” tăng gấp đôi, và đội không biết hành vi thay đổi từ lúc nào hay traffic nào bị ảnh hưởng. HAI thực hành nào giúp phát hiện và khoanh vùng hồi quy này TRỰC TIẾP NHẤT? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Alert on HTTP 5xx and 429 rates broken down per model and per region, since behavior changes after a model update usually surface first as API errors.",
+     "vi": "Cảnh báo theo tỷ lệ HTTP 5xx và 429 tách theo từng model và từng region, vì thay đổi hành vi sau khi cập nhật model thường lộ ra trước hết dưới dạng lỗi API."
+    },
+    {
+     "en": "Raise <code>max_tokens</code> globally and add an instruction to be specific, so answers have more room and guidance to include concrete figures and steps.",
+     "vi": "Tăng <code>max_tokens</code> toàn cục và thêm chỉ dẫn yêu cầu cụ thể, để câu trả lời có thêm chỗ và định hướng đưa ra số liệu, các bước rõ ràng."
+    },
+    {
+     "en": "Pin snapshot IDs, record the served model per call, and canary new versions while comparing quality, refusal rate and length by version.",
+     "vi": "Ghim snapshot ID, ghi model thực phục vụ ở mỗi lời gọi, và canary phiên bản mới trong khi so chất lượng, tỷ lệ refusal và độ dài theo phiên bản."
+    },
+    {
+     "en": "Run scheduled golden probes and score sampled live traffic with a judge calibrated against human labels, trending the scores.",
+     "vi": "Chạy golden probe định kỳ và chấm mẫu traffic thật bằng judge đã hiệu chuẩn với nhãn người, theo dõi xu hướng điểm số."
+    },
+    {
+     "en": "Point the alias at the largest available model and keep it there, since larger models are less likely to give vague or overly cautious answers.",
+     "vi": "Trỏ alias sang model lớn nhất hiện có và giữ nguyên ở đó, vì model lớn hơn ít có khả năng trả lời mơ hồ hay quá thận trọng."
+    }
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>D</b> are correct. Pinning and recording the served model turns “sometime in the last two weeks” into a precise change point, and a canary comparison by version cohort localizes the effect before full rollout. Scheduled probes plus calibrated judge scoring on sampled live traffic make quality a time series, so a shift toward vaguer or more cautious answers shows up as a metric rather than as tickets. <b>A</b> monitors the wrong signal: this regression produced no errors at all. <b>B</b> is a speculative fix that neither detects nor localizes anything. <b>E</b> changes the model again without measurement — it could introduce a new regression and still leaves the team blind.",
+    "vi": "<b>C</b> và <b>D</b> đúng. Ghim và ghi lại model thực phục vụ biến “lúc nào đó trong hai tuần qua” thành một điểm thay đổi chính xác, và so sánh canary theo cohort phiên bản khoanh vùng tác động trước khi triển khai toàn bộ. Probe định kỳ cộng với chấm điểm bằng judge đã hiệu chuẩn trên mẫu traffic thật biến chất lượng thành một chuỗi thời gian, nên việc câu trả lời trở nên mơ hồ hay thận trọng hơn sẽ hiện ra trên metric thay vì qua ticket. <b>A</b> giám sát sai tín hiệu: hồi quy này không sinh lỗi nào. <b>B</b> là cách sửa phỏng đoán, không phát hiện cũng không khoanh vùng được gì. <b>E</b> lại đổi model mà không đo lường — có thể gây ra hồi quy mới và đội vẫn mù."
+   }
+  },
+  {
+   "id": "d3-q14",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A B2B document-automation company routes all customer traffic through its own API gateway to Claude. On a Saturday night, one customer's misconfigured integration starts resubmitting the same large documents in a tight loop. The spike is only noticed on Monday, when a finance analyst's daily usage report shows the weekend's spend. The postmortem asks for detection within minutes and a way to contain a single customer without affecting others. Which design BEST meets this?",
+    "vi": "Một công ty tự động hóa tài liệu B2B định tuyến toàn bộ traffic của khách hàng qua API gateway của chính mình tới Claude. Tối thứ Bảy, tích hợp bị cấu hình sai của một khách hàng bắt đầu gửi lại cùng các tài liệu lớn trong một vòng lặp liên tục. Đợt tăng vọt chỉ được phát hiện vào thứ Hai, khi báo cáo usage hằng ngày của một chuyên viên tài chính cho thấy chi tiêu cuối tuần. Buổi postmortem yêu cầu phát hiện trong vòng vài phút và có cách khoanh vùng riêng một khách hàng mà không ảnh hưởng người khác. Thiết kế nào đáp ứng TỐT NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Poll the Usage & Cost Analytics API every minute with one-minute time buckets grouped by API key, and page when any bucket exceeds three times its trailing baseline.",
+     "vi": "Poll Usage & Cost Analytics API mỗi phút với bucket thời gian một phút nhóm theo API key, và page khi bất kỳ bucket nào vượt gấp ba baseline gần nhất."
+    },
+    {
+     "en": "Rely on the organization's spend cap as the backstop: when it is reached, the resulting 429 errors will surface in monitoring and alert the on-call team.",
+     "vi": "Dựa vào trần chi tiêu của organization làm lớp chặn cuối: khi chạm trần, các lỗi 429 phát sinh sẽ hiện trên hệ thống giám sát và cảnh báo cho on-call."
+    },
+    {
+     "en": "Alert on per-customer token and request rates computed in the gateway from response <code>usage</code>, enforce per-customer quotas there, and reconcile later.",
+     "vi": "Cảnh báo theo tốc độ token và request của từng khách hàng, tính tại gateway từ <code>usage</code> của response, áp quota theo khách hàng tại đó, và đối soát sau."
+    },
+    {
+     "en": "Have the finance analyst run the daily usage report twice a day, including weekends, and escalate to engineering whenever any customer's spend looks unusual.",
+     "vi": "Yêu cầu chuyên viên tài chính chạy báo cáo usage hai lần mỗi ngày, kể cả cuối tuần, và chuyển cho kỹ thuật mỗi khi chi tiêu của khách hàng nào trông bất thường."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. The gateway sees every request in real time and knows which customer sent it, so per-customer rates from the response <code>usage</code> can trigger an alert within minutes, and a per-customer quota contains the runaway integration without touching other tenants. The Analytics API remains the reconciliation source. <b>A</b> fails on freshness: Analytics data typically lands within hours (up to a day), so one-minute buckets do not make it real time — and it does not know your customers behind a shared key. <b>B</b> fires only after the whole organization is blocked, which hurts every customer. <b>D</b> is still a delayed, manual report.",
+    "vi": "<b>C</b> đúng. Gateway thấy mọi request theo thời gian thực và biết khách hàng nào gửi, nên tốc độ theo khách hàng tính từ <code>usage</code> của response có thể kích hoạt cảnh báo trong vài phút, và quota theo khách hàng khoanh vùng tích hợp bị chạy loạn mà không đụng tới tenant khác. Analytics API vẫn là nguồn đối soát. <b>A</b> hỏng ở độ tươi: dữ liệu Analytics thường chỉ có sau vài giờ (có thể tới một ngày), nên bucket một phút cũng không biến nó thành thời gian thực — và nó không biết khách hàng của bạn phía sau một key dùng chung. <b>B</b> chỉ kêu khi cả organization đã bị chặn, gây hại cho mọi khách hàng. <b>D</b> vẫn là báo cáo thủ công, chậm trễ."
+   }
+  },
+  {
+   "id": "d3-q15",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An ed-tech company's essay-feedback pipeline suddenly shows a flood of 429 responses late in the month. The retry layer backs off and retries each 429 up to six times, and the error rate keeps climbing. Logs show these 429s carry no <code>retry-after</code> header and an <code>error_code</code> of <code>enforced_spend_limit_reached</code>. On-call has spent an hour tuning the backoff parameters. What should monitoring and response have done?",
+    "vi": "Pipeline nhận xét bài luận của một công ty ed-tech bỗng xuất hiện hàng loạt response 429 vào cuối tháng. Lớp retry backoff rồi retry mỗi lỗi 429 tới sáu lần, và tỷ lệ lỗi tiếp tục tăng. Log cho thấy các lỗi 429 này không có header <code>retry-after</code> và có <code>error_code</code> là <code>enforced_spend_limit_reached</code>. On-call đã mất một giờ chỉnh tham số backoff. Lẽ ra giám sát và phản ứng nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Increase the maximum retries and add full jitter to the exponential backoff, since a 429 always signals a transient rate limit that clears once request pressure drops.",
+     "vi": "Tăng số lần retry tối đa và thêm full jitter cho exponential backoff, vì 429 luôn báo hiệu rate limit tạm thời sẽ tự hết khi áp lực request giảm."
+    },
+    {
+     "en": "Fail over to a different Claude model in the same organization, since these limits are tracked per model and the alternate model's quota is still unused.",
+     "vi": "Chuyển sang một model Claude khác trong cùng organization, vì các giới hạn này được tính theo từng model và hạn mức của model thay thế vẫn chưa dùng tới."
+    },
+    {
+     "en": "Open a request with Anthropic for a higher rate limit on the affected model, and keep the retry layer running unchanged until the increase is granted.",
+     "vi": "Gửi yêu cầu Anthropic nâng rate limit cho model bị ảnh hưởng, và giữ nguyên lớp retry đang chạy cho tới khi được chấp thuận."
+    },
+    {
+     "en": "Classify 429s by <code>error_code</code>: send spend-cap responses to a billing-owner alert and stop retrying them; back off only on ordinary rate limits.",
+     "vi": "Phân loại 429 theo <code>error_code</code>: chuyển response chạm trần chi tiêu sang cảnh báo cho người phụ trách billing và ngừng retry; chỉ backoff với rate limit thông thường."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The same HTTP 429 covers two different causes. A spend-cap 429 carries <code>enforced_spend_limit_reached</code>, has no <code>retry-after</code>, and keeps failing until access resumes, so retries only add load and noise; it needs a different owner (billing) and a different action. Classifying by error code before alerting would have routed it correctly in minutes. <b>A</b> repeats the misclassification on-call was already stuck in. <b>B</b> misreads the cause: a spend cap is not a per-model rate limit, so switching models in the same organization does not help. <b>C</b> asks for the wrong kind of increase and keeps hammering an endpoint that cannot succeed.",
+    "vi": "<b>D</b> đúng. Cùng một HTTP 429 bao gồm hai nguyên nhân khác nhau. 429 do trần chi tiêu mang <code>enforced_spend_limit_reached</code>, không có <code>retry-after</code>, và sẽ tiếp tục lỗi cho tới khi quyền truy cập được khôi phục, nên retry chỉ thêm tải và nhiễu; nó cần người phụ trách khác (billing) và hành động khác. Phân loại theo error code trước khi cảnh báo sẽ định tuyến đúng trong vài phút. <b>A</b> lặp lại đúng sự phân loại sai mà on-call đang mắc kẹt. <b>B</b> hiểu sai nguyên nhân: trần chi tiêu không phải rate limit theo model, nên đổi model trong cùng organization không giúp gì. <b>C</b> xin sai loại hạn mức và tiếp tục dội request vào một endpoint không thể thành công."
+   }
+  },
+  {
+   "id": "d3-q16",
+   "skill": "d3s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "On Monday morning, a healthcare-billing team discovers that its tracing dashboards showed zero errors all weekend while customers were reporting failures. The Claude API telemetry destination had been getting HTTP 401 from the vendor's endpoint since Friday, after the vendor rotated an ingest key, and the destination now shows <b>Disabled</b>. Gateway logs confirm traffic volume was normal. Which TWO actions BEST prevent a repeat? (Choose TWO.)",
+    "vi": "Sáng thứ Hai, một đội xử lý thanh toán y tế phát hiện dashboard tracing hiển thị không có lỗi nào suốt cuối tuần trong khi khách hàng báo lỗi. Telemetry destination của Claude API đã nhận HTTP 401 từ endpoint của vendor từ thứ Sáu, sau khi vendor xoay vòng (rotate) ingest key, và destination giờ hiển thị <b>Disabled</b>. Log gateway xác nhận lưu lượng traffic vẫn bình thường. HAI hành động nào ngăn tái diễn TỐT NHẤT? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Alert when span or event volume falls well below the request volume measured independently at the gateway.",
+     "vi": "Cảnh báo khi lượng span hoặc event giảm sâu dưới lượng request đo độc lập tại gateway."
+    },
+    {
+     "en": "Configure a larger delivery retry budget on the destination so that the weekend's undelivered spans are replayed automatically once the ingest key is fixed.",
+     "vi": "Cấu hình ngân sách gửi lại lớn hơn cho destination để các span chưa gửi được trong cuối tuần tự động được phát lại khi ingest key đã được sửa."
+    },
+    {
+     "en": "Watch destination delivery health (Failing/Disabled), route its failure notifications to an owner, and runbook key rotation with the vendor.",
+     "vi": "Theo dõi trạng thái gửi của destination (Failing/Disabled), chuyển thông báo lỗi tới người phụ trách, và đưa việc xoay key với vendor vào runbook."
+    },
+    {
+     "en": "Switch the destination to Full content mode so that more diagnostic data, including prompts and responses, is available once delivery recovers.",
+     "vi": "Chuyển destination sang chế độ Full content để có thêm dữ liệu chẩn đoán, kể cả prompt và response, khi việc gửi phục hồi."
+    },
+    {
+     "en": "Treat the error-rate dashboard as authoritative going forward, because a zero error rate during a genuine customer-facing outage is effectively impossible.",
+     "vi": "Từ nay coi dashboard tỷ lệ lỗi là nguồn chuẩn, vì tỷ lệ lỗi bằng 0 trong một sự cố thật ảnh hưởng tới khách hàng gần như là điều không thể."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>C</b> are correct. Silence from a telemetry pipeline looks exactly like health, so you need an independent signal: comparing span volume with gateway request volume catches any break in the pipeline, whatever the cause. Delivery health shows Failing on the first 401, the API disables a destination after 24 hours of failed deliveries, and admins can receive notifications — someone must own and act on them, with credential rotation coordinated in a runbook. <b>B</b> is impossible: retries are limited, lost spans are not resent, and spans dropped while disabled are never backfilled. <b>D</b> changes content, not delivery. <b>E</b> is the trap that caused the incident.",
+    "vi": "<b>A</b> và <b>C</b> đúng. Sự im lặng của đường ống telemetry trông y hệt trạng thái khỏe mạnh, nên cần một tín hiệu độc lập: so lượng span với lượng request ở gateway sẽ bắt được mọi đứt gãy của đường ống, bất kể nguyên nhân. Trạng thái gửi hiển thị Failing ngay từ lỗi 401 đầu tiên, API vô hiệu hóa destination sau 24 giờ gửi thất bại, và admin có thể nhận thông báo — phải có người chịu trách nhiệm xử lý, với việc xoay vòng thông tin xác thực được phối hợp qua runbook. <b>B</b> là bất khả: số lần retry có giới hạn, span bị mất không được gửi lại, và span bị bỏ khi destination bị vô hiệu hóa không bao giờ được gửi bù. <b>D</b> thay đổi nội dung chứ không phải việc gửi. <b>E</b> chính là cái bẫy đã gây ra sự cố."
+   }
+  },
+  {
+   "id": "d3-q17",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An insurer's document-classification service runs on a pinned model snapshot. Over three weeks, the share of documents routed to manual review because of low confidence rises from 6% to 15%. There were no deploys of the model, prompt, tools or code in that period, and API error rates are flat. The product manager wants to switch to a larger model immediately. What should the team do FIRST?",
+    "vi": "Dịch vụ phân loại tài liệu của một công ty bảo hiểm chạy trên một snapshot model đã được ghim. Trong ba tuần, tỷ lệ tài liệu bị chuyển sang duyệt thủ công do độ tin cậy thấp tăng từ 6% lên 15%. Trong thời gian đó không có lần deploy nào cho model, prompt, tool hay code, và tỷ lệ lỗi API đi ngang. Quản lý sản phẩm muốn chuyển ngay sang model lớn hơn. Đội nên làm gì TRƯỚC TIÊN?"
+   },
+   "options": [
+    {
+     "en": "Compare recent inputs (document type, length, language, channel, customer mix) with the baseline and segment the manual-review rate by those cohorts.",
+     "vi": "So đầu vào gần đây (loại tài liệu, độ dài, ngôn ngữ, kênh, cơ cấu khách hàng) với baseline và tách tỷ lệ duyệt thủ công theo các cohort đó."
+    },
+    {
+     "en": "Move 100% of traffic to the larger model right away, since quality has clearly regressed and a more capable model will classify ambiguous documents more confidently.",
+     "vi": "Chuyển ngay 100% traffic sang model lớn hơn, vì chất lượng rõ ràng đã đi xuống và model mạnh hơn sẽ phân loại các tài liệu mơ hồ một cách tự tin hơn."
+    },
+    {
+     "en": "Lower the confidence threshold for automatic routing until the manual-review rate returns to 6%, restoring the throughput the business case assumed.",
+     "vi": "Hạ ngưỡng độ tin cậy cho định tuyến tự động cho tới khi tỷ lệ duyệt thủ công quay lại 6%, khôi phục năng suất mà business case giả định."
+    },
+    {
+     "en": "Re-run the original golden set against the pinned snapshot and, if it still passes at the release threshold, close the issue as expected noise.",
+     "vi": "Chạy lại golden set ban đầu với snapshot đã ghim và, nếu vẫn đạt ngưỡng phát hành, đóng vấn đề vì coi đó là nhiễu bình thường."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. With the model, prompt and code pinned, the most likely change is in the inputs — a new document type, a new channel, a new customer or a shift in language or length. Segmenting the manual-review rate by input cohort quickly shows whether the rise is concentrated in a new slice, which points to the real fix (for example prompt examples or routing for that slice). <b>B</b> spends money on an unverified hypothesis and may not help if the inputs are out of scope. <b>C</b> hides the signal and pushes more misclassifications to customers. <b>D</b> is misleading: a golden set built on the old distribution will still pass precisely because it does not contain the new inputs.",
+    "vi": "<b>A</b> đúng. Khi model, prompt và code đều đã được ghim, thay đổi khả dĩ nhất nằm ở đầu vào — loại tài liệu mới, kênh mới, khách hàng mới hoặc dịch chuyển về ngôn ngữ hay độ dài. Tách tỷ lệ duyệt thủ công theo cohort đầu vào sẽ nhanh chóng cho thấy mức tăng có tập trung ở một lát cắt mới không, từ đó chỉ ra cách sửa thật (ví dụ thêm ví dụ trong prompt hoặc định tuyến riêng cho lát cắt đó). <b>B</b> tiêu tiền vào một giả thuyết chưa kiểm chứng và có thể vô ích nếu đầu vào nằm ngoài phạm vi. <b>C</b> che tín hiệu và đẩy thêm phân loại sai tới khách hàng. <b>D</b> gây hiểu lầm: golden set dựng trên phân phối cũ sẽ vẫn pass chính vì nó không chứa các đầu vào mới."
+   }
+  },
+  {
+   "id": "d3-q18",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A cybersecurity company's alert-triage agent shows a stable <i>median</i> cost per task on its weekly dashboard, and task volume is flat. Finance nevertheless reports monthly Claude spend 35% over forecast. Spot-checking a few traces, an engineer finds individual tasks that ran more than 150 model calls before finishing. Which dashboard and alerting change MOST directly exposes this problem going forward?",
+    "vi": "Agent phân loại cảnh báo của một công ty an ninh mạng có chi phí <i>trung vị</i> mỗi tác vụ ổn định trên dashboard hàng tuần, và số lượng tác vụ đi ngang. Dù vậy, bộ phận tài chính báo chi tiêu Claude hàng tháng vượt dự báo 35%. Khi kiểm tra ngẫu nhiên vài trace, một kỹ sư thấy có những tác vụ đơn lẻ chạy hơn 150 lời gọi model mới kết thúc. Thay đổi dashboard và cảnh báo nào làm lộ vấn đề này TRỰC TIẾP NHẤT từ nay về sau?"
+   },
+   "options": [
+    {
+     "en": "Add a seven-day moving average of cost per task next to the median, with an alert band of ±10% around the previous month's value.",
+     "vi": "Thêm đường trung bình động bảy ngày của chi phí mỗi tác vụ cạnh đường trung vị, với dải cảnh báo ±10% quanh giá trị của tháng trước."
+    },
+    {
+     "en": "Show total monthly spend per model and per workspace as a bar chart in the finance review, refreshed from the Usage & Cost Analytics API.",
+     "vi": "Hiển thị tổng chi tiêu hàng tháng theo từng model và workspace bằng biểu đồ cột trong buổi họp tài chính, cập nhật từ Usage & Cost Analytics API."
+    },
+    {
+     "en": "Track cost and steps per task as distributions (p95, p99, max) by task type, alerting on tail growth and on tasks over a step budget.",
+     "vi": "Theo dõi chi phí và số bước mỗi tác vụ dưới dạng phân phối (p95, p99, max) theo loại tác vụ, cảnh báo khi phần đuôi tăng và khi tác vụ vượt ngân sách số bước."
+    },
+    {
+     "en": "Randomly sample 1% of traces each week and review them in the team's reliability meeting, looking for tasks with unusually long trajectories.",
+     "vi": "Lấy mẫu ngẫu nhiên 1% trace mỗi tuần và rà soát trong buổi họp độ tin cậy của đội, tìm các tác vụ có quỹ đạo dài bất thường."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. A stable median with rising spend at flat volume means the cost lives in the tail: a small share of runaway tasks with very many model calls. Percentile and max views of cost and steps per task, split by task type, make that tail visible, and an alert on tasks exceeding a step budget catches each new runaway early (pair it with an iteration cap in the agent). <b>A</b> watches a central-tendency view that is smoothed over a week and still does not show which tasks are the problem. <b>B</b> confirms the overspend but cannot explain it. <b>D</b> is slow and, at 1%, will rarely catch the rare expensive tasks.",
+    "vi": "<b>C</b> đúng. Trung vị ổn định trong khi chi tiêu tăng và số lượng đi ngang nghĩa là chi phí nằm ở phần đuôi: một tỷ lệ nhỏ tác vụ chạy loạn với rất nhiều lời gọi model. Biểu diễn percentile và max của chi phí và số bước mỗi tác vụ, tách theo loại tác vụ, làm phần đuôi hiện ra, và cảnh báo khi tác vụ vượt ngân sách số bước sẽ bắt sớm từng trường hợp chạy loạn mới (kết hợp với giới hạn số vòng lặp trong agent). <b>A</b> theo dõi một đại lượng xu hướng trung tâm bị làm mượt qua một tuần và vẫn không chỉ ra tác vụ nào gây vấn đề. <b>B</b> xác nhận việc vượt chi nhưng không giải thích được. <b>D</b> chậm, và với tỷ lệ 1% thì hiếm khi bắt được các tác vụ đắt đỏ vốn đã hiếm."
+   }
+  },
+  {
+   "id": "d3-q19",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ride-hailing company's support agent handles about 4 million conversations a day. To control tracing cost, the edge head-samples 1% of traces. Refusals (about 0.3% of conversations) and tool failures (about 0.5%) are now the top drivers of complaints, but engineers find only a handful of such traces each day — too few to analyze patterns. Leadership will allow the tracing budget to grow by at most 50%. What is the BEST change?",
+    "vi": "Agent hỗ trợ của một công ty gọi xe xử lý khoảng 4 triệu hội thoại mỗi ngày. Để kiểm soát chi phí tracing, edge head-sample 1% trace. Refusal (khoảng 0.3% hội thoại) và lỗi tool (khoảng 0.5%) hiện là nguyên nhân hàng đầu của khiếu nại, nhưng mỗi ngày kỹ sư chỉ tìm được vài trace như vậy — quá ít để phân tích quy luật. Ban lãnh đạo chỉ cho phép ngân sách tracing tăng tối đa 50%. Thay đổi nào là TỐT NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Raise the head-sampling rate from 1% to 1.5%, the maximum the budget allows, so that half again as many refusal and tool-failure traces are retained each day.",
+     "vi": "Nâng tỷ lệ head sampling từ 1% lên 1.5%, mức tối đa ngân sách cho phép, để mỗi ngày giữ thêm được một nửa số trace refusal và lỗi tool."
+    },
+    {
+     "en": "Turn sampling off completely for one day each week, capturing every trace on that day, and keep 1% head sampling for the remaining six days.",
+     "vi": "Tắt hoàn toàn sampling một ngày mỗi tuần để thu mọi trace trong ngày đó, và giữ head sampling 1% cho sáu ngày còn lại."
+    },
+    {
+     "en": "Write the full prompt and response of every failed conversation into application logs instead, and keep the tracing configuration unchanged.",
+     "vi": "Thay vào đó, ghi toàn bộ prompt và response của mọi hội thoại thất bại vào log ứng dụng, và giữ nguyên cấu hình tracing."
+    },
+    {
+     "en": "Tail-sample at the collector: keep every error, refusal, truncation, slow or costly trace plus a small random baseline; take rates from unsampled metrics.",
+     "vi": "Tail-sample tại collector: giữ mọi trace lỗi, refusal, cắt cụt, chậm hoặc tốn kém cộng một baseline ngẫu nhiên nhỏ; lấy tỷ lệ từ metric không lấy mẫu."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Failures are rare, so outcome-blind head sampling throws away 99% of them. Tail sampling decides after the trace completes and can keep all of them: refusals plus tool failures are roughly 0.8% of traffic, so keeping all of those plus a 0.5% random baseline lands near 1.3% of traces — inside the 50% budget increase — while rates still come from unsampled metrics. <b>A</b> spends the whole budget to keep only 1.5% of failures. <b>B</b> gives a full picture one day a week but misses incidents on the other six and creates a large weekly spike. <b>C</b> moves sensitive content into logs, loses span structure and timing, and does nothing for slow or expensive traces.",
+    "vi": "<b>D</b> đúng. Lỗi rất hiếm, nên head sampling không biết kết quả sẽ vứt bỏ 99% số lỗi. Tail sampling quyết định sau khi trace kết thúc và có thể giữ toàn bộ: refusal cộng lỗi tool chiếm khoảng 0.8% traffic, nên giữ tất cả chúng cộng baseline ngẫu nhiên 0.5% sẽ vào khoảng 1.3% số trace — nằm trong mức tăng ngân sách 50% — trong khi tỷ lệ vẫn tính từ metric không lấy mẫu. <b>A</b> tiêu hết ngân sách mà chỉ giữ được 1.5% số lỗi. <b>B</b> cho bức tranh đầy đủ một ngày mỗi tuần nhưng bỏ lỡ sự cố trong sáu ngày còn lại và tạo đỉnh dữ liệu lớn hằng tuần. <b>C</b> đưa nội dung nhạy cảm vào log, mất cấu trúc span và thời gian, và không giúp gì cho trace chậm hay đắt."
+   }
+  },
+  {
+   "id": "d3-q20",
+   "skill": "d3s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A fintech platform deployed tail sampling on a fleet of OpenTelemetry collectors behind a round-robin load balancer, with the rule “keep any trace that contains an error span.” Two problems appear. First, many kept traces are fragments missing their root or tool spans. Second, Claude API-side spans (model requests, server tools) are absent for most requests, including failed ones. The edge service still runs a 5% parent-based head sampler. Which TWO changes fix these problems? (Choose TWO.)",
+    "vi": "Một nền tảng fintech triển khai tail sampling trên một cụm collector OpenTelemetry đặt sau load balancer kiểu round-robin, với luật “giữ mọi trace có chứa span lỗi”. Xuất hiện hai vấn đề. Thứ nhất, nhiều trace được giữ chỉ là mảnh rời, thiếu root span hoặc span tool. Thứ hai, span phía Claude API (model request, server tool) vắng mặt ở phần lớn request, kể cả request lỗi. Service ở edge vẫn chạy head sampler parent-based 5%. HAI thay đổi nào khắc phục các vấn đề này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Raise the edge head-sampling rate from 5% to 20% so that four times as many traces, including their API-side spans, reach the tail-sampling collectors.",
+     "vi": "Nâng tỷ lệ head sampling ở edge từ 5% lên 20% để số trace tới các collector tail-sampling tăng gấp bốn, kèm theo span phía API của chúng."
+    },
+    {
+     "en": "Route spans to collectors by trace ID, for example with a trace-ID-aware load-balancing exporter tier, so each trace lands on one tail-sampling instance.",
+     "vi": "Định tuyến span tới collector theo trace ID, ví dụ bằng một tầng exporter cân bằng tải theo trace ID, để mỗi trace tới đúng một instance tail-sampling."
+    },
+    {
+     "en": "Have each collector sample individual spans independently with the same probability, so that the overall volume stays predictable whatever the load balancer does.",
+     "vi": "Cho mỗi collector lấy mẫu từng span một cách độc lập với cùng xác suất, để tổng lượng dữ liệu luôn dự đoán được bất kể load balancer định tuyến thế nào."
+    },
+    {
+     "en": "Write every span to cold object storage indefinitely and apply sampling only at query time, so no trace fragment is ever lost before someone needs it.",
+     "vi": "Ghi mọi span vào object storage lạnh vô thời hạn và chỉ áp sampling lúc truy vấn, để không mảnh trace nào bị mất trước khi có người cần tới."
+    },
+    {
+     "en": "Keep the <code>traceparent</code> sampled flag on for requests to the Claude API instead of head-dropping at the edge, and make the keep/drop decision at the tail sampler.",
+     "vi": "Giữ cờ sampled trong <code>traceparent</code> luôn bật cho request tới Claude API thay vì loại bỏ từ edge, và để tail sampler quyết định giữ hay bỏ."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. Tail sampling only works if one collector sees every span of a trace; with round-robin routing, spans of the same trace are spread across instances, each deciding on a partial view — hence fragments. Routing by trace ID fixes that. The Claude API emits no spans for a request whose <code>traceparent</code> has the sampled flag off, so a 5% head sampler means 95% of requests never produce API-side spans for the tail sampler to keep. <b>A</b> still drops 80% of them and does not fix fragments. <b>C</b> breaks traces by design. <b>D</b> explodes storage cost and defers the problem instead of solving it.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Tail sampling chỉ hoạt động khi một collector thấy mọi span của một trace; với định tuyến round-robin, các span của cùng trace bị rải trên nhiều instance, mỗi instance quyết định dựa trên góc nhìn không đầy đủ — vì thế sinh ra mảnh rời. Định tuyến theo trace ID khắc phục điều đó. Claude API không phát span nào cho request có cờ sampled trong <code>traceparent</code> bị tắt, nên head sampler 5% nghĩa là 95% request không bao giờ sinh span phía API để tail sampler giữ lại. <b>A</b> vẫn bỏ 80% số đó và không sửa được mảnh rời. <b>C</b> phá vỡ trace ngay từ thiết kế. <b>D</b> làm chi phí lưu trữ bùng nổ và chỉ trì hoãn chứ không giải quyết vấn đề."
+   }
+  },
+  {
+   "id": "d3-q21",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An insurance claims-intake agent fails about 5% of tasks. Engineers have read 40 failed traces and each one looks different — a wrong tool argument here, a timeout there, an invented policy number elsewhere — so the team concluded the failures are random model noise. Every task already records model version, prompt version, number of tools loaded, tool-schema version, document type, language and context length. What is the BEST next step?",
+    "vi": "Một agent tiếp nhận hồ sơ bồi thường bảo hiểm thất bại ở khoảng 5% tác vụ. Kỹ sư đã đọc 40 trace lỗi và mỗi trace trông một kiểu — chỗ thì sai tham số tool, chỗ thì timeout, chỗ khác lại bịa số hợp đồng — nên đội kết luận lỗi là nhiễu ngẫu nhiên của model. Mọi tác vụ đã ghi sẵn phiên bản model, phiên bản prompt, số tool được nạp, phiên bản tool schema, loại tài liệu, ngôn ngữ và độ dài context. Bước tiếp theo TỐT NHẤT là gì?"
+   },
+   "options": [
+    {
+     "en": "Switch to a larger model for all claims, since random errors of this kind become less frequent as model capability increases and no single cause has been found.",
+     "vi": "Chuyển sang model lớn hơn cho mọi hồ sơ, vì các lỗi ngẫu nhiên kiểu này giảm dần khi năng lực model tăng và chưa tìm ra nguyên nhân cụ thể nào."
+    },
+    {
+     "en": "Compute failure rate per cohort across those dimensions against the baseline to find over-represented cohorts, then confirm a cause by replay or eval.",
+     "vi": "Tính tỷ lệ lỗi theo cohort trên các chiều đó so với baseline để tìm cohort bị đại diện quá mức, rồi xác nhận nguyên nhân bằng replay hoặc eval."
+    },
+    {
+     "en": "Read another 100 failed traces in detail so that the team's qualitative picture of the failures becomes representative of the whole population.",
+     "vi": "Đọc kỹ thêm 100 trace lỗi nữa để bức tranh định tính của đội về các lỗi trở nên đại diện cho toàn bộ tập dữ liệu."
+    },
+    {
+     "en": "Add an instruction to the system prompt telling the agent to double-check every tool argument and policy number before it calls a tool.",
+     "vi": "Thêm chỉ dẫn vào system prompt yêu cầu agent kiểm tra lại mọi tham số tool và số hợp đồng trước khi gọi tool."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Failures that look different one by one can share a systemic cause that only appears in aggregate — for example a much higher failure rate when more than a certain number of tools are loaded, on one tool-schema version, or for one document type. Comparing each cohort's failure rate with the baseline (lift) finds those concentrations, and a controlled replay or eval confirms causation before production changes. <b>A</b> acts on the unproven “random noise” assumption and may not touch the real cause. <b>C</b> scales the method that already failed; reading more traces does not reveal rates. <b>D</b> is a prompt patch for one symptom, chosen without evidence.",
+    "vi": "<b>B</b> đúng. Các lỗi trông khác nhau khi xem từng cái vẫn có thể chung một nguyên nhân hệ thống chỉ hiện ra khi tổng hợp — ví dụ tỷ lệ lỗi cao hơn hẳn khi nạp quá một số lượng tool nhất định, ở một phiên bản tool schema, hoặc với một loại tài liệu. So tỷ lệ lỗi của từng cohort với baseline (lift) sẽ tìm ra những điểm tập trung đó, và replay có kiểm soát hoặc eval xác nhận quan hệ nhân quả trước khi đổi production. <b>A</b> hành động dựa trên giả định “nhiễu ngẫu nhiên” chưa được chứng minh và có thể không chạm tới nguyên nhân thật. <b>C</b> nhân rộng đúng phương pháp đã thất bại; đọc thêm trace không cho ra tỷ lệ. <b>D</b> là bản vá prompt cho một triệu chứng, được chọn mà không có bằng chứng."
+   }
+  },
+  {
+   "id": "d3-q22",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "To let engineers jump from a slow p99 straight to specific requests, a SaaS company's observability team added <code>session_id</code>, <code>user_id</code> and a prompt hash as labels on the Prometheus histogram for model-call latency. Within a week the metrics backend bill tripled, dashboards time out, and some series are being dropped. Engineers still want one-click drill-down from a latency spike to example requests. What is the BEST redesign?",
+    "vi": "Để kỹ sư có thể nhảy thẳng từ một p99 chậm tới các request cụ thể, đội observability của một công ty SaaS đã thêm <code>session_id</code>, <code>user_id</code> và một prompt hash làm label trên histogram Prometheus đo latency gọi model. Trong vòng một tuần, hóa đơn backend metric tăng gấp ba, dashboard bị timeout, và một số series bị loại bỏ. Kỹ sư vẫn muốn drill-down một cú nhấp từ đỉnh latency tới các request minh họa. Thiết kế lại nào là TỐT NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Keep low-cardinality metric labels (model, route, prompt version, stop_reason), move IDs to trace/log attributes, and add exemplars pointing to trace IDs.",
+     "vi": "Giữ label cardinality thấp trên metric (model, route, phiên bản prompt, stop_reason), chuyển các ID sang attribute của trace/log, và thêm exemplar trỏ tới trace ID."
+    },
+    {
+     "en": "Keep all three labels but cut metric retention to 24 hours and increase the scrape interval, which keeps drill-down working while bringing storage cost back down.",
+     "vi": "Giữ cả ba label nhưng giảm thời gian lưu metric xuống 24 giờ và tăng chu kỳ scrape, vẫn giữ được drill-down mà kéo chi phí lưu trữ xuống."
+    },
+    {
+     "en": "Drop the metrics backend and compute every percentile at query time from 100% of stored traces, so all dimensions remain available for any slice.",
+     "vi": "Bỏ backend metric và tính mọi percentile lúc truy vấn từ 100% trace đã lưu, để mọi chiều dữ liệu luôn sẵn có cho bất kỳ lát cắt nào."
+    },
+    {
+     "en": "Replace the raw user and session IDs with salted hashes before using them as labels, which protects privacy and reduces the size of each series.",
+     "vi": "Thay user ID và session ID thô bằng giá trị băm có salt trước khi dùng làm label, vừa bảo vệ quyền riêng tư vừa giảm kích thước mỗi series."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Each unique label combination is a separate time series, so per-session and per-user labels create unbounded cardinality. Metrics should carry dimensions you aggregate over; request-level identifiers belong on spans and log events, and exemplars attach a sample trace ID to histogram buckets, giving the one-click drill-down without the series explosion. <b>B</b> keeps the cardinality and also destroys trend history. <b>C</b> makes every dashboard query scan all traces and requires keeping 100% of them, which is far more expensive. <b>D</b> is a trap: hashing changes the values but not how many distinct values there are, so cardinality is unchanged.",
+    "vi": "<b>A</b> đúng. Mỗi tổ hợp label duy nhất là một time series riêng, nên label theo session và theo user tạo ra cardinality không giới hạn. Metric chỉ nên mang các chiều mà bạn tổng hợp; định danh ở cấp request thuộc về span và log event, còn exemplar gắn một trace ID mẫu vào bucket của histogram, cho drill-down một cú nhấp mà không làm bùng nổ series. <b>B</b> giữ nguyên cardinality mà còn phá hủy lịch sử xu hướng. <b>C</b> buộc mọi truy vấn dashboard phải quét toàn bộ trace và phải giữ 100% trace, tốn kém hơn rất nhiều. <b>D</b> là cái bẫy: băm làm đổi giá trị nhưng không đổi số lượng giá trị khác nhau, nên cardinality vẫn y nguyên."
+   }
+  },
+  {
+   "id": "d3-q23",
+   "skill": "d3s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A DevOps platform runs an agent that diagnoses and remediates failed CI pipelines. Over a month, cost per task has crept up 60%, but no single trace looks obviously broken. Most tasks still finish successfully, and the median duration has barely moved. Leadership suspects the agent sometimes gets stuck in loops. Which TWO aggregated signals would MOST directly surface systematic looping across thousands of traces? (Choose TWO.)",
+    "vi": "Một nền tảng DevOps vận hành agent chẩn đoán và khắc phục các pipeline CI bị lỗi. Trong một tháng, chi phí mỗi tác vụ tăng dần 60%, nhưng không có trace đơn lẻ nào trông hỏng rõ ràng. Phần lớn tác vụ vẫn hoàn thành thành công, và thời gian trung vị hầu như không đổi. Ban lãnh đạo nghi agent đôi khi mắc kẹt trong vòng lặp. HAI tín hiệu tổng hợp nào làm lộ hiện tượng lặp có hệ thống trên hàng nghìn trace TRỰC TIẾP NHẤT? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Mean end-to-end latency across all tasks, compared week over week, since agents stuck in loops take longer and will push the overall average up.",
+     "vi": "Latency trung bình đầu-cuối của mọi tác vụ, so theo từng tuần, vì agent mắc kẹt trong vòng lặp chạy lâu hơn và sẽ đẩy trung bình chung tăng lên."
+    },
+    {
+     "en": "Total organization token usage per day from the Usage & Cost Analytics API, grouped by model, to confirm when the increase started and how large it is.",
+     "vi": "Tổng token usage của organization theo ngày từ Usage & Cost Analytics API, nhóm theo model, để xác nhận mức tăng bắt đầu từ khi nào và lớn tới đâu."
+    },
+    {
+     "en": "Count of repeated identical tool calls per trace (same tool name and argument hash), broken down by tool and repository type.",
+     "vi": "Số lần gọi tool giống hệt nhau lặp lại trong mỗi trace (cùng tên tool và hash tham số), tách theo tool và loại repository."
+    },
+    {
+     "en": "A weekly manual read of ten randomly chosen traces by the on-call engineer, with notes on any behavior that looks repetitive or unproductive.",
+     "vi": "Mỗi tuần kỹ sư on-call đọc thủ công mười trace chọn ngẫu nhiên, ghi chú mọi hành vi trông lặp đi lặp lại hoặc không hiệu quả."
+    },
+    {
+     "en": "Distribution of steps per task and the rate of tasks hitting the iteration limit, by task type and agent version.",
+     "vi": "Phân phối số bước mỗi tác vụ và tỷ lệ tác vụ chạm giới hạn vòng lặp, theo loại tác vụ và phiên bản agent."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>E</b> are correct. A loop has a recognizable shape: the same tool called again with the same arguments, and tasks that take far more steps than their peers or run into the iteration cap. Counting repeated tool-and-argument pairs per trace, and looking at the steps-per-task tail and the cap-hit rate by task type and agent version, show where looping concentrates and whether it started with a particular release. <b>A</b> is an average that mixes many effects and cannot distinguish loops from slow tools. <b>B</b> confirms the cost rise but has no trajectory information. <b>D</b> samples ten of thousands of traces, which is unlikely to catch a pattern affecting a small share.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Vòng lặp có hình dạng dễ nhận ra: cùng một tool được gọi lại với cùng tham số, và các tác vụ tốn nhiều bước hơn hẳn so với tác vụ tương tự hoặc chạm giới hạn vòng lặp. Đếm các cặp tool-tham số lặp lại trong mỗi trace, cùng với xem phần đuôi số bước mỗi tác vụ và tỷ lệ chạm giới hạn theo loại tác vụ và phiên bản agent, cho thấy vòng lặp tập trung ở đâu và có bắt đầu từ một bản phát hành cụ thể không. <b>A</b> là số trung bình trộn nhiều hiệu ứng và không phân biệt được vòng lặp với tool chậm. <b>B</b> xác nhận chi phí tăng nhưng không có thông tin quỹ đạo. <b>D</b> chỉ xem mười trong hàng nghìn trace, khó bắt được một quy luật chỉ ảnh hưởng một phần nhỏ."
+   }
+  },
+  {
+   "id": "d3-q24",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A telehealth triage assistant's calibrated quality judge flags about 2% of conversations as low quality. The team's known failure classes — refusal, truncation, tool error, wrong language — explain only half of them; the rest have no label. The team wants to discover the new failure modes hiding in that unexplained half without exposing patient data more broadly than its capture policy allows. What should it do?",
+    "vi": "Judge chất lượng đã hiệu chuẩn của một trợ lý phân loại bệnh từ xa gắn cờ khoảng 2% hội thoại là chất lượng thấp. Các nhóm lỗi đã biết của đội — refusal, cắt cụt, lỗi tool, sai ngôn ngữ — chỉ giải thích được một nửa; phần còn lại không có nhãn. Đội muốn tìm ra các kiểu lỗi mới ẩn trong nửa chưa giải thích được mà không làm lộ dữ liệu bệnh nhân rộng hơn mức chính sách thu thập cho phép. Đội nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Have a strong LLM label every unexplained conversation and automatically register each new label it produces as a production alert, so coverage grows without manual effort.",
+     "vi": "Cho một LLM mạnh gắn nhãn mọi hội thoại chưa giải thích được và tự động đăng ký mỗi nhãn mới nó sinh ra thành một cảnh báo production, để độ phủ tăng mà không tốn công sức thủ công."
+    },
+    {
+     "en": "Treat the unlabeled low-score conversations as judge noise and raise the judge's flagging threshold until the known failure classes account for most flags.",
+     "vi": "Coi các hội thoại điểm thấp chưa có nhãn là nhiễu của judge và nâng ngưỡng gắn cờ cho tới khi các nhóm lỗi đã biết chiếm phần lớn số cờ."
+    },
+    {
+     "en": "Cluster unexplained transcripts on redacted, access-controlled data; name the top clusters, calibrate LLM labels against human ones, then add classes, monitors and evals.",
+     "vi": "Phân cụm transcript chưa giải thích trên dữ liệu đã che PII, kiểm soát truy cập; đặt tên các cụm lớn, hiệu chuẩn nhãn LLM với nhãn người, rồi thêm nhóm lỗi, monitor và eval."
+    },
+    {
+     "en": "Export all low-score transcripts to a shared spreadsheet so the whole product and support organization can read them and suggest possible failure categories.",
+     "vi": "Xuất mọi transcript điểm thấp ra một bảng tính dùng chung để toàn bộ bộ phận sản phẩm và hỗ trợ cùng đọc và đề xuất các nhóm lỗi khả dĩ."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Unknown failure modes are found by grouping similar low-score transcripts and having people review the biggest groups; LLM-assisted labels speed this up but must be checked against a human-labeled sample before they drive decisions. Doing the work on redacted, access-controlled data respects the capture policy, and each confirmed cluster becomes a named class with a monitor and a regression eval. <b>A</b> gives uncalibrated labels direct authority and floods on-call with unvetted alerts. <b>B</b> assumes the answer and discards a calibrated signal. <b>D</b> spreads patient data far beyond the people who need it, violating the policy.",
+    "vi": "<b>C</b> đúng. Kiểu lỗi chưa biết được tìm ra bằng cách gom nhóm các transcript điểm thấp tương tự và để con người rà soát các nhóm lớn nhất; nhãn có LLM hỗ trợ giúp làm nhanh hơn nhưng phải được kiểm tra với một mẫu do người gắn nhãn trước khi dùng để ra quyết định. Làm việc trên dữ liệu đã che PII và kiểm soát truy cập là tôn trọng chính sách thu thập, và mỗi cụm đã xác nhận trở thành một nhóm lỗi có tên kèm monitor và regression eval. <b>A</b> trao quyền trực tiếp cho nhãn chưa hiệu chuẩn và nhấn chìm on-call trong các cảnh báo chưa được thẩm định. <b>B</b> giả định sẵn câu trả lời và bỏ đi một tín hiệu đã được hiệu chuẩn. <b>D</b> phát tán dữ liệu bệnh nhân vượt xa những người cần biết, vi phạm chính sách."
+   }
+  },
+  {
+   "id": "d3-q25",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A marketplace's weekly reliability review reports “tool failures down 70% week over week,” computed by counting failed tool spans in the tracing backend. That same week, to cut cost, the platform team changed the collector's sampling policy from keeping all error traces to a 10% probabilistic sample of everything. No agent, prompt or tool changes shipped. What is the right interpretation and fix?",
+    "vi": "Buổi rà soát độ tin cậy hằng tuần của một sàn thương mại báo cáo “lỗi tool giảm 70% so với tuần trước”, được tính bằng cách đếm span tool lỗi trong backend tracing. Cũng trong tuần đó, để cắt giảm chi phí, đội platform đã đổi chính sách sampling của collector từ giữ mọi trace lỗi sang lấy mẫu xác suất 10% trên toàn bộ. Không có thay đổi nào về agent, prompt hay tool được phát hành. Cách hiểu và cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "The tools genuinely improved this week; the team should record the win and tighten the tool-failure alert threshold to lock in the new, lower baseline.",
+     "vi": "Tool thực sự đã tốt lên trong tuần này; đội nên ghi nhận thành quả và siết ngưỡng cảnh báo lỗi tool để chốt baseline mới thấp hơn."
+    },
+    {
+     "en": "The decrease is real: probabilistic sampling drops successful and failed traces at the same rate, so failure counts from the sampled data remain directly comparable.",
+     "vi": "Mức giảm là thật: sampling xác suất loại bỏ trace thành công và trace lỗi với cùng tỷ lệ, nên số lỗi đếm từ dữ liệu lấy mẫu vẫn so sánh trực tiếp được."
+    },
+    {
+     "en": "Revert permanently to keeping 100% of all traces, because data from any sampled trace store can never be used to estimate failure rates reliably.",
+     "vi": "Quay lại vĩnh viễn việc giữ 100% mọi trace, vì dữ liệu từ bất kỳ kho trace nào đã lấy mẫu cũng không bao giờ dùng được để ước lượng tỷ lệ lỗi một cách tin cậy."
+    },
+    {
+     "en": "It is likely a sampling artifact: compute failure rates from unsampled metrics (or re-weight by recorded sampling probability) and annotate sampling changes.",
+     "vi": "Nhiều khả năng đây là ảo ảnh do sampling: tính tỷ lệ lỗi từ metric không lấy mẫu (hoặc tái trọng số theo xác suất lấy mẫu đã ghi) và annotate các lần đổi sampling."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Moving from “keep every error trace” to a 10% sample of everything cuts the number of stored failure spans sharply even if the true failure rate is unchanged, so a raw count across the policy change measures the sampler, not the tools. Rates should come from unsampled metrics or per-request events, or from traces re-weighted by their recorded sampling probability, and sampling changes should be annotated like deploys. <b>A</b> celebrates an artifact and would tighten alerts on a false baseline. <b>B</b> confuses counts with ratios: equal-rate sampling preserves the ratio, not the count, and the previous policy kept errors at 100%. <b>C</b> overreacts; sampled data is usable when weighted correctly.",
+    "vi": "<b>D</b> đúng. Chuyển từ “giữ mọi trace lỗi” sang lấy mẫu 10% trên toàn bộ làm số span lỗi được lưu giảm mạnh dù tỷ lệ lỗi thật không đổi, nên việc đếm số thô qua lần đổi chính sách đang đo sampler chứ không đo tool. Tỷ lệ nên được tính từ metric không lấy mẫu hoặc event theo từng request, hoặc từ trace được tái trọng số theo xác suất lấy mẫu đã ghi, và các lần đổi sampling nên được annotate như một lần deploy. <b>A</b> ăn mừng một ảo ảnh và sẽ siết cảnh báo theo baseline sai. <b>B</b> nhầm số đếm với tỷ lệ: lấy mẫu cùng xác suất giữ nguyên tỷ lệ chứ không giữ nguyên số đếm, và chính sách trước đó giữ 100% lỗi. <b>C</b> phản ứng thái quá; dữ liệu lấy mẫu vẫn dùng được nếu được tái trọng số đúng."
+   }
+  }
+ ]
+}

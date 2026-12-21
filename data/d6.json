@@ -1,0 +1,1157 @@
+{
+  "id": "d6",
+  "num": 6,
+  "weight": 8,
+  "title": {
+    "en": "Cost and Latency Optimization at Scale",
+    "vi": "Tối ưu chi phí và độ trễ ở quy mô lớn"
+  },
+  "tagline": {
+    "en": "Pay only for tokens that earn their keep, and make users wait only for the tokens they actually need to see.",
+    "vi": "Chỉ trả tiền cho những token thực sự tạo ra giá trị, và chỉ bắt người dùng chờ những token họ thực sự cần thấy."
+  },
+  "hook": {
+    "mnemonic": {
+      "en": "CRAB the cost, go FAST on latency. CRAB = Cache the stable prefix · Route to the cheapest model that passes evals · Async-batch anything nobody waits for · Budget per tenant before the call. FAST = First token via streaming · Align tools in parallel · Store-ahead (pre-warm) the cache · Tune effort.",
+      "vi": "CRAB kẹp chặt chi phí, FAST cho độ trễ. CRAB = Cache phần prefix ổn định · Route sang model rẻ nhất mà vẫn qua eval · Async-batch mọi việc không ai ngồi chờ · Budget theo từng tenant trước khi gọi API. FAST = First token nhờ streaming · Align tool chạy song song · Store-ahead (pre-warm) cache · Tune effort."
+    },
+    "analogy": {
+      "en": "Think of a busy restaurant kitchen. Mise en place (prompt caching) means the stock and sauces are prepped once and reused all night, but only if nobody changes the recipe card at the top of the station. Line cooks handle easy dishes and the head chef only touches the hard ones (routing and cascades), banquet orders are cooked overnight at half the labor cost (Batch API), and every table has a tab limit the host checks before ordering (per-tenant budgets). Serving the bread while the main course cooks is streaming; four burners running at once is parallel tool execution.",
+      "vi": "Hãy hình dung một căn bếp nhà hàng đông khách. Mise en place (prompt caching) nghĩa là nước dùng và sốt được chuẩn bị một lần rồi dùng cả tối, nhưng chỉ khi không ai sửa tờ công thức dán đầu bếp. Phụ bếp lo món dễ, bếp trưởng chỉ nhúng tay vào món khó (routing và cascade), đơn tiệc được nấu qua đêm với nửa chi phí nhân công (Batch API), và mỗi bàn có hạn mức hóa đơn mà lễ tân kiểm tra trước khi gọi món (budget theo tenant). Mang bánh mì ra trước khi món chính chín là streaming; bốn bếp lửa chạy cùng lúc là chạy tool song song."
+    },
+    "goldenRules": [
+      {
+        "en": "Optimize cost per successful task, not cost per token.",
+        "vi": "Tối ưu chi phí trên mỗi tác vụ thành công, không phải chi phí trên mỗi token."
+      },
+      {
+        "en": "Stable first, volatile last: put the breakpoint on the last block that never changes.",
+        "vi": "Ổn định trước, biến động sau: đặt breakpoint ở block cuối cùng không bao giờ thay đổi."
+      },
+      {
+        "en": "Start with the cheapest model that passes your evals; escalate only on a verifiable signal.",
+        "vi": "Bắt đầu bằng model rẻ nhất vẫn qua eval; chỉ escalate khi có tín hiệu kiểm chứng được."
+      },
+      {
+        "en": "If nobody is waiting, batch it.",
+        "vi": "Không ai ngồi chờ thì cho vào batch."
+      },
+      {
+        "en": "Enforce budgets in code before the call, not on the invoice after it.",
+        "vi": "Chặn ngân sách bằng code trước khi gọi API, đừng đợi đến hóa đơn cuối tháng."
+      },
+      {
+        "en": "Diagnose the latency component first: TTFT, generation, or tool round-trips need different fixes.",
+        "vi": "Chẩn đoán thành phần độ trễ trước: TTFT, thời gian sinh token hay vòng gọi tool cần cách sửa khác nhau."
+      },
+      {
+        "en": "Model, tools, speed and effort are part of the cache key: change them on purpose, never per whim.",
+        "vi": "Model, tools, speed và effort là một phần của khóa cache: chỉ đổi có chủ đích, đừng đổi tùy hứng."
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "d6s1",
+      "title": {
+        "en": "Cost Architecture at Scale",
+        "vi": "Kiến trúc chi phí ở quy mô lớn"
+      },
+      "objective": {
+        "en": "Model and forecast LLM spend; route and cascade work across the Claude model family; design prompt-caching strategy and diagnose cache misses; choose batch vs realtime by economics; enforce per-tenant budgets.",
+        "vi": "Mô hình hóa và dự báo chi phí LLM; route và cascade công việc qua các model Claude; thiết kế chiến lược prompt caching và chẩn đoán cache miss; chọn batch hay realtime theo bài toán kinh tế; thực thi ngân sách theo từng tenant."
+      },
+      "theory": [
+        {
+          "term": {
+            "en": "Unit economics and the token bill",
+            "vi": "Kinh tế đơn vị và hóa đơn token"
+          },
+          "body": {
+            "en": "Total input = <code>cache_read_input_tokens</code> + <code>cache_creation_input_tokens</code> + <code>input_tokens</code> (the last counts only tokens after the final breakpoint). Thinking tokens are billed as <b>output</b> whether or not they are displayed, and thinking kept from earlier turns is billed again as input. The metric that matters is <b>cost per successful task</b> (e.g. per resolved ticket): a cheap call that fails and is retried or escalated is not cheap. Forecast with the free <code>/v1/messages/count_tokens</code> endpoint (an estimate, with its own RPM limit separate from message creation) and always recount against the target model ID: Claude Opus 4.7 and later use a newer tokenizer that produces roughly 30% more tokens for the same text.",
+            "vi": "Tổng input = <code>cache_read_input_tokens</code> + <code>cache_creation_input_tokens</code> + <code>input_tokens</code> (trường cuối chỉ đếm token nằm sau breakpoint cuối cùng). Token thinking được tính tiền như <b>output</b> dù có hiển thị hay không, và thinking giữ lại từ các lượt trước lại bị tính tiếp như input. Chỉ số quan trọng là <b>chi phí trên mỗi tác vụ thành công</b> (ví dụ mỗi ticket được giải quyết): một lệnh gọi rẻ nhưng thất bại rồi phải retry hoặc escalate thì không hề rẻ. Dự báo bằng endpoint miễn phí <code>/v1/messages/count_tokens</code> (chỉ là ước lượng, có giới hạn RPM riêng, tách khỏi việc tạo message) và luôn đếm lại theo đúng model ID đích: từ Claude Opus 4.7 trở đi dùng tokenizer mới, cùng một đoạn văn bản cho ra khoảng 30% token nhiều hơn."
+          }
+        },
+        {
+          "term": {
+            "en": "Model routing across the Claude family",
+            "vi": "Routing giữa các model Claude"
+          },
+          "body": {
+            "en": "Current lineup (base price per MTok input/output): <b>Haiku 5.5</b> from $0.10/$0.50 (prompts up to 100k tokens) for high-volume classification, extraction and routing; <b>Sonnet 5.5</b> $2/$10, best speed-intelligence balance; <b>Opus 5.5</b> $4/$20, default for most workloads and long-running agentic work; <b>Fable 5.2</b> $8/$40 for the most demanding reasoning. A router classifies the request (intent, length, risk) and sends each class to the cheapest model that passes that class's eval. The prompt cache is <b>per model</b>, so switching models mid-conversation is a guaranteed cache miss (<code>model_changed</code>): make routing decisions sticky per conversation or per subtask.",
+            "vi": "Dòng model hiện tại (giá gốc mỗi MTok input/output): <b>Haiku 5.5</b> từ $0.10/$0.50 (prompt tới 100k token) cho phân loại, trích xuất, routing khối lượng lớn; <b>Sonnet 5.5</b> $2/$10, cân bằng tốc độ và trí tuệ tốt nhất; <b>Opus 5.5</b> $4/$20, lựa chọn mặc định cho đa số workload và tác vụ agentic dài; <b>Fable 5.2</b> $8/$40 cho suy luận khó nhất. Router phân loại request (intent, độ dài, rủi ro) và gửi mỗi lớp tới model rẻ nhất vẫn qua eval của lớp đó. Prompt cache là <b>riêng cho từng model</b>, nên đổi model giữa cuộc hội thoại chắc chắn gây cache miss (<code>model_changed</code>): hãy giữ quyết định routing cố định theo cuộc hội thoại hoặc theo subtask."
+          }
+        },
+        {
+          "term": {
+            "en": "Cascades: escalate on a verifiable signal",
+            "vi": "Cascade: escalate dựa trên tín hiệu kiểm chứng được"
+          },
+          "body": {
+            "en": "A cascade tries a cheaper model first and escalates only when a check fails: JSON schema validation, unit tests, a grounding/citation check, or a calibrated confidence threshold. Expected cost = cheap cost + (escalation rate × expensive cost), so cascades pay off when most traffic is easy <b>and</b> the checker is reliable. The dangerous failure is a <b>false pass</b>: the cheap model is wrong but the checker accepts it. Fix that by strengthening the check for the affected cohort or routing that cohort directly to the stronger model, not by abandoning the cascade.",
+            "vi": "Cascade thử model rẻ trước và chỉ escalate khi một bước kiểm tra thất bại: validate JSON schema, unit test, kiểm tra grounding/citation, hoặc ngưỡng confidence đã được hiệu chuẩn. Chi phí kỳ vọng = chi phí model rẻ + (tỷ lệ escalate × chi phí model đắt), nên cascade chỉ có lợi khi phần lớn traffic là dễ <b>và</b> bộ kiểm tra đáng tin. Lỗi nguy hiểm là <b>false pass</b>: model rẻ trả lời sai nhưng bộ kiểm tra vẫn chấp nhận. Cách sửa là siết bộ kiểm tra cho cohort bị ảnh hưởng hoặc route thẳng cohort đó sang model mạnh hơn, chứ không phải bỏ cả cascade."
+          }
+        },
+        {
+          "term": {
+            "en": "Prompt caching mechanics",
+            "vi": "Cơ chế prompt caching"
+          },
+          "body": {
+            "en": "Enable with a top-level <code>cache_control</code> (automatic caching: breakpoint on the last cacheable block, moves forward as the conversation grows) or explicit <code>cache_control</code> on blocks; up to <b>4 breakpoints</b> per request. The prefix is hashed in order <code>tools</code> → <code>system</code> → <code>messages</code>. Writes happen <b>only at a breakpoint</b>; reads look back at most <b>20 blocks</b> for an entry a previous request wrote. Each model has a minimum cacheable length (512 tokens on the current 5.x models; 1,024–4,096 on some older ones); below it the request runs uncached with <b>no error</b>, and both cache usage fields are 0. A new entry becomes readable only after the first response starts.",
+            "vi": "Bật bằng <code>cache_control</code> ở cấp top-level (automatic caching: breakpoint đặt ở block cuối có thể cache và tự dịch theo hội thoại) hoặc đặt <code>cache_control</code> tường minh trên từng block; tối đa <b>4 breakpoint</b> mỗi request. Prefix được băm theo thứ tự <code>tools</code> → <code>system</code> → <code>messages</code>. Việc ghi cache <b>chỉ xảy ra tại breakpoint</b>; việc đọc chỉ nhìn lùi tối đa <b>20 block</b> để tìm entry mà request trước đã ghi. Mỗi model có độ dài tối thiểu để cache (512 token với các model 5.x hiện tại; 1.024–4.096 ở một số model cũ); dưới mức này request chạy không cache và <b>không báo lỗi</b>, cả hai trường cache trong usage đều bằng 0. Entry mới chỉ đọc được sau khi response đầu tiên bắt đầu trả về."
+          }
+        },
+        {
+          "term": {
+            "en": "Cache pricing and TTL choice",
+            "vi": "Giá cache và chọn TTL"
+          },
+          "body": {
+            "en": "Multipliers on base input price: <b>5-minute write 1.25×</b>, <b>1-hour write 2×</b>, <b>read 0.1×</b> (lower on some models: 0.05× on Opus 5.5 and Sonnet 5.5, 0.025× on Fable 5.2/5.1). A 5-minute entry is refreshed free on every hit, so steady traffic never needs the 1-hour TTL; use <code>\"ttl\": \"1h\"</code> when reuse gaps are typically 5–60 minutes (slow human replies, long side-agents, batches). When mixing TTLs, 1-hour entries must come before 5-minute ones. Cache reads do <b>not</b> count toward ITPM rate limits, so caching is also a throughput lever, and the multipliers stack with the Batch discount.",
+            "vi": "Hệ số nhân trên giá input gốc: <b>ghi cache 5 phút 1,25×</b>, <b>ghi cache 1 giờ 2×</b>, <b>đọc cache 0,1×</b> (thấp hơn ở vài model: 0,05× với Opus 5.5 và Sonnet 5.5, 0,025× với Fable 5.2/5.1). Entry 5 phút được làm mới miễn phí mỗi lần hit, nên traffic đều đặn không cần TTL 1 giờ; dùng <code>\"ttl\": \"1h\"</code> khi khoảng cách giữa các lần dùng lại thường 5–60 phút (người dùng trả lời chậm, side-agent chạy lâu, batch). Khi trộn TTL, entry 1 giờ phải đứng trước entry 5 phút. Token đọc từ cache <b>không</b> tính vào giới hạn ITPM, nên caching còn là đòn bẩy throughput, và các hệ số này cộng dồn với giảm giá Batch."
+          }
+        },
+        {
+          "term": {
+            "en": "What invalidates the cache",
+            "vi": "Điều gì làm cache mất hiệu lực"
+          },
+          "body": {
+            "en": "A change at one level invalidates that level and everything after it. <ul><li>Tool definitions (name, description, schema, order) → everything.</li><li>Web search or citations toggle, <code>speed</code> (fast vs standard) → system and messages.</li><li><code>tool_choice</code>, adding/removing images → messages.</li><li>Thinking config or top-level <code>output_config.effort</code> → messages (and on some models more).</li></ul> Classic self-inflicted misses: a timestamp or request ID interpolated into the system prompt, non-deterministic JSON serialization of tool schemas, feature flags that add or drop tools per turn, and rewriting earlier history instead of appending. On supported models, mid-conversation <code>role: \"system\"</code> messages and per-message effort let you change instructions without breaking the prefix.",
+            "vi": "Thay đổi ở một cấp làm mất hiệu lực cấp đó và mọi thứ phía sau. <ul><li>Định nghĩa tool (tên, mô tả, schema, thứ tự) → toàn bộ cache.</li><li>Bật/tắt web search hoặc citations, <code>speed</code> (fast vs standard) → system và messages.</li><li><code>tool_choice</code>, thêm/bớt hình ảnh → messages.</li><li>Cấu hình thinking hoặc <code>output_config.effort</code> ở top-level → messages (một số model còn nhiều hơn).</li></ul> Các lỗi tự gây kinh điển: chèn timestamp hay request ID vào system prompt, serialize JSON schema của tool không ổn định, feature flag thêm/bớt tool mỗi lượt, và sửa lịch sử cũ thay vì chỉ append. Trên các model hỗ trợ, message <code>role: \"system\"</code> giữa hội thoại và effort theo từng message cho phép đổi chỉ dẫn mà không phá prefix."
+          }
+        },
+        {
+          "term": {
+            "en": "Cache diagnostics",
+            "vi": "Chẩn đoán cache"
+          },
+          "body": {
+            "en": "Send <code>diagnostics: {previous_message_id: ...}</code> on every turn (<code>null</code> on the first) and the API reports the first divergence as <code>cache_miss_reason.type</code>: <code>model_changed</code>, <code>system_changed</code>, <code>tools_changed</code>, <code>messages_changed</code>, or the inconclusive <code>previous_message_not_found</code> / <code>unavailable</code>. Read it together with <code>usage.cache_read_input_tokens</code>: diagnostics <code>null</code> + low reads means requests matched but the entry expired or the prompt is below the minimum; a <code>*_changed</code> reason + low reads means you changed the prefix. Fix the earliest divergence first, because later ones can hide behind it.",
+            "vi": "Gửi <code>diagnostics: {previous_message_id: ...}</code> ở mọi lượt (lượt đầu dùng <code>null</code>) và API sẽ báo điểm khác biệt đầu tiên qua <code>cache_miss_reason.type</code>: <code>model_changed</code>, <code>system_changed</code>, <code>tools_changed</code>, <code>messages_changed</code>, hoặc kết quả chưa kết luận được <code>previous_message_not_found</code> / <code>unavailable</code>. Đọc kèm <code>usage.cache_read_input_tokens</code>: diagnostics <code>null</code> + đọc cache thấp nghĩa là request khớp nhưng entry đã hết hạn hoặc prompt dưới mức tối thiểu; lý do <code>*_changed</code> + đọc cache thấp nghĩa là bạn đã làm thay đổi prefix. Sửa điểm khác biệt sớm nhất trước, vì các điểm sau có thể bị che khuất."
+          }
+        },
+        {
+          "term": {
+            "en": "Batch vs realtime economics",
+            "vi": "Bài toán kinh tế batch và realtime"
+          },
+          "body": {
+            "en": "The Message Batches API charges <b>50% of standard prices</b> on all usage; most batches finish in under 1 hour, but results are only guaranteed when all requests end or at <b>24 hours</b>, after which unfinished requests expire (not billed). Limits: <b>100,000 requests or 256 MB</b> per batch, results downloadable for <b>29 days</b>, match results by <code>custom_id</code> (order not preserved). Batches have their own rate limits, do not consume Messages API limits and are not subject to ramp limits. Not supported in a batch: <code>stream</code>, <code>speed</code>, <code>fallbacks</code>, <code>max_tokens: 0</code>. Batch is not ZDR-eligible. Cache hits inside batches are best-effort; use identical <code>cache_control</code> blocks and consider the 1-hour TTL.",
+            "vi": "Message Batches API tính <b>50% giá chuẩn</b> trên mọi loại token; đa số batch xong dưới 1 giờ, nhưng kết quả chỉ chắc chắn khi mọi request kết thúc hoặc tới mốc <b>24 giờ</b>, sau đó request chưa xử lý sẽ hết hạn (không bị tính tiền). Giới hạn: <b>100.000 request hoặc 256 MB</b> mỗi batch, kết quả tải được trong <b>29 ngày</b>, ghép kết quả theo <code>custom_id</code> (không giữ thứ tự). Batch có rate limit riêng, không ăn vào giới hạn của Messages API và không bị ramp limit. Không hỗ trợ trong batch: <code>stream</code>, <code>speed</code>, <code>fallbacks</code>, <code>max_tokens: 0</code>. Batch không đủ điều kiện ZDR. Cache hit trong batch chỉ là best-effort; hãy dùng block <code>cache_control</code> giống hệt nhau và cân nhắc TTL 1 giờ."
+          }
+        },
+        {
+          "term": {
+            "en": "Per-tenant budget enforcement",
+            "vi": "Thực thi ngân sách theo tenant"
+          },
+          "body": {
+            "en": "Budgets must be enforced <b>before</b> the call, deterministically, in your gateway: estimate input (count_tokens or a calibrated heuristic), cap <code>max_tokens</code> and agent-loop iterations, decrement per-tenant counters from the actual <code>usage</code> of each response, and degrade gracefully at soft thresholds (cheaper model, lower effort, defer to batch) before a hard stop with a clear error. Use Console workspaces for isolation: per-workspace spend and rate limits cap a noisy tenant group but can never raise the organization's limits. Know the signals: hitting a self-set spend limit returns 400 <code>invalid_request_error</code>; the tier spend cap returns 429 with <code>enforced_spend_limit_reached</code> and no <code>retry-after</code>, so retries are pointless.",
+            "vi": "Ngân sách phải được chặn <b>trước</b> khi gọi API, một cách deterministic, ngay tại gateway: ước lượng input (count_tokens hoặc heuristic đã hiệu chuẩn), giới hạn <code>max_tokens</code> và số vòng lặp agent, trừ bộ đếm của từng tenant theo <code>usage</code> thực tế của mỗi response, và hạ cấp nhẹ nhàng ở ngưỡng mềm (model rẻ hơn, effort thấp hơn, đẩy sang batch) trước khi chặn cứng kèm thông báo lỗi rõ ràng. Dùng workspace trong Console để cô lập: spend limit và rate limit theo workspace chặn được nhóm tenant gây ồn nhưng không bao giờ nâng được giới hạn của tổ chức. Nắm rõ tín hiệu: chạm spend limit tự đặt trả về 400 <code>invalid_request_error</code>; chạm trần chi tiêu của tier trả về 429 với <code>enforced_spend_limit_reached</code> và không có <code>retry-after</code>, nên retry là vô ích."
+          }
+        }
+      ],
+      "mindmap": [
+        {
+          "en": "Cost per successful task",
+          "vi": "Chi phí mỗi tác vụ thành công"
+        },
+        {
+          "en": "Route: Haiku → Sonnet → Opus → Fable",
+          "vi": "Route: Haiku → Sonnet → Opus → Fable"
+        },
+        {
+          "en": "Cascade on verifiable signal",
+          "vi": "Cascade theo tín hiệu kiểm chứng"
+        },
+        {
+          "en": "Cache: stable prefix, max 4 breakpoints",
+          "vi": "Cache: prefix ổn định, tối đa 4 breakpoint"
+        },
+        {
+          "en": "Write 1.25×/2× · read ≈0.1×",
+          "vi": "Ghi 1,25×/2× · đọc ≈0,1×"
+        },
+        {
+          "en": "Diagnose via cache_miss_reason",
+          "vi": "Chẩn đoán bằng cache_miss_reason"
+        },
+        {
+          "en": "Batch: 50% off, ≤24h",
+          "vi": "Batch: giảm 50%, ≤24 giờ"
+        },
+        {
+          "en": "Tenant budgets enforced at gateway",
+          "vi": "Ngân sách tenant chặn tại gateway"
+        }
+      ],
+      "traps": [
+        {
+          "en": "\"Move everything to the biggest (or cheapest) model\" without per-class evals and cost-per-success data.",
+          "vi": "\"Chuyển hết sang model lớn nhất (hoặc rẻ nhất)\" mà không có eval theo từng lớp và dữ liệu chi phí trên mỗi tác vụ thành công."
+        },
+        {
+          "en": "Adding more breakpoints or a longer TTL to fix a prefix that changes every request (timestamp, reordered tools): the hash still never matches.",
+          "vi": "Thêm breakpoint hoặc kéo dài TTL để chữa một prefix thay đổi mỗi request (timestamp, tool bị đảo thứ tự): hash vẫn không bao giờ khớp."
+        },
+        {
+          "en": "Using the Batch API for anything a user is waiting on, or assuming cache hits inside a batch are guaranteed.",
+          "vi": "Dùng Batch API cho việc người dùng đang chờ, hoặc mặc định rằng cache hit trong batch được đảm bảo."
+        },
+        {
+          "en": "\"Budget control\" that is only a dashboard, a monthly invoice review or a prompt asking the agent to be frugal: it detects, it does not prevent.",
+          "vi": "\"Kiểm soát ngân sách\" chỉ bằng dashboard, xem hóa đơn cuối tháng hay prompt dặn agent tiết kiệm: đó là phát hiện, không phải ngăn chặn."
+        }
+      ],
+      "compare": {
+        "cols": [
+          {
+            "en": "Lever",
+            "vi": "Đòn bẩy"
+          },
+          {
+            "en": "What it saves",
+            "vi": "Tiết kiệm gì"
+          },
+          {
+            "en": "Price you pay",
+            "vi": "Cái giá phải trả"
+          },
+          {
+            "en": "Use when",
+            "vi": "Dùng khi"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Prompt caching",
+              "vi": "Prompt caching"
+            },
+            {
+              "en": "Repeated input cost (reads ≈0.1× or less) and prefill time; frees ITPM",
+              "vi": "Chi phí input lặp lại (đọc ≈0,1× hoặc thấp hơn) và thời gian prefill; giải phóng ITPM"
+            },
+            {
+              "en": "Write premium 1.25× (5 min) or 2× (1 h); needs byte-stable prefix",
+              "vi": "Phụ phí ghi 1,25× (5 phút) hoặc 2× (1 giờ); cần prefix ổn định từng byte"
+            },
+            {
+              "en": "Long shared prefix reused within the TTL, above the minimum length",
+              "vi": "Prefix dài dùng chung, tái sử dụng trong TTL, vượt độ dài tối thiểu"
+            }
+          ],
+          [
+            {
+              "en": "Message Batches API",
+              "vi": "Message Batches API"
+            },
+            {
+              "en": "50% on all tokens; separate rate limits",
+              "vi": "50% trên mọi token; rate limit riêng"
+            },
+            {
+              "en": "Async, up to 24 h; no streaming; not ZDR-eligible",
+              "vi": "Bất đồng bộ, tới 24 giờ; không streaming; không đủ điều kiện ZDR"
+            },
+            {
+              "en": "Nobody is waiting: evals, backfills, nightly enrichment",
+              "vi": "Không ai chờ: eval, backfill, làm giàu dữ liệu ban đêm"
+            }
+          ],
+          [
+            {
+              "en": "Routing / cascade",
+              "vi": "Routing / cascade"
+            },
+            {
+              "en": "Price gap between model tiers",
+              "vi": "Chênh lệch giá giữa các tier model"
+            },
+            {
+              "en": "Misroute and false-pass risk; cache is per model",
+              "vi": "Rủi ro route sai và false pass; cache tách theo model"
+            },
+            {
+              "en": "Mixed difficulty and a reliable checker exist",
+              "vi": "Độ khó không đồng đều và có bộ kiểm tra đáng tin"
+            }
+          ],
+          [
+            {
+              "en": "Effort tuning",
+              "vi": "Điều chỉnh effort"
+            },
+            {
+              "en": "Output and thinking tokens, latency",
+              "vi": "Token output và thinking, độ trễ"
+            },
+            {
+              "en": "Possible quality loss on hard tasks",
+              "vi": "Có thể giảm chất lượng ở tác vụ khó"
+            },
+            {
+              "en": "Evals show quality holds at the lower level",
+              "vi": "Eval cho thấy chất lượng vẫn giữ ở mức thấp hơn"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "d6s2",
+      "title": {
+        "en": "Latency Engineering",
+        "vi": "Kỹ thuật tối ưu độ trễ"
+      },
+      "objective": {
+        "en": "Separate time-to-first-token from total latency; apply streaming, parallel tool execution, cache checkpointing and pre-warming, effort-level tuning and fast mode to the component that actually dominates.",
+        "vi": "Phân biệt time-to-first-token với tổng độ trễ; áp dụng streaming, chạy tool song song, cache checkpoint và pre-warm, điều chỉnh effort và fast mode vào đúng thành phần đang chiếm phần lớn độ trễ."
+      },
+      "theory": [
+        {
+          "term": {
+            "en": "Decompose latency: TTFT, generation, tool round-trips",
+            "vi": "Phân rã độ trễ: TTFT, sinh token, vòng gọi tool"
+          },
+          "body": {
+            "en": "<b>TTFT</b> (time to first token) is queueing + prefill of the input + any thinking before visible text. <b>Generation time</b> ≈ output tokens (thinking included) ÷ output tokens per second (OTPS). In agents, add <b>tool round-trips</b> and the number of model turns. Measure p50/p95 of each component per route before choosing a fix: caching attacks prefill, effort and brevity attack token count, fast mode attacks OTPS, parallel execution attacks tool wall-time. The docs also advise building a prompt that works first and only then optimizing latency.",
+            "vi": "<b>TTFT</b> (time to first token) gồm thời gian xếp hàng + prefill phần input + phần thinking trước khi có text hiển thị. <b>Thời gian sinh</b> ≈ số token output (kể cả thinking) ÷ số token output mỗi giây (OTPS). Với agent, cộng thêm <b>vòng gọi tool</b> và số lượt gọi model. Đo p50/p95 của từng thành phần theo từng route trước khi chọn cách sửa: caching xử lý prefill, effort và độ ngắn gọn xử lý số token, fast mode xử lý OTPS, chạy song song xử lý thời gian chờ tool. Tài liệu cũng khuyên làm prompt chạy tốt trước, rồi mới tối ưu độ trễ."
+          }
+        },
+        {
+          "term": {
+            "en": "Streaming",
+            "vi": "Streaming"
+          },
+          "body": {
+            "en": "<code>stream: true</code> sends server-sent events so the UI can render text as it is generated. It improves <b>perceived</b> latency (users see progress at TTFT) but does <b>not</b> reduce tokens, cost, or total generation time. It is also the operational answer for long outputs: the docs warn against large <code>max_tokens</code> on non-streaming requests because networks can drop idle connections on long requests, and SDK requests default to a 10-minute timeout. For work that can wait, Message Batches is the other option. Billing details such as <code>output_tokens_details</code> arrive only in the final <code>message_delta</code> event.",
+            "vi": "<code>stream: true</code> gửi server-sent events để UI hiển thị text ngay khi được sinh ra. Nó cải thiện độ trễ <b>cảm nhận</b> (người dùng thấy tiến triển từ lúc TTFT) nhưng <b>không</b> giảm token, chi phí hay tổng thời gian sinh. Đây cũng là lời giải vận hành cho output dài: tài liệu khuyến cáo không đặt <code>max_tokens</code> lớn cho request không streaming vì mạng có thể cắt kết nối nhàn rỗi ở request dài, và request qua SDK mặc định timeout 10 phút. Với việc có thể chờ, Message Batches là lựa chọn còn lại. Thông tin tính tiền như <code>output_tokens_details</code> chỉ có trong event <code>message_delta</code> cuối cùng."
+          }
+        },
+        {
+          "term": {
+            "en": "Parallel tool execution",
+            "vi": "Chạy tool song song"
+          },
+          "body": {
+            "en": "Claude can return several <code>tool_use</code> blocks in one turn; <b>your harness</b> decides how to run them. Run independent, read-only calls concurrently (e.g. <code>asyncio.gather</code>) so wall time is the slowest call, not the sum; keep calls with side effects or ordering dependencies sequential and return <code>is_error: true</code> for any you skip. Return <b>all</b> <code>tool_result</code> blocks together in <b>one</b> user message, before any text: sending them in separate messages teaches the model to stop parallelizing. Turn it off only when needed with <code>tool_choice.disable_parallel_tool_use: true</code>.",
+            "vi": "Claude có thể trả về nhiều block <code>tool_use</code> trong một lượt; <b>harness của bạn</b> quyết định cách chạy chúng. Chạy đồng thời các lệnh độc lập, chỉ đọc (ví dụ <code>asyncio.gather</code>) để thời gian chờ bằng lệnh chậm nhất chứ không phải tổng; giữ tuần tự các lệnh có side effect hoặc phụ thuộc thứ tự và trả <code>is_error: true</code> cho lệnh bị bỏ qua. Trả <b>tất cả</b> block <code>tool_result</code> chung trong <b>một</b> user message, đặt trước mọi text: gửi tách thành nhiều message sẽ \"dạy\" model thôi gọi song song. Chỉ tắt khi thật cần bằng <code>tool_choice.disable_parallel_tool_use: true</code>."
+          }
+        },
+        {
+          "term": {
+            "en": "Cache checkpointing for latency",
+            "vi": "Cache checkpoint để giảm độ trễ"
+          },
+          "body": {
+            "en": "A cached prefix skips prefill, which mainly cuts TTFT on long prompts (5-minute and 1-hour entries have the same latency benefit). Patterns: <ul><li><b>Pre-warm</b>: send <code>max_tokens: 0</code> with an explicit breakpoint on the shared system/tools block, using the same thinking and effort settings as real traffic; you pay the write, zero output.</li><li><b>Fan-out</b>: an entry is readable only after the first response starts, so send one request, wait, then fan out.</li><li><b>Long agent loops</b>: a breakpoint at the end works while each turn adds fewer than 20 blocks; add a second breakpoint if turns are bigger.</li></ul>",
+            "vi": "Prefix đã cache bỏ qua bước prefill, chủ yếu giảm TTFT với prompt dài (entry 5 phút và 1 giờ có lợi ích độ trễ như nhau). Các mẫu: <ul><li><b>Pre-warm</b>: gửi <code>max_tokens: 0</code> với breakpoint tường minh trên block system/tools dùng chung, cùng cấu hình thinking và effort như traffic thật; bạn trả phí ghi, không có output.</li><li><b>Fan-out</b>: entry chỉ đọc được sau khi response đầu tiên bắt đầu, nên gửi một request, chờ, rồi mới fan-out.</li><li><b>Vòng lặp agent dài</b>: breakpoint ở cuối hoạt động tốt khi mỗi lượt thêm ít hơn 20 block; thêm breakpoint thứ hai nếu lượt lớn hơn.</li></ul>"
+          }
+        },
+        {
+          "term": {
+            "en": "Effort-level tuning",
+            "vi": "Điều chỉnh mức effort"
+          },
+          "body": {
+            "en": "<code>output_config.effort</code> = <code>low</code> | <code>medium</code> | <code>high</code> | <code>xhigh</code> | <code>max</code>. It is a behavioral signal (not a hard budget) that affects <b>all</b> output: text, tool calls (lower effort means fewer, terser calls) and thinking. Defaults differ: <b>Opus 5.5 and Haiku 5.5 default to medium</b>, other supporting models to high, so omitting effort after a migration can silently change behavior. Set it explicitly and choose it with an effort sweep on your own evals. Changing top-level effort between requests can invalidate cached messages; on supported models use per-message effort (a <code>system</code> message) to vary it without losing the cache.",
+            "vi": "<code>output_config.effort</code> = <code>low</code> | <code>medium</code> | <code>high</code> | <code>xhigh</code> | <code>max</code>. Đây là tín hiệu hành vi (không phải ngân sách cứng) tác động lên <b>toàn bộ</b> output: text, tool call (effort thấp thì ít lệnh gọi hơn, ngắn gọn hơn) và thinking. Mặc định khác nhau: <b>Opus 5.5 và Haiku 5.5 mặc định medium</b>, các model hỗ trợ khác mặc định high, nên bỏ trống effort sau khi migrate có thể âm thầm đổi hành vi. Hãy đặt tường minh và chọn mức bằng effort sweep trên eval của chính bạn. Đổi effort top-level giữa các request có thể làm mất cache phần messages; trên model hỗ trợ, dùng effort theo từng message (một message <code>system</code>) để thay đổi mà không mất cache."
+          }
+        },
+        {
+          "term": {
+            "en": "Thinking: the hidden latency and cost",
+            "vi": "Thinking: độ trễ và chi phí ẩn"
+          },
+          "body": {
+            "en": "Thinking tokens are generated before (and between) visible output, so they add to both TTFT-to-text and total time, and they are billed as output even when <code>display</code> hides them. On Opus 5.5 and Fable 5.2 adaptive thinking is always on, so <b>effort is the main control</b>; <code>max_tokens</code> is a hard cap on thinking plus text, and a cap that is too low truncates the answer. Check <code>usage.output_tokens_details.thinking_tokens</code> to see whether thinking dominates a slow route. Task budgets give an agent loop an advisory token target, not a cap.",
+            "vi": "Token thinking được sinh trước (và xen giữa) phần output hiển thị, nên làm tăng cả thời gian tới text đầu tiên lẫn tổng thời gian, và bị tính tiền như output ngay cả khi <code>display</code> ẩn chúng. Trên Opus 5.5 và Fable 5.2, adaptive thinking luôn bật nên <b>effort là núm điều khiển chính</b>; <code>max_tokens</code> là trần cứng cho thinking cộng text, đặt quá thấp sẽ cắt cụt câu trả lời. Xem <code>usage.output_tokens_details.thinking_tokens</code> để biết thinking có đang chiếm phần lớn ở route chậm hay không. Task budget cho vòng lặp agent một mục tiêu token mang tính gợi ý, không phải trần cứng."
+          }
+        },
+        {
+          "term": {
+            "en": "Fast mode",
+            "vi": "Fast mode"
+          },
+          "body": {
+            "en": "<code>speed: \"fast\"</code> runs the same model (no capability change) with up to <b>2.5× higher output tokens per second</b>, at premium pricing (Opus 5.5: $8/$40 per MTok vs $4/$20 standard). It speeds up <b>generation, not TTFT</b>. Available on Fable 5.2, Mythos 5.2 and Opus 5.5 (research preview on Opus 5), with its own rate and ramp limits. Requests at different speeds do not share cache, so falling back from fast to standard is a cache miss. Not available in the Batch API.",
+            "vi": "<code>speed: \"fast\"</code> chạy cùng model (không đổi năng lực) với tốc độ <b>token output mỗi giây cao hơn tới 2,5×</b>, giá cao hơn (Opus 5.5: $8/$40 mỗi MTok so với $4/$20 chuẩn). Nó tăng tốc <b>phần sinh token, không phải TTFT</b>. Có trên Fable 5.2, Mythos 5.2 và Opus 5.5 (research preview trên Opus 5), với rate limit và ramp limit riêng. Request ở các speed khác nhau không dùng chung cache, nên fallback từ fast về standard sẽ cache miss. Không dùng được trong Batch API."
+          }
+        },
+        {
+          "term": {
+            "en": "Right-size model and tokens",
+            "vi": "Chọn đúng model và số token"
+          },
+          "body": {
+            "en": "The most direct latency lever is the model: <b>Haiku 5.5</b> is the fastest in the current lineup (effort <code>low</code> is its cheapest, fastest setting), Sonnet 5.5 is fast, Opus 5.5 and Fable 5.2 are moderate. Then trim tokens: concise prompts, ask for shorter answers (sentence or paragraph counts work better than word counts), and avoid using <code>max_tokens</code> as a length control because it cuts output mid-sentence. In long agent sessions, shrinking what each request sends (context editing, compaction, or message threads in beta) also keeps TTFT steady.",
+            "vi": "Đòn bẩy độ trễ trực tiếp nhất là chọn model: <b>Haiku 5.5</b> nhanh nhất trong dòng hiện tại (effort <code>low</code> là mức rẻ và nhanh nhất của nó), Sonnet 5.5 nhanh, Opus 5.5 và Fable 5.2 ở mức trung bình. Sau đó cắt bớt token: prompt súc tích, yêu cầu trả lời ngắn hơn (giới hạn theo số câu, số đoạn hiệu quả hơn số từ), và đừng dùng <code>max_tokens</code> để kiểm soát độ dài vì nó cắt output giữa câu. Ở các phiên agent dài, giảm lượng dữ liệu mỗi request phải gửi (context editing, compaction, hoặc message threads đang beta) cũng giúp TTFT ổn định."
+          }
+        }
+      ],
+      "mindmap": [
+        {
+          "en": "TTFT ≠ total latency",
+          "vi": "TTFT ≠ tổng độ trễ"
+        },
+        {
+          "en": "Stream what humans watch",
+          "vi": "Stream thứ người dùng đang xem"
+        },
+        {
+          "en": "Parallel tools, one result message",
+          "vi": "Tool song song, một message kết quả"
+        },
+        {
+          "en": "Pre-warm: max_tokens 0",
+          "vi": "Pre-warm: max_tokens 0"
+        },
+        {
+          "en": "Fan out after first response",
+          "vi": "Fan-out sau response đầu tiên"
+        },
+        {
+          "en": "Effort sweep on your evals",
+          "vi": "Effort sweep trên eval của bạn"
+        },
+        {
+          "en": "Fast mode: OTPS, not TTFT",
+          "vi": "Fast mode: tăng OTPS, không phải TTFT"
+        },
+        {
+          "en": "Thinking tokens = output tokens",
+          "vi": "Token thinking = token output"
+        }
+      ],
+      "traps": [
+        {
+          "en": "Buying fast mode to fix a slow first token: fast mode raises output tokens per second, not TTFT.",
+          "vi": "Bật fast mode để sửa token đầu tiên chậm: fast mode tăng token output mỗi giây, không giảm TTFT."
+        },
+        {
+          "en": "Claiming streaming lowers cost or total generation time: it only improves perceived latency and long-request robustness.",
+          "vi": "Cho rằng streaming giảm chi phí hoặc tổng thời gian sinh: nó chỉ cải thiện độ trễ cảm nhận và độ bền cho request dài."
+        },
+        {
+          "en": "Fanning out hundreds of requests on a cold cache: every one pays a cache write because the entry is not readable yet.",
+          "vi": "Fan-out hàng trăm request khi cache còn lạnh: request nào cũng trả phí ghi vì entry chưa đọc được."
+        },
+        {
+          "en": "Switching top-level effort, model or speed per turn \"to save money\" and silently destroying the cache.",
+          "vi": "Đổi effort top-level, model hoặc speed theo từng lượt \"để tiết kiệm\" và âm thầm phá hỏng cache."
+        }
+      ],
+      "compare": {
+        "cols": [
+          {
+            "en": "Symptom in traces",
+            "vi": "Triệu chứng trong trace"
+          },
+          {
+            "en": "Likely cause",
+            "vi": "Nguyên nhân khả dĩ"
+          },
+          {
+            "en": "First fix",
+            "vi": "Cách sửa đầu tiên"
+          }
+        ],
+        "rows": [
+          [
+            {
+              "en": "Slow first token, long prompt repeated across requests",
+              "vi": "Token đầu chậm, prompt dài lặp lại giữa các request"
+            },
+            {
+              "en": "Uncached prefill",
+              "vi": "Prefill không có cache"
+            },
+            {
+              "en": "Cache the stable prefix; pre-warm at session start",
+              "vi": "Cache prefix ổn định; pre-warm khi bắt đầu phiên"
+            }
+          ],
+          [
+            {
+              "en": "First token fast, long tail to completion",
+              "vi": "Token đầu nhanh, đuôi dài mới xong"
+            },
+            {
+              "en": "Many output/thinking tokens",
+              "vi": "Nhiều token output/thinking"
+            },
+            {
+              "en": "Lower effort (eval-gated), prompt for brevity, fast mode if supported",
+              "vi": "Giảm effort (có eval chặn), yêu cầu ngắn gọn, fast mode nếu được hỗ trợ"
+            }
+          ],
+          [
+            {
+              "en": "Agent turn slow, several tools per turn",
+              "vi": "Lượt agent chậm, nhiều tool mỗi lượt"
+            },
+            {
+              "en": "Harness runs independent tools serially",
+              "vi": "Harness chạy tuần tự các tool độc lập"
+            },
+            {
+              "en": "Execute concurrently; return all results in one message",
+              "vi": "Chạy đồng thời; trả mọi kết quả trong một message"
+            }
+          ],
+          [
+            {
+              "en": "Fan-out job: every request shows a cache write",
+              "vi": "Job fan-out: request nào cũng ghi cache"
+            },
+            {
+              "en": "Cold cache, parallel writes",
+              "vi": "Cache lạnh, ghi song song"
+            },
+            {
+              "en": "Warm with one request first, then fan out",
+              "vi": "Làm ấm bằng một request trước rồi mới fan-out"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "d6-q01",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A fintech support assistant on Claude Sonnet 5.5 sends a 42,000-token system prompt (compliance policies plus product manuals) with automatic caching enabled. To help the model with date calculations, an engineer added the line <code>Current time: {now_iso}</code> as the first line of the system prompt. Since that change, every request shows a large <code>cache_creation_input_tokens</code> value, <code>cache_read_input_tokens</code> is always 0, and the monthly input bill is now higher than it was before caching was enabled. What is the most effective fix?",
+        "vi": "Một trợ lý hỗ trợ khách hàng fintech chạy Claude Sonnet 5.5 gửi system prompt 42.000 token (chính sách tuân thủ và hướng dẫn sản phẩm) với automatic caching đã bật. Để giúp model tính toán ngày tháng, một kỹ sư thêm dòng <code>Current time: {now_iso}</code> làm dòng đầu tiên của system prompt. Từ đó, request nào cũng có <code>cache_creation_input_tokens</code> lớn, <code>cache_read_input_tokens</code> luôn bằng 0, và hóa đơn input hàng tháng giờ còn cao hơn cả trước khi bật caching. Cách sửa hiệu quả nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Add explicit cache_control breakpoints at all four allowed positions so that at least one of them keeps hitting.",
+          "vi": "Thêm cache_control tường minh ở đủ bốn vị trí breakpoint cho phép để ít nhất một vị trí vẫn hit."
+        },
+        {
+          "en": "Make the system prompt byte-stable and pass the current time in the user message that follows the cached prefix.",
+          "vi": "Giữ system prompt ổn định từng byte và truyền thời gian hiện tại trong user message nằm sau prefix được cache."
+        },
+        {
+          "en": "Switch the system-prompt breakpoint to the 1-hour TTL so that entries survive longer between requests and fewer of them need to be rewritten.",
+          "vi": "Chuyển breakpoint của system prompt sang TTL 1 giờ để entry sống lâu hơn giữa các request và ít entry phải ghi lại hơn."
+        },
+        {
+          "en": "Disable caching, because a prompt that carries per-request data cannot benefit from it.",
+          "vi": "Tắt caching, vì prompt có chứa dữ liệu thay đổi theo request thì không thể hưởng lợi từ cache."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. The cache key is a cumulative hash of tools → system → messages up to the breakpoint. A timestamp in the first line changes that hash on every request, so each call pays a 1.25× cache write and never gets a read, which is why the bill is now worse than having no cache. Keeping the system prompt constant and moving the volatile value after the static prefix restores reads. <b>A</b> fails because every breakpoint sits after the changed line, so all hashes still differ. <b>C</b> does nothing for a key that never repeats and makes each write cost 2×. <b>D</b> overreacts: over 99% of the prompt is static and highly cacheable once the volatile value is moved.",
+        "vi": "<b>B</b> đúng. Khóa cache là hash cộng dồn của tools → system → messages tới breakpoint. Timestamp ở dòng đầu làm hash đổi ở mọi request, nên lệnh gọi nào cũng trả phí ghi cache 1,25× mà không bao giờ được đọc, vì thế hóa đơn còn tệ hơn khi không có cache. Giữ system prompt cố định và đưa giá trị biến động ra sau prefix tĩnh sẽ khôi phục việc đọc cache. <b>A</b> sai vì mọi breakpoint đều nằm sau dòng bị thay đổi, nên mọi hash vẫn khác nhau. <b>C</b> không giúp gì cho một khóa không bao giờ lặp lại, lại khiến mỗi lần ghi tốn 2×. <b>D</b> phản ứng quá mức: hơn 99% prompt là tĩnh và cache rất tốt khi đã dời giá trị biến động đi."
+      }
+    },
+    {
+      "id": "d6-q02",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "An e-commerce marketplace answers seller policy questions with a cascade: Claude Haiku 5.5 answers first, and the request escalates to Claude Opus 5.5 only when the answer fails a JSON schema check or cites no policy document. Haiku resolves 86% of traffic, and cost per resolved question fell 70%. A quality review now finds that answers about cross-border VAT are frequently wrong even though they pass both checks. A director proposes sending all traffic to Opus 5.5. What should the team do first?",
+        "vi": "Một sàn thương mại điện tử trả lời câu hỏi chính sách của người bán bằng cascade: Claude Haiku 5.5 trả lời trước, request chỉ được escalate lên Claude Opus 5.5 khi câu trả lời không qua kiểm tra JSON schema hoặc không trích dẫn tài liệu chính sách nào. Haiku giải quyết 86% traffic và chi phí trên mỗi câu hỏi được giải quyết giảm 70%. Một đợt review chất lượng phát hiện câu trả lời về VAT xuyên biên giới thường xuyên sai dù vẫn qua cả hai bước kiểm tra. Một giám đốc đề xuất chuyển toàn bộ traffic sang Opus 5.5. Đội ngũ nên làm gì trước tiên?"
+      },
+      "options": [
+        {
+          "en": "Route all traffic to Opus 5.5 until the cascade, its checks and its routing rules can be re-validated end to end on a fresh eval set.",
+          "vi": "Chuyển toàn bộ traffic sang Opus 5.5 cho tới khi cascade, các bước kiểm tra và quy tắc routing được kiểm chứng lại từ đầu đến cuối trên bộ eval mới."
+        },
+        {
+          "en": "Add an instruction to the Haiku prompt telling it to be especially careful with VAT questions.",
+          "vi": "Thêm chỉ dẫn vào prompt của Haiku yêu cầu đặc biệt cẩn thận với câu hỏi về VAT."
+        },
+        {
+          "en": "Treat VAT as a false-pass cohort: fix its escalation signal or route it straight to Opus, then re-measure cost per correct answer.",
+          "vi": "Coi VAT là cohort false pass: sửa tín hiệu escalate của nó hoặc route thẳng sang Opus, rồi đo lại chi phí trên mỗi câu trả lời đúng."
+        },
+        {
+          "en": "Lower the escalation threshold so that a random 30% sample of all traffic is also answered by Opus and compared, catching errors the checks miss.",
+          "vi": "Hạ ngưỡng escalate để một mẫu ngẫu nhiên 30% toàn bộ traffic cũng được Opus trả lời và đối chiếu, bắt những lỗi mà bước kiểm tra bỏ sót."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct. The cascade works for most traffic; the failure is localized to one cohort where the checker accepts wrong answers (a false pass). The fix is to repair the escalation signal for that cohort, for example a grounding check against VAT rules or intent-based routing straight to the stronger model, and to judge the result by cost per <i>correct</i> answer. <b>A</b> throws away a 70% saving to fix a small slice. <b>B</b> is prompt wording, not a verifiable signal; wrong answers will still pass the checks undetected. <b>D</b> spends Opus money on random, mostly easy traffic and still misses most VAT errors, because it does not target the failing cohort.",
+        "vi": "<b>C</b> đúng. Cascade hoạt động tốt với phần lớn traffic; lỗi chỉ khu trú ở một cohort mà bộ kiểm tra chấp nhận câu trả lời sai (false pass). Cách sửa là chữa tín hiệu escalate cho cohort đó, ví dụ kiểm tra grounding theo quy định VAT hoặc route theo intent thẳng sang model mạnh hơn, và đánh giá bằng chi phí trên mỗi câu trả lời <i>đúng</i>. <b>A</b> vứt bỏ khoản tiết kiệm 70% chỉ để sửa một lát cắt nhỏ. <b>B</b> chỉ là câu chữ trong prompt, không phải tín hiệu kiểm chứng được; câu sai vẫn lọt qua kiểm tra mà không ai biết. <b>D</b> tốn tiền Opus cho traffic ngẫu nhiên, đa phần là dễ, mà vẫn bỏ sót phần lớn lỗi VAT vì không nhắm vào cohort đang hỏng."
+      }
+    },
+    {
+      "id": "d6-q03",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A legal-services firm re-classifies about 400,000 archived documents every night with Claude Sonnet 5.5 so that lawyers have updated tags by 8 a.m. The job fires synchronous Messages API calls from a worker pool, regularly hits 429 errors, and competes for rate limit with the firm's daytime research assistant, which runs in the same organization. No user waits on any individual result, and the firm has confirmed that its data-retention policy allows asynchronous processing. Which change best improves both cost and reliability?",
+        "vi": "Một công ty dịch vụ pháp lý phân loại lại khoảng 400.000 tài liệu lưu trữ mỗi đêm bằng Claude Sonnet 5.5 để luật sư có nhãn mới trước 8 giờ sáng. Job này bắn các lệnh gọi Messages API đồng bộ từ một worker pool, thường xuyên gặp lỗi 429, và tranh rate limit với trợ lý nghiên cứu ban ngày chạy cùng tổ chức. Không người dùng nào chờ từng kết quả riêng lẻ, và công ty đã xác nhận chính sách lưu trữ dữ liệu cho phép xử lý bất đồng bộ. Thay đổi nào cải thiện tốt nhất cả chi phí lẫn độ tin cậy?"
+      },
+      "options": [
+        {
+          "en": "Request a higher usage tier and keep the synchronous worker pool, adding exponential backoff with jitter and honoring the retry-after header.",
+          "vi": "Xin nâng usage tier và giữ worker pool đồng bộ, thêm exponential backoff có jitter và tuân thủ header retry-after."
+        },
+        {
+          "en": "Enable fast mode on the nightly job so that each request finishes sooner and the job completes before 8 a.m.",
+          "vi": "Bật fast mode cho job ban đêm để mỗi request xong nhanh hơn và job hoàn tất trước 8 giờ sáng."
+        },
+        {
+          "en": "Turn on streaming for the nightly job so that connections are released faster and fewer 429 errors occur.",
+          "vi": "Bật streaming cho job ban đêm để kết nối được giải phóng nhanh hơn và ít lỗi 429 hơn."
+        },
+        {
+          "en": "Submit the job through the Message Batches API in batches of up to 100,000 requests, matching results by custom_id.",
+          "vi": "Gửi job qua Message Batches API thành các batch tối đa 100.000 request, ghép kết quả theo custom_id."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct. Nobody is waiting, so the Batch API fits: all usage is billed at 50% of standard prices, batches have their own rate limits that do not consume Messages API limits (no more contention with the daytime assistant), they are not subject to ramp limits, and most batches finish within an hour with a 24-hour ceiling, well inside the overnight window. 400,000 documents means at least four batches; results come back unordered, so match on <code>custom_id</code>. <b>A</b> keeps full price and the shared-limit contention. <b>B</b> costs a premium, is not offered on Sonnet 5.5, and does not address rate limits. <b>C</b> streaming changes neither token rate limits nor price.",
+        "vi": "<b>D</b> đúng. Không ai chờ nên Batch API là phù hợp: mọi token được tính 50% giá chuẩn, batch có rate limit riêng không ăn vào giới hạn của Messages API (hết tranh chấp với trợ lý ban ngày), không bị ramp limit, và đa số batch xong trong một giờ với trần 24 giờ, nằm gọn trong khung qua đêm. 400.000 tài liệu nghĩa là ít nhất bốn batch; kết quả trả về không theo thứ tự nên phải ghép bằng <code>custom_id</code>. <b>A</b> vẫn trả giá đầy đủ và vẫn tranh giới hạn dùng chung. <b>B</b> tốn giá cao, không có trên Sonnet 5.5 và không giải quyết rate limit. <b>C</b> streaming không đổi rate limit token lẫn giá."
+      }
+    },
+    {
+      "id": "d6-q04",
+      "skill": "d6s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A healthcare SaaS vendor runs a clinical-documentation agent on Claude Opus 5.5 with about 60 tools. After a release, cache read tokens on turns 2 and later dropped to near zero and input spend tripled. Cache diagnostics, with <code>previous_message_id</code> passed on every turn, report <code>cache_miss_reason.type = \"tools_changed\"</code> on most turns. The release introduced a feature-flag service that adds or removes specialty tools on each turn based on the latest message, and a new serializer that builds tool schemas from dictionaries assembled at runtime. Which TWO actions most directly restore caching? (Choose TWO.)",
+        "vi": "Một nhà cung cấp SaaS y tế chạy agent ghi chép lâm sàng trên Claude Opus 5.5 với khoảng 60 tool. Sau một lần release, token đọc cache từ lượt 2 trở đi giảm gần về 0 và chi phí input tăng gấp ba. Cache diagnostics, với <code>previous_message_id</code> được truyền ở mọi lượt, báo <code>cache_miss_reason.type = \"tools_changed\"</code> ở hầu hết các lượt. Bản release đưa vào một dịch vụ feature flag thêm hoặc bớt tool chuyên khoa ở mỗi lượt dựa trên message mới nhất, và một serializer mới dựng schema tool từ các dictionary được ghép lúc runtime. HAI hành động nào khôi phục caching trực tiếp nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Serialize every tool input_schema deterministically (for example with sorted keys) and send the tools in a fixed order on every turn.",
+          "vi": "Serialize mọi input_schema của tool một cách deterministic (ví dụ sắp xếp key) và gửi tool theo thứ tự cố định ở mọi lượt."
+        },
+        {
+          "en": "Switch the tools breakpoint to the 1-hour TTL so that tool cache entries survive between turns even while the feature flags add or remove specialty tools.",
+          "vi": "Chuyển breakpoint của tools sang TTL 1 giờ để entry cache của tool sống sót giữa các lượt ngay cả khi feature flag thêm hoặc bớt tool chuyên khoa."
+        },
+        {
+          "en": "Send a stable tool list for the whole session and bring in specialty tools through a supported mechanism such as tool search.",
+          "vi": "Gửi danh sách tool ổn định cho cả phiên và nạp tool chuyên khoa qua cơ chế được hỗ trợ như tool search."
+        },
+        {
+          "en": "Move the tool definitions after the system prompt in the request body so that tool changes invalidate only the message cache and leave the system cache intact.",
+          "vi": "Dời định nghĩa tool ra sau system prompt trong request body để thay đổi tool chỉ làm mất cache phần messages và giữ nguyên cache của system."
+        },
+        {
+          "en": "Add cache_control to every message block so that more cache entries exist to fall back on.",
+          "vi": "Thêm cache_control vào mọi block message để có nhiều entry cache dự phòng hơn."
+        }
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": {
+        "en": "<b>A</b> and <b>C</b> are correct. Tools come first in the cache prefix, so any change to names, descriptions, schemas or order invalidates the tools, system and message caches. Non-deterministic serialization (A) and per-turn add/remove (C) are exactly the causes listed for <code>tools_changed</code>; a stable list plus a supported way to bring in extra tools keeps the prefix intact. <b>B</b> fails because a longer TTL cannot help a hash that changes. <b>D</b> is impossible: the prefix order is fixed as tools → system → messages. <b>E</b> fails because a request allows at most four breakpoints, and every entry after a tools change is invalid anyway.",
+        "vi": "<b>A</b> và <b>C</b> đúng. Tools đứng đầu prefix của cache, nên mọi thay đổi về tên, mô tả, schema hay thứ tự đều làm mất cache của tools, system và messages. Serialize không deterministic (A) và thêm/bớt tool theo lượt (C) chính là các nguyên nhân được liệt kê cho <code>tools_changed</code>; danh sách ổn định cộng cách nạp tool bổ sung được hỗ trợ sẽ giữ nguyên prefix. <b>B</b> sai vì TTL dài hơn không cứu được một hash luôn thay đổi. <b>D</b> bất khả thi: thứ tự prefix cố định là tools → system → messages. <b>E</b> sai vì mỗi request chỉ cho tối đa bốn breakpoint, và mọi entry phía sau thay đổi ở tools đều mất hiệu lực."
+      }
+    },
+    {
+      "id": "d6-q05",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A B2B SaaS platform offers an AI research agent to 1,200 tenant companies, all served from one Claude organization. Last week one tenant's misconfigured workflow looped for 30 hours and consumed 38% of the month's API spend; finance noticed only when the daily cost report arrived. Tenants are on plans with different monthly AI allowances. Leadership wants to make sure this cannot happen again without hurting well-behaved tenants. What is the best design?",
+        "vi": "Một nền tảng SaaS B2B cung cấp agent nghiên cứu AI cho 1.200 công ty tenant, tất cả chạy chung một tổ chức Claude. Tuần trước, workflow cấu hình sai của một tenant chạy vòng lặp suốt 30 giờ và tiêu 38% ngân sách API của cả tháng; bộ phận tài chính chỉ phát hiện khi báo cáo chi phí hằng ngày được gửi đến. Các tenant dùng những gói có hạn mức AI hàng tháng khác nhau. Ban lãnh đạo muốn chắc chắn chuyện này không lặp lại mà không ảnh hưởng tới các tenant dùng đúng mực. Thiết kế nào tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Enforce per-tenant budgets in the gateway before each call: cap max_tokens and loop steps, meter usage per tenant, degrade at soft limits, hard-stop at the plan limit.",
+          "vi": "Thực thi ngân sách theo tenant tại gateway trước mỗi lệnh gọi: giới hạn max_tokens và số vòng lặp, đo usage theo tenant, hạ cấp ở ngưỡng mềm, chặn cứng ở hạn mức gói."
+        },
+        {
+          "en": "Build a per-tenant cost dashboard, refreshed from usage data every 5 minutes, that pages the on-call engineer when any tenant exceeds 150% of its average daily spend.",
+          "vi": "Xây dashboard chi phí theo tenant, cập nhật từ dữ liệu usage mỗi 5 phút, gọi kỹ sư on-call khi tenant nào vượt 150% mức chi trung bình hằng ngày."
+        },
+        {
+          "en": "Add a system-prompt instruction telling the agent to stop after a reasonable number of steps, summarize its progress, and minimize token usage on every turn.",
+          "vi": "Thêm chỉ dẫn vào system prompt yêu cầu agent dừng sau một số bước hợp lý, tóm tắt tiến độ và hạn chế dùng token ở mọi lượt."
+        },
+        {
+          "en": "Lower the organization-wide monthly spend limit in the Console to the sum of all plan allowances, so that the total bill can never exceed what tenants have paid for.",
+          "vi": "Hạ spend limit hàng tháng của cả tổ chức trong Console xuống bằng tổng hạn mức các gói, để tổng hóa đơn không bao giờ vượt quá số tiền tenant đã trả."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct: it is deterministic enforcement outside the model, scoped per tenant and applied <i>before</i> money is spent, with graceful degradation (cheaper model, lower effort, deferral) ahead of a hard stop. Console workspaces can add isolation for tenant groups, but workspace limits can only lower, never raise, the organization's limits. <b>B</b> detects the problem after the fact and depends on a human reacting, so a 30-hour loop can still burn money overnight. <b>C</b> is a request to the model, not a control; a misconfigured loop will not reliably obey it. <b>D</b> protects the total bill but has the wrong blast radius: once one tenant exhausts it, all 1,200 tenants are cut off.",
+        "vi": "<b>A</b> đúng: đây là cơ chế chặn deterministic nằm ngoài model, phạm vi theo từng tenant và áp dụng <i>trước</i> khi tiền bị tiêu, kèm hạ cấp nhẹ nhàng (model rẻ hơn, effort thấp hơn, trì hoãn) trước khi chặn cứng. Workspace trong Console có thể bổ sung cô lập cho nhóm tenant, nhưng giới hạn workspace chỉ hạ được, không bao giờ nâng được giới hạn của tổ chức. <b>B</b> chỉ phát hiện sau khi sự đã rồi và phụ thuộc vào con người phản ứng, nên vòng lặp 30 giờ vẫn có thể đốt tiền suốt đêm. <b>C</b> là lời nhờ model, không phải cơ chế kiểm soát; một vòng lặp cấu hình sai sẽ không tuân theo một cách đáng tin. <b>D</b> bảo vệ tổng hóa đơn nhưng phạm vi ảnh hưởng sai: khi một tenant tiêu hết, cả 1.200 tenant đều bị cắt."
+      }
+    },
+    {
+      "id": "d6-q06",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A government benefits portal runs a case assistant on Claude Sonnet 5.5. Each session loads that applicant's 55,000-token case file and the agency rules into the system prompt, marked with <code>cache_control</code> at default settings. Telemetry shows that applicants typically reply every 8 to 25 minutes because they leave to find documents, and most sessions last about an hour. Cache reads are rare after the second turn, and TTFT on later turns is as slow as on the first. Which change best fits this traffic pattern?",
+        "vi": "Một cổng dịch vụ trợ cấp của chính phủ chạy trợ lý hồ sơ trên Claude Sonnet 5.5. Mỗi phiên nạp hồ sơ 55.000 token của người nộp đơn cùng quy định của cơ quan vào system prompt, đánh dấu <code>cache_control</code> với cấu hình mặc định. Telemetry cho thấy người nộp đơn thường trả lời sau mỗi 8 đến 25 phút vì họ rời đi tìm giấy tờ, và đa số phiên kéo dài khoảng một giờ. Hiếm khi có đọc cache sau lượt thứ hai, và TTFT ở các lượt sau chậm y như lượt đầu. Thay đổi nào phù hợp nhất với mẫu traffic này?"
+      },
+      "options": [
+        {
+          "en": "Move the case file into the latest user message on every turn so that it always sits next to the question and is read with full attention.",
+          "vi": "Chuyển hồ sơ vào user message mới nhất ở mỗi lượt để nó luôn nằm sát câu hỏi và được đọc với sự chú ý trọn vẹn."
+        },
+        {
+          "en": "Use the 1-hour TTL on the case-file breakpoint, accepting the 2× write price because reuse gaps exceed five minutes.",
+          "vi": "Dùng TTL 1 giờ cho breakpoint của hồ sơ, chấp nhận giá ghi 2× vì khoảng cách dùng lại vượt quá năm phút."
+        },
+        {
+          "en": "Send later turns through the Message Batches API, which keeps cache entries for 24 hours.",
+          "vi": "Gửi các lượt sau qua Message Batches API, vốn giữ entry cache trong 24 giờ."
+        },
+        {
+          "en": "Move the cache breakpoint to the first user message so that a larger share of the prompt is cached.",
+          "vi": "Dời breakpoint cache xuống user message đầu tiên để phần lớn hơn của prompt được cache."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. A 5-minute entry expires when no request reads it within five minutes, so with 8 to 25 minute gaps each turn rewrites 55,000 tokens at 1.25× and gets no TTFT benefit. The docs name this case (a user who may not reply within five minutes) as the reason for the 1-hour TTL: one 2× write, then cheap reads and faster TTFT for the rest of the hour-long session. <b>A</b> puts the large file in a new position every turn, which defeats caching and duplicates tokens. <b>C</b> is wrong twice: batches are asynchronous, so unsuitable for a live conversation, and they do not hold cache entries for 24 hours. <b>D</b> changes where the prefix ends, not how long the entry lives.",
+        "vi": "<b>B</b> đúng. Entry 5 phút hết hạn nếu không có request nào đọc trong năm phút, nên với khoảng cách 8 đến 25 phút, mỗi lượt lại ghi lại 55.000 token với giá 1,25× mà không được lợi về TTFT. Tài liệu nêu đúng tình huống này (người dùng có thể không trả lời trong năm phút) làm lý do dùng TTL 1 giờ: ghi một lần với giá 2×, sau đó đọc rẻ và TTFT nhanh hơn trong suốt phiên kéo dài một giờ. <b>A</b> đặt tệp lớn ở vị trí mới mỗi lượt, phá caching và nhân đôi token. <b>C</b> sai hai lần: batch là bất đồng bộ nên không hợp với hội thoại trực tiếp, và nó không giữ entry cache 24 giờ. <b>D</b> chỉ đổi nơi prefix kết thúc, không đổi thời gian sống của entry."
+      }
+    },
+    {
+      "id": "d6-q07",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A media company plans to migrate a summarization service from Claude Sonnet 4.6 ($3/$15 per MTok) to Claude Sonnet 5.5 ($2/$10). Finance built the forecast by taking last quarter's token counts from the Sonnet 4.6 usage logs and multiplying them by the new prices, projecting a one-third saving. The platform team must sign off on the forecast before procurement renegotiates the annual budget. What should the platform team do before signing off?",
+        "vi": "Một công ty truyền thông dự định chuyển dịch vụ tóm tắt từ Claude Sonnet 4.6 ($3/$15 mỗi MTok) sang Claude Sonnet 5.5 ($2/$10). Bộ phận tài chính lập dự báo bằng cách lấy số token quý trước từ log usage của Sonnet 4.6 rồi nhân với giá mới, ước tính tiết kiệm một phần ba. Đội platform phải ký duyệt dự báo trước khi bộ phận mua hàng đàm phán lại ngân sách năm. Đội platform nên làm gì trước khi ký duyệt?"
+      },
+      "options": [
+        {
+          "en": "Approve it: the price ratio is fixed, so the saving follows directly from the per-token prices.",
+          "vi": "Duyệt luôn: tỷ lệ giá là cố định nên khoản tiết kiệm suy ra trực tiếp từ giá mỗi token."
+        },
+        {
+          "en": "Estimate the new token counts by dividing character counts by four, a rule of thumb that works the same way for every model and language.",
+          "vi": "Ước lượng số token mới bằng cách chia số ký tự cho bốn, một quy tắc kinh nghiệm áp dụng như nhau cho mọi model và mọi ngôn ngữ."
+        },
+        {
+          "en": "Recount the prompts with count_tokens using the Sonnet 4.6 model ID, since a token count is a property of the text rather than of the model reading it.",
+          "vi": "Đếm lại prompt bằng count_tokens với model ID của Sonnet 4.6, vì số token là thuộc tính của văn bản chứ không phải của model đọc nó."
+        },
+        {
+          "en": "Recount a sample with count_tokens using the Sonnet 5.5 model ID, and confirm with real usage (output and thinking included) from a shadow run.",
+          "vi": "Đếm lại một mẫu bằng count_tokens với model ID của Sonnet 5.5, và xác nhận bằng usage thực tế (gồm cả output và thinking) từ một đợt chạy shadow."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct. Claude Opus 4.7 and later models, Sonnet 5.5 included, use a newer tokenizer that produces roughly 30% more tokens for the same text, and output length and thinking behavior also differ between models. The count_tokens endpoint is free and counts under the tokenizer of the model you pass, and a shadow run shows real output and thinking usage, so the forecast reflects what will actually be billed. <b>A</b> ignores both the tokenizer change and behavioral differences, so the one-third saving is likely overstated. <b>B</b> is a crude heuristic that ignores tokenizer differences. <b>C</b> is wrong: token counts depend on the model's tokenizer, so counting against the old model reproduces the error.",
+        "vi": "<b>D</b> đúng. Từ Claude Opus 4.7 trở đi, kể cả Sonnet 5.5, các model dùng tokenizer mới cho ra khoảng 30% token nhiều hơn với cùng một văn bản, và độ dài output cũng như hành vi thinking cũng khác nhau giữa các model. Endpoint count_tokens miễn phí và đếm theo tokenizer của model bạn truyền vào, còn đợt chạy shadow cho thấy usage output và thinking thực tế, nên dự báo phản ánh đúng số tiền sẽ bị tính. <b>A</b> bỏ qua cả thay đổi tokenizer lẫn khác biệt hành vi, nên mức tiết kiệm một phần ba có lẽ bị thổi phồng. <b>B</b> là heuristic thô, bỏ qua khác biệt tokenizer. <b>C</b> sai: số token phụ thuộc tokenizer của model, đếm theo model cũ chỉ lặp lại sai lầm."
+      }
+    },
+    {
+      "id": "d6-q08",
+      "skill": "d6s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurance company runs a nightly evaluation suite of 20,000 test cases through the Message Batches API on Claude Opus 5.5. Every request starts with the same 30,000-token grading rubric. The batch takes about 3 hours, and the measured cache hit rate is only around 35%. A review finds that the rubric is rendered from a template that inserts the test case ID into its header, and that requests use the default cache lifetime. Which TWO changes are most likely to raise the cache hit rate? (Choose TWO.)",
+        "vi": "Một công ty bảo hiểm chạy bộ eval hằng đêm gồm 20.000 test case qua Message Batches API trên Claude Opus 5.5. Request nào cũng bắt đầu bằng cùng một rubric chấm điểm 30.000 token. Batch mất khoảng 3 giờ và tỷ lệ cache hit đo được chỉ khoảng 35%. Rà soát cho thấy rubric được render từ template có chèn ID của test case vào phần đầu, và các request dùng thời gian sống cache mặc định. HAI thay đổi nào có khả năng nâng tỷ lệ cache hit nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Add stream: true to each batch request so that results arrive incrementally, connections stay open, and the shared cache entry stays warm between hits.",
+          "vi": "Thêm stream: true vào mỗi request trong batch để kết quả về dần, kết nối luôn mở và entry cache dùng chung luôn ấm giữa các lần hit."
+        },
+        {
+          "en": "Make the rubric byte-identical across requests by moving the test case ID into the per-request user message.",
+          "vi": "Làm rubric giống hệt từng byte giữa các request bằng cách dời ID test case vào user message của từng request."
+        },
+        {
+          "en": "Put a max_tokens: 0 pre-warm request at the start of the batch.",
+          "vi": "Đặt một request pre-warm max_tokens: 0 ở đầu batch."
+        },
+        {
+          "en": "Replace the batch with 20,000 synchronous requests sent at full speed so that the cache is hit in order and every entry stays inside the 5-minute window.",
+          "vi": "Thay batch bằng 20.000 request đồng bộ gửi hết tốc lực để cache được hit theo thứ tự và mọi entry luôn nằm trong cửa sổ 5 phút."
+        },
+        {
+          "en": "Use the 1-hour TTL on the rubric breakpoint, since a batch can leave more than five minutes between hits on the same entry.",
+          "vi": "Dùng TTL 1 giờ cho breakpoint của rubric, vì batch có thể để cách hơn năm phút giữa các lần hit cùng một entry."
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "<b>B</b> and <b>E</b> are correct. The test case ID in the header makes every rubric prefix unique, so no request can read another's entry; the batch guidance is to use identical <code>cache_control</code> blocks and share as much content as possible. Because batch requests run concurrently and in any order over hours, the docs recommend the 1-hour TTL for shared context. Even then, cache hits in batches are best-effort. <b>A</b> is invalid: <code>stream</code> is not supported in batch requests. <b>C</b> is invalid: <code>max_tokens: 0</code> is rejected inside a batch. <b>D</b> gives up the 50% batch discount and collides with synchronous rate limits, and a cold parallel fan-out would still write instead of read.",
+        "vi": "<b>B</b> và <b>E</b> đúng. ID test case ở phần đầu khiến prefix rubric nào cũng là duy nhất, nên không request nào đọc được entry của request khác; hướng dẫn cho batch là dùng block <code>cache_control</code> giống hệt nhau và chia sẻ nhiều nội dung nhất có thể. Vì request trong batch chạy đồng thời và không theo thứ tự trong nhiều giờ, tài liệu khuyến nghị TTL 1 giờ cho ngữ cảnh dùng chung. Dù vậy, cache hit trong batch vẫn chỉ là best-effort. <b>A</b> không hợp lệ: <code>stream</code> không được hỗ trợ trong batch. <b>C</b> không hợp lệ: <code>max_tokens: 0</code> bị từ chối trong batch. <b>D</b> mất giảm giá 50% của batch, va vào rate limit đồng bộ, và fan-out song song khi cache lạnh vẫn là ghi chứ không phải đọc."
+      }
+    },
+    {
+      "id": "d6-q09",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A telecom's customer-care agent added a per-turn router: each new user message is scored for complexity, and that turn runs on Claude Haiku 5.5, Sonnet 5.5 or Opus 5.5 accordingly. The average per-token price fell, but total input spend rose 25%. Conversations average 14 turns on top of a 20,000-token cached prefix of policies and tool definitions. Cache diagnostics frequently report <code>model_changed</code>. What is the best adjustment?",
+        "vi": "Agent chăm sóc khách hàng của một nhà mạng viễn thông thêm router theo từng lượt: mỗi user message mới được chấm độ phức tạp và lượt đó chạy trên Claude Haiku 5.5, Sonnet 5.5 hoặc Opus 5.5 tương ứng. Giá trung bình mỗi token giảm, nhưng tổng chi phí input tăng 25%. Mỗi hội thoại trung bình 14 lượt, chồng lên prefix đã cache 20.000 token gồm chính sách và định nghĩa tool. Cache diagnostics thường xuyên báo <code>model_changed</code>. Điều chỉnh nào tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Add a second cache breakpoint at the end of the history so that each model keeps its own warm entry and can resume from it after a switch.",
+          "vi": "Thêm breakpoint cache thứ hai ở cuối lịch sử để mỗi model giữ entry ấm riêng và có thể tiếp tục từ đó sau khi bị đổi."
+        },
+        {
+          "en": "Make routing sticky per conversation or hand-off point, and send isolated hard sub-tasks to a separate call with its own stable prefix.",
+          "vi": "Giữ routing cố định theo hội thoại hoặc điểm bàn giao, và gửi các sub-task khó, tách biệt sang một lệnh gọi riêng với prefix ổn định của nó."
+        },
+        {
+          "en": "Use the 1-hour TTL so that each model's cache entry is still warm when the router switches back to it later in the same conversation.",
+          "vi": "Dùng TTL 1 giờ để entry cache của mỗi model vẫn còn ấm khi router quay lại model đó ở phần sau của cùng hội thoại."
+        },
+        {
+          "en": "Disable prompt caching for routed conversations, because routing and caching cannot be combined.",
+          "vi": "Tắt prompt caching cho các hội thoại có routing, vì routing và caching không thể kết hợp."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. The cache is per model, so every switch forces the new model to write the whole prefix plus the growing history at the cache-write price, which wipes out the per-token saving. Sticky routing preserves one warm cache per conversation, and delegating a hard, self-contained sub-task to a stronger model with a small stable prefix buys quality without re-caching the full history. <b>A</b> cannot share entries across models; each model still writes its own copy. <b>C</b> helps little: by the time the router switches back, the history has grown, so the other model's entry is stale, and 1-hour writes cost 2×. <b>D</b> discards the savings; only per-turn switching is the problem.",
+        "vi": "<b>B</b> đúng. Cache tách theo model, nên mỗi lần đổi model buộc model mới ghi lại toàn bộ prefix cộng lịch sử ngày càng dài với giá ghi cache, xóa sạch khoản tiết kiệm theo token. Routing cố định giữ một cache ấm cho mỗi hội thoại, còn giao một sub-task khó, độc lập cho model mạnh hơn với prefix nhỏ và ổn định giúp có chất lượng mà không phải cache lại toàn bộ lịch sử. <b>A</b> không thể dùng chung entry giữa các model; model nào vẫn phải ghi bản riêng. <b>C</b> giúp rất ít: khi router quay lại, lịch sử đã dài thêm nên entry của model kia đã cũ, và ghi 1 giờ tốn 2×. <b>D</b> vứt bỏ khoản tiết kiệm; vấn đề chỉ nằm ở việc đổi model theo từng lượt."
+      }
+    },
+    {
+      "id": "d6-q10",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A support-ticket classifier on Claude Haiku 5.5 sends a 300-token system prompt marked with <code>cache_control</code> on every request, at about 2 million requests per day. A cost review notices that <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> are always 0, and no API errors are logged. An engineer suspects that caching is broken on the platform. What is the most accurate explanation and next step?",
+        "vi": "Một bộ phân loại ticket hỗ trợ chạy Claude Haiku 5.5 gửi system prompt 300 token được đánh dấu <code>cache_control</code> ở mọi request, khoảng 2 triệu request mỗi ngày. Một đợt rà soát chi phí phát hiện <code>cache_creation_input_tokens</code> và <code>cache_read_input_tokens</code> luôn bằng 0, và không có lỗi API nào được ghi nhận. Một kỹ sư nghi rằng caching trên nền tảng bị hỏng. Đâu là giải thích chính xác nhất và bước tiếp theo?"
+      },
+      "options": [
+        {
+          "en": "Caching is failing silently because of a platform defect; open a support case with request IDs and remove cache_control until a fix is confirmed.",
+          "vi": "Caching đang lỗi âm thầm do sự cố nền tảng; mở ticket hỗ trợ kèm request ID và bỏ cache_control cho tới khi bản sửa được xác nhận."
+        },
+        {
+          "en": "The 5-minute entries expire between requests because each worker process keeps its own cache; switch to the 1-hour TTL so entries outlive the gaps.",
+          "vi": "Entry 5 phút hết hạn giữa các request vì mỗi tiến trình worker giữ cache riêng; chuyển sang TTL 1 giờ để entry sống lâu hơn các khoảng trống."
+        },
+        {
+          "en": "The prompt is below Haiku 5.5's minimum cacheable length, so it runs uncached without error; weigh padding it with useful few-shot examples.",
+          "vi": "Prompt ngắn hơn độ dài tối thiểu có thể cache của Haiku 5.5 nên chạy không cache mà không báo lỗi; cân nhắc bổ sung ví dụ few-shot hữu ích."
+        },
+        {
+          "en": "cache_control is honored only on user messages; move the marker from the system prompt to the user turn.",
+          "vi": "cache_control chỉ có hiệu lực trên user message; dời marker từ system prompt sang lượt user."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct. Each model has a minimum cacheable prompt length (512 tokens for Haiku 5.5). A shorter prompt is processed without caching even when marked, with no error, and both usage fields are 0, which is the documented signature. The docs note that slightly expanding a frequently reused prompt to reach the minimum can lower total cost, but for a 300-token prompt at Haiku prices the absolute saving is small, so decide with numbers and only add content that also helps quality. <b>A</b> misreads documented behavior as a defect. <b>B</b> is wrong: the cache is not held per worker process, and at about 23 requests per second the entry would never sit idle for five minutes. <b>D</b> is false: system blocks are cacheable.",
+        "vi": "<b>C</b> đúng. Mỗi model có độ dài prompt tối thiểu để cache (512 token với Haiku 5.5). Prompt ngắn hơn được xử lý không cache dù đã đánh dấu, không báo lỗi, và cả hai trường usage đều bằng 0, đúng như dấu hiệu được mô tả trong tài liệu. Tài liệu lưu ý rằng nới rộng một chút prompt dùng lại thường xuyên để đạt mức tối thiểu có thể giảm tổng chi phí, nhưng với prompt 300 token theo giá Haiku thì số tiền tiết kiệm tuyệt đối nhỏ, nên hãy quyết định bằng số liệu và chỉ thêm nội dung cũng giúp chất lượng. <b>A</b> hiểu nhầm hành vi đã được mô tả thành sự cố. <b>B</b> sai: cache không nằm riêng trong từng tiến trình worker, và với khoảng 23 request mỗi giây, entry không bao giờ nằm im năm phút. <b>D</b> sai: block system có thể cache được."
+      }
+    },
+    {
+      "id": "d6-q11",
+      "skill": "d6s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An insurance company's claims chatbot on Claude Opus 5.5 has a p95 time to first token of 4.6 seconds, while generation after the first token takes under 2 seconds. Traces show that every request sends a 70,000-token prefix (underwriting guidelines plus tool definitions) that is identical for all users, but caching was never configured because the team assumed it only saves money. A product manager proposes enabling fast mode to fix the slow start. What should the team do?",
+        "vi": "Chatbot bồi thường của một công ty bảo hiểm chạy Claude Opus 5.5 có p95 time to first token là 4,6 giây, trong khi phần sinh token sau token đầu chỉ mất dưới 2 giây. Trace cho thấy request nào cũng gửi một prefix 70.000 token (hướng dẫn thẩm định và định nghĩa tool) giống hệt nhau cho mọi người dùng, nhưng caching chưa bao giờ được cấu hình vì đội ngũ nghĩ nó chỉ giúp tiết kiệm tiền. Một product manager đề xuất bật fast mode để sửa phần khởi đầu chậm. Đội ngũ nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Cache the shared prefix with an explicit breakpoint and pre-warm it with max_tokens: 0 before traffic, using production thinking and effort settings.",
+          "vi": "Cache prefix dùng chung bằng breakpoint tường minh và pre-warm bằng max_tokens: 0 trước khi có traffic, dùng cấu hình thinking và effort của production."
+        },
+        {
+          "en": "Enable fast mode, because it raises output speed by up to 2.5× and its faster inference configuration also shortens the wait for the first token.",
+          "vi": "Bật fast mode, vì nó tăng tốc độ output tới 2,5× và cấu hình suy luận nhanh hơn của nó cũng rút ngắn thời gian chờ token đầu tiên."
+        },
+        {
+          "en": "Raise max_tokens so that the model can produce its first token without being truncated.",
+          "vi": "Tăng max_tokens để model có thể sinh token đầu tiên mà không bị cắt."
+        },
+        {
+          "en": "Move the chatbot to the Message Batches API, whose separate rate limits and 50% discount give higher throughput during peak claim periods.",
+          "vi": "Chuyển chatbot sang Message Batches API, với rate limit riêng và giảm giá 50% giúp throughput cao hơn trong mùa cao điểm bồi thường."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct. The slow component is TTFT, and with 70,000 uncached tokens per request it is dominated by prefill. A cached prefix lets requests skip that work, and the docs note improved time to first token for long prompts. Pre-warming with <code>max_tokens: 0</code> removes the cold-start penalty for the first users; it must use the same thinking and effort configuration because those are rendered into the prompt. Steady traffic then keeps the 5-minute entry refreshed. <b>B</b> is the classic trap: fast mode raises output tokens per second, not TTFT, and costs a premium. <b>C</b> has nothing to do with the first token. <b>D</b> is asynchronous, so it cannot serve a live chat.",
+        "vi": "<b>A</b> đúng. Thành phần chậm là TTFT, và với 70.000 token không cache mỗi request thì phần lớn thời gian nằm ở prefill. Prefix được cache giúp request bỏ qua bước này, và tài liệu ghi nhận time to first token cải thiện với prompt dài. Pre-warm bằng <code>max_tokens: 0</code> loại bỏ độ trễ khởi động lạnh cho những người dùng đầu tiên; nó phải dùng cùng cấu hình thinking và effort vì các giá trị đó được render vào prompt. Sau đó traffic đều đặn sẽ giữ entry 5 phút luôn được làm mới. <b>B</b> là bẫy kinh điển: fast mode tăng số token output mỗi giây, không giảm TTFT, lại tốn giá cao. <b>C</b> không liên quan đến token đầu tiên. <b>D</b> là bất đồng bộ nên không phục vụ được chat trực tiếp."
+      }
+    },
+    {
+      "id": "d6-q12",
+      "skill": "d6s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A travel-booking agent answers itinerary questions by calling four independent, read-only lookups: flights, hotels, visa rules and weather. Traces show the model often emits all four <code>tool_use</code> blocks in one turn, but the harness executes them one after another (about 1.8 s each) and returns each <code>tool_result</code> in its own user message. Over longer sessions the model increasingly calls only one tool per turn, and p95 turn latency has reached 9 seconds. Which TWO changes most directly reduce latency? (Choose TWO.)",
+        "vi": "Một agent đặt tour du lịch trả lời câu hỏi lịch trình bằng cách gọi bốn tra cứu độc lập, chỉ đọc: chuyến bay, khách sạn, quy định visa và thời tiết. Trace cho thấy model thường phát ra cả bốn block <code>tool_use</code> trong một lượt, nhưng harness chạy lần lượt từng cái (khoảng 1,8 giây mỗi cái) và trả mỗi <code>tool_result</code> trong một user message riêng. Ở các phiên dài, model ngày càng chỉ gọi một tool mỗi lượt, và p95 độ trễ mỗi lượt đã lên 9 giây. HAI thay đổi nào giảm độ trễ trực tiếp nhất? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Set disable_parallel_tool_use: true so that the model's behavior becomes predictable and each tool result maps cleanly onto one turn.",
+          "vi": "Đặt disable_parallel_tool_use: true để hành vi của model dễ đoán hơn và mỗi kết quả tool khớp gọn với một lượt."
+        },
+        {
+          "en": "Raise effort to max so that the model plans its tool usage more carefully.",
+          "vi": "Nâng effort lên max để model lên kế hoạch dùng tool cẩn thận hơn."
+        },
+        {
+          "en": "Execute the independent read-only calls concurrently, so a turn waits for the slowest call rather than the sum.",
+          "vi": "Chạy đồng thời các lệnh gọi độc lập, chỉ đọc, để mỗi lượt chỉ chờ lệnh chậm nhất thay vì tổng thời gian."
+        },
+        {
+          "en": "Return all tool_result blocks together in a single user message, placed before any text content.",
+          "vi": "Trả tất cả block tool_result chung trong một user message duy nhất, đặt trước mọi nội dung text."
+        },
+        {
+          "en": "Split each lookup into its own subagent so that the four lookups run in separate conversations, each with a small, focused context.",
+          "vi": "Tách mỗi tra cứu thành một subagent riêng để bốn tra cứu chạy trong các hội thoại riêng, mỗi cái có ngữ cảnh nhỏ và tập trung."
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "<b>C</b> and <b>D</b> are correct. The API leaves execution order to the client, and independent read-only calls are the safe case for concurrency: four 1.8 s lookups become roughly 1.8 s instead of 7.2 s. The docs name separate user messages per result as the most common reason parallelism fades, because it teaches the model to stop issuing parallel calls; all results belong in one message, before any text. <b>A</b> forces at most one tool per response, making latency worse by design. <b>B</b> adds thinking and more tokens, so it slows turns and does not touch the harness bug. <b>E</b> adds model calls and orchestration overhead when the real problem is serial execution in the harness.",
+        "vi": "<b>C</b> và <b>D</b> đúng. API để client tự quyết thứ tự thực thi, và các lệnh gọi độc lập, chỉ đọc là trường hợp an toàn để chạy đồng thời: bốn tra cứu 1,8 giây chỉ còn khoảng 1,8 giây thay vì 7,2 giây. Tài liệu chỉ ra việc trả mỗi kết quả trong một user message riêng là lý do phổ biến nhất khiến việc gọi song song biến mất, vì nó dạy model ngừng gọi song song; mọi kết quả phải nằm chung một message, trước mọi text. <b>A</b> ép tối đa một tool mỗi response, tự làm độ trễ tệ hơn. <b>B</b> thêm thinking và token nên làm lượt chậm hơn, không chạm tới lỗi của harness. <b>E</b> thêm lệnh gọi model và chi phí điều phối trong khi vấn đề thật là harness chạy tuần tự."
+      }
+    },
+    {
+      "id": "d6-q13",
+      "skill": "d6s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A contract-review platform splits each uploaded master agreement into 200 clause-level questions and immediately sends all 200 requests in parallel to Claude Sonnet 5.5 while the lawyer waits. Every request starts with the same 80,000-token agreement text marked with <code>cache_control</code>. Telemetry shows that nearly all 200 requests report large <code>cache_creation_input_tokens</code> values, input cost per agreement is far above the team's estimate, and TTFT is uniformly slow. Which change best addresses both cost and latency?",
+        "vi": "Một nền tảng rà soát hợp đồng tách mỗi hợp đồng khung được tải lên thành 200 câu hỏi theo điều khoản và lập tức gửi song song cả 200 request tới Claude Sonnet 5.5 trong khi luật sư chờ. Request nào cũng bắt đầu bằng cùng một văn bản hợp đồng 80.000 token được đánh dấu <code>cache_control</code>. Telemetry cho thấy gần như cả 200 request đều báo <code>cache_creation_input_tokens</code> lớn, chi phí input mỗi hợp đồng vượt xa ước tính của đội, và TTFT chậm đều. Thay đổi nào giải quyết tốt nhất cả chi phí lẫn độ trễ?"
+      },
+      "options": [
+        {
+          "en": "Add three more breakpoints inside the agreement so that partial prefixes are written separately and can be shared between the parallel requests.",
+          "vi": "Thêm ba breakpoint bên trong hợp đồng để các phần prefix được ghi riêng và có thể dùng chung giữa các request song song."
+        },
+        {
+          "en": "Switch the agreement breakpoint to the 1-hour TTL so that entries persist across the whole fan-out and later questions on the same agreement.",
+          "vi": "Chuyển breakpoint của hợp đồng sang TTL 1 giờ để entry tồn tại suốt quá trình fan-out và cho cả các câu hỏi sau về cùng hợp đồng."
+        },
+        {
+          "en": "Send all 200 questions as one Message Batches API job with stream: true so that results arrive quickly.",
+          "vi": "Gửi cả 200 câu hỏi thành một job Message Batches API với stream: true để kết quả về nhanh."
+        },
+        {
+          "en": "Warm the cache with one request (or a max_tokens: 0 pre-warm) first, wait until its response starts, then fan out the rest.",
+          "vi": "Làm ấm cache bằng một request (hoặc một pre-warm max_tokens: 0) trước, chờ tới khi response của nó bắt đầu, rồi mới fan-out phần còn lại."
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct. A cache entry becomes available only after the first response starts, so 200 simultaneous requests all miss and each pays a write on 80,000 tokens. Warming once and then fanning out turns about 199 writes into reads at a fraction of the input price, and those requests skip prefill, which also improves TTFT. The extra wait is a single short request. <b>A</b> does not help: with a cold cache every breakpoint is still a write. <b>B</b> addresses expiry, which is not the problem here, and makes each write cost 2×. <b>C</b> is invalid, because <code>stream</code> is not supported in batches, and a batch is asynchronous, unsuitable while a lawyer waits.",
+        "vi": "<b>D</b> đúng. Entry cache chỉ đọc được sau khi response đầu tiên bắt đầu, nên 200 request đồng thời đều miss và request nào cũng trả phí ghi cho 80.000 token. Làm ấm một lần rồi mới fan-out biến khoảng 199 lần ghi thành lần đọc với một phần nhỏ giá input, và các request đó bỏ qua prefill nên TTFT cũng tốt hơn. Cái giá chỉ là chờ thêm một request ngắn. <b>A</b> vô ích: khi cache lạnh, breakpoint nào cũng là lần ghi. <b>B</b> xử lý chuyện hết hạn, vốn không phải vấn đề ở đây, lại khiến mỗi lần ghi tốn 2×. <b>C</b> không hợp lệ vì <code>stream</code> không được hỗ trợ trong batch, và batch là bất đồng bộ, không hợp khi luật sư đang chờ."
+      }
+    },
+    {
+      "id": "d6-q14",
+      "skill": "d6s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An engineering organization migrated its internal code-refactoring assistant from Claude Opus 5 to Claude Opus 5.5 by changing only the model ID. Afterward, median latency and cost per task both dropped, but the eval suite shows a clear regression on its hardest multi-file refactoring cases, while results on simple cases are unchanged. The requests do not set the effort parameter. What is the most likely cause and the best response?",
+        "vi": "Một tổ chức kỹ thuật chuyển trợ lý refactor code nội bộ từ Claude Opus 5 sang Claude Opus 5.5 bằng cách chỉ đổi model ID. Sau đó, độ trễ trung vị và chi phí mỗi tác vụ đều giảm, nhưng bộ eval cho thấy suy giảm rõ ở các ca refactor nhiều file khó nhất, trong khi kết quả ở ca đơn giản không đổi. Các request không đặt tham số effort. Nguyên nhân khả dĩ nhất và cách phản ứng tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Opus 5.5 is weaker at multi-file refactoring; roll back to Opus 5 permanently, close the migration, and pin the old model ID in the gateway.",
+          "vi": "Opus 5.5 kém hơn khi refactor nhiều file; rollback vĩnh viễn về Opus 5, đóng đợt migration và ghim model ID cũ tại gateway."
+        },
+        {
+          "en": "Opus 5.5 defaults to medium effort, Opus 5 to high; run an effort sweep and set effort explicitly per route, higher for complex refactors.",
+          "vi": "Opus 5.5 mặc định effort medium, Opus 5 mặc định high; chạy effort sweep và đặt effort tường minh theo route, cao hơn cho refactor phức tạp."
+        },
+        {
+          "en": "Add \"think step by step and be thorough\" to the system prompt; on adaptive-thinking models this instruction overrides the effort setting.",
+          "vi": "Thêm \"hãy suy nghĩ từng bước và thật kỹ lưỡng\" vào system prompt; trên model adaptive thinking, chỉ dẫn này ghi đè thiết lập effort."
+        },
+        {
+          "en": "Move all refactoring traffic to Claude Fable 5.2, because the regression shows the hardest tasks need the most capable model in the lineup.",
+          "vi": "Chuyển toàn bộ traffic refactor sang Claude Fable 5.2, vì sự suy giảm cho thấy tác vụ khó nhất cần model mạnh nhất trong dòng sản phẩm."
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. The pattern of faster, cheaper and worse only on the hardest cases points to less reasoning, not lower capability. The docs state that Opus 5 and earlier Opus models default to <code>high</code>, so a request that omits effort runs one level lower on Opus 5.5, whose default is <code>medium</code>. The fix is to set effort explicitly and pick the level per route with a sweep on your own evals. <b>A</b> abandons the migration without testing the obvious configuration change. <b>C</b> is weaker: prompt wording does not override the effort parameter, which is the primary control on this model. <b>D</b> doubles the price without first diagnosing the cause.",
+        "vi": "<b>B</b> đúng. Dấu hiệu nhanh hơn, rẻ hơn và chỉ tệ hơn ở các ca khó nhất cho thấy model suy luận ít hơn, không phải kém năng lực hơn. Tài liệu nêu rằng Opus 5 và các Opus đời trước mặc định <code>high</code>, nên request bỏ trống effort sẽ chạy thấp hơn một mức trên Opus 5.5, model mặc định <code>medium</code>. Cách sửa là đặt effort tường minh và chọn mức cho từng route bằng sweep trên eval của chính bạn. <b>A</b> bỏ migration mà chưa thử thay đổi cấu hình hiển nhiên. <b>C</b> yếu hơn: câu chữ trong prompt không ghi đè tham số effort, vốn là núm điều khiển chính trên model này. <b>D</b> tăng gấp đôi giá mà chưa chẩn đoán nguyên nhân."
+      }
+    },
+    {
+      "id": "d6-q15",
+      "skill": "d6s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A SaaS analytics company runs a long-lived data-analysis agent on Claude Opus 5.5. To save money, an engineer changed the harness to set the top-level <code>output_config.effort</code> on each turn: <code>low</code> for simple follow-ups and <code>high</code> when the user asks for a new analysis. Output tokens fell 18%, but total cost per session rose, and <code>cache_read_input_tokens</code> drops sharply on turns where the effort level changes. What is the best fix?",
+        "vi": "Một công ty SaaS phân tích dữ liệu chạy agent phân tích dài hạn trên Claude Opus 5.5. Để tiết kiệm, một kỹ sư sửa harness để đặt <code>output_config.effort</code> ở top-level theo từng lượt: <code>low</code> cho câu hỏi tiếp nối đơn giản và <code>high</code> khi người dùng yêu cầu phân tích mới. Token output giảm 18%, nhưng tổng chi phí mỗi phiên lại tăng, và <code>cache_read_input_tokens</code> giảm mạnh ở những lượt có đổi mức effort. Cách sửa tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Disable prompt caching for sessions in which effort varies, because effort and caching conflict and the 18% output saving is the bigger lever.",
+          "vi": "Tắt prompt caching cho các phiên có thay đổi effort, vì effort và caching xung đột và khoản tiết kiệm 18% output là đòn bẩy lớn hơn."
+        },
+        {
+          "en": "Add another cache breakpoint just before the latest user message so that the conversation history is cached separately from the changing effort value.",
+          "vi": "Thêm một breakpoint cache ngay trước user message mới nhất để lịch sử hội thoại được cache tách biệt khỏi giá trị effort thay đổi."
+        },
+        {
+          "en": "Hold top-level effort constant for the session and vary it with per-message effort in a system message, which keeps the cached prefix.",
+          "vi": "Giữ effort top-level cố định trong phiên và thay đổi bằng effort theo từng message trong một system message, cách này giữ nguyên prefix đã cache."
+        },
+        {
+          "en": "Move the cached prefix to the 1-hour TTL so that entries survive the effort change.",
+          "vi": "Chuyển prefix đã cache sang TTL 1 giờ để entry sống sót qua lần đổi effort."
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct. Top-level effort is rendered into the prompt, so changing it between requests invalidates the cached message blocks (and on some models more). The 18% output saving is outweighed by re-writing a long history at the cache-write price. The docs' best practice is to hold top-level effort constant within cached conversations and use per-message effort, a <code>role: \"system\"</code> message inside <code>messages</code>, on supported models such as Opus 5.5; it changes the level without breaking the prefix. <b>A</b> discards the larger saving. <b>B</b> fails because the change invalidates the message blocks themselves, so no breakpoint position escapes it. <b>D</b> is irrelevant: the content changed, the entry did not expire.",
+        "vi": "<b>C</b> đúng. Effort top-level được render vào prompt, nên đổi giữa các request làm mất cache các block messages (một số model còn mất nhiều hơn). Khoản tiết kiệm 18% output bị lấn át bởi việc ghi lại cả lịch sử dài với giá ghi cache. Best practice trong tài liệu là giữ effort top-level cố định trong hội thoại có cache và dùng effort theo từng message, tức một message <code>role: \"system\"</code> nằm trong <code>messages</code>, trên model hỗ trợ như Opus 5.5; cách này đổi mức effort mà không phá prefix. <b>A</b> vứt bỏ khoản tiết kiệm lớn hơn. <b>B</b> sai vì thay đổi làm mất hiệu lực chính các block messages, không vị trí breakpoint nào tránh được. <b>D</b> không liên quan: nội dung đã đổi chứ entry không hết hạn."
+      }
+    },
+    {
+      "id": "d6-q16",
+      "skill": "d6s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A telehealth provider's symptom-triage assistant runs on Claude Opus 5.5 with effort set to <code>xhigh</code>, a value chosen during prototyping. The SLO is p95 total response time under 8 seconds; the current p95 is 14 seconds. Traces show TTFT around 1.2 s with a warm cache and tool calls around 1.5 s; the rest is generation, where <code>output_tokens_details.thinking_tokens</code> makes up about 80% of output tokens. A clinical eval suite for triage accuracy is available. Which TWO changes most directly target the dominant latency component? (Choose TWO.)",
+        "vi": "Trợ lý phân loại triệu chứng của một nhà cung cấp khám bệnh từ xa chạy Claude Opus 5.5 với effort đặt <code>xhigh</code>, giá trị chọn từ giai đoạn prototype. SLO là p95 tổng thời gian phản hồi dưới 8 giây; p95 hiện tại là 14 giây. Trace cho thấy TTFT khoảng 1,2 giây khi cache đã ấm và các lệnh gọi tool khoảng 1,5 giây; phần còn lại là sinh token, trong đó <code>output_tokens_details.thinking_tokens</code> chiếm khoảng 80% token output. Đã có sẵn bộ eval lâm sàng về độ chính xác phân loại. HAI thay đổi nào nhắm trực tiếp nhất vào thành phần độ trễ chiếm ưu thế? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Run an effort sweep on the triage eval suite and lower effort to the lowest level that still holds triage accuracy.",
+          "vi": "Chạy effort sweep trên bộ eval phân loại và hạ effort xuống mức thấp nhất vẫn giữ được độ chính xác phân loại."
+        },
+        {
+          "en": "Pre-warm the prompt cache at the start of each session with a max_tokens: 0 request.",
+          "vi": "Pre-warm prompt cache ở đầu mỗi phiên bằng một request max_tokens: 0."
+        },
+        {
+          "en": "Set the thinking display to omitted so that hidden thinking no longer has to be streamed and no longer counts toward latency or billing.",
+          "vi": "Đặt chế độ hiển thị thinking thành omitted để phần thinking bị ẩn không còn phải stream và không còn tính vào độ trễ hay hóa đơn."
+        },
+        {
+          "en": "Move the triage assistant to the Message Batches API so that the synchronous path carries less load and its queueing delay drops at peak hours.",
+          "vi": "Chuyển trợ lý phân loại sang Message Batches API để luồng đồng bộ gánh ít tải hơn và độ trễ xếp hàng giảm vào giờ cao điểm."
+        },
+        {
+          "en": "Enable fast mode on Opus 5.5 for this route, accepting premium pricing, to raise output tokens per second.",
+          "vi": "Bật fast mode trên Opus 5.5 cho route này, chấp nhận giá cao hơn, để tăng số token output mỗi giây."
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "<b>A</b> and <b>E</b> are correct. About 11 of the 14 seconds are generation, mostly thinking, so the levers are fewer output tokens and faster output. Effort is the main control for thinking on Opus 5.5, and an eval-gated sweep guards clinical accuracy while cutting thinking. Fast mode runs the same model at up to 2.5× output tokens per second, at premium pricing ($8/$40 per MTok versus $4/$20), which suits a latency-critical route. <b>B</b> targets TTFT, which is already small with a warm cache. <b>C</b> is false: the model still generates the thinking, and billing is the same for every display value. <b>D</b> is asynchronous, so it cannot serve patients waiting for triage.",
+        "vi": "<b>A</b> và <b>E</b> đúng. Khoảng 11 trong 14 giây là thời gian sinh token, phần lớn là thinking, nên đòn bẩy là giảm token output và tăng tốc output. Effort là núm điều khiển chính cho thinking trên Opus 5.5, và sweep có eval chặn giúp giữ độ chính xác lâm sàng trong khi cắt bớt thinking. Fast mode chạy cùng model với tốc độ token output mỗi giây cao hơn tới 2,5×, giá cao hơn ($8/$40 mỗi MTok so với $4/$20), phù hợp route nhạy cảm độ trễ. <b>B</b> nhắm vào TTFT, vốn đã nhỏ khi cache ấm. <b>C</b> sai: model vẫn sinh thinking, và hóa đơn như nhau với mọi chế độ hiển thị. <b>D</b> là bất đồng bộ nên không phục vụ được bệnh nhân đang chờ phân loại."
+      }
+    },
+    {
+      "id": "d6-q17",
+      "skill": "d6s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A legal-research product generates 5,000 to 7,000-token memos with Claude Sonnet 5.5 through non-streaming requests. Users stare at a spinner for 40 to 70 seconds, many abandon the page after about 25 seconds, and operations sees occasional dropped connections on the longest requests. Memo quality is rated highly by customers and must not change. What is the best first change?",
+        "vi": "Một sản phẩm nghiên cứu pháp lý tạo bản ghi nhớ dài 5.000 đến 7.000 token bằng Claude Sonnet 5.5 qua các request không streaming. Người dùng nhìn biểu tượng chờ quay suốt 40 đến 70 giây, nhiều người bỏ trang sau khoảng 25 giây, và đội vận hành thỉnh thoảng thấy kết nối bị rớt ở những request dài nhất. Chất lượng bản ghi nhớ được khách hàng đánh giá cao và không được thay đổi. Thay đổi đầu tiên tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Stream the response with server-sent events and render text as it arrives; this is also the recommended mode for long outputs.",
+          "vi": "Stream response bằng server-sent events và hiển thị text ngay khi nhận được; đây cũng là chế độ được khuyến nghị cho output dài."
+        },
+        {
+          "en": "Lower max_tokens to 1,500 so that every memo finishes within 25 seconds.",
+          "vi": "Hạ max_tokens xuống 1.500 để mọi bản ghi nhớ xong trong vòng 25 giây."
+        },
+        {
+          "en": "Move memo generation to the Message Batches API at half the price and email users a link when their memo is ready, usually within the hour.",
+          "vi": "Chuyển việc tạo bản ghi nhớ sang Message Batches API với nửa giá và gửi email kèm liên kết khi bản ghi nhớ sẵn sàng, thường trong vòng một giờ."
+        },
+        {
+          "en": "Switch all memos to Claude Haiku 5.5, which has the fastest response times in the lineup, and keep the same prompt so the tone stays consistent.",
+          "vi": "Chuyển mọi bản ghi nhớ sang Claude Haiku 5.5, model có thời gian phản hồi nhanh nhất trong dòng sản phẩm, và giữ nguyên prompt để giọng văn nhất quán."
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct. Streaming lets users start reading at time to first token instead of after the whole memo, which addresses abandonment without changing content or cost. It also fixes the operational issue: the docs warn against large <code>max_tokens</code> on non-streaming requests because networks can drop idle connections on long requests, recommending streaming or batches instead. <b>B</b> uses <code>max_tokens</code> as a blunt cut that truncates memos mid-sentence, changing quality. <b>C</b> makes an interactive product asynchronous with processing that can take up to 24 hours, a major UX change. <b>D</b> changes the model, and therefore quality, without any eval evidence, violating the stated constraint.",
+        "vi": "<b>A</b> đúng. Streaming cho phép người dùng bắt đầu đọc từ lúc có token đầu tiên thay vì chờ cả bản ghi nhớ, xử lý chuyện bỏ trang mà không đổi nội dung hay chi phí. Nó cũng sửa vấn đề vận hành: tài liệu khuyến cáo không đặt <code>max_tokens</code> lớn cho request không streaming vì mạng có thể cắt kết nối nhàn rỗi ở request dài, và khuyên dùng streaming hoặc batch. <b>B</b> dùng <code>max_tokens</code> như nhát cắt thô, cắt cụt bản ghi nhớ giữa câu, làm đổi chất lượng. <b>C</b> biến một sản phẩm tương tác thành bất đồng bộ với thời gian xử lý có thể tới 24 giờ, thay đổi lớn về trải nghiệm. <b>D</b> đổi model, và do đó đổi chất lượng, mà không có bằng chứng eval nào, vi phạm ràng buộc đã nêu."
+      }
+    }
+  ]
+}

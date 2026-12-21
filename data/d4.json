@@ -1,0 +1,1338 @@
+{
+ "id": "d4",
+ "num": 4,
+ "weight": 10,
+ "title": {
+  "en": "Advanced Debugging and Incident Response",
+  "vi": "Debug nâng cao và Ứng phó sự cố"
+ },
+ "tagline": {
+  "en": "Find which layer broke, stop the bleeding, then make sure the same failure can never slip through silently again.",
+  "vi": "Tìm đúng lớp bị hỏng, cầm máu trước, rồi bảo đảm lỗi đó không bao giờ lặng lẽ lọt qua thêm lần nữa."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "SLICE then HEAL. Diagnose with SLICE: <b>S</b>top_reason first, <b>L</b>ayer it (model / harness / tool / data), <b>I</b>solate by deterministic replay, <b>C</b>ompare to find the first divergent turn, <b>E</b>vidence over intuition (failure rate, not one run). Respond with HEAL: <b>H</b>alt the bleeding (rollback, pin, flag), <b>E</b>xplain to stakeholders on a cadence, <b>A</b>nalyze blamelessly, <b>L</b>ock in the lesson (regression eval + alert).",
+   "vi": "SLICE rồi HEAL — “cắt lớp rồi chữa lành”. Chẩn đoán bằng SLICE: <b>S</b>top_reason trước tiên, <b>L</b>ớp nào hỏng (model / harness / tool / data), <b>I</b>solate bằng replay tất định, <b>C</b>ompare để tìm lượt hội thoại đầu tiên lệch hướng, <b>E</b>vidence thay vì cảm tính (đo tỉ lệ lỗi, không tin một lần chạy). Ứng phó bằng HEAL: <b>H</b>alt — cầm máu (rollback, pin, feature flag), <b>E</b>xplain — thông báo đều đặn, <b>A</b>nalyze — phân tích blameless, <b>L</b>ock in — khóa bài học (regression eval + alert)."
+  },
+  "analogy": {
+   "en": "Treat an LLM incident like an airline incident. First land the plane safely (roll back to the last known-good prompt, model, or tool version). Then pull the black box and replay it in the simulator with the exact recorded inputs (deterministic trace replay). Finally, update the checklist every pilot uses (regression evals and alerts) instead of blaming the pilot.",
+   "vi": "Hãy xử lý sự cố LLM như một sự cố hàng không. Trước hết hạ cánh an toàn (rollback về phiên bản prompt, model hoặc tool đã biết là tốt). Sau đó lấy hộp đen ra và phát lại trong buồng mô phỏng với đúng dữ liệu đã ghi (replay trace tất định). Cuối cùng cập nhật checklist cho mọi phi công (regression eval và alert) thay vì đổ lỗi cho phi công."
+  },
+  "goldenRules": [
+   {
+    "en": "Read stop_reason before you read content.",
+    "vi": "Đọc stop_reason trước khi đọc content."
+   },
+   {
+    "en": "Mitigate first, root-cause second.",
+    "vi": "Giảm thiểu tác động trước, tìm nguyên nhân gốc sau."
+   },
+   {
+    "en": "Replay with recorded tool outputs and change one variable at a time.",
+    "vi": "Replay với tool output đã ghi lại và mỗi lần chỉ đổi một biến."
+   },
+   {
+    "en": "One flaky run proves nothing: measure the failure rate.",
+    "vi": "Một lần chạy chập chờn không chứng minh gì: hãy đo tỉ lệ lỗi."
+   },
+   {
+    "en": "A refusal is a 200, not an error: classify it, don't blindly retry it.",
+    "vi": "Refusal là HTTP 200, không phải lỗi: phân loại nó, đừng retry mù quáng."
+   },
+   {
+    "en": "Every incident ends as a regression eval and an alert.",
+    "vi": "Mọi sự cố đều phải kết thúc bằng một regression eval và một alert."
+   },
+   {
+    "en": "Blame the system, not the person, and not 'the model'.",
+    "vi": "Đổ lỗi cho hệ thống, không phải con người, cũng không phải “tại model”."
+   }
+  ]
+ },
+ "skills": [
+  {
+   "id": "d4s1",
+   "title": {
+    "en": "Complex Failure Diagnosis",
+    "vi": "Chẩn đoán lỗi phức tạp"
+   },
+   "objective": {
+    "en": "Diagnose multi-turn, multi-agent and non-deterministic failures by isolating whether the origin is the model output, the agent harness, a tool, or the data; treat refusals and retrieval-grounding failures as distinct failure classes.",
+    "vi": "Chẩn đoán lỗi nhiều lượt, đa agent và không tất định bằng cách cô lập nguồn gốc: output của model, agent harness, tool hay dữ liệu; coi refusal và lỗi grounding khi truy xuất là những lớp lỗi riêng biệt."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "Four-layer origin isolation",
+      "vi": "Cô lập nguồn lỗi theo bốn lớp"
+     },
+     "body": {
+      "en": "Every bad outcome comes from one of four layers: <b>model output</b> (reasoning or generation was wrong given correct inputs), <b>harness</b> (your agent loop, parsing, message assembly, truncation, retries, concurrency), <b>tools</b> (wrong result, changed contract, timeout), or <b>data</b> (stale, missing or mis-ranked knowledge). Diagnose at the boundaries: compare what the model actually received with what it emitted, and what the tool returned with what the model was told. If the model's input was already wrong, the model is not the root cause.",
+      "vi": "Mọi kết quả sai đều đến từ một trong bốn lớp: <b>output của model</b> (suy luận/sinh sai dù input đúng), <b>harness</b> (vòng lặp agent, parse, ghép message, cắt bớt, retry, xử lý song song), <b>tool</b> (trả kết quả sai, đổi contract, timeout) hoặc <b>dữ liệu</b> (cũ, thiếu hoặc xếp hạng sai). Hãy chẩn đoán tại ranh giới: so sánh model thực sự nhận được gì với cái nó sinh ra, và tool trả về gì với cái model được cho biết. Nếu input của model đã sai thì model không phải nguyên nhân gốc."
+     }
+    },
+    {
+     "term": {
+      "en": "Read the stop_reason first",
+      "vi": "Đọc stop_reason đầu tiên"
+     },
+     "body": {
+      "en": "<code>stop_reason</code> tells you why generation ended: <code>end_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code>. These are successful (HTTP 200) responses, distinct from 4xx/5xx errors, so error dashboards stay green while users see blank or cut-off answers. A harness that only reads <code>content</code> and ignores <code>stop_reason</code> turns refusals and truncations into silent failures. Cohort failing traces by stop_reason before forming any hypothesis.",
+      "vi": "<code>stop_reason</code> cho biết vì sao quá trình sinh kết thúc: <code>end_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>refusal</code>, <code>model_context_window_exceeded</code>. Đây là response thành công (HTTP 200), khác hẳn lỗi 4xx/5xx, nên dashboard lỗi vẫn xanh trong khi người dùng thấy câu trả lời trống hoặc bị cắt. Harness chỉ đọc <code>content</code> mà bỏ qua <code>stop_reason</code> sẽ biến refusal và truncation thành lỗi câm. Hãy gom nhóm trace lỗi theo stop_reason trước khi đặt giả thuyết."
+     }
+    },
+    {
+     "term": {
+      "en": "Deterministic trace replay",
+      "vi": "Replay trace tất định"
+     },
+     "body": {
+      "en": "Re-typing the user's prompt into a live system is not a reproduction: tool results, retrieval, time and sampling all differ. Capture the full request (system prompt, tools, full message history, model ID, request parameters, prompt/tool versions) plus every recorded tool output, then replay with tools <b>stubbed</b> to those recorded outputs. Run the replay N times to estimate the failure rate, then change exactly one variable per experiment (prompt version, model, one tool result) to attribute the cause. Log the API <code>request-id</code> header so you can correlate with the provider.",
+      "vi": "Gõ lại prompt của người dùng vào hệ thống đang chạy không phải là tái hiện lỗi: kết quả tool, retrieval, thời gian và sampling đều khác. Hãy ghi lại toàn bộ request (system prompt, tools, toàn bộ lịch sử message, model ID, tham số, phiên bản prompt/tool) cùng mọi tool output đã ghi, rồi replay với tool được <b>stub</b> bằng các output đó. Chạy replay N lần để ước lượng tỉ lệ lỗi, sau đó mỗi thí nghiệm chỉ đổi đúng một biến (phiên bản prompt, model, một tool result) để quy nguyên nhân. Ghi lại header <code>request-id</code> của API để đối chiếu với nhà cung cấp."
+     }
+    },
+    {
+     "term": {
+      "en": "Sources of non-determinism",
+      "vi": "Các nguồn gây không tất định"
+     },
+     "body": {
+      "en": "Sampling makes identical requests produce different outputs; <code>temperature: 0</code> never guaranteed identical outputs, and some newer models reject sampling parameters entirely, so reproducibility must come from recording, not from settings. Other sources live in your system: parallel tool calls executed concurrently (races on shared state), retrieval index updates, timestamps or random IDs in prompts, cache state, and model version changes. Treat intermittent failures statistically: compare failure rates across cohorts rather than trusting one green re-run.",
+      "vi": "Sampling khiến các request giống hệt nhau cho ra output khác nhau; <code>temperature: 0</code> chưa bao giờ đảm bảo output giống hệt, và một số model mới từ chối hẳn tham số sampling, nên khả năng tái lập phải đến từ việc ghi lại, không phải từ cấu hình. Các nguồn khác nằm trong hệ thống của bạn: tool call song song chạy đồng thời (race condition trên state dùng chung), cập nhật index retrieval, timestamp hoặc ID ngẫu nhiên trong prompt, trạng thái cache và thay đổi phiên bản model. Hãy xử lý lỗi chập chờn bằng thống kê: so sánh tỉ lệ lỗi giữa các cohort thay vì tin một lần chạy lại thành công."
+     }
+    },
+    {
+     "term": {
+      "en": "Refusals as a failure class",
+      "vi": "Refusal là một lớp lỗi riêng"
+     },
+     "body": {
+      "en": "A safety-classifier refusal is a <b>200 response</b> with <code>stop_reason: \"refusal\"</code> and a <code>stop_details</code> object (category, explanation); detect it via stop_reason, not by scanning text. Content may be empty, or partial if the refusal arrived mid-response: discard partial blocks and never execute a <code>tool_use</code> from a refused response. Re-sending the same request to the same model usually refuses again; instead remove or rephrase the declined turn, or retry on a supported fallback model. Distinguish it from Claude declining in its own words (ordinary text, no refusal stop_reason), 400 validation errors, and 429/529/500 capacity or server errors.",
+      "vi": "Refusal do safety classifier là một <b>response 200</b> với <code>stop_reason: \"refusal\"</code> và object <code>stop_details</code> (category, explanation); hãy phát hiện qua stop_reason chứ không quét nội dung text. Content có thể trống, hoặc dở dang nếu refusal đến giữa chừng: bỏ các block dở dang và không bao giờ thực thi <code>tool_use</code> từ response bị refusal. Gửi lại đúng request đó cho cùng model thường vẫn bị từ chối; thay vào đó hãy bỏ hoặc diễn đạt lại lượt bị từ chối, hoặc retry trên một fallback model được hỗ trợ. Phân biệt với trường hợp Claude tự từ chối bằng lời (text thường, không có stop_reason refusal), lỗi 400 validation và lỗi 429/529/500 về dung lượng hoặc máy chủ."
+     }
+    },
+    {
+     "term": {
+      "en": "tool_use / tool_result pairing errors",
+      "vi": "Lỗi ghép cặp tool_use / tool_result"
+     },
+     "body": {
+      "en": "The API requires one <code>tool_result</code> per <code>tool_use</code> id, in the user message <b>immediately</b> after the assistant turn, with all results <b>first</b> in the content array (text only after them). Violations return a 400 such as <i>tool_use ids were found without tool_result blocks immediately after</i>: that is a harness bug, not a model bug. For calls you skip or that fail, still return a result with <code>is_error: true</code>. Sending parallel results in separate user messages does not fail, but teaches the model to stop calling tools in parallel. If a turn ends with <code>max_tokens</code> mid-<code>tool_use</code>, the input is incomplete: retry with a larger budget, never execute it.",
+      "vi": "API yêu cầu mỗi id <code>tool_use</code> có đúng một <code>tool_result</code>, nằm trong user message <b>ngay sau</b> lượt assistant, và mọi result phải đứng <b>đầu</b> mảng content (text chỉ được đặt sau). Vi phạm sẽ trả 400 kiểu <i>tool_use ids were found without tool_result blocks immediately after</i>: đó là bug của harness, không phải của model. Với call bị bỏ qua hoặc thất bại, vẫn phải trả result với <code>is_error: true</code>. Gửi các result song song trong nhiều user message riêng không gây lỗi, nhưng “dạy” model ngừng gọi tool song song. Nếu lượt kết thúc bằng <code>max_tokens</code> giữa một <code>tool_use</code>, input chưa đầy đủ: retry với ngân sách lớn hơn, tuyệt đối không thực thi."
+     }
+    },
+    {
+     "term": {
+      "en": "Multi-turn context drift",
+      "vi": "Context drift qua nhiều lượt"
+     },
+     "body": {
+      "en": "Long conversations fail late for reasons that were planted early: a constraint that lived only in an early user turn and was lost when the harness trimmed history, a compaction summary that dropped a rule, stale facts contradicted by newer tool results, or a harness that rewrote or reordered past messages. Bisect the trace: find the <b>first turn</b> where behavior diverges and diff the exact context sent at that turn against the previous one. Durable constraints belong in the system prompt or pinned context, and summaries must be checked for what they preserve.",
+      "vi": "Hội thoại dài hỏng muộn vì những nguyên nhân được gieo từ sớm: một ràng buộc chỉ nằm trong lượt user đầu và bị mất khi harness cắt lịch sử, một bản tóm tắt compaction làm rơi quy tắc, dữ kiện cũ mâu thuẫn với tool result mới, hoặc harness viết lại/đảo thứ tự message cũ. Hãy chia đôi (bisect) trace: tìm <b>lượt đầu tiên</b> mà hành vi lệch hướng và diff chính xác context được gửi ở lượt đó so với lượt trước. Ràng buộc lâu dài nên nằm trong system prompt hoặc context được ghim, và phải kiểm tra bản tóm tắt giữ lại được những gì."
+     }
+    },
+    {
+     "term": {
+      "en": "Multi-agent failure attribution",
+      "vi": "Quy lỗi trong hệ đa agent"
+     },
+     "body": {
+      "en": "In supervisor/worker systems the visible error often appears far from its origin. Check each <b>handoff</b>: did the subagent receive a complete brief, did it succeed in its own trace, and did its full result reach the orchestrator, or was it truncated, swallowed by an exception handler, or summarized away by harness code? Trace spans must link parent and child runs so you can walk the chain. Swapping the orchestrator to a bigger model hides handoff bugs instead of fixing them.",
+      "vi": "Trong hệ supervisor/worker, lỗi lộ ra thường cách xa nơi phát sinh. Hãy kiểm tra từng <b>điểm bàn giao</b>: subagent có nhận được brief đầy đủ không, nó có thành công trong trace của chính nó không, và kết quả đầy đủ có đến được orchestrator không, hay bị cắt bớt, bị nuốt bởi exception handler, hoặc bị code harness tóm tắt mất? Các span trong trace phải liên kết run cha và run con để lần theo chuỗi. Đổi orchestrator sang model lớn hơn chỉ che giấu bug bàn giao chứ không sửa được."
+     }
+    },
+    {
+     "term": {
+      "en": "Retrieval-grounding failures by stage",
+      "vi": "Lỗi grounding theo từng giai đoạn retrieval"
+     },
+     "body": {
+      "en": "When a grounded answer is wrong, first ask: <b>was the correct evidence in the context window?</b> If not, the failure is upstream: query formulation, recall (document not indexed, bad chunk boundaries, stale index), ranking (retrieved but below the top-k cut-off, superseded versions outranking current ones) or context assembly (truncated, mis-ordered). If the evidence was present and the answer still contradicted it, it is a generation/grounding failure: tighten citation requirements and allow uncertainty declaration. Fixing the prompt cannot surface a document the model never saw.",
+      "vi": "Khi câu trả lời có grounding bị sai, câu hỏi đầu tiên là: <b>bằng chứng đúng có nằm trong context window không?</b> Nếu không, lỗi nằm ở thượng nguồn: cách tạo query, recall (tài liệu chưa được index, chia chunk sai, index cũ), xếp hạng (được truy xuất nhưng nằm dưới ngưỡng top-k, phiên bản cũ xếp trên phiên bản hiện hành) hoặc ghép context (bị cắt, sai thứ tự). Nếu bằng chứng có mặt mà câu trả lời vẫn mâu thuẫn, đó là lỗi sinh/grounding: siết yêu cầu trích dẫn và cho phép tuyên bố không chắc chắn. Sửa prompt không thể làm hiện ra một tài liệu mà model chưa từng thấy."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Stop_reason first",
+     "vi": "Đọc stop_reason trước"
+    },
+    {
+     "en": "Model vs harness vs tool vs data",
+     "vi": "Model / harness / tool / data"
+    },
+    {
+     "en": "Replay with stubbed tools",
+     "vi": "Replay với tool stub"
+    },
+    {
+     "en": "Measure failure rate, not one run",
+     "vi": "Đo tỉ lệ lỗi, không một lần"
+    },
+    {
+     "en": "Refusal = 200, classify it",
+     "vi": "Refusal = 200, phân loại"
+    },
+    {
+     "en": "tool_result pairing rules",
+     "vi": "Quy tắc ghép tool_result"
+    },
+    {
+     "en": "Bisect to first divergent turn",
+     "vi": "Bisect tìm lượt lệch đầu"
+    },
+    {
+     "en": "Was evidence in context?",
+     "vi": "Bằng chứng có trong context?"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Blaming the model (\"hallucination\") and upgrading to a bigger model when the trace shows the harness, tool or retrieval fed it bad input.",
+     "vi": "Đổ lỗi cho model (“ảo giác”) và nâng lên model lớn hơn trong khi trace cho thấy harness, tool hoặc retrieval đã đưa input sai."
+    },
+    {
+     "en": "Closing a bug as \"cannot reproduce\" after one live re-run, or relying on temperature 0 to get determinism.",
+     "vi": "Đóng bug với lý do “không tái hiện được” sau một lần chạy lại trực tiếp, hoặc dựa vào temperature 0 để có tính tất định."
+    },
+    {
+     "en": "Retrying refusals identically, or treating them like 5xx errors because content is empty.",
+     "vi": "Retry y nguyên các refusal, hoặc coi chúng như lỗi 5xx chỉ vì content trống."
+    },
+    {
+     "en": "Adding prompt instructions (\"always use the latest document\") to fix a ranking or recall failure the model cannot see.",
+     "vi": "Thêm chỉ dẫn vào prompt (“luôn dùng tài liệu mới nhất”) để sửa lỗi xếp hạng hoặc recall mà model không hề nhìn thấy."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Symptom",
+      "vi": "Triệu chứng"
+     },
+     {
+      "en": "Likely layer",
+      "vi": "Lớp nghi ngờ"
+     },
+     {
+      "en": "First evidence to check",
+      "vi": "Bằng chứng kiểm tra đầu tiên"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Blank answer, HTTP 200, no errors",
+       "vi": "Câu trả lời trống, HTTP 200, không lỗi"
+      },
+      {
+       "en": "Harness (unhandled refusal or block type)",
+       "vi": "Harness (không xử lý refusal hoặc loại block)"
+      },
+      {
+       "en": "stop_reason and content block types",
+       "vi": "stop_reason và loại content block"
+      }
+     ],
+     [
+      {
+       "en": "400 about tool_use ids without tool_result",
+       "vi": "Lỗi 400 về tool_use id thiếu tool_result"
+      },
+      {
+       "en": "Harness message assembly",
+       "vi": "Harness ghép message"
+      },
+      {
+       "en": "Order and pairing in the outgoing messages",
+       "vi": "Thứ tự và ghép cặp trong message gửi đi"
+      }
+     ],
+     [
+      {
+       "en": "Correct-looking answer, wrong number",
+       "vi": "Câu trả lời có vẻ đúng nhưng sai số liệu"
+      },
+      {
+       "en": "Tool contract or data",
+       "vi": "Contract của tool hoặc dữ liệu"
+      },
+      {
+       "en": "Raw tool_result vs tool description and version",
+       "vi": "tool_result thô so với mô tả và phiên bản tool"
+      }
+     ],
+     [
+      {
+       "en": "Answer cites outdated source",
+       "vi": "Câu trả lời trích nguồn đã lỗi thời"
+      },
+      {
+       "en": "Retrieval ranking or index",
+       "vi": "Xếp hạng retrieval hoặc index"
+      },
+      {
+       "en": "Was the current doc retrieved, and at what rank?",
+       "vi": "Tài liệu hiện hành có được truy xuất không, hạng mấy?"
+      }
+     ],
+     [
+      {
+       "en": "Fails only late in long sessions",
+       "vi": "Chỉ hỏng ở cuối phiên dài"
+      },
+      {
+       "en": "Context management / compaction",
+       "vi": "Quản lý context / compaction"
+      },
+      {
+       "en": "Diff context at first divergent turn",
+       "vi": "Diff context ở lượt lệch đầu tiên"
+      }
+     ],
+     [
+      {
+       "en": "Intermittent, only under load",
+       "vi": "Chập chờn, chỉ khi tải cao"
+      },
+      {
+       "en": "Harness concurrency or tool races",
+       "vi": "Xử lý song song của harness hoặc race ở tool"
+      },
+      {
+       "en": "Execution order of parallel tool calls",
+       "vi": "Thứ tự thực thi các tool call song song"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "d4s2",
+   "title": {
+    "en": "Incident Response and Learning Loops",
+    "vi": "Ứng phó sự cố và vòng học tập"
+   },
+   "objective": {
+    "en": "Triage, mitigate, roll back and communicate during outages and quality regressions, then convert each incident into regression evals, monitoring coverage and blameless postmortem findings.",
+    "vi": "Phân loại, giảm thiểu, rollback và truyền thông trong lúc gián đoạn dịch vụ hoặc suy giảm chất lượng, sau đó biến mỗi sự cố thành regression eval, độ phủ giám sát và kết luận postmortem blameless."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "Triage: impact, type, what changed",
+      "vi": "Triage: tác động, loại sự cố, cái gì đã thay đổi"
+     },
+     "body": {
+      "en": "Set severity by user impact and blast radius (which tenants, which features, safety or money involved), not by how alarming the logs look. Classify the incident type: availability (errors, latency), quality regression (wrong but HTTP 200), safety/security, or cost. Then correlate onset time with a <b>change log across every layer</b>: prompt version, model version, tool schema, retrieval index, config/flags, and provider status. Segment the failing cohort to see which change it shares.",
+      "vi": "Xác định mức độ nghiêm trọng theo tác động tới người dùng và phạm vi ảnh hưởng (tenant nào, tính năng nào, có liên quan an toàn hay tiền bạc), không phải theo độ đáng sợ của log. Phân loại sự cố: khả dụng (lỗi, độ trễ), suy giảm chất lượng (sai nhưng vẫn HTTP 200), an toàn/bảo mật, hay chi phí. Sau đó đối chiếu thời điểm khởi phát với <b>change log của mọi lớp</b>: phiên bản prompt, phiên bản model, schema tool, index retrieval, config/flag và trạng thái nhà cung cấp. Phân nhóm cohort bị lỗi để xem chúng có chung thay đổi nào."
+     }
+    },
+    {
+     "term": {
+      "en": "Mitigate first, root-cause second",
+      "vi": "Giảm thiểu trước, tìm nguyên nhân sau"
+     },
+     "body": {
+      "en": "While users are affected, the goal is to restore a known-good state fast and reversibly, not to understand everything. Prefer the narrowest lever that removes impact: revert the prompt version, revert the model pin, flip a feature flag off for one tool or capability, route traffic to a fallback, or degrade gracefully (e.g. hand off to humans). Hot-editing prompts in production during an incident adds a new untested change on top of the broken one.",
+      "vi": "Khi người dùng còn đang bị ảnh hưởng, mục tiêu là khôi phục nhanh về trạng thái đã biết là tốt bằng cách có thể đảo ngược, chứ không phải hiểu hết mọi thứ. Ưu tiên đòn bẩy hẹp nhất loại bỏ được tác động: revert phiên bản prompt, revert model pin, tắt feature flag của một tool hoặc tính năng, chuyển traffic sang fallback, hoặc suy giảm có kiểm soát (vd. chuyển cho người xử lý). Sửa nóng prompt trên production giữa sự cố là chồng thêm một thay đổi chưa kiểm thử lên thay đổi đang hỏng."
+     }
+    },
+    {
+     "term": {
+      "en": "Rollback levers need to exist before the incident",
+      "vi": "Đòn bẩy rollback phải có sẵn trước sự cố"
+     },
+     "body": {
+      "en": "You can only roll back what is versioned. Pin the exact model version your evals validated instead of silently moving, keep prompts and tool schemas as versioned artifacts referenced by config, and put risky capabilities (e.g. a tool with side effects) behind feature flags or kill switches. Decouple these levers so you can revert one layer without reverting an unrelated release that contains irreversible changes such as data migrations.",
+      "vi": "Bạn chỉ rollback được những gì có version. Hãy pin đúng phiên bản model mà eval đã kiểm chứng thay vì để nó âm thầm thay đổi, quản lý prompt và schema tool như artifact có version được tham chiếu qua config, và đặt các tính năng rủi ro (vd. tool có side effect) sau feature flag hoặc kill switch. Tách rời các đòn bẩy này để có thể revert một lớp mà không phải revert cả bản release không liên quan chứa thay đổi không thể đảo ngược như data migration."
+     }
+    },
+    {
+     "term": {
+      "en": "Quality regressions are incidents too",
+      "vi": "Suy giảm chất lượng cũng là sự cố"
+     },
+     "body": {
+      "en": "LLM systems often fail with HTTP 200: answers become wrong, ungrounded, refused, or truncated while availability SLOs stay green. Declare an incident when quality SLIs (eval pass rate on sampled traffic, groundedness, refusal rate, uncertainty-declaration rate, user feedback) breach thresholds, and run the same process: commander, mitigation, comms, postmortem.",
+      "vi": "Hệ thống LLM thường hỏng mà vẫn trả HTTP 200: câu trả lời sai, thiếu grounding, bị từ chối hoặc bị cắt trong khi SLO khả dụng vẫn xanh. Hãy tuyên bố sự cố khi các SLI chất lượng (tỉ lệ pass eval trên traffic lấy mẫu, groundedness, tỉ lệ refusal, tỉ lệ tuyên bố không chắc chắn, phản hồi người dùng) vượt ngưỡng, và chạy cùng quy trình: incident commander, giảm thiểu, truyền thông, postmortem."
+     }
+    },
+    {
+     "term": {
+      "en": "Incident communication",
+      "vi": "Truyền thông trong sự cố"
+     },
+     "body": {
+      "en": "Name an incident commander and a single communications owner; keep one incident channel. Post updates on a fixed cadence even when there is no news, stating impact, scope, workaround, and the time of the next update. Do not speculate about root cause or publicly blame a vendor before evidence exists; correct earlier statements explicitly if they turn out wrong.",
+      "vi": "Chỉ định một incident commander và một người phụ trách truyền thông duy nhất; chỉ dùng một kênh sự cố. Cập nhật theo nhịp cố định kể cả khi chưa có gì mới, nêu rõ tác động, phạm vi, cách khắc phục tạm và thời điểm cập nhật tiếp theo. Không suy đoán nguyên nhân gốc hay công khai đổ lỗi cho nhà cung cấp khi chưa có bằng chứng; nếu thông tin trước đó sai, hãy đính chính rõ ràng."
+     }
+    },
+    {
+     "term": {
+      "en": "Preserve evidence, respect privacy",
+      "vi": "Giữ bằng chứng, tôn trọng quyền riêng tư"
+     },
+     "body": {
+      "en": "Rolling back must not destroy the evidence you need later. Before or while mitigating, snapshot request IDs, prompt/model/tool versions, stop_reason and error distributions, and representative trace metadata. Under zero-data-retention or privacy commitments, do not switch on full content capture for everyone mid-incident; reproduce with synthetic or consented inputs in a non-production environment instead.",
+      "vi": "Việc rollback không được làm mất bằng chứng bạn cần về sau. Trước hoặc trong khi giảm thiểu, hãy chụp lại request ID, phiên bản prompt/model/tool, phân bố stop_reason và lỗi, cùng metadata của các trace tiêu biểu. Khi có cam kết zero-data-retention hoặc quyền riêng tư, đừng bật ghi toàn bộ nội dung cho mọi người giữa sự cố; hãy tái hiện bằng input tổng hợp hoặc đã được đồng ý trong môi trường không phải production."
+     }
+    },
+    {
+     "term": {
+      "en": "Blameless postmortem",
+      "vi": "Postmortem blameless"
+     },
+     "body": {
+      "en": "A postmortem documents timeline, impact, detection, contributing factors and action items with owners and dates. \"Engineer X pushed a bad prompt\" or \"the model is non-deterministic\" are not root causes; ask why the system let the change reach users undetected (no eval gate, no canary, no alert, no rollback lever). Action items should change systems, not exhort people to be more careful.",
+      "vi": "Postmortem ghi lại dòng thời gian, tác động, cách phát hiện, các yếu tố góp phần và action item có người phụ trách cùng hạn chót. “Kỹ sư X đẩy prompt lỗi” hay “model không tất định” không phải nguyên nhân gốc; hãy hỏi vì sao hệ thống để thay đổi đó tới tay người dùng mà không bị phát hiện (không có eval gate, không canary, không alert, không có đòn bẩy rollback). Action item phải thay đổi hệ thống, không phải kêu gọi mọi người cẩn thận hơn."
+     }
+    },
+    {
+     "term": {
+      "en": "Turn incidents into regression evals and alerts",
+      "vi": "Biến sự cố thành regression eval và alert"
+     },
+     "body": {
+      "en": "Each incident should leave behind (1) regression cases built from the failing traces (sanitized), with a grader that checks the specific failure, added to the CI eval gate for prompt/model/tool changes, and (2) monitoring that would have detected it sooner: an SLI and alert on the signal that moved (e.g. duplicate side-effect calls, refusal rate, zero-hit retrieval rate, index size). Track time-to-detect and time-to-mitigate across incidents.",
+      "vi": "Mỗi sự cố phải để lại (1) các regression case xây từ trace lỗi (đã làm sạch dữ liệu), với grader kiểm tra đúng lỗi đó, được đưa vào CI eval gate cho mọi thay đổi prompt/model/tool, và (2) giám sát lẽ ra đã phát hiện sớm hơn: SLI và alert trên tín hiệu đã thay đổi (vd. call có side effect bị lặp, tỉ lệ refusal, tỉ lệ retrieval không có kết quả, kích thước index). Theo dõi time-to-detect và time-to-mitigate qua các sự cố."
+     }
+    },
+    {
+     "term": {
+      "en": "Verify the fix before closing",
+      "vi": "Kiểm chứng bản sửa trước khi đóng sự cố"
+     },
+     "body": {
+      "en": "A fix is verified when replays of the captured failing traces pass at a measured rate across many runs, the full regression suite still passes, and the change goes out through a canary or progressive rollout with explicit rollback criteria. One successful manual retry, or the model saying the fix looks right, is not verification.",
+      "vi": "Bản sửa được coi là đã kiểm chứng khi replay các trace lỗi đã ghi đạt tỉ lệ pass đo được qua nhiều lần chạy, toàn bộ regression suite vẫn pass, và thay đổi được phát hành qua canary hoặc progressive rollout với tiêu chí rollback rõ ràng. Một lần retry thủ công thành công, hay việc model nói bản sửa trông ổn, không phải là kiểm chứng."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Severity by user impact",
+     "vi": "Mức độ theo tác động"
+    },
+    {
+     "en": "Correlate with change log",
+     "vi": "Đối chiếu change log"
+    },
+    {
+     "en": "Rollback: prompt, model, flag",
+     "vi": "Rollback: prompt, model, flag"
+    },
+    {
+     "en": "Quality drop = incident",
+     "vi": "Giảm chất lượng = sự cố"
+    },
+    {
+     "en": "Cadenced, factual comms",
+     "vi": "Truyền thông đều, đúng sự thật"
+    },
+    {
+     "en": "Preserve evidence, honor ZDR",
+     "vi": "Giữ bằng chứng, tôn trọng ZDR"
+    },
+    {
+     "en": "Blameless postmortem",
+     "vi": "Postmortem blameless"
+    },
+    {
+     "en": "Incident → eval + alert",
+     "vi": "Sự cố → eval + alert"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Debugging the root cause live while users keep getting bad answers, instead of rolling back first.",
+     "vi": "Ngồi debug nguyên nhân gốc trong khi người dùng vẫn nhận câu trả lời sai, thay vì rollback trước."
+    },
+    {
+     "en": "Hot-fixing the prompt in production or swapping to a bigger model as the \"mitigation\".",
+     "vi": "Sửa nóng prompt trên production hoặc đổi sang model lớn hơn để gọi là “giảm thiểu”."
+    },
+    {
+     "en": "Postmortem actions like \"be more careful\" or a root cause of \"the model is non-deterministic\".",
+     "vi": "Action item kiểu “cẩn thận hơn” hoặc nguyên nhân gốc là “model không tất định”."
+    },
+    {
+     "en": "Adding logging without an alert, or a manual spot-check, as the fix for a detection gap.",
+     "vi": "Chỉ thêm log mà không có alert, hoặc kiểm tra ngẫu nhiên thủ công, để vá lỗ hổng phát hiện."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Lever",
+      "vi": "Đòn bẩy"
+     },
+     {
+      "en": "Use when",
+      "vi": "Dùng khi"
+     },
+     {
+      "en": "Watch out",
+      "vi": "Lưu ý"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Revert prompt version",
+       "vi": "Revert phiên bản prompt"
+      },
+      {
+       "en": "Onset matches a prompt deploy",
+       "vi": "Thời điểm lỗi khớp lần deploy prompt"
+      },
+      {
+       "en": "Prompt must be versioned and config-referenced",
+       "vi": "Prompt phải có version và được tham chiếu qua config"
+      }
+     ],
+     [
+      {
+       "en": "Revert model pin",
+       "vi": "Revert model pin"
+      },
+      {
+       "en": "Onset matches a model change",
+       "vi": "Thời điểm lỗi khớp lần đổi model"
+      },
+      {
+       "en": "Previous model must still be available and validated",
+       "vi": "Model cũ phải còn khả dụng và đã được kiểm chứng"
+      }
+     ],
+     [
+      {
+       "en": "Feature flag / kill switch",
+       "vi": "Feature flag / kill switch"
+      },
+      {
+       "en": "One tool or capability is harmful",
+       "vi": "Một tool hoặc tính năng đang gây hại"
+      },
+      {
+       "en": "Keep the rest of the product up",
+       "vi": "Giữ phần còn lại của sản phẩm hoạt động"
+      }
+     ],
+     [
+      {
+       "en": "Fallback route / degrade",
+       "vi": "Chuyển fallback / suy giảm có kiểm soát"
+      },
+      {
+       "en": "Provider capacity or regional outage",
+       "vi": "Nhà cung cấp quá tải hoặc sự cố vùng"
+      },
+      {
+       "en": "Respect feature parity across platforms",
+       "vi": "Lưu ý tính năng tương đương giữa các nền tảng"
+      }
+     ],
+     [
+      {
+       "en": "Full release rollback",
+       "vi": "Rollback toàn bộ release"
+      },
+      {
+       "en": "Cause unclear and release is reversible",
+       "vi": "Chưa rõ nguyên nhân và release đảo ngược được"
+      },
+      {
+       "en": "Irreversible migrations block it",
+       "vi": "Migration không đảo ngược sẽ cản trở"
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "d4-q01",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A fintech company's support assistant sometimes shows customers a blank reply. The API dashboards show no errors: every call returned HTTP 200. The harness reads the text of the first content block and falls back to an empty string when there is none. An engineer pulls fifty blank-reply traces and sees that most have an empty content array. The team lead suspects a model bug and wants to open a ticket with the provider. What should the on-call engineer do first?",
+    "vi": "Trợ lý hỗ trợ khách hàng của một công ty fintech đôi khi hiển thị câu trả lời trống. Dashboard API không có lỗi nào: mọi call đều trả HTTP 200. Harness đọc text của content block đầu tiên và trả chuỗi rỗng nếu không có. Một kỹ sư lấy năm mươi trace có câu trả lời trống và thấy phần lớn có mảng content rỗng. Trưởng nhóm nghi là bug của model và muốn mở ticket với nhà cung cấp. Kỹ sư trực nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Add a retry that resends the identical request up to three times whenever the content array comes back empty.",
+     "vi": "Thêm retry gửi lại y nguyên request tối đa ba lần mỗi khi mảng content trả về rỗng."
+    },
+    {
+     "en": "Check stop_reason on those traces and add explicit handling for refusals, with a metric per stop_details category.",
+     "vi": "Kiểm tra stop_reason của các trace đó và thêm xử lý tường minh cho refusal, kèm metric theo category của stop_details."
+    },
+    {
+     "en": "Raise max_tokens, because an empty content array indicates the response was truncated before any text was produced.",
+     "vi": "Tăng max_tokens, vì mảng content rỗng cho thấy response bị cắt trước khi kịp sinh text."
+    },
+    {
+     "en": "Add a system prompt instruction telling Claude that it must always produce a non-empty answer for every customer.",
+     "vi": "Thêm chỉ dẫn vào system prompt yêu cầu Claude luôn phải trả lời không rỗng cho mọi khách hàng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A safety refusal is a successful 200 response with stop_reason \"refusal\", and a refusal that arrives before any output has an empty content array, so error dashboards stay green. The harness only reads content, turning refusals into silent blanks; classifying by stop_reason (and recording the category) is the first diagnostic step. A is wrong: identical retries to the same model usually refuse again and add cost. C is wrong: truncation shows up as stop_reason max_tokens with partial content, not as an empty array. D is wrong: a prompt instruction cannot override a classifier refusal and does nothing about the harness swallowing the signal.",
+    "vi": "B đúng. Refusal do safety là response thành công 200 với stop_reason \"refusal\", và refusal đến trước khi có output sẽ có mảng content rỗng, nên dashboard lỗi vẫn xanh. Harness chỉ đọc content nên biến refusal thành câu trả lời trống câm lặng; phân loại theo stop_reason (và ghi lại category) là bước chẩn đoán đầu tiên. A sai: retry y nguyên tới cùng model thường vẫn bị từ chối và tốn thêm chi phí. C sai: truncation thể hiện bằng stop_reason max_tokens với content dở dang, không phải mảng rỗng. D sai: chỉ dẫn trong prompt không vượt qua được refusal của classifier và không giải quyết việc harness nuốt mất tín hiệu."
+   }
+  },
+  {
+   "id": "d4-q02",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A legal-research agent occasionally cites a case that does not support the stated holding. A customer reported one such session. An engineer pasted the customer's question into production three times, got correct answers each time, and proposed closing the bug as \"not reproducible\". The agent uses a case-law search tool whose index is updated nightly, and the session trace (full request payloads and tool outputs) was retained. What is the best way to investigate?",
+    "vi": "Một agent nghiên cứu pháp lý thỉnh thoảng trích dẫn một án lệ không ủng hộ nhận định đã nêu. Một khách hàng báo cáo một phiên như vậy. Một kỹ sư dán câu hỏi của khách vào production ba lần, đều nhận câu trả lời đúng, và đề xuất đóng bug vì “không tái hiện được”. Agent dùng một tool tìm kiếm án lệ có index cập nhật hằng đêm, và trace của phiên (toàn bộ request payload và tool output) vẫn được lưu. Cách điều tra tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Close the bug: three clean live runs show the failure was a rare sampling artifact that is unlikely to recur often.",
+     "vi": "Đóng bug: ba lần chạy trực tiếp đều sạch cho thấy lỗi chỉ là hiện tượng sampling hiếm, khó tái diễn thường xuyên."
+    },
+    {
+     "en": "Re-run the question several times with temperature set to 0 so the output becomes deterministic, then compare it to the reported answer.",
+     "vi": "Chạy lại câu hỏi vài lần với temperature bằng 0 để output trở nên tất định, rồi so với câu trả lời được báo cáo."
+    },
+    {
+     "en": "Replay the recorded request many times with the tool stubbed to its recorded outputs, measure the failure rate, then vary one factor.",
+     "vi": "Replay request đã ghi nhiều lần với tool được stub bằng output đã ghi, đo tỉ lệ lỗi, rồi mỗi lần chỉ thay đổi một yếu tố."
+    },
+    {
+     "en": "Switch the agent to the largest available model, since wrong citations indicate insufficient legal reasoning capability on complex questions.",
+     "vi": "Chuyển agent sang model lớn nhất hiện có, vì trích dẫn sai cho thấy năng lực suy luận pháp lý chưa đủ với câu hỏi phức tạp."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. A live re-run differs from the incident in tool results (the index changed overnight), history and sampling, so it is not a reproduction. Replaying the exact recorded request with tools stubbed to the recorded outputs, many times, gives a failure rate; changing one variable per experiment then attributes the cause to the model, the tool output or the prompt. A is wrong: three passes cannot rule out a low-rate failure. B is wrong: temperature 0 never guaranteed identical outputs, some newer models reject sampling parameters, and it still would not restore the old tool outputs. D is wrong: it changes the system before the cause is known and may hide a data or tool problem.",
+    "vi": "C đúng. Chạy lại trực tiếp khác với lúc xảy ra sự cố ở kết quả tool (index đã đổi qua đêm), lịch sử hội thoại và sampling, nên không phải là tái hiện. Replay đúng request đã ghi với tool được stub bằng output đã ghi, chạy nhiều lần, sẽ cho tỉ lệ lỗi; sau đó mỗi thí nghiệm đổi một biến để quy lỗi cho model, tool output hay prompt. A sai: ba lần pass không loại trừ được lỗi có tần suất thấp. B sai: temperature 0 chưa bao giờ đảm bảo output giống hệt, một số model mới từ chối tham số sampling, và cũng không khôi phục được tool output cũ. D sai: thay đổi hệ thống khi chưa biết nguyên nhân và có thể che giấu lỗi dữ liệu hoặc tool."
+   }
+  },
+  {
+   "id": "d4-q03",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hospital's appointment-scheduling agent started failing on about 40% of conversations right after a harness release. Failing calls return HTTP 400 with a message saying tool_use ids were found without tool_result blocks immediately after. The release added a feature that inserts a short text block, \"Patient timezone: <tz>\", at the start of every user message so the model always knows the patient's timezone. Conversations without tool calls are unaffected. What is the most direct fix?",
+    "vi": "Agent đặt lịch khám của một bệnh viện bắt đầu lỗi ở khoảng 40% hội thoại ngay sau một bản release harness. Các call lỗi trả HTTP 400 với thông báo rằng có tool_use id không có tool_result block ngay sau. Bản release thêm tính năng chèn một text block ngắn “Patient timezone: <tz>” vào đầu mỗi user message để model luôn biết múi giờ của bệnh nhân. Các hội thoại không có tool call không bị ảnh hưởng. Cách sửa trực tiếp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Enable strict tool use on every tool definition so the model can no longer generate malformed or mismatched tool_use ids in its turns.",
+     "vi": "Bật strict tool use cho mọi định nghĩa tool để model không thể sinh tool_use id sai định dạng hoặc không khớp trong các lượt của nó nữa."
+    },
+    {
+     "en": "Switch to a different Claude model, because the current one is emitting tool_use blocks without matching identifiers.",
+     "vi": "Chuyển sang một model Claude khác, vì model hiện tại sinh tool_use block không có id khớp."
+    },
+    {
+     "en": "Wrap the API call in a retry with exponential backoff so transient 400 responses recover automatically.",
+     "vi": "Bọc API call trong retry với exponential backoff để các response 400 tạm thời tự phục hồi."
+    },
+    {
+     "en": "Change the harness so tool_result blocks come first and the timezone text follows them or moves into the system prompt.",
+     "vi": "Sửa harness để các tool_result block đứng đầu, còn text múi giờ đặt sau chúng hoặc chuyển vào system prompt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. In a user message that answers tool calls, every tool_result must come first in the content array; text placed before them produces exactly this 400. The failure started with the harness release and only affects tool-calling turns, which points at message assembly, not the model. Moving the text after the results, or into the system prompt where stable context belongs, fixes it. A is wrong: strict tool use constrains tool inputs to the schema; it does not fix how your harness orders blocks. B is wrong: the model's ids are fine; the outgoing request is malformed. C is wrong: a 400 invalid request is deterministic and will fail on every retry.",
+    "vi": "D đúng. Trong user message trả lời tool call, mọi tool_result phải đứng đầu mảng content; text đặt trước chúng sinh ra đúng lỗi 400 này. Lỗi bắt đầu cùng bản release harness và chỉ ảnh hưởng các lượt có gọi tool, cho thấy vấn đề nằm ở khâu ghép message chứ không phải model. Đặt text sau các result, hoặc vào system prompt nơi chứa context ổn định, sẽ sửa được. A sai: strict tool use ràng buộc input của tool theo schema, không sửa thứ tự block do harness tạo. B sai: id của model không sai; request gửi đi mới sai định dạng. C sai: lỗi 400 invalid request là tất định, retry bao nhiêu lần cũng thất bại."
+   }
+  },
+  {
+   "id": "d4-q04",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An e-commerce shopping agent can call update_cart and calculate_total. Claude often emits both calls in the same turn. The harness runs all tool calls in a turn concurrently with asyncio.gather. About 5% of orders during peak traffic show a total that excludes the item just added; the issue never appears in the low-traffic staging environment. Traces show the tool calls and their arguments are correct. Which action addresses the root cause?",
+    "vi": "Một agent mua sắm thương mại điện tử có thể gọi update_cart và calculate_total. Claude thường phát cả hai call trong cùng một lượt. Harness chạy đồng thời mọi tool call trong một lượt bằng asyncio.gather. Khoảng 5% đơn hàng giờ cao điểm có tổng tiền không tính món vừa thêm; lỗi không bao giờ xuất hiện ở môi trường staging ít traffic. Trace cho thấy các tool call và tham số đều đúng. Hành động nào xử lý được nguyên nhân gốc?"
+   },
+   "options": [
+    {
+     "en": "Run cart-state calls sequentially in emitted order, return is_error for skipped calls, and prompt the model to batch only independent calls.",
+     "vi": "Chạy tuần tự theo thứ tự được phát các call chạm vào state giỏ hàng, trả is_error cho call bị bỏ qua, và dặn model chỉ gộp các call độc lập."
+    },
+    {
+     "en": "Disable parallel tool use for every agent across the company so that no model ever emits two tool calls in a single turn again.",
+     "vi": "Tắt parallel tool use cho mọi agent trong toàn công ty để không model nào còn phát hai tool call trong cùng một lượt nữa."
+    },
+    {
+     "en": "Upgrade to a larger model that better understands that calculate_total depends on update_cart having completed.",
+     "vi": "Nâng lên model lớn hơn để hiểu rõ hơn rằng calculate_total phụ thuộc vào việc update_cart đã hoàn tất."
+    },
+    {
+     "en": "Add a post-check that recomputes the total and silently retries the whole agent turn whenever the two values disagree with each other.",
+     "vi": "Thêm bước kiểm tra sau để tính lại tổng tiền và âm thầm retry cả lượt agent mỗi khi hai giá trị không khớp nhau."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The model's calls and arguments are right; the harness chose to execute dependent, stateful calls concurrently, creating a race that only shows under load. The API leaves execution order to you, so stateful or ordered tools should run sequentially, skipped calls still get an is_error result, and the prompt can ask for only independent calls to be batched. B is wrong: it sacrifices latency for every independent read-only workload to fix one harness bug. C is wrong: the model is not the layer at fault, and a bigger model does not prevent a race in your executor. D is wrong: it treats the symptom, adds cost, and leaves the race in place.",
+    "vi": "A đúng. Các call và tham số của model đều đúng; chính harness đã chọn chạy đồng thời các call phụ thuộc nhau và có state, tạo ra race condition chỉ lộ ra khi tải cao. API để bạn tự quyết thứ tự thực thi, nên các tool có state hoặc cần thứ tự phải chạy tuần tự, call bị bỏ qua vẫn nhận result is_error, và prompt có thể yêu cầu chỉ gộp các call độc lập. B sai: hy sinh độ trễ của mọi tác vụ đọc độc lập chỉ để sửa một bug harness. C sai: model không phải lớp gây lỗi, model lớn hơn không ngăn được race trong bộ thực thi. D sai: chỉ chữa triệu chứng, tốn thêm chi phí và vẫn giữ nguyên race."
+   }
+  },
+  {
+   "id": "d4-q05",
+   "skill": "d4s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "An insurance claims assistant must never promise a payout amount. In sessions longer than about 40 turns, reviewers find it occasionally quoting amounts. The harness uses context compaction once the conversation passes a token threshold, and the payout rule was originally given as an instruction in the first user turn rather than in the system prompt. Short sessions never violate the rule. Which TWO investigative steps most directly isolate the origin of the failure? (Choose TWO.)",
+    "vi": "Một trợ lý xử lý hồ sơ bồi thường bảo hiểm không bao giờ được hứa số tiền chi trả. Trong các phiên dài hơn khoảng 40 lượt, người review thấy nó thỉnh thoảng nêu số tiền. Harness dùng context compaction khi hội thoại vượt một ngưỡng token, và quy tắc về chi trả ban đầu được đưa như một chỉ dẫn trong lượt user đầu tiên chứ không nằm trong system prompt. Các phiên ngắn không bao giờ vi phạm. HAI bước điều tra nào cô lập nguồn lỗi trực tiếp nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Bisect a failing session to the first turn showing the violation and diff the exact context sent there against the previous turn.",
+     "vi": "Bisect một phiên lỗi tới lượt đầu tiên có vi phạm và diff chính xác context gửi ở lượt đó so với lượt trước."
+    },
+    {
+     "en": "Raise the effort level to the maximum for all claims sessions so the model reasons much more carefully about payout policy on every turn.",
+     "vi": "Tăng effort lên mức tối đa cho mọi phiên bồi thường để model suy luận cẩn thận hơn nhiều về chính sách chi trả ở mọi lượt."
+    },
+    {
+     "en": "Repeat the payout rule three more times in the first user turn so it carries more weight in long conversations.",
+     "vi": "Lặp lại quy tắc chi trả thêm ba lần trong lượt user đầu để nó có trọng số lớn hơn trong hội thoại dài."
+    },
+    {
+     "en": "Inspect the compaction summaries generated before the first violation to check whether the payout rule survived summarization.",
+     "vi": "Kiểm tra các bản tóm tắt compaction được tạo trước vi phạm đầu tiên để xem quy tắc chi trả có còn sau khi tóm tắt không."
+    },
+    {
+     "en": "Lower max_tokens for claims sessions so that long, detailed answers that might mention amounts are cut short.",
+     "vi": "Giảm max_tokens cho các phiên bồi thường để các câu trả lời dài, chi tiết có thể nhắc tới số tiền bị cắt ngắn."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. The pattern (only long sessions, rule stated in an early user turn, compaction enabled) suggests the constraint disappeared from context. Bisecting to the first divergent turn and diffing context shows exactly what changed, and inspecting the compaction summaries confirms whether summarization dropped the rule; the durable fix is then to move it into the system prompt. B is wrong: more reasoning cannot obey a rule the model no longer sees. C is wrong: the repeated text lives in the same early turn that gets compacted away. E is wrong: truncating answers hides symptoms, degrades quality and can still leave a quoted amount in a shorter reply.",
+    "vi": "A và D đúng. Mẫu hình (chỉ phiên dài, quy tắc nằm ở lượt user đầu, có compaction) cho thấy ràng buộc đã biến mất khỏi context. Bisect tới lượt lệch đầu tiên và diff context cho thấy chính xác cái gì đã đổi, còn kiểm tra bản tóm tắt compaction xác nhận việc tóm tắt có làm rơi quy tắc không; cách sửa bền vững là chuyển quy tắc vào system prompt. B sai: suy luận nhiều hơn không thể tuân theo quy tắc mà model không còn thấy. C sai: phần lặp lại vẫn nằm ở lượt đầu và cũng bị compaction cắt mất. E sai: cắt ngắn câu trả lời chỉ che triệu chứng, giảm chất lượng và câu trả lời ngắn vẫn có thể nêu số tiền."
+   }
+  },
+  {
+   "id": "d4-q06",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A government benefits assistant answers eligibility questions with retrieval-augmented generation and cites its sources. After a policy update, citizens get answers based on last year's income thresholds, with citations to the old policy. A trace review shows the new policy document was retrieved for those queries but ranked 14th, while only the top 8 chunks are placed into the context; several older versions of the same policy ranked higher. What is the most appropriate fix?",
+    "vi": "Một trợ lý về trợ cấp của chính phủ trả lời câu hỏi về điều kiện hưởng bằng retrieval-augmented generation và có trích nguồn. Sau một lần cập nhật chính sách, người dân nhận câu trả lời dựa trên ngưỡng thu nhập của năm ngoái, kèm trích dẫn chính sách cũ. Review trace cho thấy tài liệu chính sách mới có được truy xuất nhưng xếp hạng 14, trong khi chỉ 8 chunk đầu được đưa vào context; nhiều phiên bản cũ của cùng chính sách xếp cao hơn. Cách sửa phù hợp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Fix ranking: filter or demote superseded versions using effective-date metadata, and add these queries to the retrieval regression set.",
+     "vi": "Sửa khâu xếp hạng: lọc hoặc hạ hạng phiên bản đã bị thay thế dựa trên metadata ngày hiệu lực, và thêm các query này vào bộ regression retrieval."
+    },
+    {
+     "en": "Add a system prompt instruction telling the model to always prefer the most recent policy when sources conflict.",
+     "vi": "Thêm chỉ dẫn vào system prompt yêu cầu model luôn ưu tiên chính sách mới nhất khi các nguồn mâu thuẫn."
+    },
+    {
+     "en": "Re-chunk and re-embed the entire corpus with smaller chunks so that more relevant passages can be recalled for each eligibility question.",
+     "vi": "Chia chunk lại và embed lại toàn bộ kho tài liệu với chunk nhỏ hơn để recall được nhiều đoạn liên quan hơn cho mỗi câu hỏi về điều kiện hưởng."
+    },
+    {
+     "en": "Switch the answering model to a larger one that is better at detecting outdated information on its own.",
+     "vi": "Chuyển model trả lời sang model lớn hơn, giỏi tự phát hiện thông tin lỗi thời hơn."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Diagnose by stage: recall worked (the new document was retrieved), but ranking placed it below the top-k cut-off while superseded versions filled the context. The model never saw the current policy, so the fix belongs in ranking, using version or effective-date metadata, and the failing queries become regression cases. B is wrong: the model cannot prefer a document that is not in its context. C is wrong: recall is not the failing stage, so re-chunking is costly and misses the cause. D is wrong: a bigger model still only sees the outdated chunks and would ground on them just as faithfully.",
+    "vi": "A đúng. Chẩn đoán theo giai đoạn: recall đã hoạt động (tài liệu mới được truy xuất), nhưng khâu xếp hạng đặt nó dưới ngưỡng top-k trong khi các phiên bản cũ chiếm hết context. Model chưa bao giờ thấy chính sách hiện hành, nên cách sửa nằm ở xếp hạng, dùng metadata phiên bản hoặc ngày hiệu lực, và các query lỗi trở thành regression case. B sai: model không thể ưu tiên tài liệu không có trong context. C sai: recall không phải giai đoạn lỗi, chia chunk lại vừa tốn kém vừa bỏ sót nguyên nhân. D sai: model lớn hơn vẫn chỉ thấy các chunk lỗi thời và sẽ dựa vào chúng y như vậy."
+   }
+  },
+  {
+   "id": "d4-q07",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A SaaS analytics agent began reporting monthly revenue figures exactly 100 times too high for some customers. Product managers call it a hallucination and want a stronger prompt. The trace shows the get_revenue tool returned {\"amount\": 1234500}. Last week the billing team shipped v2 of that tool, which now returns amounts in cents; the tool description given to the model still says \"amount in dollars\". Only customers migrated to v2 are affected. What is the root cause and best response?",
+    "vi": "Một agent phân tích SaaS bắt đầu báo cáo doanh thu tháng cao gấp đúng 100 lần với một số khách hàng. Product manager gọi đó là ảo giác và muốn prompt mạnh hơn. Trace cho thấy tool get_revenue trả về {\"amount\": 1234500}. Tuần trước nhóm billing phát hành v2 của tool này, giờ trả số tiền theo cent; mô tả tool đưa cho model vẫn ghi “amount in dollars”. Chỉ khách hàng đã chuyển sang v2 bị ảnh hưởng. Nguyên nhân gốc và cách xử lý tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Model hallucination: add a prompt instruction telling the model to sanity-check every revenue figure before reporting it to the customer.",
+     "vi": "Model bị ảo giác: thêm chỉ dẫn trong prompt yêu cầu model tự kiểm tra hợp lý mọi con số doanh thu trước khi báo cáo cho khách hàng."
+    },
+    {
+     "en": "Model reasoning weakness: move the agent to a larger model that is better at noticing implausible magnitudes.",
+     "vi": "Model suy luận yếu: chuyển agent sang model lớn hơn, giỏi nhận ra độ lớn bất hợp lý hơn."
+    },
+    {
+     "en": "Evaluation gap: add an LLM judge that scores every answer for plausibility before it reaches customers.",
+     "vi": "Thiếu eval: thêm một LLM judge chấm điểm độ hợp lý của mọi câu trả lời trước khi tới khách hàng."
+    },
+    {
+     "en": "Tool contract change: version the schema with explicit units, align the description, and add a CI contract test.",
+     "vi": "Thay đổi contract của tool: version schema với đơn vị tường minh, cập nhật mô tả cho khớp, và thêm contract test trong CI."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The model faithfully followed its description (dollars) while the tool silently changed units (cents); only v2 customers are affected, which isolates the origin to the tool contract, not the model. The fix is to version the schema with explicit units (for example amount_cents), keep the description in sync, and add a contract test so future unit changes break CI rather than production. A and B are wrong: they blame the model for acting correctly on wrong information, and no prompt or model size reliably detects a factor-of-100 error it was told is correct. C is wrong: a judge adds cost and latency and still treats the symptom.",
+    "vi": "D đúng. Model làm đúng theo mô tả (dollar) trong khi tool âm thầm đổi đơn vị (cent); chỉ khách hàng v2 bị ảnh hưởng, giúp cô lập nguồn lỗi ở contract của tool chứ không phải model. Cách sửa là version schema với đơn vị tường minh (vd. amount_cents), giữ mô tả đồng bộ, và thêm contract test để lần đổi đơn vị sau làm hỏng CI chứ không phải production. A và B sai: đổ lỗi cho model dù nó hành xử đúng với thông tin sai, và không prompt hay kích cỡ model nào phát hiện đáng tin cậy sai số 100 lần mà nó được bảo là đúng. C sai: judge tốn thêm chi phí, độ trễ và vẫn chỉ chữa triệu chứng."
+   }
+  },
+  {
+   "id": "d4-q08",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A consulting firm's research system uses an orchestrator that dispatches four subagents and then writes a client report. Reports increasingly omit the competitor-pricing section. Each subagent's own trace shows it finished successfully with a complete, well-sourced result of roughly 9,000 characters. The orchestrator's trace shows that result arriving as a tool_result cut off mid-sentence at 4,000 characters, a limit set in the harness's message builder last sprint. Where does the failure originate, and what should change?",
+    "vi": "Hệ thống nghiên cứu của một công ty tư vấn dùng một orchestrator điều phối bốn subagent rồi viết báo cáo cho khách hàng. Báo cáo ngày càng hay thiếu phần giá của đối thủ. Trace riêng của từng subagent cho thấy nó hoàn thành với kết quả đầy đủ, có nguồn, dài khoảng 9.000 ký tự. Trace của orchestrator cho thấy kết quả đó đến dưới dạng tool_result bị cắt giữa câu ở 4.000 ký tự, giới hạn do bộ ghép message của harness đặt từ sprint trước. Lỗi bắt nguồn từ đâu và cần thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "The orchestrator model is too weak to synthesize four inputs; upgrade it to the most capable model available.",
+     "vi": "Model orchestrator quá yếu để tổng hợp bốn đầu vào; nâng nó lên model mạnh nhất hiện có."
+    },
+    {
+     "en": "The harness handoff truncates results; remove the blind cut-off and have subagents return bounded structured summaries.",
+     "vi": "Bước bàn giao của harness cắt cụt kết quả; bỏ việc cắt mù và để subagent trả về tóm tắt có cấu trúc, có giới hạn."
+    },
+    {
+     "en": "The pricing subagent is hallucinating; add a verification subagent that re-checks its sources before handoff.",
+     "vi": "Subagent về giá đang ảo giác; thêm một subagent kiểm chứng để kiểm tra lại nguồn trước khi bàn giao."
+    },
+    {
+     "en": "The workload is too large for four workers; increase the number of parallel subagents so each produces less text.",
+     "vi": "Khối lượng quá lớn cho bốn worker; tăng số subagent song song để mỗi cái sinh ít text hơn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Walking the handoff chain isolates the origin: the subagent succeeded, but the harness's message builder truncated its result before the orchestrator saw it, so the omission is a harness bug. Blind character cut-offs should be replaced by a deliberate contract, such as subagents returning a bounded structured summary, plus a check that flags truncation. A is wrong: the orchestrator never received the missing content, so no model can include it. C is wrong: the subagent's own trace shows a complete, sourced result. D is wrong: it adds cost and complexity and leaves the silent truncation in place for any result that still exceeds the limit.",
+    "vi": "B đúng. Lần theo chuỗi bàn giao sẽ cô lập được nguồn lỗi: subagent đã thành công, nhưng bộ ghép message của harness cắt kết quả trước khi orchestrator thấy, nên việc thiếu nội dung là bug của harness. Việc cắt theo số ký tự một cách mù quáng nên được thay bằng một contract có chủ đích, như subagent trả về tóm tắt có cấu trúc và có giới hạn, kèm cơ chế cảnh báo khi bị cắt. A sai: orchestrator chưa bao giờ nhận được nội dung bị thiếu, model nào cũng không thể đưa vào. C sai: trace của subagent cho thấy kết quả đầy đủ, có nguồn. D sai: tăng chi phí và độ phức tạp, đồng thời vẫn giữ việc cắt âm thầm với kết quả nào còn vượt giới hạn."
+   }
+  },
+  {
+   "id": "d4-q09",
+   "skill": "d4s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A biotech company runs a nightly Message Batches job that summarizes thousands of research papers. Some results come back with stop_reason \"refusal\". The pipeline's retry logic detects refusals by searching the text for apologetic phrases and then resubmits the identical request to the same model up to five times; almost every retry is refused again, and costs are rising. Which TWO statements describe correct handling? (Choose TWO.)",
+    "vi": "Một công ty công nghệ sinh học chạy job Message Batches hằng đêm để tóm tắt hàng nghìn bài báo nghiên cứu. Một số kết quả trả về với stop_reason \"refusal\". Logic retry của pipeline phát hiện refusal bằng cách tìm các cụm từ xin lỗi trong text rồi gửi lại y nguyên request cho cùng model tối đa năm lần; hầu như mọi lần retry lại bị từ chối, và chi phí đang tăng. HAI phát biểu nào mô tả cách xử lý đúng? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Refused batch requests come back as errored results, so the batch job's error handler is the right place to catch and retry them.",
+     "vi": "Các request bị refusal trong batch trả về dưới dạng kết quả errored, nên bộ xử lý lỗi của job batch là nơi đúng để bắt và retry chúng."
+    },
+    {
+     "en": "Identical retries to the same model usually refuse again; retry on a supported fallback model, or remove or rephrase the declined content.",
+     "vi": "Retry y nguyên tới cùng model thường lại bị từ chối; hãy retry trên fallback model được hỗ trợ, hoặc bỏ hay diễn đạt lại nội dung bị từ chối."
+    },
+    {
+     "en": "Detect refusals by stop_reason rather than by scanning text, and record the stop_details category to cohort and route them.",
+     "vi": "Phát hiện refusal bằng stop_reason thay vì quét text, và ghi lại category trong stop_details để phân nhóm và định tuyến."
+    },
+    {
+     "en": "Refusals are 4xx errors that the SDK retries automatically, so the custom retry loop can simply be deleted.",
+     "vi": "Refusal là lỗi 4xx mà SDK tự động retry, nên có thể xóa luôn vòng retry tự viết."
+    },
+    {
+     "en": "Raise max_tokens on the retries, because refusals happen when the model runs out of room to finish the summary.",
+     "vi": "Tăng max_tokens khi retry, vì refusal xảy ra khi model hết chỗ để hoàn thành bản tóm tắt."
+    }
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": {
+    "en": "B and C are correct. Re-sending an identical refused request to the same model usually yields another refusal, so the useful retries go to a supported fallback model or change the declined content. Refusals should be detected by stop_reason (content may be empty or partial, and wording varies), and the stop_details category lets you cohort and route them. A is wrong: in batches a refused request has result type succeeded, with stop_reason refusal on its message, so an error handler misses it. D is wrong: a refusal is a 200 response, not a 4xx, and the SDK does not retry it. E is wrong: running out of output budget is stop_reason max_tokens, a different failure class.",
+    "vi": "B và C đúng. Gửi lại y nguyên request bị từ chối cho cùng model thường lại bị từ chối, nên retry có ích là chuyển sang fallback model được hỗ trợ hoặc thay đổi nội dung bị từ chối. Refusal phải được phát hiện qua stop_reason (content có thể trống hoặc dở dang, câu chữ thay đổi), và category trong stop_details giúp phân nhóm và định tuyến. A sai: trong batch, request bị từ chối có result type succeeded, với stop_reason refusal trong message, nên bộ xử lý lỗi sẽ bỏ sót. D sai: refusal là response 200, không phải 4xx, và SDK không retry nó. E sai: hết ngân sách output là stop_reason max_tokens, một lớp lỗi khác."
+   }
+  },
+  {
+   "id": "d4-q10",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A media company migrated its chat assistant to a newer Claude model on which adaptive thinking is always on, so responses now begin with a thinking block before the text block. Within minutes of the cutover, nearly every chat reply in the app is blank, yet there are no API errors and the same prompts produce excellent answers when tested in the Console. The app's response handler displays response.content[0].text. What is the best fix?",
+    "vi": "Một công ty truyền thông chuyển trợ lý chat sang một model Claude mới hơn, trên đó adaptive thinking luôn bật, nên response giờ bắt đầu bằng một thinking block trước text block. Vài phút sau khi chuyển, gần như mọi câu trả lời chat trong app đều trống, nhưng không có lỗi API và cùng các prompt đó cho câu trả lời rất tốt khi thử trong Console. Bộ xử lý response của app hiển thị response.content[0].text. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Roll back permanently and file a bug with the provider, because the new model returns empty answers on real production traffic every time.",
+     "vi": "Rollback vĩnh viễn và báo bug cho nhà cung cấp, vì model mới luôn trả câu trả lời rỗng với traffic production thật."
+    },
+    {
+     "en": "Send a request setting that disables thinking so the response shape matches what the existing handler already expects.",
+     "vi": "Gửi thiết lập request tắt thinking để cấu trúc response khớp với những gì handler hiện có đang mong đợi."
+    },
+    {
+     "en": "Fix the handler to select content blocks by type and render text blocks, and add a response-shape test to migration checks.",
+     "vi": "Sửa handler để chọn content block theo type và hiển thị các text block, rồi thêm test cấu trúc response vào bước kiểm tra migration."
+    },
+    {
+     "en": "Increase max_tokens, because the thinking block is now consuming the output budget that the visible text answer needs.",
+     "vi": "Tăng max_tokens, vì thinking block giờ đang ngốn ngân sách output mà câu trả lời text hiển thị cần."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The model produces good answers (Console proves it) and there are no errors; the harness assumes the first block is text, which stopped being true when thinking blocks began to come first. Selecting blocks by type fixes the root cause, and a response-shape check belongs in future migration testing. A is wrong: it blames the model for a parsing bug and discards a validated upgrade. B is wrong: on models where thinking is always on, disabling it is rejected, and even where allowed it changes model behavior to accommodate a parser bug. D is wrong: the answers are present in later blocks, not truncated; the stop_reason would show max_tokens if budget were the issue.",
+    "vi": "C đúng. Model cho câu trả lời tốt (Console đã chứng minh) và không có lỗi; harness giả định block đầu tiên là text, điều này không còn đúng khi thinking block đứng trước. Chọn block theo type sửa được nguyên nhân gốc, và kiểm tra cấu trúc response nên nằm trong quy trình kiểm thử migration sau này. A sai: đổ lỗi cho model vì một bug parse và bỏ phí một lần nâng cấp đã được kiểm chứng. B sai: trên model luôn bật thinking, yêu cầu tắt sẽ bị từ chối, và kể cả nơi cho phép thì cũng là đổi hành vi model để chiều theo bug của parser. D sai: câu trả lời có trong các block sau, không bị cắt; nếu thiếu ngân sách thì stop_reason sẽ là max_tokens."
+   }
+  },
+  {
+   "id": "d4-q11",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A platform team's DevOps agent writes Kubernetes manifests through a write_manifest tool. For large services, the tool intermittently receives malformed or incomplete input and the harness executes it anyway, producing broken deployments that the CD pipeline later rejects. In every failing trace, the assistant turn containing the tool_use block has stop_reason \"max_tokens\". The team wants a fix that prevents broken deployments rather than catching them later. What should the team change?",
+    "vi": "Agent DevOps của một nhóm platform viết manifest Kubernetes qua tool write_manifest. Với các service lớn, tool thỉnh thoảng nhận input sai định dạng hoặc thiếu và harness vẫn thực thi, tạo ra các deployment hỏng mà pipeline CD sau đó từ chối. Trong mọi trace lỗi, lượt assistant chứa tool_use block đều có stop_reason \"max_tokens\". Nhóm muốn một cách sửa ngăn được deployment hỏng thay vì phát hiện chúng về sau. Nhóm nên thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Add a JSON-repair step that closes unterminated brackets and fills missing fields in the tool input before executing the tool.",
+     "vi": "Thêm bước sửa JSON để đóng các ngoặc chưa đóng và điền các trường còn thiếu trong input của tool trước khi thực thi."
+    },
+    {
+     "en": "Check stop_reason before executing tools; never execute a tool_use from a max_tokens turn, and retry with a larger budget.",
+     "vi": "Kiểm tra stop_reason trước khi thực thi tool; không bao giờ thực thi tool_use từ lượt kết thúc bằng max_tokens, và retry với ngân sách lớn hơn."
+    },
+    {
+     "en": "Enable strict tool use, which guarantees the input always matches the schema even when generation is cut off.",
+     "vi": "Bật strict tool use, vốn đảm bảo input luôn khớp schema kể cả khi quá trình sinh bị cắt ngang."
+    },
+    {
+     "en": "Instruct the model to write shorter manifests so that the tool input fits comfortably within the current budget.",
+     "vi": "Yêu cầu model viết manifest ngắn hơn để input của tool vừa vặn trong ngân sách hiện tại."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. stop_reason max_tokens means generation stopped at the output limit, so a tool_use block at the end may be incomplete; the documented handling is to retry with a higher max_tokens, and the harness must never execute a call from a truncated turn. A is wrong: guessing the missing part of a manifest produces syntactically valid but semantically wrong deployments. C is wrong: strict tool use constrains what the model generates to the schema, but it cannot complete input that was cut off by the token limit; the stop_reason check is still required. D is wrong: it pushes the model to drop required configuration and still leaves the harness executing truncated calls when a manifest is long.",
+    "vi": "B đúng. stop_reason max_tokens nghĩa là quá trình sinh dừng ở giới hạn output, nên tool_use block ở cuối có thể chưa đầy đủ; cách xử lý được tài liệu hướng dẫn là retry với max_tokens cao hơn, và harness tuyệt đối không được thực thi call từ một lượt bị cắt. A sai: đoán phần thiếu của manifest sẽ tạo deployment đúng cú pháp nhưng sai ngữ nghĩa. C sai: strict tool use ràng buộc những gì model sinh theo schema, nhưng không thể hoàn thiện input bị cắt bởi giới hạn token; vẫn cần kiểm tra stop_reason. D sai: ép model bỏ bớt cấu hình cần thiết và harness vẫn thực thi call bị cắt khi manifest dài."
+   }
+  },
+  {
+   "id": "d4-q12",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A telecom's customer-care summarizer writes call summaries into the CRM. Two hours after Tuesday's deploy, which moved the prompt from version 41 to 42, agents start reporting summaries that omit the customer's requested action. Error rates and latency are normal. The prompt is stored as a versioned artifact referenced by a config flag, and version 41 ran cleanly for a month. Traces are being retained. What should the on-call engineer do first?",
+    "vi": "Bộ tóm tắt cuộc gọi chăm sóc khách hàng của một nhà mạng ghi bản tóm tắt vào CRM. Hai giờ sau lần deploy hôm thứ Ba, chuyển prompt từ phiên bản 41 sang 42, nhân viên bắt đầu báo rằng bản tóm tắt bỏ sót yêu cầu của khách. Tỉ lệ lỗi và độ trễ bình thường. Prompt được lưu như artifact có version, tham chiếu qua một config flag, và phiên bản 41 đã chạy ổn suốt một tháng. Trace đang được lưu giữ. Kỹ sư trực nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Declare a quality incident, revert the config to prompt version 41, then investigate version 42 offline using retained traces.",
+     "vi": "Tuyên bố sự cố chất lượng, revert config về prompt phiên bản 41, rồi điều tra phiên bản 42 ngoài production bằng trace đã lưu."
+    },
+    {
+     "en": "Keep version 42 live while diffing it against version 41 line by line until the exact problematic instruction has been identified.",
+     "vi": "Giữ phiên bản 42 chạy trong khi diff từng dòng với phiên bản 41 cho tới khi xác định được đúng chỉ dẫn gây lỗi."
+    },
+    {
+     "en": "Edit version 42 directly in production to add a sentence requiring the summary to include the customer's requested action.",
+     "vi": "Sửa trực tiếp phiên bản 42 trên production để thêm câu yêu cầu bản tóm tắt phải có yêu cầu của khách hàng."
+    },
+    {
+     "en": "Route summarization to a larger model, since normal error rates show the infrastructure is fine and quality is the issue.",
+     "vi": "Chuyển việc tóm tắt sang model lớn hơn, vì tỉ lệ lỗi bình thường cho thấy hạ tầng ổn và vấn đề là chất lượng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. This is a quality regression with HTTP 200s, and it is still an incident. The onset matches the prompt deploy, a known-good version exists, and the switch is a reversible config change, so mitigation comes first and root-cause analysis continues offline with the traces already retained. B is wrong: it leaves users exposed while debugging. C is wrong: hot-editing production adds a new untested change on top of the broken one and bypasses the eval gate. D is wrong: it changes an unrelated variable, adds cost, and does not address the change that correlates with the onset.",
+    "vi": "A đúng. Đây là suy giảm chất lượng với HTTP 200, và vẫn là một sự cố. Thời điểm khởi phát khớp lần deploy prompt, có sẵn phiên bản đã biết là tốt, và việc chuyển đổi là thay đổi config có thể đảo ngược, nên giảm thiểu phải đi trước, còn phân tích nguyên nhân gốc tiếp tục ngoài production với các trace đã lưu. B sai: để người dùng tiếp tục bị ảnh hưởng trong lúc debug. C sai: sửa nóng production chồng thêm một thay đổi chưa kiểm thử lên thay đổi đang hỏng và bỏ qua eval gate. D sai: thay đổi một biến không liên quan, tốn thêm chi phí và không xử lý thay đổi khớp với thời điểm khởi phát."
+   }
+  },
+  {
+   "id": "d4-q13",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 1,
+   "stem": {
+    "en": "A legal-tech SaaS that offers AI contract review sees a sharp rise in 529 overloaded errors from its primary model endpoint in one region. A cross-region fallback is absorbing some traffic, but review jobs for large enterprise customers are delayed by up to an hour. Customer success managers are fielding angry emails, and several engineers have begun replying to customers directly with their own theories. Which TWO communication practices should the incident team adopt? (Choose TWO.)",
+    "vi": "Một công ty SaaS legal-tech cung cấp dịch vụ review hợp đồng bằng AI thấy lỗi 529 overloaded tăng vọt từ endpoint model chính ở một vùng. Fallback sang vùng khác đang gánh một phần traffic, nhưng các job review của khách hàng doanh nghiệp lớn bị trễ tới một giờ. Customer success manager đang nhận nhiều email giận dữ, và vài kỹ sư bắt đầu tự trả lời khách hàng với giả thuyết riêng của mình. HAI cách truyền thông nào nhóm xử lý sự cố nên áp dụng? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Hold all external communication until the root cause is confirmed, so the company never has to retract a statement.",
+     "vi": "Giữ toàn bộ truyền thông ra bên ngoài cho tới khi xác nhận nguyên nhân gốc, để công ty không bao giờ phải rút lại phát biểu."
+    },
+    {
+     "en": "Let each engineer keep replying in their own customer threads, since they know the technical details best.",
+     "vi": "Để mỗi kỹ sư tiếp tục trả lời trong các luồng khách hàng của mình, vì họ hiểu chi tiết kỹ thuật rõ nhất."
+    },
+    {
+     "en": "Appoint an incident commander and one communications owner who posts updates on a fixed cadence, even with no news.",
+     "vi": "Chỉ định một incident commander và một người phụ trách truyền thông, đăng cập nhật theo nhịp cố định kể cả khi chưa có tin mới."
+    },
+    {
+     "en": "Immediately announce publicly that the model provider caused the outage, so that customers do not blame the company for the delays.",
+     "vi": "Lập tức thông báo công khai rằng nhà cung cấp model gây ra sự cố, để khách hàng không đổ lỗi cho công ty về sự chậm trễ."
+    },
+    {
+     "en": "Make each update state the customer impact, scope, available workaround and next update time, without speculating about root cause.",
+     "vi": "Mỗi bản cập nhật nêu rõ tác động tới khách hàng, phạm vi, cách khắc phục tạm hiện có và thời điểm cập nhật tiếp theo, không suy đoán nguyên nhân gốc."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "C and E are correct. A single commander and communications owner with a predictable cadence stops conflicting messages and reassures customers even when nothing has changed; factual updates about impact, scope, workaround and the next update time give customers what they can act on without committing to an unverified cause. A is wrong: silence during a visible outage erodes trust; you can communicate impact long before the root cause is known. B is wrong: multiple voices with personal theories produce inconsistent and possibly wrong statements. D is wrong: blaming a vendor before evidence exists is speculation, and your fallback design is also part of the customer experience.",
+    "vi": "C và E đúng. Một incident commander và một người phụ trách truyền thông duy nhất với nhịp cập nhật có thể đoán trước giúp chặn các thông điệp mâu thuẫn và trấn an khách hàng kể cả khi chưa có gì thay đổi; cập nhật đúng sự thật về tác động, phạm vi, cách khắc phục tạm và lần cập nhật tiếp theo cho khách hàng thông tin để hành động mà không cam kết một nguyên nhân chưa kiểm chứng. A sai: im lặng trong sự cố ai cũng thấy làm xói mòn niềm tin; có thể thông báo tác động từ lâu trước khi biết nguyên nhân gốc. B sai: nhiều tiếng nói với giả thuyết cá nhân tạo ra phát biểu thiếu nhất quán, thậm chí sai. D sai: đổ lỗi cho nhà cung cấp khi chưa có bằng chứng là suy đoán, và thiết kế fallback của bạn cũng là một phần trải nghiệm khách hàng."
+   }
+  },
+  {
+   "id": "d4-q14",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "After a regression in a pharmacy chatbot that gave incorrect dosage-timing guidance for six hours, the first postmortem draft reads: \"Root cause: engineer pushed an untested prompt change. Action items: engineers must be more careful with prompts; add a reminder to the team wiki.\" The change went straight from a pull request to 100% of traffic, and the existing eval suite has no dosage-timing cases. How should the draft be revised?",
+    "vi": "Sau một đợt suy giảm khiến chatbot nhà thuốc đưa hướng dẫn sai về thời điểm dùng thuốc trong sáu giờ, bản nháp postmortem đầu tiên viết: “Nguyên nhân gốc: kỹ sư đẩy thay đổi prompt chưa kiểm thử. Action item: kỹ sư phải cẩn thận hơn với prompt; thêm lời nhắc vào wiki của nhóm.” Thay đổi đi thẳng từ pull request tới 100% traffic, và bộ eval hiện có không có case nào về thời điểm dùng thuốc. Bản nháp nên được sửa thế nào?"
+   },
+   "options": [
+    {
+     "en": "Keep the root cause as written but add a mandatory second human approver for every prompt change as the single action item.",
+     "vi": "Giữ nguyên nguyên nhân gốc như đã viết nhưng thêm yêu cầu bắt buộc một người duyệt thứ hai cho mọi thay đổi prompt, làm action item duy nhất."
+    },
+    {
+     "en": "Change the root cause to model non-determinism, since the same prompt occasionally produced correct guidance.",
+     "vi": "Đổi nguyên nhân gốc thành tính không tất định của model, vì cùng prompt đó đôi khi vẫn cho hướng dẫn đúng."
+    },
+    {
+     "en": "Reframe around systemic gaps (no dosage-timing evals, no eval gate, no canary, late detection) with owned, dated actions for each.",
+     "vi": "Viết lại quanh các lỗ hổng hệ thống (không có eval về thời điểm dùng thuốc, không eval gate, không canary, phát hiện muộn) với action có người phụ trách và hạn chót cho từng mục."
+    },
+    {
+     "en": "Restrict prompt editing rights to a single senior engineer so that untested changes can no longer be pushed.",
+     "vi": "Giới hạn quyền sửa prompt cho một kỹ sư senior duy nhất để không ai đẩy được thay đổi chưa kiểm thử nữa."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. A blameless postmortem asks why the system allowed an untested change to reach every user and go unnoticed for six hours: the eval suite lacked dosage-timing cases, there was no automated gate, no progressive rollout, and no alert. Owned, dated actions that change the system (regression cases from the incident, CI eval gate, canary with rollback criteria, a quality alert) prevent recurrence regardless of who makes the next change. A is wrong: a second reviewer helps but still relies on human vigilance and keeps the blame framing. B is wrong: non-determinism describes behavior, not why a bad change shipped undetected. D is wrong: it creates a bottleneck and single point of failure without adding any detection.",
+    "vi": "C đúng. Postmortem blameless đặt câu hỏi vì sao hệ thống cho phép một thay đổi chưa kiểm thử tới tay mọi người dùng và không bị phát hiện suốt sáu giờ: bộ eval thiếu case về thời điểm dùng thuốc, không có gate tự động, không có progressive rollout, và không có alert. Các action có người phụ trách, có hạn chót và thay đổi hệ thống (regression case từ sự cố, CI eval gate, canary với tiêu chí rollback, alert chất lượng) ngăn tái diễn bất kể ai thực hiện thay đổi tiếp theo. A sai: người duyệt thứ hai có ích nhưng vẫn dựa vào sự cẩn thận của con người và giữ cách nhìn đổ lỗi. B sai: tính không tất định mô tả hành vi, không giải thích vì sao thay đổi lỗi được phát hành mà không bị phát hiện. D sai: tạo nút thắt cổ chai và điểm hỏng đơn lẻ mà không thêm khả năng phát hiện nào."
+   }
+  },
+  {
+   "id": "d4-q15",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An online marketplace's refunds agent issued duplicate refunds for about 300 orders. A network timeout caused the harness to re-run an entire agent turn, and the model called issue_refund again for the same order. The team mitigated by disabling automatic refunds behind a feature flag and has now added an idempotency key to the refund tool. Which follow-up best turns this incident into durable protection?",
+    "vi": "Agent hoàn tiền của một sàn thương mại điện tử đã hoàn tiền trùng cho khoảng 300 đơn hàng. Một lần timeout mạng khiến harness chạy lại cả một lượt agent, và model gọi issue_refund lần nữa cho cùng đơn hàng. Nhóm đã giảm thiểu bằng cách tắt hoàn tiền tự động qua feature flag và giờ đã thêm idempotency key vào tool hoàn tiền. Hành động tiếp theo nào biến sự cố này thành lớp bảo vệ bền vững tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Paste a sanitized transcript of the incident into the system prompt as a clear negative example of what the agent must never do again.",
+     "vi": "Dán bản transcript đã làm sạch của sự cố vào system prompt như một ví dụ tiêu cực rõ ràng về việc agent không bao giờ được làm lại."
+    },
+    {
+     "en": "Have the team manually spot-check fifty refund conversations every week and report anything that looks like a duplicate or an error.",
+     "vi": "Giao nhóm kiểm tra ngẫu nhiên thủ công năm mươi hội thoại hoàn tiền mỗi tuần và báo cáo bất cứ thứ gì trông giống hoàn tiền trùng hoặc lỗi."
+    },
+    {
+     "en": "Add an LLM judge that rates the overall helpfulness of a sample of refund conversations each day and alerts whenever the average score drops.",
+     "vi": "Thêm một LLM judge chấm mức độ hữu ích tổng thể của một mẫu hội thoại hoàn tiền mỗi ngày và cảnh báo mỗi khi điểm trung bình giảm."
+    },
+    {
+     "en": "Turn the failing traces, with a simulated timeout, into CI regression cases checking one refund per order, and alert on repeated refund calls.",
+     "vi": "Biến các trace lỗi, kèm timeout giả lập, thành regression case trong CI kiểm tra mỗi đơn chỉ một lần hoàn tiền, và alert khi có call hoàn tiền lặp lại."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A learning loop needs both prevention and detection: regression cases reproducing the failure (including the timeout and re-run path) with a deterministic grader block any future harness or prompt change that reintroduces duplicates, and an alert on repeated refund calls per order detects the class of failure in minutes rather than via customer complaints. A is wrong: prompt examples are probabilistic, add tokens to every call, and do nothing about a harness that re-runs turns. B is wrong: a small manual sample is slow and unlikely to catch a low-rate failure. C is wrong: an overall helpfulness score is not sensitive to duplicate side effects, which can look perfectly helpful.",
+    "vi": "D đúng. Vòng học tập cần cả ngăn chặn lẫn phát hiện: regression case tái hiện lỗi (gồm cả timeout và đường chạy lại) với grader tất định sẽ chặn mọi thay đổi harness hay prompt sau này làm lỗi trùng quay lại, còn alert khi có nhiều call hoàn tiền cho một đơn phát hiện lớp lỗi này trong vài phút thay vì qua khiếu nại của khách. A sai: ví dụ trong prompt chỉ mang tính xác suất, tốn thêm token ở mọi call và không xử lý harness chạy lại lượt. B sai: mẫu thủ công nhỏ vừa chậm vừa khó bắt được lỗi tần suất thấp. C sai: điểm hữu ích tổng thể không nhạy với side effect bị lặp, vốn có thể trông rất hữu ích."
+   }
+  },
+  {
+   "id": "d4-q16",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A logistics company extracts fields from customs declarations with Claude. On Friday the team changed the configured model ID to a newer model and rolled it to all traffic at once, skipping the canary. By Monday, sampled eval accuracy on the HS-code field has dropped sharply and brokers are filing corrections. The prompt is unchanged, and the previously pinned model version is still available and passed the full regression suite last month. What is the best immediate action?",
+    "vi": "Một công ty logistics trích xuất các trường từ tờ khai hải quan bằng Claude. Thứ Sáu, nhóm đổi model ID trong config sang một model mới hơn và phát hành cho toàn bộ traffic cùng lúc, bỏ qua canary. Tới thứ Hai, độ chính xác eval lấy mẫu trên trường mã HS giảm mạnh và các đại lý hải quan đang phải nộp đính chính. Prompt không đổi, và phiên bản model đã pin trước đó vẫn khả dụng và đã pass toàn bộ regression suite tháng trước. Hành động tức thời tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Rewrite the extraction prompt in production to suit the new model's behavior, then monitor HS-code accuracy closely over the next day.",
+     "vi": "Viết lại prompt trích xuất trên production cho hợp với hành vi của model mới, rồi theo dõi sát độ chính xác mã HS trong ngày tiếp theo."
+    },
+    {
+     "en": "Revert the config to the previously pinned model version, then re-evaluate the new model offline and reintroduce it via a canary.",
+     "vi": "Revert config về phiên bản model đã pin trước đó, rồi đánh giá lại model mới ngoài production và đưa lại qua canary."
+    },
+    {
+     "en": "Disable automated extraction entirely and route every declaration to manual data entry until the root cause is fully known and fixed.",
+     "vi": "Tắt hoàn toàn việc trích xuất tự động và chuyển mọi tờ khai sang nhập liệu thủ công cho tới khi tìm ra và sửa xong nguyên nhân gốc."
+    },
+    {
+     "en": "Add an LLM judge that reviews each extraction and rejects low-confidence HS codes before they reach brokers.",
+     "vi": "Thêm một LLM judge review từng kết quả trích xuất và loại các mã HS có độ tin cậy thấp trước khi tới đại lý."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The onset matches the model change, the prompt is unchanged, and a validated previous version is still available, so reverting the model pin is the narrowest, fastest and most reversible mitigation. The new model then goes through offline evals and a canary, which is the step that was skipped. A is wrong: it adds an untested change in production and mixes two variables. C is wrong: it causes far more disruption than needed when a known-good configuration exists. D is wrong: it adds latency, cost and a new unvalidated component while the regressed model keeps producing bad extractions.",
+    "vi": "B đúng. Thời điểm khởi phát khớp với lần đổi model, prompt không đổi, và phiên bản cũ đã kiểm chứng vẫn khả dụng, nên revert model pin là cách giảm thiểu hẹp nhất, nhanh nhất và dễ đảo ngược nhất. Model mới sau đó đi qua eval ngoài production và canary, chính là bước đã bị bỏ qua. A sai: thêm một thay đổi chưa kiểm thử trên production và trộn lẫn hai biến. C sai: gây gián đoạn lớn hơn nhiều so với cần thiết khi đã có cấu hình đã biết là tốt. D sai: thêm độ trễ, chi phí và một thành phần mới chưa kiểm chứng trong khi model bị suy giảm vẫn tiếp tục trích xuất sai."
+   }
+  },
+  {
+   "id": "d4-q17",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "An HR knowledge assistant answers employee policy questions from an internal index. A nightly index rebuild silently dropped about a third of the documents. For three days the assistant correctly said it could not find an answer far more often than usual, and no alert fired; an employee eventually reported it. Availability and latency SLOs were green throughout. Which TWO action items most directly close this detection gap? (Choose TWO.)",
+    "vi": "Một trợ lý tri thức nhân sự trả lời câu hỏi về chính sách cho nhân viên từ một index nội bộ. Một lần rebuild index hằng đêm âm thầm làm rơi khoảng một phần ba tài liệu. Suốt ba ngày, trợ lý nói đúng là không tìm được câu trả lời thường xuyên hơn hẳn mọi khi, và không alert nào kích hoạt; cuối cùng một nhân viên báo cáo. SLO về khả dụng và độ trễ vẫn xanh suốt thời gian đó. HAI action item nào lấp lỗ hổng phát hiện này trực tiếp nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Increase top-k for retrieval so that more chunks reach the model whenever the index turns out to be partially incomplete after a rebuild.",
+     "vi": "Tăng top-k của retrieval để nhiều chunk hơn tới được model mỗi khi index hóa ra bị thiếu một phần sau lần rebuild."
+    },
+    {
+     "en": "Alert on index health after each rebuild (document count versus expected) and on the rate of zero- or low-score retrievals.",
+     "vi": "Alert về sức khỏe index sau mỗi lần rebuild (số tài liệu so với kỳ vọng) và về tỉ lệ truy xuất không có kết quả hoặc điểm thấp."
+    },
+    {
+     "en": "Move the assistant to a larger model that can answer more policy questions from its own general knowledge.",
+     "vi": "Chuyển trợ lý sang model lớn hơn để trả lời được nhiều câu hỏi chính sách hơn từ kiến thức chung của nó."
+    },
+    {
+     "en": "Turn on verbose debug logging of every retrieval call and keep those logs for ninety days so they are available for later analysis.",
+     "vi": "Bật log debug chi tiết cho mọi call retrieval và lưu các log đó chín mươi ngày để sẵn sàng cho việc phân tích về sau."
+    },
+    {
+     "en": "Track the rate of \"I couldn't find this\" answers per collection as an SLI and alert on deviation from baseline.",
+     "vi": "Theo dõi tỉ lệ câu trả lời “tôi không tìm thấy” theo từng collection như một SLI và cảnh báo khi lệch khỏi baseline."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. The gap was detection: the signals that moved were index size, zero-hit retrieval rate and the assistant's rate of declaring it could not find an answer, none of which were monitored. Alerting on index health catches the failure right after the rebuild, and an uncertainty-declaration SLI catches retrieval degradation from any cause. A is wrong: more chunks cannot surface documents missing from the index. C is wrong: answering HR policy from general knowledge would replace honest uncertainty with ungrounded answers. D is wrong: logs without an alert do not shorten time-to-detect; the data would still sit unread until someone complained.",
+    "vi": "B và E đúng. Lỗ hổng nằm ở khâu phát hiện: các tín hiệu đã thay đổi là kích thước index, tỉ lệ retrieval không có kết quả và tỉ lệ trợ lý tuyên bố không tìm thấy câu trả lời, nhưng không cái nào được giám sát. Alert về sức khỏe index bắt được lỗi ngay sau lần rebuild, còn SLI về tuyên bố không chắc chắn bắt được suy giảm retrieval do bất kỳ nguyên nhân nào. A sai: thêm chunk không thể làm hiện ra tài liệu đã mất khỏi index. C sai: trả lời chính sách nhân sự từ kiến thức chung sẽ thay sự trung thực về việc không chắc chắn bằng câu trả lời không có grounding. D sai: log không có alert không rút ngắn time-to-detect; dữ liệu vẫn nằm đó không ai đọc cho tới khi có người phàn nàn."
+   }
+  },
+  {
+   "id": "d4-q18",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A health-insurance member assistant runs under zero-data-retention commitments, so the team's tracing captures only metadata (request IDs, model and prompt versions, token counts, stop_reason, tool names and latencies), not prompt or response content. A sudden spike in member complaints suggests a quality regression after this morning's release. The incident commander wants to roll back now, while an engineer argues for first enabling full content logging for all members to capture failing examples. What is the best course of action?",
+    "vi": "Một trợ lý cho hội viên bảo hiểm sức khỏe chạy theo cam kết zero-data-retention, nên tracing của nhóm chỉ ghi metadata (request ID, phiên bản model và prompt, số token, stop_reason, tên tool và độ trễ), không ghi nội dung prompt hay response. Lượng khiếu nại của hội viên tăng đột biến cho thấy có suy giảm chất lượng sau bản release sáng nay. Incident commander muốn rollback ngay, trong khi một kỹ sư đề nghị bật log toàn bộ nội dung cho mọi hội viên trước để bắt các ví dụ lỗi. Hướng xử lý tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Enable full content logging for all members for one hour before rolling back, then delete the logs once the analysis is complete.",
+     "vi": "Bật log toàn bộ nội dung cho mọi hội viên trong một giờ trước khi rollback, rồi xóa log khi phân tích xong."
+    },
+    {
+     "en": "Delay the rollback until the team can reproduce the failure in production, because rolling back destroys the evidence.",
+     "vi": "Hoãn rollback cho tới khi nhóm tái hiện được lỗi trên production, vì rollback sẽ phá hủy bằng chứng."
+    },
+    {
+     "en": "Snapshot metadata and version info, roll back, then reproduce with synthetic or consented inputs outside production.",
+     "vi": "Chụp lại metadata và thông tin phiên bản, rollback, rồi tái hiện bằng input tổng hợp hoặc đã được đồng ý ngoài production."
+    },
+    {
+     "en": "Roll back and skip the postmortem, because without content capture there is no way to establish what went wrong.",
+     "vi": "Rollback và bỏ qua postmortem, vì không có nội dung được ghi thì không thể xác định điều gì đã sai."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Mitigation should not wait, and evidence can be preserved within the privacy commitments: request IDs, versions, stop_reason distributions and tool patterns before and after the release show what changed, and the failure can then be reproduced with synthetic or consented inputs outside production. A is wrong: turning on content capture for everyone mid-incident breaks the zero-data-retention commitment, and deleting later does not undo that. B is wrong: users stay exposed while the team debugs live, and rollback does not erase the retained metadata. D is wrong: metadata, version diffs and offline reproduction are enough for a useful postmortem, and skipping it guarantees the same gaps remain.",
+    "vi": "C đúng. Việc giảm thiểu không nên chờ đợi, và vẫn giữ được bằng chứng trong phạm vi cam kết quyền riêng tư: request ID, phiên bản, phân bố stop_reason và mẫu hình gọi tool trước và sau bản release cho thấy cái gì đã thay đổi, rồi lỗi có thể được tái hiện bằng input tổng hợp hoặc đã được đồng ý ngoài production. A sai: bật ghi nội dung cho mọi người giữa sự cố vi phạm cam kết zero-data-retention, và xóa sau đó cũng không đảo ngược được. B sai: người dùng tiếp tục bị ảnh hưởng trong khi nhóm debug trực tiếp, và rollback không xóa metadata đã lưu. D sai: metadata, so sánh phiên bản và tái hiện ngoài production đủ cho một postmortem hữu ích, còn bỏ qua postmortem chắc chắn để nguyên các lỗ hổng."
+   }
+  },
+  {
+   "id": "d4-q19",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A real-estate CRM shipped a release that included a new send_email tool for its listing assistant, along with an irreversible database schema migration. Within an hour, several emails containing one client's offer details went to the wrong recipients. The assistant's other capabilities (search, drafting, scheduling) work normally, and the send_email tool is registered behind a per-tool feature flag. Which mitigation should the incident commander choose first?",
+    "vi": "Một CRM bất động sản phát hành bản release có tool send_email mới cho trợ lý quản lý tin đăng, cùng với một data migration không thể đảo ngược trên schema cơ sở dữ liệu. Trong vòng một giờ, vài email chứa chi tiết đề nghị mua của một khách hàng đã gửi nhầm người nhận. Các tính năng khác của trợ lý (tìm kiếm, soạn thảo, lên lịch) hoạt động bình thường, và tool send_email được đăng ký sau một feature flag riêng cho từng tool. Incident commander nên chọn cách giảm thiểu nào trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Roll back the entire release, including the schema migration, to return to the last deployment that was fully known to be good.",
+     "vi": "Rollback toàn bộ bản release, kể cả migration schema, để quay về lần deploy gần nhất được biết là hoàn toàn tốt."
+    },
+    {
+     "en": "Add a prompt instruction telling the assistant to double-check recipient addresses before every email it sends.",
+     "vi": "Thêm chỉ dẫn vào prompt yêu cầu trợ lý kiểm tra kỹ địa chỉ người nhận trước mỗi email gửi đi."
+    },
+    {
+     "en": "Take the whole assistant offline until engineers have identified exactly why the wrong recipients were chosen.",
+     "vi": "Tắt toàn bộ trợ lý cho tới khi kỹ sư xác định được chính xác vì sao chọn sai người nhận."
+    },
+    {
+     "en": "Turn off the send_email flag (or switch it to draft-for-approval), keep the rest of the assistant running, and preserve traces.",
+     "vi": "Tắt flag của send_email (hoặc chuyển sang soạn nháp chờ duyệt), giữ phần còn lại của trợ lý hoạt động, và lưu giữ trace."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The harm is isolated to one capability that already sits behind a flag, so disabling it, or forcing human approval, stops the data exposure immediately, deterministically and reversibly, without touching the irreversible migration or unaffected features. Preserving traces supports the investigation. A is wrong: the irreversible schema migration makes a full rollback slow and risky, and it is broader than needed. B is wrong: a prompt instruction is probabilistic and not an adequate control for an active data-exposure incident. C is wrong: it maximizes user impact when a narrower lever removes the harm just as effectively.",
+    "vi": "D đúng. Tác hại chỉ nằm ở một tính năng vốn đã có flag riêng, nên tắt nó, hoặc bắt buộc người duyệt, sẽ chặn ngay việc lộ dữ liệu một cách tất định và đảo ngược được, mà không đụng tới migration không đảo ngược hay các tính năng không bị ảnh hưởng. Lưu giữ trace hỗ trợ việc điều tra. A sai: migration schema không đảo ngược khiến rollback toàn bộ vừa chậm vừa rủi ro, và rộng hơn mức cần thiết. B sai: chỉ dẫn trong prompt mang tính xác suất, không phải biện pháp kiểm soát đủ cho một sự cố lộ dữ liệu đang diễn ra. C sai: gây tác động tối đa tới người dùng trong khi một đòn bẩy hẹp hơn loại bỏ tác hại hiệu quả không kém."
+   }
+  },
+  {
+   "id": "d4-q20",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A mobile carrier's account agent cancelled the wrong phone line for some family-plan customers. The team traced it to harness code that parsed the line ID from a tool result and picked the first match instead of the one the model referenced, and shipped a fix to staging. The incident traces were retained, including recorded tool outputs, and a regression suite exists. Before declaring the incident resolved, which TWO steps should the team take? (Choose TWO.)",
+    "vi": "Agent quản lý tài khoản của một nhà mạng di động đã hủy nhầm số thuê bao cho một số khách hàng gói gia đình. Nhóm lần ra nguyên nhân là code harness parse mã thuê bao từ tool result và lấy kết quả khớp đầu tiên thay vì cái mà model tham chiếu, và đã đưa bản sửa lên staging. Trace của sự cố được lưu, gồm cả tool output đã ghi, và đã có sẵn một regression suite. Trước khi tuyên bố sự cố đã được giải quyết, nhóm nên làm HAI bước nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Declare it resolved once an engineer manually retries one affected customer's request in staging and it succeeds.",
+     "vi": "Tuyên bố đã giải quyết khi một kỹ sư retry thủ công request của một khách hàng bị ảnh hưởng trên staging và thành công."
+    },
+    {
+     "en": "Ship the fix to all traffic immediately, because the root cause is now understood and every additional hour of delay adds more risk.",
+     "vi": "Phát hành bản sửa cho toàn bộ traffic ngay, vì nguyên nhân gốc đã rõ và mỗi giờ chậm trễ thêm lại làm tăng rủi ro."
+    },
+    {
+     "en": "Replay the captured failing traces against the fix, tools stubbed to recorded outputs, many times and confirm the failure is gone.",
+     "vi": "Replay các trace lỗi đã ghi với bản sửa, tool được stub bằng output đã ghi, chạy nhiều lần và xác nhận lỗi đã hết."
+    },
+    {
+     "en": "Run the full regression suite, then release through a canary with explicit metrics and rollback criteria.",
+     "vi": "Chạy toàn bộ regression suite, rồi phát hành qua canary với metric và tiêu chí rollback rõ ràng."
+    },
+    {
+     "en": "Ask Claude to review the code diff and confirm that the parsing fix resolves the wrong-line cancellations.",
+     "vi": "Nhờ Claude review code diff và xác nhận rằng bản sửa parse đã giải quyết việc hủy nhầm số thuê bao."
+    }
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explanation": {
+    "en": "C and D are correct. Replaying the real failing traces with recorded tool outputs, many times, proves the fix addresses the observed failure rather than a guess, and the regression suite plus a canary with rollback criteria confirms the change does not break other behavior in production. A is wrong: one successful retry cannot rule out a failure that only occurs for some inputs, and a live retry does not reproduce the recorded tool outputs. B is wrong: understanding the cause is not the same as verifying the fix, and skipping progressive rollout is how many incidents start. E is wrong: a model's opinion of a diff is not evidence; behavior must be verified by tests and replays.",
+    "vi": "C và D đúng. Replay các trace lỗi thật với tool output đã ghi, chạy nhiều lần, chứng minh bản sửa xử lý đúng lỗi đã quan sát chứ không phải phỏng đoán, còn regression suite cùng canary có tiêu chí rollback xác nhận thay đổi không làm hỏng hành vi khác trên production. A sai: một lần retry thành công không loại trừ được lỗi chỉ xảy ra với một số input, và retry trực tiếp không tái hiện được tool output đã ghi. B sai: hiểu nguyên nhân không đồng nghĩa với đã kiểm chứng bản sửa, và bỏ qua progressive rollout chính là cách nhiều sự cố bắt đầu. E sai: ý kiến của model về một diff không phải bằng chứng; hành vi phải được kiểm chứng bằng test và replay."
+   }
+  },
+  {
+   "id": "d4-q21",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A national tax authority's helpdesk assistant shows a sharp drop in its groundedness SLI starting at 02:10. Three changes happened in the preceding day: prompt version 18 was deployed at 16:00 yesterday, the \"rulings\" collection was re-indexed with a new embedding model finishing at 02:00, and a tool timeout setting was changed at 09:00 today. Cohort analysis shows nearly all low-groundedness answers come from queries that retrieved from the rulings collection. What is the best next step?",
+    "vi": "Trợ lý helpdesk của cơ quan thuế quốc gia cho thấy SLI groundedness giảm mạnh bắt đầu từ 02:10. Có ba thay đổi trong ngày trước đó: prompt phiên bản 18 được deploy lúc 16:00 hôm qua, collection “rulings” được index lại bằng embedding model mới, hoàn tất lúc 02:00, và một thiết lập timeout của tool được đổi lúc 09:00 hôm nay. Phân tích cohort cho thấy gần như mọi câu trả lời có groundedness thấp đều đến từ các query truy xuất từ collection rulings. Bước tiếp theo tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Restore the rulings collection to its previous index snapshot and confirm recovery using retrieval metrics and the groundedness SLI.",
+     "vi": "Khôi phục collection rulings về snapshot index trước đó và xác nhận phục hồi bằng các metric retrieval và SLI groundedness."
+    },
+    {
+     "en": "Roll back prompt version 18, since prompt changes are the most common cause of quality regressions in LLM systems.",
+     "vi": "Rollback prompt phiên bản 18, vì thay đổi prompt là nguyên nhân phổ biến nhất gây suy giảm chất lượng trong hệ thống LLM."
+    },
+    {
+     "en": "Wait another 24 hours to collect more data, because the drop could be normal day-to-day variation in user questions.",
+     "vi": "Chờ thêm 24 giờ để thu thập thêm dữ liệu, vì mức giảm có thể là biến động bình thường hằng ngày của câu hỏi người dùng."
+    },
+    {
+     "en": "Open a ticket with the model provider, since an unannounced model behavior change is the likeliest explanation for a sudden drop.",
+     "vi": "Mở ticket với nhà cung cấp model, vì thay đổi hành vi model không được thông báo là lời giải thích khả dĩ nhất cho mức giảm đột ngột."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Evidence points to one change: the drop began minutes after the re-index finished, before the tool timeout change, and long after the prompt deploy, and the failing cohort is concentrated in the re-indexed collection. Restoring the previous snapshot is a targeted, reversible mitigation, and retrieval metrics confirm whether it worked. B is wrong: it relies on a prior rather than the timeline and cohort data; the prompt ran for about ten hours without the drop. C is wrong: a sharp, cohort-specific drop aligned with a change is not noise, and waiting extends user impact. D is wrong: it ignores the in-house change that correlates with both the timing and the cohort.",
+    "vi": "A đúng. Bằng chứng chỉ vào một thay đổi: mức giảm bắt đầu vài phút sau khi index lại xong, trước lần đổi timeout của tool và rất lâu sau lần deploy prompt, và cohort lỗi tập trung ở collection vừa index lại. Khôi phục snapshot trước đó là cách giảm thiểu có mục tiêu, đảo ngược được, và metric retrieval xác nhận nó có hiệu quả không. B sai: dựa vào định kiến thay vì dòng thời gian và dữ liệu cohort; prompt đã chạy khoảng mười giờ mà không có mức giảm. C sai: mức giảm đột ngột, tập trung theo cohort và khớp với một thay đổi không phải nhiễu, và chờ đợi kéo dài tác động tới người dùng. D sai: bỏ qua thay đổi nội bộ khớp cả về thời điểm lẫn cohort."
+   }
+  }
+ ]
+}

@@ -1,0 +1,1606 @@
+{
+ "id": "d5",
+ "num": 5,
+ "weight": 12,
+ "title": {
+  "en": "Evaluation Engineering and Quality Assurance",
+  "vi": "Kỹ thuật Đánh giá (Evaluation) và Đảm bảo Chất lượng"
+ },
+ "tagline": {
+  "en": "If you can't measure it reliably, you can't ship it safely — evals are the unit tests, the judge, and the speedometer of every Claude system.",
+  "vi": "Không đo được một cách tin cậy thì không thể ship an toàn — eval chính là unit test, trọng tài và đồng hồ tốc độ của mọi hệ thống Claude."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>G-J-O</b>: <b>G</b>olden set gates the release, <b>J</b>udge earns trust before authority, <b>O</b>nline traffic tells the truth. Plus the judge's three sins: <b>P-V-S</b> — Position, Verbosity, Self-preference.",
+   "vi": "<b>G-J-O</b>: <b>G</b>olden set chặn cổng phát hành, <b>J</b>udge phải được hiệu chuẩn trước khi có quyền, <b>O</b>nline traffic mới là sự thật. Thêm ba “tội” của judge: <b>P-V-S</b> — Position (vị trí), Verbosity (dài dòng), Self-preference (thiên vị bản thân)."
+  },
+  "analogy": {
+   "en": "Think of a restaurant kitchen. The golden set is the tasting menu every new chef must cook perfectly before opening night; the LLM judge is a food critic you only trust after checking that their scores match your head chef's on a hundred plates; online evals are the plates that come back half-eaten from real customers.",
+   "vi": "Hãy tưởng tượng một bếp nhà hàng. Golden set là thực đơn nếm thử mà mọi đầu bếp mới phải nấu chuẩn trước đêm khai trương; LLM judge là nhà phê bình ẩm thực mà bạn chỉ tin sau khi kiểm tra điểm của họ khớp với bếp trưởng trên cả trăm đĩa; online eval là những đĩa ăn dở bị khách thật trả về."
+  },
+  "goldenRules": [
+   {
+    "en": "Define success criteria before you look at the results.",
+    "vi": "Định nghĩa tiêu chí thành công trước khi nhìn kết quả."
+   },
+   {
+    "en": "Code-grade what you can, LLM-grade what you must, human-grade to calibrate.",
+    "vi": "Chấm bằng code khi có thể, bằng LLM khi buộc phải, bằng người để hiệu chuẩn."
+   },
+   {
+    "en": "A judge earns gating authority only after it agrees with humans.",
+    "vi": "Judge chỉ được quyền chặn release sau khi đã khớp với nhãn của con người."
+   },
+   {
+    "en": "A 100% score means the suite is dead, not that the model is perfect.",
+    "vi": "Điểm 100% nghĩa là bộ test đã “chết” (bão hòa), không phải model hoàn hảo."
+   },
+   {
+    "en": "Every incident becomes a regression case.",
+    "vi": "Mọi sự cố đều phải trở thành một regression case."
+   },
+   {
+    "en": "Measure retrieval and generation separately — locate the failing stage.",
+    "vi": "Đo retrieval và generation tách biệt — khoanh vùng đúng tầng hỏng."
+   },
+   {
+    "en": "Match the metric to the task: extraction ≠ generation ≠ agent.",
+    "vi": "Chọn metric theo loại tác vụ: extraction ≠ generation ≠ agent."
+   }
+  ]
+ },
+ "skills": [
+  {
+   "id": "d5s1",
+   "title": {
+    "en": "Evaluation System Design",
+    "vi": "Thiết kế hệ thống đánh giá"
+   },
+   "objective": {
+    "en": "Design golden sets, regression suites, behavioral checks and CI/CD eval gates; choose retrieval and groundedness metrics; set release criteria for prompt/model/agent changes; keep the suite valid against contamination, saturation and coverage gaps.",
+    "vi": "Thiết kế golden set, regression suite, behavioral check và cổng eval trong CI/CD; chọn metric cho retrieval và groundedness; đặt tiêu chí phát hành cho thay đổi prompt/model/agent; giữ bộ eval còn giá trị trước contamination, saturation và coverage gap."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "Success criteria first (SMAR)",
+      "vi": "Tiêu chí thành công trước (SMAR)"
+     },
+     "body": {
+      "en": "Anthropic's guidance: good success criteria are <b>Specific, Measurable, Achievable, Relevant</b>. “Safe outputs” is bad; “under 0.1% of outputs in N trials flagged by the content filter” is good. Most real apps need <b>multidimensional</b> criteria (task fidelity, consistency, tone, privacy, context use, latency, price). Write them down <b>before</b> running the eval so the release decision cannot be rationalised after the fact.",
+      "vi": "Hướng dẫn của Anthropic: tiêu chí thành công tốt phải <b>Specific (cụ thể), Measurable (đo được), Achievable (khả thi), Relevant (liên quan)</b>. “Output an toàn” là tệ; “dưới 0.1% output trong N lần chạy bị content filter gắn cờ” là tốt. Hầu hết ứng dụng thật cần tiêu chí <b>đa chiều</b> (độ chính xác tác vụ, tính nhất quán, giọng điệu, quyền riêng tư, dùng ngữ cảnh, độ trễ, chi phí). Viết ra <b>trước</b> khi chạy eval để quyết định release không bị hợp lý hóa sau khi đã thấy kết quả."
+     }
+    },
+    {
+     "term": {
+      "en": "Golden set vs regression suite vs behavioral checks",
+      "vi": "Golden set, regression suite và behavioral check"
+     },
+     "body": {
+      "en": "<ul><li><b>Golden set</b>: curated, labelled, representative cases with trusted answers — the yardstick for quality.</li><li><b>Regression suite</b>: cases that once failed (incidents, bugs) pinned forever so a fix never silently un-fixes.</li><li><b>Behavioral checks</b>: targeted pass/fail invariants — valid JSON schema, must-refuse, must-cite, never-call-delete-tool, PII never echoed.</li></ul>Hard invariants block a release on any failure; quality scores are compared to a baseline with a tolerance.",
+      "vi": "<ul><li><b>Golden set</b>: tập case được tuyển chọn, gán nhãn, đại diện, có đáp án tin cậy — thước đo chất lượng.</li><li><b>Regression suite</b>: các case từng hỏng (sự cố, bug) được ghim vĩnh viễn để bản sửa không âm thầm bị “sửa ngược”.</li><li><b>Behavioral check</b>: bất biến pass/fail có mục tiêu — JSON đúng schema, phải từ chối, phải trích dẫn, không bao giờ gọi tool xóa, không lặp lại PII.</li></ul>Bất biến cứng chặn release khi có bất kỳ lỗi nào; điểm chất lượng thì so với baseline kèm ngưỡng dung sai."
+     }
+    },
+    {
+     "term": {
+      "en": "Grading hierarchy",
+      "vi": "Thứ bậc phương pháp chấm"
+     },
+     "body": {
+      "en": "Pick the fastest reliable grader: <b>code-based</b> (exact match, string match, schema, unit tests) → <b>LLM-based</b> (rubric, Likert, binary classification; test reliability first, then scale) → <b>human</b> (most flexible, slow and expensive; use it to calibrate). Anthropic also advises <b>volume over perfection</b>: many automatically graded cases beat a few hand-graded ones, and evals should mirror the real task distribution including edge cases.",
+      "vi": "Chọn cách chấm nhanh nhất mà vẫn tin cậy: <b>code</b> (exact match, string match, schema, unit test) → <b>LLM</b> (rubric, thang Likert, phân loại nhị phân; kiểm tra độ tin cậy trước rồi mới mở rộng) → <b>con người</b> (linh hoạt nhất nhưng chậm, đắt; dùng để hiệu chuẩn). Anthropic cũng khuyên <b>số lượng hơn sự hoàn hảo</b>: nhiều case chấm tự động tốt hơn vài case chấm tay, và eval phải phản ánh đúng phân phối tác vụ thật, kể cả edge case."
+     }
+    },
+    {
+     "term": {
+      "en": "CI/CD eval gates",
+      "vi": "Cổng eval trong CI/CD"
+     },
+     "body": {
+      "en": "Every prompt, model, tool-schema or agent-harness change runs the suite in CI. Gate = (1) zero failures on hard behavioral checks, (2) no statistically meaningful regression vs the <b>pinned baseline</b> on each critical slice, (3) cost/latency budgets. LLM outputs are non-deterministic, so measure run-to-run noise with repeated trials and set tolerances from it — don't block or approve on deltas smaller than the noise.",
+      "vi": "Mọi thay đổi prompt, model, tool schema hay agent harness đều chạy suite trong CI. Cổng = (1) không lỗi nào ở behavioral check cứng, (2) không suy giảm có ý nghĩa thống kê so với <b>baseline đã ghim</b> trên từng slice quan trọng, (3) đạt ngân sách chi phí/độ trễ. Output LLM không tất định, nên đo nhiễu giữa các lần chạy bằng nhiều lượt thử và đặt dung sai theo đó — đừng chặn hay duyệt dựa trên chênh lệch nhỏ hơn mức nhiễu."
+     }
+    },
+    {
+     "term": {
+      "en": "Retrieval & groundedness metrics",
+      "vi": "Metric cho retrieval và groundedness"
+     },
+     "body": {
+      "en": "Score the pipeline <b>by stage</b>. Retrieval: <b>recall@k</b> (did the relevant passages make it into the top k?) and <b>precision@k</b> (how much retrieved context is noise?), plus ranking metrics such as MRR/nDCG. Generation: <b>groundedness/faithfulness</b> (is every claim supported by the retrieved context?), <b>citation precision</b> (do cited sources actually support the sentence?), answer correctness, and appropriate abstention when evidence is missing. Low recall + high groundedness = retrieval problem; high recall + low groundedness = generation problem.",
+      "vi": "Chấm pipeline <b>theo từng tầng</b>. Retrieval: <b>recall@k</b> (đoạn liên quan có lọt vào top k không?) và <b>precision@k</b> (bao nhiêu ngữ cảnh lấy về là nhiễu?), thêm metric xếp hạng như MRR/nDCG. Generation: <b>groundedness/faithfulness</b> (mọi khẳng định có được ngữ cảnh truy xuất hỗ trợ không?), <b>citation precision</b> (nguồn được trích có thật sự hỗ trợ câu đó?), độ đúng của câu trả lời, và việc từ chối hợp lý khi thiếu bằng chứng. Recall thấp + groundedness cao = lỗi retrieval; recall cao + groundedness thấp = lỗi generation."
+     }
+    },
+    {
+     "term": {
+      "en": "Suite validity: contamination, saturation, coverage",
+      "vi": "Giá trị của bộ eval: contamination, saturation, coverage"
+     },
+     "body": {
+      "en": "<b>Contamination</b>: eval cases leaked into prompts, few-shot examples, fine-tuning data or were tuned against repeatedly — scores inflate. Keep a <b>held-out</b> set that prompt authors never see. <b>Saturation</b>: everything scores ~100%, so the suite can no longer separate good from better — add harder cases (mined from production failures) and keep the easy ones only as regression. <b>Coverage gaps</b>: suite over-represents the happy path; stratify by intent, language, tenant, tool path, input length and risk tier and report per slice.",
+      "vi": "<b>Contamination</b> (nhiễm bẩn): case eval bị lọt vào prompt, few-shot example, dữ liệu fine-tune, hoặc bị tối ưu lặp đi lặp lại — điểm bị thổi phồng. Giữ một tập <b>held-out</b> mà người viết prompt không bao giờ thấy. <b>Saturation</b> (bão hòa): mọi thứ đạt ~100% nên bộ test không còn phân biệt được tốt và tốt hơn — thêm case khó (khai thác từ lỗi production), giữ case dễ chỉ làm regression. <b>Coverage gap</b> (lỗ hổng bao phủ): bộ test thiên về happy path; phân tầng theo intent, ngôn ngữ, tenant, đường đi tool, độ dài input, mức rủi ro và báo cáo theo từng slice."
+     }
+    },
+    {
+     "term": {
+      "en": "Evaluating agents",
+      "vi": "Đánh giá agent"
+     },
+     "body": {
+      "en": "For agentic tasks, grade the <b>outcome in the environment</b> (was the record actually updated, do the tests pass, is the ticket closed?) rather than the agent's self-report. Add <b>trajectory checks</b> for forbidden or wasteful actions (destructive tools, policy-violating calls, loops) and track cost/steps per successful task. Because runs vary, use multiple trials per task and report pass rate.",
+      "vi": "Với tác vụ agent, chấm <b>kết quả trong môi trường</b> (bản ghi có thật sự được cập nhật, test có pass, ticket có đóng?) thay vì lời tự báo cáo của agent. Thêm <b>kiểm tra trajectory</b> cho hành động bị cấm hoặc lãng phí (tool phá hủy, lệnh vi phạm chính sách, vòng lặp) và theo dõi chi phí/số bước trên mỗi task thành công. Vì mỗi lần chạy khác nhau, chạy nhiều lượt cho mỗi task và báo cáo tỉ lệ pass."
+     }
+    },
+    {
+     "term": {
+      "en": "Golden set hygiene & versioning",
+      "vi": "Vệ sinh và quản lý phiên bản golden set"
+     },
+     "body": {
+      "en": "Version the dataset like code: label provenance, who labelled, which policy version the label reflects. When business policy changes, relabel affected cases (with owner sign-off) instead of deleting them or reverting a correct prompt. Retire nothing from the regression suite without review; refresh the golden set periodically from sampled production traffic so it tracks the real distribution.",
+      "vi": "Quản lý phiên bản dataset như code: nguồn gốc nhãn, ai gán nhãn, nhãn phản ánh phiên bản chính sách nào. Khi chính sách kinh doanh thay đổi, gán lại nhãn cho các case bị ảnh hưởng (có chủ sở hữu duyệt) thay vì xóa chúng hay revert một prompt đúng. Không loại case nào khỏi regression suite nếu chưa review; định kỳ làm mới golden set từ mẫu traffic production để bám sát phân phối thật."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "SMAR success criteria first",
+     "vi": "Tiêu chí SMAR trước tiên"
+    },
+    {
+     "en": "Golden set · regression · behavioral",
+     "vi": "Golden set · regression · behavioral"
+    },
+    {
+     "en": "Code → LLM → human grading",
+     "vi": "Chấm: code → LLM → người"
+    },
+    {
+     "en": "CI gate vs pinned baseline",
+     "vi": "Cổng CI so với baseline ghim"
+    },
+    {
+     "en": "Recall@k vs groundedness",
+     "vi": "Recall@k vs groundedness"
+    },
+    {
+     "en": "Held-out vs contamination",
+     "vi": "Held-out chống contamination"
+    },
+    {
+     "en": "Saturation → add hard cases",
+     "vi": "Bão hòa → thêm case khó"
+    },
+    {
+     "en": "Agents: grade end state",
+     "vi": "Agent: chấm trạng thái cuối"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Trusting a near-perfect score from a suite whose cases are also in the prompt's few-shot examples.",
+     "vi": "Tin điểm gần tuyệt đối từ bộ eval mà các case cũng nằm trong few-shot example của prompt."
+    },
+    {
+     "en": "Gating on one aggregate average that hides a regression in a small but critical slice.",
+     "vi": "Chặn cổng bằng một điểm trung bình tổng hợp, che giấu sự suy giảm ở một slice nhỏ nhưng quan trọng."
+    },
+    {
+     "en": "Deleting failing golden cases or lowering the threshold instead of fixing labels or the system.",
+     "vi": "Xóa case golden đang fail hoặc hạ ngưỡng thay vì sửa nhãn hoặc sửa hệ thống."
+    },
+    {
+     "en": "Grading an agent by its own “task complete” message instead of the actual environment state.",
+     "vi": "Chấm agent bằng câu “đã hoàn thành” do nó tự nói thay vì trạng thái thực của môi trường."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Eval asset",
+      "vi": "Tài sản eval"
+     },
+     {
+      "en": "Purpose",
+      "vi": "Mục đích"
+     },
+     {
+      "en": "Gate rule",
+      "vi": "Quy tắc cổng"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Behavioral checks",
+       "vi": "Behavioral check"
+      },
+      {
+       "en": "Hard invariants (schema, must-refuse, no destructive call)",
+       "vi": "Bất biến cứng (schema, phải từ chối, không gọi lệnh phá hủy)"
+      },
+      {
+       "en": "Any failure blocks",
+       "vi": "Một lỗi là chặn"
+      }
+     ],
+     [
+      {
+       "en": "Regression suite",
+       "vi": "Regression suite"
+      },
+      {
+       "en": "Past incidents never return",
+       "vi": "Sự cố cũ không tái diễn"
+      },
+      {
+       "en": "Must stay passing",
+       "vi": "Phải luôn pass"
+      }
+     ],
+     [
+      {
+       "en": "Golden set",
+       "vi": "Golden set"
+      },
+      {
+       "en": "Representative quality score",
+       "vi": "Điểm chất lượng đại diện"
+      },
+      {
+       "en": "No regression beyond measured noise, per slice",
+       "vi": "Không giảm vượt mức nhiễu đo được, theo từng slice"
+      }
+     ],
+     [
+      {
+       "en": "Held-out set",
+       "vi": "Tập held-out"
+      },
+      {
+       "en": "Unbiased final validation",
+       "vi": "Xác nhận cuối không thiên lệch"
+      },
+      {
+       "en": "Run before ship; never tuned on",
+       "vi": "Chạy trước khi ship; không bao giờ tối ưu trên nó"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "d5s2",
+   "title": {
+    "en": "LLM-as-Judge Engineering",
+    "vi": "Kỹ thuật LLM-as-Judge"
+   },
+   "objective": {
+    "en": "Build LLM graders that are trustworthy: calibrate them against human labels, design rubrics, detect and mitigate position/verbosity/self-preference bias, measure inter-rater reliability (e.g. Cohen's kappa), and manage judge drift across model versions.",
+    "vi": "Xây dựng LLM grader đáng tin: hiệu chuẩn với nhãn của con người, thiết kế rubric, phát hiện và giảm thiên lệch vị trí/độ dài/tự ưu ái, đo độ tin cậy giữa người chấm (ví dụ Cohen's kappa), và quản lý judge drift khi đổi phiên bản model."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "Calibrate before you gate",
+      "vi": "Hiệu chuẩn trước khi cho chặn cổng"
+     },
+     "body": {
+      "en": "A judge is a measuring instrument; measure the instrument first. Build a <b>human-labelled calibration set</b> (stratified, rich in real failures), run the judge on it, and compare: agreement, kappa, and especially <b>recall on the failures you care about</b>. Iterate the rubric until agreement is acceptable, then grant gating authority — and re-check periodically. Until then, run the judge in advisory/shadow mode only.",
+      "vi": "Judge là một dụng cụ đo; phải đo chính dụng cụ trước. Xây <b>tập hiệu chuẩn có nhãn người</b> (phân tầng, nhiều lỗi thật), chạy judge trên đó và so sánh: tỉ lệ đồng thuận, kappa, và đặc biệt là <b>recall trên các lỗi bạn quan tâm</b>. Lặp lại việc chỉnh rubric tới khi đồng thuận chấp nhận được rồi mới trao quyền chặn cổng — và kiểm tra lại định kỳ. Trước đó, judge chỉ chạy ở chế độ tham khảo/shadow."
+     }
+    },
+    {
+     "term": {
+      "en": "Rubric design",
+      "vi": "Thiết kế rubric"
+     },
+     "body": {
+      "en": "Anthropic's tips: <b>detailed, clear rubrics</b> (“must mention X in the first sentence, otherwise incorrect”), <b>empirical/specific outputs</b> (correct/incorrect or a 1–5 scale, not free prose), and <b>reasoning before the verdict</b> (e.g. a grader with thinking enabled). Prefer several narrow criteria with anchored level descriptions over one vague “quality 1–10” score; return structured output so verdicts are machine-parseable.",
+      "vi": "Lời khuyên của Anthropic: <b>rubric chi tiết, rõ ràng</b> (“phải nhắc X ở câu đầu, nếu không là sai”), <b>output cụ thể, đo được</b> (đúng/sai hoặc thang 1–5, không phải văn xuôi tự do), và <b>lập luận trước khi phán quyết</b> (ví dụ grader bật thinking). Ưu tiên nhiều tiêu chí hẹp có mô tả mốc cho từng mức thay vì một điểm “chất lượng 1–10” mơ hồ; trả về structured output để máy đọc được phán quyết."
+     }
+    },
+    {
+     "term": {
+      "en": "Three classic judge biases",
+      "vi": "Ba thiên lệch kinh điển của judge"
+     },
+     "body": {
+      "en": "<ul><li><b>Position bias</b>: in pairwise comparisons the judge favours a slot (first or second). Fix: evaluate both orders, count only consistent wins, treat flips as ties.</li><li><b>Verbosity bias</b>: longer answers win regardless of substance. Fix: rubric criteria that don't reward length, length-controlled probe pairs.</li><li><b>Self-preference</b>: a judge rates outputs from its own model/family higher. Fix: use a judge that isn't a candidate, or a panel, validated against humans.</li></ul>",
+      "vi": "<ul><li><b>Position bias</b> (thiên lệch vị trí): trong so sánh cặp, judge ưu ái một vị trí (đầu hoặc sau). Cách sửa: chấm cả hai thứ tự, chỉ tính thắng khi nhất quán, coi kết quả lật là hòa.</li><li><b>Verbosity bias</b> (thiên lệch độ dài): câu dài hơn thắng bất kể nội dung. Cách sửa: tiêu chí rubric không thưởng độ dài, cặp thăm dò kiểm soát độ dài.</li><li><b>Self-preference</b> (tự ưu ái): judge chấm cao output của chính model/họ model mình. Cách sửa: dùng judge không phải là ứng viên, hoặc một hội đồng judge, đã kiểm chứng với người.</li></ul>"
+     }
+    },
+    {
+     "term": {
+      "en": "Cohen's kappa and chance agreement",
+      "vi": "Cohen's kappa và đồng thuận ngẫu nhiên"
+     },
+     "body": {
+      "en": "Raw percent agreement is misleading when classes are imbalanced: if 90% of cases pass, a judge that always says “pass” agrees 90% of the time while catching nothing. <b>Cohen's kappa</b> = (observed − chance agreement) / (1 − chance agreement) corrects for that; 0 means chance-level, 1 perfect. Always pair kappa with per-class precision/recall, especially recall on the failure class.",
+      "vi": "Tỉ lệ đồng thuận thô dễ gây hiểu lầm khi lớp mất cân bằng: nếu 90% case pass, một judge luôn nói “pass” vẫn đồng thuận 90% mà không bắt được lỗi nào. <b>Cohen's kappa</b> = (đồng thuận quan sát − đồng thuận ngẫu nhiên) / (1 − đồng thuận ngẫu nhiên) hiệu chỉnh điều đó; 0 là ngang mức ngẫu nhiên, 1 là hoàn hảo. Luôn đi kèm kappa với precision/recall theo từng lớp, đặc biệt là recall trên lớp lỗi."
+     }
+    },
+    {
+     "term": {
+      "en": "Human ceiling (inter-annotator agreement)",
+      "vi": "Trần của con người (đồng thuận giữa người gán nhãn)"
+     },
+     "body": {
+      "en": "Before blaming the judge, measure <b>human–human agreement</b>. If two trained annotators disagree often, the task definition or guidelines are ambiguous, and no judge can be validated against noisy labels. Fix the guidelines, add examples, adjudicate disagreements, then calibrate the judge against the adjudicated labels.",
+      "vi": "Trước khi đổ lỗi cho judge, hãy đo <b>đồng thuận người–người</b>. Nếu hai người gán nhãn đã được đào tạo vẫn thường bất đồng, thì định nghĩa tác vụ hoặc hướng dẫn đang mơ hồ, và không judge nào có thể được kiểm chứng trên nhãn nhiễu. Sửa hướng dẫn, thêm ví dụ, phân xử bất đồng, rồi hiệu chuẩn judge theo nhãn đã phân xử."
+     }
+    },
+    {
+     "term": {
+      "en": "Judge drift across model versions",
+      "vi": "Judge drift khi đổi phiên bản model"
+     },
+     "body": {
+      "en": "Changing the judge model (or its prompt) changes the ruler. <b>Pin the judge's exact model version and prompt</b>; treat a judge upgrade as a change that itself needs calibration: re-run the human-labelled set, re-score the baseline with the new judge, and never compare scores produced by different judge versions as if they were on one scale.",
+      "vi": "Đổi model judge (hoặc prompt của judge) là đổi cây thước. <b>Ghim chính xác phiên bản model và prompt của judge</b>; coi việc nâng cấp judge là một thay đổi cũng cần hiệu chuẩn: chạy lại tập nhãn người, chấm lại baseline bằng judge mới, và không bao giờ so điểm từ các phiên bản judge khác nhau như thể cùng một thang đo."
+     }
+    },
+    {
+     "term": {
+      "en": "Pointwise vs pairwise judging",
+      "vi": "Chấm đơn điểm vs chấm theo cặp"
+     },
+     "body": {
+      "en": "<b>Pointwise</b> (score one output against a rubric) is stable over time and good for gates and monitoring. <b>Pairwise</b> (which of A/B is better) is more sensitive for comparing close candidates but needs order randomisation/swapping and yields relative, not absolute, quality. Anthropic's example code notes it is generally best practice to grade with a <b>different model</b> from the one that generated the output.",
+      "vi": "<b>Pointwise</b> (chấm một output theo rubric) ổn định theo thời gian, hợp cho cổng chặn và giám sát. <b>Pairwise</b> (A hay B tốt hơn) nhạy hơn khi so các ứng viên sát nhau nhưng cần xáo/đảo thứ tự và chỉ cho chất lượng tương đối, không tuyệt đối. Code mẫu của Anthropic ghi chú rằng thông thường nên chấm bằng một <b>model khác</b> với model đã sinh ra output."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Calibrate vs human labels",
+     "vi": "Hiệu chuẩn với nhãn người"
+    },
+    {
+     "en": "Rubric: specific, anchored, reason first",
+     "vi": "Rubric: cụ thể, có mốc, lập luận trước"
+    },
+    {
+     "en": "Bias: position · verbosity · self",
+     "vi": "Bias: vị trí · độ dài · tự ưu ái"
+    },
+    {
+     "en": "Swap order, count consistent wins",
+     "vi": "Đảo thứ tự, tính thắng nhất quán"
+    },
+    {
+     "en": "Kappa beats raw agreement",
+     "vi": "Kappa thắng đồng thuận thô"
+    },
+    {
+     "en": "Human-human agreement = ceiling",
+     "vi": "Đồng thuận người-người = trần"
+    },
+    {
+     "en": "Pin judge version; recalibrate",
+     "vi": "Ghim phiên bản judge; hiệu chuẩn lại"
+    }
+   ],
+   "traps": [
+    {
+     "en": "“Use a bigger judge model” as the fix for a measured bias — size doesn't replace calibration.",
+     "vi": "“Dùng judge to hơn” để sửa bias đã đo được — kích thước không thay được hiệu chuẩn."
+    },
+    {
+     "en": "Celebrating 90%+ raw agreement on an imbalanced dataset without checking kappa or failure recall.",
+     "vi": "Ăn mừng đồng thuận thô 90%+ trên dữ liệu mất cân bằng mà không xem kappa hay recall lớp lỗi."
+    },
+    {
+     "en": "Prompting the judge to “be unbiased” or “be strict” instead of changing the protocol.",
+     "vi": "Prompt judge “hãy công bằng”, “hãy nghiêm khắc” thay vì thay đổi quy trình chấm."
+    },
+    {
+     "en": "Upgrading the judge silently and reading the score jump as a product improvement.",
+     "vi": "Âm thầm nâng cấp judge rồi đọc cú nhảy điểm như thể sản phẩm tốt lên."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Bias",
+      "vi": "Thiên lệch"
+     },
+     {
+      "en": "Symptom",
+      "vi": "Triệu chứng"
+     },
+     {
+      "en": "Mitigation",
+      "vi": "Cách giảm thiểu"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Position",
+       "vi": "Vị trí"
+      },
+      {
+       "en": "Verdict flips when A/B are swapped",
+       "vi": "Phán quyết lật khi đổi chỗ A/B"
+      },
+      {
+       "en": "Score both orders; flips = tie; track flip rate",
+       "vi": "Chấm cả hai thứ tự; lật = hòa; theo dõi tỉ lệ lật"
+      }
+     ],
+     [
+      {
+       "en": "Verbosity",
+       "vi": "Độ dài"
+      },
+      {
+       "en": "Padded answers win",
+       "vi": "Câu trả lời độn chữ thắng"
+      },
+      {
+       "en": "Length-neutral rubric; length-controlled probes",
+       "vi": "Rubric trung lập độ dài; cặp thăm dò kiểm soát độ dài"
+      }
+     ],
+     [
+      {
+       "en": "Self-preference",
+       "vi": "Tự ưu ái"
+      },
+      {
+       "en": "Judge favours its own family's outputs",
+       "vi": "Judge ưu ái output của họ model mình"
+      },
+      {
+       "en": "Non-candidate judge or panel; human spot-check",
+       "vi": "Judge không phải ứng viên hoặc hội đồng; người kiểm tra mẫu"
+      }
+     ],
+     [
+      {
+       "en": "Drift",
+       "vi": "Drift"
+      },
+      {
+       "en": "Scores shift after judge upgrade",
+       "vi": "Điểm dịch chuyển sau khi nâng cấp judge"
+      },
+      {
+       "en": "Pin version; re-calibrate; re-baseline",
+       "vi": "Ghim phiên bản; hiệu chuẩn lại; dựng lại baseline"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "d5s3",
+   "title": {
+    "en": "Online Quality Measurement",
+    "vi": "Đo lường chất lượng online"
+   },
+   "objective": {
+    "en": "Measure quality on live traffic: sample traffic representatively, run statistically sound A/B tests, design feedback loops that don't mislead, and choose metrics matched to the task type (extraction, generation, agentic, retrieval-grounded).",
+    "vi": "Đo chất lượng trên traffic thật: lấy mẫu traffic có tính đại diện, chạy A/B test đúng thống kê, thiết kế vòng phản hồi không gây hiểu lầm, và chọn metric phù hợp loại tác vụ (extraction, generation, agentic, retrieval-grounded)."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "Offline vs online evals",
+      "vi": "Eval offline vs online"
+     },
+     "body": {
+      "en": "Offline suites catch regressions before release; online measurement reveals what real users and real distribution shift do. They disagree when the offline set no longer matches live traffic. Close the loop: sample production traffic into the golden set, and turn online failures into offline regression cases.",
+      "vi": "Bộ eval offline bắt lỗi suy giảm trước khi phát hành; đo online cho thấy người dùng thật và sự dịch chuyển phân phối thật. Hai bên lệch nhau khi tập offline không còn khớp traffic thật. Khép vòng: lấy mẫu traffic production đưa vào golden set, và biến lỗi online thành regression case offline."
+     }
+    },
+    {
+     "term": {
+      "en": "Live-traffic sampling",
+      "vi": "Lấy mẫu traffic thật"
+     },
+     "body": {
+      "en": "Uniform random samples miss rare but high-risk cohorts. Use <b>stratified sampling</b> (by intent, tenant, language, risk tier, tool path) and <b>oversample</b> rare critical slices, re-weighting when you report aggregates. Respect privacy constraints: content capture rules, consent, redaction, and zero-data-retention arrangements decide what you may store and review.",
+      "vi": "Mẫu ngẫu nhiên đều bỏ sót các nhóm hiếm nhưng rủi ro cao. Dùng <b>lấy mẫu phân tầng</b> (theo intent, tenant, ngôn ngữ, mức rủi ro, đường đi tool) và <b>lấy mẫu dư</b> các slice hiếm quan trọng, rồi tái trọng số khi báo cáo tổng hợp. Tôn trọng ràng buộc riêng tư: quy định lưu nội dung, sự đồng ý, che PII, và thỏa thuận zero-data-retention quyết định bạn được lưu và xem gì."
+     }
+    },
+    {
+     "term": {
+      "en": "A/B testing done right",
+      "vi": "A/B test đúng cách"
+     },
+     "body": {
+      "en": "Fix the <b>primary metric, guardrail metrics, minimum detectable effect and sample size before launch</b>; randomise at the right unit (user or conversation, not request, when experiences span turns); don't stop early on a promising peek; check guardrails (safety, escalation, cost, latency) as well as the win metric. Small lifts on small samples are usually noise.",
+      "vi": "Cố định <b>metric chính, metric bảo vệ (guardrail), hiệu ứng tối thiểu phát hiện được và cỡ mẫu trước khi chạy</b>; ngẫu nhiên hóa đúng đơn vị (user hoặc hội thoại, không phải từng request, khi trải nghiệm kéo dài nhiều lượt); không dừng sớm chỉ vì nhìn trộm thấy kết quả hứa hẹn; kiểm tra guardrail (an toàn, chuyển người, chi phí, độ trễ) bên cạnh metric thắng. Mức tăng nhỏ trên mẫu nhỏ thường chỉ là nhiễu."
+     }
+    },
+    {
+     "term": {
+      "en": "Feedback loops and their biases",
+      "vi": "Vòng phản hồi và thiên lệch của chúng"
+     },
+     "body": {
+      "en": "Explicit feedback (thumbs, ratings) is sparse and skewed toward extreme experiences. Combine it with <b>implicit signals</b> (rephrased re-asks, escalation to a human, abandonment, edits to generated text, ticket reopen) and <b>periodic expert review of a sample</b>. Never optimise directly for thumbs-up alone — that invites sycophancy (Goodhart's law).",
+      "vi": "Phản hồi tường minh (thumbs, rating) thưa và lệch về các trải nghiệm cực đoan. Kết hợp với <b>tín hiệu ngầm</b> (hỏi lại bằng cách diễn đạt khác, chuyển sang người thật, bỏ ngang, sửa văn bản sinh ra, mở lại ticket) và <b>chuyên gia review định kỳ một mẫu</b>. Đừng bao giờ tối ưu trực tiếp chỉ cho thumbs-up — đó là mời gọi sự xu nịnh (sycophancy, định luật Goodhart)."
+     }
+    },
+    {
+     "term": {
+      "en": "Metric ↔ task type",
+      "vi": "Metric ↔ loại tác vụ"
+     },
+     "body": {
+      "en": "<ul><li><b>Extraction/classification</b>: field-level exact match, precision/recall/F1 against verified values.</li><li><b>Open generation</b>: rubric-based LLM judge (calibrated), human preference, consistency.</li><li><b>Agentic</b>: verified task success on end state, policy violations, steps/cost per success, escalation rate.</li><li><b>Retrieval-grounded</b>: groundedness, citation precision, retrieval recall, correct abstention.</li></ul>",
+      "vi": "<ul><li><b>Extraction/classification</b>: exact match theo từng trường, precision/recall/F1 so với giá trị đã xác minh.</li><li><b>Generation mở</b>: LLM judge theo rubric (đã hiệu chuẩn), sở thích của người, tính nhất quán.</li><li><b>Agentic</b>: tỉ lệ thành công đã xác minh trên trạng thái cuối, vi phạm chính sách, số bước/chi phí mỗi lần thành công, tỉ lệ chuyển người.</li><li><b>Retrieval-grounded</b>: groundedness, citation precision, recall của retrieval, từ chối đúng lúc.</li></ul>"
+     }
+    },
+    {
+     "term": {
+      "en": "Shadow and canary measurement",
+      "vi": "Đo bằng shadow và canary"
+     },
+     "body": {
+      "en": "Before users see a change, run it in <b>shadow mode</b> on mirrored traffic and score both arms with the same calibrated graders. Then canary to a small slice with guardrail metrics wired to automatic rollback. Measurement and rollout are one system: no metric, no promotion.",
+      "vi": "Trước khi người dùng thấy thay đổi, chạy nó ở <b>shadow mode</b> trên traffic được nhân bản và chấm cả hai nhánh bằng cùng grader đã hiệu chuẩn. Sau đó canary cho một lát nhỏ với guardrail metric nối vào rollback tự động. Đo lường và rollout là một hệ thống: không có metric thì không được nâng cấp."
+     }
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Stratify + oversample rare risk",
+     "vi": "Phân tầng + lấy dư slice hiếm"
+    },
+    {
+     "en": "A/B: pre-register size & metrics",
+     "vi": "A/B: định trước cỡ mẫu & metric"
+    },
+    {
+     "en": "No peeking, check guardrails",
+     "vi": "Không nhìn trộm, xem guardrail"
+    },
+    {
+     "en": "Explicit + implicit feedback",
+     "vi": "Phản hồi tường minh + ngầm"
+    },
+    {
+     "en": "Don't optimise for thumbs-up",
+     "vi": "Đừng tối ưu cho thumbs-up"
+    },
+    {
+     "en": "Metric matches task type",
+     "vi": "Metric khớp loại tác vụ"
+    },
+    {
+     "en": "Shadow → canary → rollback",
+     "vi": "Shadow → canary → rollback"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Shipping on a small early lift in thumbs-up after a short, unplanned test window.",
+     "vi": "Ship dựa trên mức tăng thumbs-up nhỏ, sớm, sau một cửa sổ test ngắn không lên kế hoạch."
+    },
+    {
+     "en": "Using BLEU/ROUGE or a generic “helpfulness” judge for a structured extraction task.",
+     "vi": "Dùng BLEU/ROUGE hoặc judge “helpfulness” chung chung cho tác vụ trích xuất có cấu trúc."
+    },
+    {
+     "en": "Treating “no feedback” as satisfaction, or only reviewing uniformly random samples that never hit rare high-risk cases.",
+     "vi": "Coi “không có phản hồi” là hài lòng, hoặc chỉ review mẫu ngẫu nhiên đều không bao giờ chạm tới case hiếm rủi ro cao."
+    },
+    {
+     "en": "Trusting offline wins when online disagrees, instead of checking distribution shift.",
+     "vi": "Tin chiến thắng offline khi online nói ngược lại, thay vì kiểm tra dịch chuyển phân phối."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Task type",
+      "vi": "Loại tác vụ"
+     },
+     {
+      "en": "Primary metric",
+      "vi": "Metric chính"
+     },
+     {
+      "en": "Wrong choice",
+      "vi": "Lựa chọn sai"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Extraction",
+       "vi": "Extraction"
+      },
+      {
+       "en": "Field-level precision/recall vs verified values",
+       "vi": "Precision/recall theo trường so với giá trị đã xác minh"
+      },
+      {
+       "en": "BLEU, “helpfulness” score",
+       "vi": "BLEU, điểm “helpfulness”"
+      }
+     ],
+     [
+      {
+       "en": "Generation",
+       "vi": "Generation"
+      },
+      {
+       "en": "Calibrated rubric judge + human preference",
+       "vi": "Judge rubric đã hiệu chuẩn + sở thích người"
+      },
+      {
+       "en": "Exact match",
+       "vi": "Exact match"
+      }
+     ],
+     [
+      {
+       "en": "Agentic",
+       "vi": "Agentic"
+      },
+      {
+       "en": "Verified end-state success, violations, cost per success",
+       "vi": "Thành công trạng thái cuối đã xác minh, vi phạm, chi phí mỗi thành công"
+      },
+      {
+       "en": "Agent's self-report, turn count",
+       "vi": "Agent tự báo cáo, số lượt"
+      }
+     ],
+     [
+      {
+       "en": "Retrieval-grounded",
+       "vi": "Retrieval-grounded"
+      },
+      {
+       "en": "Groundedness, citation precision, abstention",
+       "vi": "Groundedness, citation precision, từ chối đúng"
+      },
+      {
+       "en": "Response length, total tokens",
+       "vi": "Độ dài câu trả lời, tổng token"
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "d5-q01",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An insurance company's claims-summarisation prompt scores 98% on its 300-case golden set, yet adjusters report frequent missed exclusions in production. You discover the prompt's few-shot examples were copied from the golden set, and engineers have iterated the prompt against that same set for four months. Release reviews still cite the 98% figure. What should the team do FIRST to restore a trustworthy quality signal?",
+    "vi": "Prompt tóm tắt hồ sơ bồi thường của một công ty bảo hiểm đạt 98% trên golden set 300 case, nhưng nhân viên thẩm định báo cáo thường xuyên bỏ sót điều khoản loại trừ trên production. Bạn phát hiện các few-shot example trong prompt được chép từ chính golden set, và kỹ sư đã lặp chỉnh prompt trên đúng bộ này suốt bốn tháng. Các buổi review phát hành vẫn trích con số 98%. Đội nên làm gì TRƯỚC TIÊN để khôi phục một tín hiệu chất lượng đáng tin?"
+   },
+   "options": [
+    {
+     "en": "Raise the golden-set pass threshold from 95% to 99% and block any release that drops more than one point, so small regressions are caught earlier.",
+     "vi": "Nâng ngưỡng pass của golden set từ 95% lên 99% và chặn mọi bản phát hành giảm quá một điểm, để bắt sớm các suy giảm nhỏ."
+    },
+    {
+     "en": "Build a held-out set of freshly sampled, expert-labelled production claims that prompt authors never see.",
+     "vi": "Xây tập held-out từ hồ sơ production mới lấy mẫu, do chuyên gia gán nhãn, mà người viết prompt không bao giờ được xem."
+    },
+    {
+     "en": "Replace the few-shot examples with synthetic ones and keep using the existing golden set as the release gate.",
+     "vi": "Thay few-shot example bằng ví dụ tổng hợp và tiếp tục dùng golden set hiện tại làm cổng phát hành."
+    },
+    {
+     "en": "Switch the summariser to a larger Claude model, since the gap suggests a capability limit.",
+     "vi": "Chuyển bộ tóm tắt sang model Claude lớn hơn, vì khoảng cách này cho thấy giới hạn năng lực."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: the golden set is contaminated twice — its cases sit in the prompt and the prompt was tuned against it — so 98% measures memorisation, not generalisation. A held-out, freshly sampled, expert-labelled set restores an unbiased signal. <b>A</b> tightens a threshold on a broken ruler. <b>C</b> removes one leak but the set is still overfit by months of iteration, so it remains an inflated gate. <b>D</b> jumps to a capability conclusion without valid measurement; you can't tell whether a bigger model helps until the eval is trustworthy.",
+    "vi": "<b>B</b> đúng: golden set bị nhiễm bẩn hai lần — case của nó nằm trong prompt và prompt đã được tối ưu trên nó — nên 98% đo khả năng ghi nhớ chứ không phải khái quát hóa. Một tập held-out lấy mẫu mới, chuyên gia gán nhãn sẽ khôi phục tín hiệu không thiên lệch. <b>A</b> siết ngưỡng trên một cây thước đã hỏng. <b>C</b> bịt một chỗ rò nhưng bộ test vẫn overfit sau nhiều tháng lặp chỉnh, nên vẫn là cổng bị thổi phồng. <b>D</b> vội kết luận về năng lực khi chưa có phép đo hợp lệ; chưa thể biết model lớn hơn có giúp không cho tới khi eval đáng tin."
+   }
+  },
+  {
+   "id": "d5-q02",
+   "skill": "d5s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A fintech team is adding an eval gate to CI for every change to its loan-support assistant's system prompt and tool schemas. Outputs must be valid JSON for a downstream service, certain requests must always be declined, and overall answer quality is scored by a calibrated LLM judge. Repeated runs of the same prompt vary by roughly two points on the quality score. Which TWO design choices should the gate include? (Choose TWO.)",
+    "vi": "Một đội fintech thêm cổng eval vào CI cho mọi thay đổi system prompt và tool schema của trợ lý hỗ trợ khoản vay. Output phải là JSON hợp lệ cho một service phía sau, một số yêu cầu phải luôn bị từ chối, và chất lượng tổng thể được chấm bởi một LLM judge đã hiệu chuẩn. Các lần chạy lặp lại cùng prompt dao động khoảng hai điểm trên điểm chất lượng. Cổng nên gồm HAI lựa chọn thiết kế nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Hard behavioral checks (schema validity, must-decline cases) that block the change on any single failure.",
+     "vi": "Behavioral check cứng (schema hợp lệ, case phải từ chối) chặn thay đổi chỉ với một lỗi."
+    },
+    {
+     "en": "A single aggregate quality average across all cases, compared with the previous commit's single run.",
+     "vi": "Một điểm trung bình chất lượng tổng hợp trên tất cả case, so với một lần chạy của commit trước."
+    },
+    {
+     "en": "Human review of every pull request's outputs instead of automated scoring, since LLM output is non-deterministic.",
+     "vi": "Con người review output của mọi pull request thay cho chấm tự động, vì output LLM không tất định."
+    },
+    {
+     "en": "Quality compared per slice against a pinned baseline over repeated trials, with tolerances derived from measured run-to-run noise.",
+     "vi": "So chất lượng theo từng slice với baseline đã ghim qua nhiều lượt chạy, với dung sai rút ra từ nhiễu đo được giữa các lần chạy."
+    },
+    {
+     "en": "Running the suite only nightly after merge so that CI stays fast for developers.",
+     "vi": "Chỉ chạy suite hằng đêm sau khi merge để CI luôn nhanh cho developer."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. Invariants like JSON validity and mandatory declines are binary contracts, so any failure should block (A). Quality scores are noisy, so compare against a pinned baseline over repeated trials and per slice, with tolerances set from measured noise, to avoid both false blocks and hidden regressions (D). <b>B</b> compares single noisy runs and an aggregate that can mask a critical slice. <b>C</b> doesn't scale and ignores Anthropic's advice to automate grading where possible. <b>E</b> lets regressions merge before they are detected — a gate must run before merge.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Bất biến như JSON hợp lệ và từ chối bắt buộc là hợp đồng nhị phân, nên một lỗi là phải chặn (A). Điểm chất lượng có nhiễu, nên cần so với baseline đã ghim qua nhiều lượt chạy và theo từng slice, với dung sai đặt theo nhiễu đo được, để tránh cả chặn nhầm lẫn bỏ sót suy giảm (D). <b>B</b> so hai lần chạy đơn lẻ có nhiễu và một điểm tổng có thể che giấu slice quan trọng. <b>C</b> không mở rộng được và đi ngược lời khuyên của Anthropic là tự động hóa việc chấm khi có thể. <b>E</b> để suy giảm được merge trước khi bị phát hiện — cổng phải chạy trước merge."
+   }
+  },
+  {
+   "id": "d5-q03",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A legal-tech company's contract-review suite has scored between 99% and 100% for the last three model and prompt changes. A new Claude model version also passes at 100% and is rolled out, after which lawyers report misread cross-references in contracts longer than 80 pages. The suite contains almost no long, multi-document contracts. Which response BEST addresses the evaluation problem?",
+    "vi": "Bộ eval rà soát hợp đồng của một công ty legal-tech đạt từ 99% đến 100% trong ba lần thay đổi model và prompt gần nhất. Một phiên bản model Claude mới cũng đạt 100% và được triển khai, sau đó luật sư báo cáo hiểu sai các tham chiếu chéo trong hợp đồng dài hơn 80 trang. Bộ eval gần như không có hợp đồng dài, nhiều tài liệu. Phản ứng nào giải quyết vấn đề đánh giá TỐT NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Delete the saturated suite and rebuild it entirely from the recent long-contract failures, since cases that always pass no longer add information.",
+     "vi": "Xóa bộ eval đã bão hòa và xây lại hoàn toàn từ các lỗi hợp đồng dài gần đây, vì case luôn pass không còn cung cấp thông tin."
+    },
+    {
+     "en": "Require a 100% pass rate on the existing suite for all future releases.",
+     "vi": "Yêu cầu tỉ lệ pass 100% trên bộ hiện có cho mọi lần phát hành sau."
+    },
+    {
+     "en": "Add hard long-document cases mined from production failures, stratified by length and type, and keep the old cases as regression checks.",
+     "vi": "Thêm case tài liệu dài khó khai thác từ lỗi production, phân tầng theo độ dài và loại, và giữ case cũ làm regression check."
+    },
+    {
+     "en": "Rely on the model provider's published long-context benchmark results for future migration decisions.",
+     "vi": "Dựa vào kết quả benchmark ngữ cảnh dài do nhà cung cấp model công bố cho các quyết định chuyển đổi sau này."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: a suite that everything passes can no longer discriminate (saturation), and it lacks the slice that actually failed (coverage gap). Adding harder, stratified cases from real failures restores signal, while keeping old cases as regression protection. <b>A</b> throws away valid regression coverage and overfits to one incident. <b>B</b> raises the bar on a test that already can't detect the problem. <b>D</b> uses generic benchmarks that don't reflect this company's documents, cross-reference patterns or success criteria.",
+    "vi": "<b>C</b> đúng: bộ eval mà mọi thứ đều pass thì không còn khả năng phân biệt (bão hòa), và nó thiếu đúng slice đã hỏng (lỗ hổng bao phủ). Thêm case khó hơn, phân tầng, lấy từ lỗi thật sẽ khôi phục tín hiệu, đồng thời giữ case cũ làm lớp bảo vệ regression. <b>A</b> vứt bỏ phần bao phủ regression còn giá trị và overfit theo một sự cố. <b>B</b> nâng chuẩn trên một bài test vốn không phát hiện được vấn đề. <b>D</b> dùng benchmark chung không phản ánh tài liệu, kiểu tham chiếu chéo hay tiêu chí thành công của công ty này."
+   }
+  },
+  {
+   "id": "d5-q04",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A pharmaceutical company's RAG assistant answers questions from internal clinical study reports. Reviewers flag that 18% of answers contain claims not found in any source. The team debates rewriting the generation prompt versus re-chunking the corpus. They have a labelled set of questions with the passages a correct answer requires. What should they measure to decide where to invest?",
+    "vi": "Trợ lý RAG của một công ty dược trả lời câu hỏi từ các báo cáo nghiên cứu lâm sàng nội bộ. Người review gắn cờ 18% câu trả lời chứa khẳng định không có trong nguồn nào. Đội tranh luận nên viết lại prompt generation hay chia chunk lại kho tài liệu. Họ có một tập câu hỏi đã gán nhãn kèm các đoạn văn mà câu trả lời đúng cần tới. Họ nên đo gì để quyết định đầu tư vào đâu?"
+   },
+   "options": [
+    {
+     "en": "Retrieval recall@k against the labelled required passages, plus groundedness of answers against what was actually retrieved.",
+     "vi": "Recall@k của retrieval so với các đoạn bắt buộc đã gán nhãn, cộng với groundedness của câu trả lời so với những gì thực sự được truy xuất."
+    },
+    {
+     "en": "End-to-end answer accuracy on the labelled set only, because users experience the final answer, not the intermediate stages.",
+     "vi": "Chỉ đo độ chính xác câu trả lời đầu-cuối trên bộ đã gán nhãn, vì người dùng trải nghiệm câu trả lời cuối chứ không phải các bước trung gian."
+    },
+    {
+     "en": "ROUGE-L between generated answers and the source passages, to quantify how much of each answer overlaps with the corpus.",
+     "vi": "ROUGE-L giữa câu trả lời sinh ra và các đoạn nguồn, để định lượng mỗi câu trả lời trùng lặp với kho tài liệu đến mức nào."
+    },
+    {
+     "en": "Average answer length and citation count per answer, as proxies for how much effort the model puts into grounding claims.",
+     "vi": "Độ dài trung bình câu trả lời và số trích dẫn mỗi câu, làm proxy cho mức công sức mô hình bỏ ra để bám nguồn cho các nhận định."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: stage-wise metrics localise the fault. If required passages often aren't retrieved (low recall@k), the model is filling gaps — fix chunking/retrieval. If they are retrieved but answers still contain unsupported claims (low groundedness), fix generation. <b>B</b> confirms the symptom but cannot tell which stage to fix. <b>C</b> rewards lexical overlap; a faithful paraphrase scores low and a copied-but-wrong answer can score high. <b>D</b> are proxies: more citations or longer answers say nothing about whether claims are supported.",
+    "vi": "<b>A</b> đúng: metric theo từng tầng giúp khoanh vùng lỗi. Nếu các đoạn bắt buộc thường không được truy xuất (recall@k thấp), model đang tự lấp chỗ trống — sửa chunking/retrieval. Nếu chúng được truy xuất mà câu trả lời vẫn có khẳng định không được hỗ trợ (groundedness thấp), sửa generation. <b>B</b> xác nhận triệu chứng nhưng không chỉ ra tầng cần sửa. <b>C</b> thưởng cho trùng lặp từ vựng; diễn giải trung thực có thể điểm thấp còn câu chép-nhưng-sai lại điểm cao. <b>D</b> chỉ là proxy: nhiều trích dẫn hay câu dài không nói lên khẳng định có được hỗ trợ hay không."
+   }
+  },
+  {
+   "id": "d5-q05",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A SaaS company plans to migrate its customer-support agent to a newer Claude model. The VP asks how the go/no-go decision will be made. Last time, the team ran evals, saw mixed results across categories, and debated for two weeks whether a drop in billing questions was acceptable given gains elsewhere. Which approach would MOST directly prevent a repeat?",
+    "vi": "Một công ty SaaS dự định chuyển agent hỗ trợ khách hàng sang một model Claude mới hơn. VP hỏi quyết định go/no-go sẽ được đưa ra thế nào. Lần trước, đội chạy eval, thấy kết quả lẫn lộn giữa các nhóm và tranh luận hai tuần xem mức giảm ở câu hỏi thanh toán có chấp nhận được không khi các nhóm khác tăng. Cách nào ngăn chuyện lặp lại MỘT CÁCH TRỰC TIẾP NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Accept the new model if its overall average score across all categories is higher than the current model's on the same suite.",
+     "vi": "Chấp nhận model mới nếu điểm trung bình tổng thể trên mọi nhóm cao hơn model hiện tại trên cùng bộ eval."
+    },
+    {
+     "en": "Defer to the provider's release notes, which describe expected behaviour changes.",
+     "vi": "Dựa vào release note của nhà cung cấp, vốn mô tả các thay đổi hành vi dự kiến."
+    },
+    {
+     "en": "Run a longer eval with three times as many cases in every category, so per-category confidence intervals narrow and the results become unambiguous.",
+     "vi": "Chạy eval dài hơn với số case gấp ba ở mọi nhóm, để khoảng tin cậy theo từng nhóm hẹp lại và kết quả trở nên rõ ràng."
+    },
+    {
+     "en": "Agree written release criteria before running evals: per-slice regression tolerances, zero safety/policy failures, cost and latency budgets.",
+     "vi": "Thống nhất tiêu chí phát hành bằng văn bản trước khi chạy eval: dung sai suy giảm theo slice, không lỗi an toàn/chính sách, ngân sách chi phí và độ trễ."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: the failure was deciding the criteria after seeing results. Pre-registered, multidimensional release criteria (per-slice tolerances, hard safety/policy checks, cost/latency budgets, owners) make the decision mechanical and auditable — matching Anthropic's advice that criteria be specific and measurable. <b>A</b> lets a large regression in a critical slice hide behind gains elsewhere. <b>B</b> outsources a product-specific decision to generic notes. <b>C</b> adds data but leaves the core problem: nobody agreed what counts as acceptable.",
+    "vi": "<b>D</b> đúng: lỗi nằm ở việc quyết định tiêu chí sau khi đã thấy kết quả. Tiêu chí phát hành đa chiều được định trước (dung sai theo slice, check an toàn/chính sách cứng, ngân sách chi phí/độ trễ, người chịu trách nhiệm) khiến quyết định trở nên cơ học và kiểm toán được — đúng lời khuyên của Anthropic là tiêu chí phải cụ thể và đo được. <b>A</b> để một suy giảm lớn ở slice quan trọng bị che sau mức tăng ở nơi khác. <b>B</b> giao một quyết định đặc thù sản phẩm cho ghi chú chung chung. <b>C</b> thêm dữ liệu nhưng giữ nguyên vấn đề cốt lõi: không ai thống nhất thế nào là chấp nhận được."
+   }
+  },
+  {
+   "id": "d5-q06",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An e-commerce team's CI eval gate blocks a prompt change because the quality score fell from 86.4% to 85.1% on a 400-case suite. The author reruns the unchanged baseline three times and gets 84.9%, 86.7% and 85.6%. Engineers now ignore the gate and merge manually whenever it fails. The suite is graded by a calibrated LLM judge, and the application runs with its normal production sampling settings. What is the BEST fix?",
+    "vi": "Cổng eval CI của một đội e-commerce chặn một thay đổi prompt vì điểm chất lượng giảm từ 86.4% xuống 85.1% trên bộ 400 case. Tác giả chạy lại baseline không đổi ba lần và được 84.9%, 86.7% và 85.6%. Kỹ sư giờ phớt lờ cổng và merge thủ công mỗi khi nó fail. Bộ eval được chấm bởi một LLM judge đã hiệu chuẩn, và ứng dụng chạy với thiết lập sampling bình thường như trên production. Cách sửa TỐT NHẤT là gì?"
+   },
+   "options": [
+    {
+     "en": "Remove the quality gate and rely on post-release monitoring to catch regressions.",
+     "vi": "Bỏ cổng chất lượng và dựa vào giám sát sau phát hành để bắt suy giảm."
+    },
+    {
+     "en": "Run several trials per case for baseline and candidate, compare them paired on the same cases, and set the threshold from measured variance.",
+     "vi": "Chạy nhiều lượt cho mỗi case ở baseline và ứng viên, so sánh theo cặp trên cùng case, và đặt ngưỡng từ phương sai đo được."
+    },
+    {
+     "en": "Set the application's sampling temperature to 0 in both CI and production so outputs become deterministic and every score delta reflects a real change.",
+     "vi": "Đặt temperature của ứng dụng về 0 ở cả CI và production để output trở nên tất định và mọi chênh lệch điểm đều phản ánh thay đổi thật."
+    },
+    {
+     "en": "Loosen the gate so that only drops larger than 10 points block a merge.",
+     "vi": "Nới cổng để chỉ những mức giảm lớn hơn 10 điểm mới chặn merge."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: the baseline alone varies by almost two points, so a 1.3-point drop is within noise. Repeated, paired trials and thresholds derived from measured variance make the gate both sensitive and credible, so engineers stop bypassing it. <b>A</b> discards pre-release protection entirely. <b>C</b> changes production behaviour to suit the test and still doesn't guarantee identical outputs; the eval should measure the system as deployed. <b>D</b> picks an arbitrary threshold that would let real, meaningful regressions through.",
+    "vi": "<b>B</b> đúng: riêng baseline đã dao động gần hai điểm, nên mức giảm 1.3 điểm nằm trong vùng nhiễu. Chạy lặp, so theo cặp và đặt ngưỡng từ phương sai đo được khiến cổng vừa nhạy vừa đáng tin, nên kỹ sư sẽ không còn lách qua. <b>A</b> vứt bỏ hoàn toàn lớp bảo vệ trước phát hành. <b>C</b> thay đổi hành vi production cho hợp với bài test mà vẫn không đảm bảo output giống hệt; eval phải đo hệ thống như khi triển khai. <b>D</b> chọn ngưỡng tùy tiện, để lọt những suy giảm thật và có ý nghĩa."
+   }
+  },
+  {
+   "id": "d5-q07",
+   "skill": "d5s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A travel-booking platform's agent eval set has 500 cases, 92% of them English, single-intent, happy-path bookings. Production traffic is 40% non-English, includes multi-leg changes and cancellations with fees, and incidents cluster around refund requests the agent should escalate. Leadership asks why eval scores stay high while complaints grow. Which TWO actions MOST improve the suite's validity? (Choose TWO.)",
+    "vi": "Bộ eval agent của một nền tảng đặt vé du lịch có 500 case, 92% là tiếng Anh, một intent, đặt vé thuận lợi (happy path). Traffic production có 40% không phải tiếng Anh, gồm đổi hành trình nhiều chặng và hủy có phí, và sự cố tập trung ở yêu cầu hoàn tiền mà agent lẽ ra phải chuyển cho người. Lãnh đạo hỏi vì sao điểm eval vẫn cao trong khi khiếu nại tăng. HAI hành động nào cải thiện giá trị của bộ eval NHIỀU NHẤT? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Generate 10,000 extra cases from the existing English booking template with Claude, raising statistical power so small score differences become significant.",
+     "vi": "Dùng Claude sinh thêm 10.000 case từ mẫu đặt vé tiếng Anh hiện có, tăng sức mạnh thống kê để các chênh lệch điểm nhỏ trở nên có ý nghĩa."
+    },
+    {
+     "en": "Raise the LLM judge's sampling temperature so that it explores more failure modes.",
+     "vi": "Tăng temperature của LLM judge để nó khám phá thêm nhiều kiểu lỗi."
+    },
+    {
+     "en": "Stratify the suite by language, intent and tool path to mirror production traffic, and report scores per slice.",
+     "vi": "Phân tầng bộ eval theo ngôn ngữ, intent và đường đi tool để phản ánh traffic production, và báo cáo điểm theo từng slice."
+    },
+    {
+     "en": "Report only the overall average so that leadership sees one clear number.",
+     "vi": "Chỉ báo cáo điểm trung bình tổng để lãnh đạo thấy một con số rõ ràng."
+    },
+    {
+     "en": "Add edge and should-escalate cases, such as refund disputes and fee-bearing cancellations, including ones mined from recent incidents.",
+     "vi": "Thêm case biên và case phải chuyển người, như tranh chấp hoàn tiền và hủy có phí, bao gồm các case khai thác từ sự cố gần đây."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>E</b> are correct. The suite's distribution doesn't match production (coverage gap), so stratifying by real slices and reporting per slice exposes where quality actually drops (C). Anthropic's eval guidance stresses mirroring the real task distribution and not forgetting edge cases; adding escalation and fee cases from incidents targets exactly the failing behaviour (E). <b>A</b> multiplies the existing bias. <b>B</b> makes grading noisier without adding coverage. <b>D</b> hides the slice-level regressions that explain the complaints.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Phân phối của bộ eval không khớp production (lỗ hổng bao phủ), nên phân tầng theo slice thực và báo cáo theo slice sẽ lộ ra nơi chất lượng thực sự giảm (C). Hướng dẫn eval của Anthropic nhấn mạnh phản ánh đúng phân phối tác vụ thật và không quên edge case; thêm case chuyển người và case có phí từ sự cố nhắm đúng vào hành vi đang hỏng (E). <b>A</b> nhân bản thiên lệch hiện có. <b>B</b> làm việc chấm thêm nhiễu mà không tăng bao phủ. <b>D</b> che giấu các suy giảm ở cấp slice vốn giải thích khiếu nại."
+   }
+  },
+  {
+   "id": "d5-q08",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An IT-operations agent resets user MFA devices and updates group memberships through internal tools. The eval suite grades each run by asking an LLM judge whether the agent's final message confirms the task was completed. Scores are 95%, but the help desk finds that about one in ten “completed” tasks never changed anything in the directory. How should the evaluation be redesigned?",
+    "vi": "Một agent vận hành IT reset thiết bị MFA của người dùng và cập nhật thành viên nhóm qua các tool nội bộ. Bộ eval chấm mỗi lần chạy bằng cách hỏi LLM judge xem tin nhắn cuối của agent có xác nhận đã hoàn thành tác vụ không. Điểm đạt 95%, nhưng help desk phát hiện khoảng một trong mười tác vụ “đã hoàn thành” không hề thay đổi gì trong directory. Nên thiết kế lại việc đánh giá thế nào?"
+   },
+   "options": [
+    {
+     "en": "Check the resulting directory state in a sandbox with code-based assertions, plus trajectory checks for forbidden tool calls.",
+     "vi": "Kiểm tra trạng thái directory sau cùng trong sandbox bằng assertion dựa trên code, cộng kiểm tra trajectory cho lệnh gọi tool bị cấm."
+    },
+    {
+     "en": "Make the judge rubric stricter so that any final message lacking a specific confirmation, such as the device ID reset or the group name changed, fails.",
+     "vi": "Làm rubric của judge nghiêm hơn để mọi tin nhắn cuối thiếu xác nhận cụ thể, như ID thiết bị đã reset hay tên nhóm đã đổi, đều bị chấm trượt."
+    },
+    {
+     "en": "Instruct the agent in its system prompt to never claim success unless it is certain.",
+     "vi": "Hướng dẫn agent trong system prompt không bao giờ tuyên bố thành công trừ khi chắc chắn."
+    },
+    {
+     "en": "Replace the LLM judge with human reviewers who read each final message.",
+     "vi": "Thay LLM judge bằng người review đọc từng tin nhắn cuối."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: for agentic tasks, success is a property of the environment, not of the agent's narrative. Code-based checks on the end state are fast, reliable and immune to confident-but-false claims, and trajectory checks catch harmful or wasteful paths. <b>B</b> and <b>D</b> still grade the self-report, so a fluent false claim still passes — just with a different grader. <b>C</b> is a prompt-level mitigation for the agent, but it doesn't fix the measurement; you still couldn't detect when the agent fails.",
+    "vi": "<b>A</b> đúng: với tác vụ agent, thành công là thuộc tính của môi trường, không phải lời kể của agent. Check bằng code trên trạng thái cuối nhanh, tin cậy và miễn nhiễm với tuyên bố tự tin-nhưng-sai, còn kiểm tra trajectory bắt được đường đi gây hại hoặc lãng phí. <b>B</b> và <b>D</b> vẫn chấm lời tự báo cáo, nên một tuyên bố sai trôi chảy vẫn pass — chỉ là đổi người chấm. <b>C</b> là biện pháp ở mức prompt cho agent, nhưng không sửa phép đo; bạn vẫn không phát hiện được khi agent thất bại."
+   }
+  },
+  {
+   "id": "d5-q09",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A retail bank changed its overdraft-fee refund policy last month. The support assistant's prompt was updated to follow the new policy, and spot checks by the policy team confirm the new answers are right. However, the CI eval now fails on 37 golden cases whose expected answers describe the old policy, blocking all further releases. What should the team do?",
+    "vi": "Một ngân hàng bán lẻ đã thay đổi chính sách hoàn phí thấu chi vào tháng trước. Prompt của trợ lý hỗ trợ đã được cập nhật theo chính sách mới, và đội chính sách kiểm tra mẫu xác nhận câu trả lời mới là đúng. Tuy nhiên, eval CI giờ fail ở 37 golden case có đáp án mong đợi mô tả chính sách cũ, chặn mọi lần phát hành tiếp theo. Đội nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Revert the prompt change until the eval passes again.",
+     "vi": "Revert thay đổi prompt cho tới khi eval pass trở lại."
+    },
+    {
+     "en": "Delete the 37 failing cases and write fresh replacements later, so the suite reflects only current behaviour and releases are unblocked immediately.",
+     "vi": "Xóa 37 case đang fail và viết case thay thế sau, để bộ eval chỉ phản ánh hành vi hiện tại và việc phát hành được gỡ chặn ngay."
+    },
+    {
+     "en": "Relabel the affected cases to the new policy with policy-owner sign-off, and version the golden set with the policy.",
+     "vi": "Gán lại nhãn các case bị ảnh hưởng theo chính sách mới với sự duyệt của chủ sở hữu chính sách, và đánh phiên bản golden set theo chính sách."
+    },
+    {
+     "en": "Lower the pass threshold temporarily so that releases can continue.",
+     "vi": "Tạm hạ ngưỡng pass để việc phát hành được tiếp tục."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: the labels, not the system, are wrong. Golden sets must be versioned alongside the business rules they encode, with accountable owners approving relabels and provenance recorded. <b>A</b> would reintroduce the outdated policy into production. <b>B</b> loses coverage of an important, policy-sensitive area — those cases are still valuable once relabelled. <b>D</b> weakens the gate for every other case too and leaves the stale labels in place, so the suite keeps sending a false signal.",
+    "vi": "<b>C</b> đúng: sai là nhãn, không phải hệ thống. Golden set phải được quản lý phiên bản song song với các quy tắc kinh doanh mà nó mã hóa, có chủ sở hữu chịu trách nhiệm duyệt việc gán lại nhãn và ghi nhận nguồn gốc. <b>A</b> sẽ đưa chính sách lỗi thời trở lại production. <b>B</b> mất bao phủ ở một vùng quan trọng, nhạy cảm với chính sách — các case đó vẫn có giá trị khi đã gán lại nhãn. <b>D</b> làm yếu cổng cho mọi case khác và giữ nguyên nhãn cũ, nên bộ eval tiếp tục phát tín hiệu sai."
+   }
+  },
+  {
+   "id": "d5-q10",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A health-information publisher wants an LLM judge to block article summaries that are unfaithful to the source before they go live. An engineer has written a pointwise faithfulness rubric and proposes wiring the judge into the publishing pipeline as a hard gate tomorrow. No human-labelled data exists yet. Editors are worried about both outcomes: unfaithful medical summaries going live, and good summaries being blocked for no reason. What should happen FIRST?",
+    "vi": "Một nhà xuất bản thông tin y tế muốn dùng LLM judge để chặn các bản tóm tắt bài viết không trung thành với nguồn trước khi đăng. Một kỹ sư đã viết rubric faithfulness dạng pointwise và đề xuất nối judge vào pipeline xuất bản làm cổng cứng ngay ngày mai. Hiện chưa có dữ liệu nào được người gán nhãn. Biên tập viên lo lắng về cả hai kết cục: bản tóm tắt y tế sai lệch được đăng, và bản tóm tắt tốt bị chặn vô cớ. Việc gì nên làm TRƯỚC TIÊN?"
+   },
+   "options": [
+    {
+     "en": "Deploy the judge as a hard gate now and tune the rubric from editors' complaints about blocked summaries, since real production feedback calibrates fastest.",
+     "vi": "Triển khai judge làm cổng cứng ngay và chỉnh rubric theo phàn nàn của biên tập viên về bản tóm tắt bị chặn, vì phản hồi thật từ production hiệu chuẩn nhanh nhất."
+    },
+    {
+     "en": "Use the largest available Claude model as the judge so that calibration is unnecessary.",
+     "vi": "Dùng model Claude lớn nhất hiện có làm judge để không cần hiệu chuẩn."
+    },
+    {
+     "en": "Ask the judge to output a confidence score and gate only on high-confidence failures.",
+     "vi": "Yêu cầu judge xuất điểm tin cậy và chỉ chặn khi lỗi có độ tin cậy cao."
+    },
+    {
+     "en": "Have editors label a failure-rich sample, measure the judge's agreement and failure recall, iterate the rubric, and run it in shadow mode meanwhile.",
+     "vi": "Cho biên tập viên gán nhãn một mẫu nhiều lỗi, đo đồng thuận và recall lỗi của judge, lặp chỉnh rubric, và trong lúc đó chạy ở shadow mode."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: a judge must be calibrated against trusted human labels before it gets gating authority. Anthropic's guidance for LLM grading is to test reliability first, then scale. A failure-rich, stratified sample measures what matters most — whether the judge catches unfaithful summaries — and shadow mode avoids harm while iterating. <b>A</b> only surfaces false blocks; missed unfaithful summaries generate no complaint. <b>B</b> assumes size substitutes for measurement. <b>C</b> relies on the judge's self-reported confidence, which is itself uncalibrated.",
+    "vi": "<b>D</b> đúng: judge phải được hiệu chuẩn với nhãn người đáng tin trước khi được quyền chặn. Hướng dẫn của Anthropic cho việc chấm bằng LLM là kiểm tra độ tin cậy trước, rồi mới mở rộng. Một mẫu phân tầng nhiều lỗi đo đúng điều quan trọng nhất — judge có bắt được bản tóm tắt không trung thành không — và shadow mode tránh gây hại trong lúc lặp chỉnh. <b>A</b> chỉ lộ ra chặn nhầm; bản tóm tắt sai bị bỏ lọt thì không ai phàn nàn. <b>B</b> cho rằng kích thước thay được phép đo. <b>C</b> dựa vào độ tin cậy do judge tự báo, vốn cũng chưa được hiệu chuẩn."
+   }
+  },
+  {
+   "id": "d5-q11",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A logistics company validates an LLM judge that flags incorrect shipment-exception emails. On 200 human-labelled emails, 180 are labelled acceptable and 20 defective. The judge agrees with humans on 91% of emails, and the team celebrates. A data scientist computes Cohen's kappa at about 0.27 and notes the judge flagged only 6 emails, 4 of them truly defective. What is the correct interpretation?",
+    "vi": "Một công ty logistics kiểm chứng một LLM judge gắn cờ các email ngoại lệ vận chuyển bị sai. Trên 200 email có nhãn người, 180 được gán là chấp nhận được và 20 là lỗi. Judge đồng thuận với người trên 91% email, và cả đội ăn mừng. Một data scientist tính Cohen's kappa khoảng 0.27 và lưu ý judge chỉ gắn cờ 6 email, trong đó 4 email thật sự lỗi. Cách hiểu đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "The judge is reliable enough to gate, because 91% raw agreement exceeds the agreement typically reported between two human reviewers.",
+     "vi": "Judge đủ tin cậy để làm cổng, vì đồng thuận thô 91% vượt mức đồng thuận thường thấy giữa hai người review."
+    },
+    {
+     "en": "Agreement is inflated by the dominant “acceptable” class; catching 4 of 20 defects, the judge is unfit to gate and the rubric needs work.",
+     "vi": "Đồng thuận bị thổi phồng bởi lớp “chấp nhận được” chiếm đa số; chỉ bắt 4 trên 20 lỗi, judge chưa đủ để làm cổng và rubric cần cải thiện."
+    },
+    {
+     "en": "Kappa is unstable on a 200-item sample with few defects, so the 91% raw agreement figure is the more trustworthy summary to report.",
+     "vi": "Kappa không ổn định trên mẫu 200 mục với ít lỗi, nên con số đồng thuận thô 91% là chỉ số tóm tắt đáng tin hơn để báo cáo."
+    },
+    {
+     "en": "The judge is too strict: it flagged two emails that humans labelled acceptable, so its threshold should be relaxed before gating.",
+     "vi": "Judge quá nghiêm: nó gắn cờ hai email mà người đã gán là chấp nhận được, nên cần nới ngưỡng trước khi cho làm cổng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: with 90% of emails acceptable, a judge that almost always says “acceptable” racks up high raw agreement by chance. Kappa corrects for this, and the low value matches what the confusion counts show: recall on defects is only 4/20. A gate that misses most defects provides false assurance. <b>A</b> ignores chance agreement on an imbalanced set. <b>C</b> inverts the logic — raw agreement is the misleading figure here, and the counts confirm kappa. <b>D</b> misreads the errors: the dominant failure is missed defects, not over-flagging.",
+    "vi": "<b>B</b> đúng: khi 90% email là chấp nhận được, một judge gần như luôn nói “chấp nhận được” vẫn tích lũy đồng thuận thô cao nhờ ngẫu nhiên. Kappa hiệu chỉnh điều này, và giá trị thấp khớp với số liệu ma trận nhầm lẫn: recall trên lỗi chỉ 4/20. Một cổng bỏ lọt phần lớn lỗi chỉ tạo cảm giác an toàn giả. <b>A</b> bỏ qua đồng thuận ngẫu nhiên trên tập mất cân bằng. <b>C</b> đảo ngược logic — đồng thuận thô mới là con số gây hiểu lầm, và số liệu đếm xác nhận kappa. <b>D</b> đọc sai lỗi: lỗi chủ yếu là bỏ sót email lỗi, không phải gắn cờ quá tay."
+   }
+  },
+  {
+   "id": "d5-q12",
+   "skill": "d5s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "An edtech company uses a pairwise LLM judge to pick between two tutoring-prompt variants. The judge prefers variant B 70% of the time. Teachers reviewing a sample find B's answers are mostly longer restatements with the same pedagogical content, and they slightly prefer A. The team suspects verbosity bias. Which TWO steps BEST diagnose and mitigate it? (Choose TWO.)",
+    "vi": "Một công ty edtech dùng pairwise LLM judge để chọn giữa hai biến thể prompt dạy kèm. Judge ưu tiên biến thể B 70% số lần. Giáo viên review một mẫu thấy câu trả lời của B phần lớn chỉ là diễn đạt lại dài hơn với cùng nội dung sư phạm, và họ hơi thích A hơn. Đội nghi ngờ verbosity bias. HAI bước nào chẩn đoán và giảm thiểu nó TỐT NHẤT? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Cap every production tutoring response at 100 words so that length can no longer influence the judge.",
+     "vi": "Giới hạn mọi câu trả lời dạy kèm trên production ở 100 từ để độ dài không còn ảnh hưởng tới judge."
+    },
+    {
+     "en": "Probe the judge with controlled pairs that have identical content but padded length, and measure how often the longer one wins.",
+     "vi": "Thăm dò judge bằng các cặp có kiểm soát, cùng nội dung nhưng được độn độ dài, và đo tần suất câu dài hơn thắng."
+    },
+    {
+     "en": "Switch to a larger, more capable judge model, which will naturally weigh pedagogical content over surface length without any protocol change.",
+     "vi": "Chuyển sang judge model lớn hơn, mạnh hơn, vốn tự nhiên sẽ coi trọng nội dung sư phạm hơn độ dài bề mặt mà không cần đổi quy trình."
+    },
+    {
+     "en": "Add “do not be biased by length” to the judge prompt and keep the same protocol.",
+     "vi": "Thêm câu “đừng bị độ dài làm thiên lệch” vào prompt của judge và giữ nguyên quy trình."
+    },
+    {
+     "en": "Rewrite the rubric into specific pedagogical criteria with anchored levels that ignore length, then re-check against teacher labels.",
+     "vi": "Viết lại rubric thành tiêu chí sư phạm cụ thể có mốc cho từng mức, bỏ qua độ dài, rồi kiểm tra lại với nhãn của giáo viên."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. Length-controlled probe pairs isolate the bias and quantify it (B). Criteria-based rubrics with anchored levels focus the judge on what teachers value, and re-checking against teacher labels confirms the fix actually worked (E). <b>A</b> changes the product to hide a measurement flaw and may hurt legitimately long explanations. <b>C</b> is the classic “bigger model” distractor — bias must be measured, not assumed away. <b>D</b> is a prompt-only plea without verification; the protocol and rubric are unchanged.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Các cặp thăm dò kiểm soát độ dài cô lập được bias và định lượng nó (B). Rubric theo tiêu chí có mốc cho từng mức giúp judge tập trung vào điều giáo viên coi trọng, và kiểm tra lại với nhãn giáo viên xác nhận cách sửa thật sự hiệu quả (E). <b>A</b> thay đổi sản phẩm để che lỗi đo lường và có thể làm hại các giải thích dài chính đáng. <b>C</b> là bẫy kinh điển “model lớn hơn” — bias phải được đo, không thể giả định là tự biến mất. <b>D</b> chỉ là lời nhắc trong prompt, không kiểm chứng; quy trình và rubric vẫn y nguyên."
+   }
+  },
+  {
+   "id": "d5-q13",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A media company is choosing between Model X and Model Y to draft newsletter intros. Both are scored by a pointwise LLM judge, which is itself Model X with a style rubric. Model X wins by a wide margin. An editor's blind review of 60 pairs shows no clear preference between the two. The selection is due next week. What is the BEST next step?",
+    "vi": "Một công ty truyền thông đang chọn giữa Model X và Model Y để soạn phần mở đầu newsletter. Cả hai được chấm bởi một LLM judge pointwise, mà chính judge lại là Model X kèm một rubric văn phong. Model X thắng cách biệt lớn. Biên tập viên review mù 60 cặp thì không thấy bên nào được ưa thích rõ rệt. Hạn chọn là tuần sau. Bước tiếp theo TỐT NHẤT là gì?"
+   },
+   "options": [
+    {
+     "en": "Re-score with a judge that is not one of the candidates, or a panel, and validate it against a larger human-labelled sample.",
+     "vi": "Chấm lại bằng một judge không phải ứng viên, hoặc một hội đồng judge, và kiểm chứng nó với một mẫu nhãn người lớn hơn."
+    },
+    {
+     "en": "Select Model X, since the automated score covers thousands of outputs with a consistent rubric, while the editor's 60-pair review is small and subjective.",
+     "vi": "Chọn Model X, vì điểm tự động bao phủ hàng nghìn output với một rubric nhất quán, còn review 60 cặp của biên tập viên thì nhỏ và chủ quan."
+    },
+    {
+     "en": "Have Model Y judge Model X's outputs and Model X judge Model Y's, then average the two scores.",
+     "vi": "Cho Model Y chấm output của Model X và Model X chấm output của Model Y, rồi lấy trung bình hai điểm."
+    },
+    {
+     "en": "Add an instruction to the judge prompt telling it to ignore which model wrote the text.",
+     "vi": "Thêm hướng dẫn vào prompt của judge bảo nó bỏ qua việc model nào đã viết văn bản."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: the evidence points to self-preference bias — the judge is one of the candidates, and humans disagree with its verdict. Anthropic's example code notes it is generally best practice to grade with a different model from the one that produced the output; a non-candidate judge or panel, checked against human labels, removes the conflict. <b>B</b> trusts volume from a biased instrument. <b>C</b> crosses two potentially biased judges, each grading a different set, so the scores aren't comparable. <b>D</b> is a prompt plea; the judge doesn't need to know authorship to prefer its own style.",
+    "vi": "<b>A</b> đúng: bằng chứng chỉ ra self-preference bias — judge là một trong các ứng viên, và con người không đồng ý với phán quyết của nó. Code mẫu của Anthropic ghi chú rằng thông thường nên chấm bằng một model khác với model đã sinh output; một judge không phải ứng viên hoặc một hội đồng, được kiểm chứng với nhãn người, loại bỏ xung đột lợi ích. <b>B</b> tin vào số lượng từ một dụng cụ đo bị lệch. <b>C</b> ghép chéo hai judge có thể đều lệch, mỗi bên chấm một tập khác nhau, nên điểm không so được. <b>D</b> chỉ là lời nhắc trong prompt; judge không cần biết tác giả mới ưa văn phong của chính nó."
+   }
+  },
+  {
+   "id": "d5-q14",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A customer-service analytics team tracks weekly quality with an LLM judge. After the platform team switches the judge to a newer Claude model to cut costs, the weekly quality score jumps six points overnight, even though no prompt, model or tool change was shipped to the assistant itself. Product managers want to announce the improvement. What should the evaluation owner do?",
+    "vi": "Một đội phân tích dịch vụ khách hàng theo dõi chất lượng hằng tuần bằng một LLM judge. Sau khi đội platform đổi judge sang một model Claude mới hơn để giảm chi phí, điểm chất lượng tuần nhảy sáu điểm chỉ sau một đêm, dù không có thay đổi prompt, model hay tool nào được triển khai cho chính trợ lý. Các product manager muốn công bố sự cải thiện. Người phụ trách eval nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Announce the improvement, since the newer judge is more capable and therefore more accurate.",
+     "vi": "Công bố sự cải thiện, vì judge mới có năng lực cao hơn nên chính xác hơn."
+    },
+    {
+     "en": "Apply a fixed six-point downward correction to all scores from the new judge so that the weekly trend line stays continuous with historical data.",
+     "vi": "Trừ cố định sáu điểm cho mọi điểm số từ judge mới để đường xu hướng hằng tuần liên tục với dữ liệu lịch sử."
+    },
+    {
+     "en": "Treat it as judge drift: pin judge versions, recalibrate the new judge on human labels, and re-score the baseline before comparing.",
+     "vi": "Coi đây là judge drift: ghim phiên bản judge, hiệu chuẩn lại judge mới trên nhãn người, và chấm lại baseline trước khi so sánh."
+    },
+    {
+     "en": "Revert to the old judge permanently, because changing judges invalidates all measurement.",
+     "vi": "Quay lại judge cũ vĩnh viễn, vì đổi judge làm mất giá trị mọi phép đo."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: the ruler changed, not the product. A judge upgrade is itself a change requiring calibration against human labels, and old and new scores are only comparable after re-scoring the baseline with the same judge; pinning versions prevents silent swaps. <b>A</b> confuses capability with calibration — a newer judge can be more lenient. <b>B</b> assumes the shift is a uniform constant across all case types, which is unlikely. <b>D</b> overreacts; judges can be upgraded safely with a recalibration process.",
+    "vi": "<b>C</b> đúng: cây thước đã thay đổi, không phải sản phẩm. Nâng cấp judge tự nó là một thay đổi cần hiệu chuẩn với nhãn người, và điểm cũ/mới chỉ so được sau khi chấm lại baseline bằng cùng một judge; ghim phiên bản ngăn việc tráo âm thầm. <b>A</b> nhầm năng lực với hiệu chuẩn — judge mới hơn có thể dễ dãi hơn. <b>B</b> giả định độ lệch là một hằng số đồng đều trên mọi loại case, điều khó xảy ra. <b>D</b> phản ứng thái quá; có thể nâng cấp judge an toàn với quy trình hiệu chuẩn lại."
+   }
+  },
+  {
+   "id": "d5-q15",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A government agency uses an LLM judge to rate a benefits-eligibility chatbot's answers with the prompt: “Rate the overall helpfulness of this answer from 1 to 10.” Scoring the same answer twice often differs by three or more points, and agreement with caseworkers is poor. The scores feed a monthly report used to decide which topics need prompt fixes. Which change will MOST improve the judge's reliability?",
+    "vi": "Một cơ quan nhà nước dùng LLM judge để chấm câu trả lời của chatbot xét điều kiện hưởng trợ cấp với prompt: “Chấm mức hữu ích tổng thể của câu trả lời này từ 1 đến 10.” Chấm cùng một câu trả lời hai lần thường lệch ba điểm trở lên, và đồng thuận với cán bộ nghiệp vụ kém. Điểm số được đưa vào báo cáo hằng tháng dùng để quyết định chủ đề nào cần sửa prompt. Thay đổi nào cải thiện độ tin cậy của judge NHIỀU NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Widen the scale to 1–100 so that the judge can express finer distinctions.",
+     "vi": "Mở rộng thang điểm lên 1–100 để judge thể hiện được các khác biệt tinh hơn."
+    },
+    {
+     "en": "Score each answer ten times at a higher temperature and report the mean and standard deviation, so run-to-run variance averages out of the monthly report.",
+     "vi": "Chấm mỗi câu trả lời mười lần ở temperature cao hơn và báo cáo trung bình kèm độ lệch chuẩn, để phương sai giữa các lần chạy được triệt tiêu trong báo cáo tháng."
+    },
+    {
+     "en": "Tell the judge to act as a strict senior caseworker.",
+     "vi": "Bảo judge đóng vai một cán bộ nghiệp vụ cấp cao nghiêm khắc."
+    },
+    {
+     "en": "Split “helpfulness” into specific criteria (correct eligibility rule, required documents, no invented benefits) with anchored levels and reasoning first.",
+     "vi": "Tách “mức hữu ích” thành tiêu chí cụ thể (đúng quy tắc điều kiện, đủ giấy tờ, không bịa quyền lợi) với các mức có mốc và lập luận trước khi chấm."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct and follows Anthropic's LLM-grading tips: detailed, clear rubrics; specific, empirical outputs; and reasoning before the score. Narrow, anchored criteria tied to what caseworkers check reduce ambiguity, which is the root cause of both the variance and the low agreement. <b>A</b> adds resolution to an undefined construct, increasing noise. <b>B</b> averages away some variance at extra cost but leaves the judge measuring the wrong, vague thing. <b>C</b> changes persona but not the criteria, so ambiguity remains.",
+    "vi": "<b>D</b> đúng và theo đúng lời khuyên chấm bằng LLM của Anthropic: rubric chi tiết, rõ ràng; output cụ thể, đo được; và lập luận trước khi cho điểm. Tiêu chí hẹp, có mốc, gắn với những gì cán bộ nghiệp vụ kiểm tra sẽ giảm mơ hồ — nguyên nhân gốc của cả phương sai lẫn đồng thuận thấp. <b>A</b> tăng độ phân giải cho một khái niệm chưa được định nghĩa, làm tăng nhiễu. <b>B</b> bớt được một phần phương sai với chi phí cao hơn nhưng judge vẫn đo một thứ mơ hồ, sai mục tiêu. <b>C</b> đổi vai nhưng không đổi tiêu chí, nên sự mơ hồ vẫn còn."
+   }
+  },
+  {
+   "id": "d5-q16",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A cybersecurity vendor is calibrating an LLM judge that classifies incident-report summaries as “actionable” or “not actionable.” After three rubric revisions, the judge's kappa against analyst labels stays modest. A reviewer checks the calibration data and finds that two senior analysts who labelled the same 150 summaries independently agree only slightly better than chance. What should the team do next?",
+    "vi": "Một nhà cung cấp an ninh mạng đang hiệu chuẩn một LLM judge phân loại bản tóm tắt báo cáo sự cố là “có thể hành động” hoặc “không thể hành động.” Sau ba lần sửa rubric, kappa của judge so với nhãn của analyst vẫn ở mức khiêm tốn. Một người review kiểm tra dữ liệu hiệu chuẩn và phát hiện hai analyst cấp cao gán nhãn độc lập cùng 150 bản tóm tắt chỉ đồng thuận nhỉnh hơn mức ngẫu nhiên. Đội nên làm gì tiếp theo?"
+   },
+   "options": [
+    {
+     "en": "Keep revising the judge rubric until its kappa exceeds the analysts' agreement.",
+     "vi": "Tiếp tục sửa rubric của judge tới khi kappa của nó vượt mức đồng thuận của các analyst."
+    },
+    {
+     "en": "Write clear guidelines defining “actionable” with examples, adjudicate disagreements, re-measure analyst agreement, then recalibrate the judge.",
+     "vi": "Viết hướng dẫn rõ ràng định nghĩa “có thể hành động” kèm ví dụ, phân xử bất đồng, đo lại đồng thuận giữa analyst, rồi hiệu chuẩn lại judge."
+    },
+    {
+     "en": "Use the judge's labels as ground truth, since it is more consistent than the analysts.",
+     "vi": "Dùng nhãn của judge làm ground truth, vì nó nhất quán hơn các analyst."
+    },
+    {
+     "en": "Replace the two analysts with a larger pool of crowd workers labelling the same 150 summaries and take the majority vote, averaging out individual disagreement.",
+     "vi": "Thay hai analyst bằng một nhóm crowd worker lớn hơn gán nhãn cùng 150 bản tóm tắt và lấy biểu quyết đa số, để triệt tiêu bất đồng cá nhân."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: if trained experts barely agree, the construct itself is ill-defined, and no judge can be validated against noisy labels — human agreement is the ceiling. Fixing guidelines, adjudicating and re-measuring human agreement creates a trustworthy target first. <b>A</b> chases an unstable target and risks overfitting to one analyst's quirks. <b>C</b> confuses consistency with correctness — a judge can be consistently wrong. <b>D</b> adds labellers with less domain expertise without resolving the ambiguous definition.",
+    "vi": "<b>B</b> đúng: nếu các chuyên gia được đào tạo còn hầu như không đồng thuận, thì chính khái niệm đang được định nghĩa kém, và không judge nào được kiểm chứng trên nhãn nhiễu — đồng thuận của con người là trần. Sửa hướng dẫn, phân xử và đo lại đồng thuận người trước tiên tạo ra một mục tiêu đáng tin. <b>A</b> đuổi theo một mục tiêu không ổn định và có nguy cơ overfit theo thói quen của một analyst. <b>C</b> nhầm nhất quán với đúng — judge có thể sai một cách nhất quán. <b>D</b> thêm người gán nhãn ít chuyên môn hơn mà không giải quyết định nghĩa mơ hồ."
+   }
+  },
+  {
+   "id": "d5-q17",
+   "skill": "d5s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A marketplace's platform team runs a pairwise LLM judge each quarter to compare the incumbent listing-description prompt against new challengers. They want the comparison protocol itself to stay trustworthy over time, across judge prompt edits and model updates. Last quarter, a reviewer noticed that some verdicts reversed when the two descriptions were presented in the opposite order, and the judge prompt has been edited twice since then. Which TWO practices should they adopt? (Choose TWO.)",
+    "vi": "Đội platform của một sàn thương mại chạy pairwise LLM judge mỗi quý để so sánh prompt mô tả sản phẩm đương nhiệm với các prompt thách đấu mới. Họ muốn chính quy trình so sánh luôn đáng tin theo thời gian, qua các lần sửa prompt của judge và cập nhật model. Quý trước, một người review nhận thấy một số phán quyết bị đảo ngược khi hai bản mô tả được trình bày theo thứ tự ngược lại, và prompt của judge đã được sửa hai lần kể từ đó. HAI thực hành nào họ nên áp dụng? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Judge every pair in both orders and count a win only when the verdict is consistent; treat order-dependent verdicts as ties.",
+     "vi": "Chấm mỗi cặp theo cả hai thứ tự và chỉ tính thắng khi phán quyết nhất quán; coi các phán quyết phụ thuộc thứ tự là hòa."
+    },
+    {
+     "en": "Add “evaluate impartially regardless of order” to the judge prompt in place of swapping.",
+     "vi": "Thêm câu “đánh giá công bằng bất kể thứ tự” vào prompt của judge thay cho việc đảo thứ tự."
+    },
+    {
+     "en": "Track the order-flip rate and human agreement on a fixed probe set as judge-health metrics, re-checked after any judge prompt or model change.",
+     "vi": "Theo dõi tỉ lệ lật theo thứ tự và mức đồng thuận với người trên một tập thăm dò cố định như chỉ số sức khỏe của judge, kiểm tra lại sau mọi thay đổi prompt hoặc model của judge."
+    },
+    {
+     "en": "Always show the incumbent prompt first and the challenger second, so every quarterly comparison is made under identical, reproducible conditions.",
+     "vi": "Luôn hiển thị prompt đương nhiệm trước và prompt thách đấu sau, để mọi phép so sánh hằng quý diễn ra trong điều kiện giống hệt, tái lập được."
+    },
+    {
+     "en": "Raise the judge's temperature so that order effects average out across samples.",
+     "vi": "Tăng temperature của judge để hiệu ứng thứ tự tự triệt tiêu qua các mẫu."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>C</b> are correct. Swapping order and counting only consistent wins neutralises position bias in each comparison (A). A fixed probe set with tracked flip rate and human agreement turns judge reliability into a monitored metric, so drift from prompt or model changes is caught before it corrupts decisions (C). <b>B</b> relies on instruction instead of protocol. <b>D</b> makes the bias systematic — it would consistently advantage or disadvantage the incumbent. <b>E</b> adds noise without removing the directional bias.",
+    "vi": "<b>A</b> và <b>C</b> đúng. Đảo thứ tự và chỉ tính thắng nhất quán sẽ trung hòa position bias trong từng phép so sánh (A). Một tập thăm dò cố định, theo dõi tỉ lệ lật và đồng thuận với người, biến độ tin cậy của judge thành một chỉ số được giám sát, nên drift do thay đổi prompt hay model bị phát hiện trước khi làm hỏng quyết định (C). <b>B</b> dựa vào lời dặn thay cho quy trình. <b>D</b> biến bias thành có hệ thống — luôn làm lợi hoặc làm hại prompt đương nhiệm. <b>E</b> thêm nhiễu mà không loại được thiên lệch có hướng."
+   }
+  },
+  {
+   "id": "d5-q18",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "An accounts-payable platform uses Claude to extract vendor name, invoice number, due date, currency and line-item totals from scanned invoices into a structured schema. The product team proposes measuring production quality with an LLM judge that rates each extraction's “overall helpfulness” from 1 to 5. Finance auditors maintain a sample of invoices with manually verified values. Which metric BEST fits this task?",
+    "vi": "Một nền tảng công nợ phải trả dùng Claude để trích xuất tên nhà cung cấp, số hóa đơn, ngày đến hạn, loại tiền và tổng từng dòng từ hóa đơn scan vào một schema có cấu trúc. Đội sản phẩm đề xuất đo chất lượng production bằng một LLM judge chấm “mức hữu ích tổng thể” của mỗi lần trích xuất từ 1 đến 5. Kiểm toán viên tài chính duy trì một mẫu hóa đơn với giá trị đã xác minh thủ công. Metric nào phù hợp NHẤT cho tác vụ này?"
+   },
+   "options": [
+    {
+     "en": "Field-level exact match and precision/recall against the auditors' verified values, reported per field.",
+     "vi": "Exact match và precision/recall theo từng trường so với giá trị đã được kiểm toán viên xác minh, báo cáo theo từng trường."
+    },
+    {
+     "en": "The proposed 1–5 helpfulness score averaged across all invoices.",
+     "vi": "Điểm hữu ích 1–5 như đề xuất, lấy trung bình trên mọi hóa đơn."
+    },
+    {
+     "en": "BLEU score between the extracted JSON and the invoice's OCR text.",
+     "vi": "Điểm BLEU giữa JSON trích xuất và văn bản OCR của hóa đơn."
+    },
+    {
+     "en": "The percentage of outputs that parse as valid JSON.",
+     "vi": "Tỉ lệ output parse được thành JSON hợp lệ."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: extraction has objective right answers, so code-based field-level comparison against verified values is the fastest, most reliable grader, and per-field reporting shows exactly which field fails (e.g. due dates). <b>B</b> uses a subjective judge where an objective check exists, adding cost and noise. <b>C</b> measures lexical overlap with raw text, which doesn't indicate whether values are correctly mapped to fields. <b>D</b> is a useful behavioral check but says nothing about whether the values are right.",
+    "vi": "<b>A</b> đúng: trích xuất có đáp án khách quan, nên so sánh bằng code theo từng trường với giá trị đã xác minh là cách chấm nhanh và tin cậy nhất, và báo cáo theo trường cho thấy chính xác trường nào hỏng (ví dụ ngày đến hạn). <b>B</b> dùng judge chủ quan khi đã có cách kiểm tra khách quan, thêm chi phí và nhiễu. <b>C</b> đo trùng lặp từ vựng với văn bản thô, không cho biết giá trị có được gán đúng trường hay không. <b>D</b> là một behavioral check hữu ích nhưng không nói gì về việc giá trị có đúng hay không."
+   }
+  },
+  {
+   "id": "d5-q19",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A food-delivery app runs an A/B test of a new support-assistant prompt on 5% of conversations. After two days, the new variant shows a 1.2-point higher thumbs-up rate, and the product manager wants to ship it to everyone today. No sample size or stopping rule was set before launch, and escalation-to-human rates haven't been examined. What is the MOST appropriate response?",
+    "vi": "Một app giao đồ ăn chạy A/B test một prompt trợ lý hỗ trợ mới trên 5% hội thoại. Sau hai ngày, biến thể mới có tỉ lệ thumbs-up cao hơn 1.2 điểm, và product manager muốn ship cho mọi người ngay hôm nay. Không có cỡ mẫu hay quy tắc dừng nào được đặt trước khi chạy, và tỉ lệ chuyển sang người thật chưa được xem xét. Phản ứng PHÙ HỢP NHẤT là gì?"
+   },
+   "options": [
+    {
+     "en": "Ship now; any positive lift is evidence that the new prompt is better.",
+     "vi": "Ship ngay; mọi mức tăng dương đều là bằng chứng prompt mới tốt hơn."
+    },
+    {
+     "en": "Increase the test to 50% of traffic for one more day to gain statistical power quickly, and ship to everyone if the lift persists at the same size.",
+     "vi": "Tăng test lên 50% traffic thêm một ngày để nhanh chóng có thêm sức mạnh thống kê, và ship cho mọi người nếu mức tăng vẫn giữ nguyên."
+    },
+    {
+     "en": "Pre-set the primary metric, guardrails and sample size, run to that size without stopping early, and review escalations before deciding.",
+     "vi": "Định trước metric chính, guardrail và cỡ mẫu, chạy tới đủ cỡ mẫu mà không dừng sớm, và xem xét tỉ lệ chuyển người trước khi quyết định."
+    },
+    {
+     "en": "Abandon the A/B test and decide using the offline eval suite instead.",
+     "vi": "Bỏ A/B test và quyết định dựa trên bộ eval offline."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: a small lift after a short, unplanned window on a sparse, skewed signal is likely noise, and peeking without a stopping rule inflates false positives. Pre-specifying metrics and sample size, running to completion and checking guardrails (escalations, safety, cost) gives a defensible decision. <b>A</b> treats noise as signal. <b>B</b> still lacks a stopping rule and guardrail review, and exposes far more users before the evidence is solid. <b>D</b> throws away online evidence; offline and online evals complement each other.",
+    "vi": "<b>C</b> đúng: mức tăng nhỏ sau cửa sổ ngắn, không lên kế hoạch, trên một tín hiệu thưa và lệch rất có thể là nhiễu, và việc nhìn trộm khi không có quy tắc dừng làm tăng dương tính giả. Định trước metric và cỡ mẫu, chạy tới khi đủ và kiểm tra guardrail (chuyển người, an toàn, chi phí) cho ra quyết định có căn cứ. <b>A</b> coi nhiễu là tín hiệu. <b>B</b> vẫn thiếu quy tắc dừng và việc xem guardrail, lại để nhiều người dùng tiếp xúc hơn khi bằng chứng chưa chắc. <b>D</b> vứt bỏ bằng chứng online; eval offline và online bổ sung cho nhau."
+   }
+  },
+  {
+   "id": "d5-q20",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A state benefits agency reviews a uniform random 1% of its Claude-powered assistant's conversations each week. Appeals of denied claims make up under 0.5% of traffic but carry most of the legal risk, and the weekly review sample rarely contains any. Conversation content may only be retained in the agency's redacted review store. How should the sampling strategy change?",
+    "vi": "Một cơ quan trợ cấp cấp bang mỗi tuần review ngẫu nhiên đều 1% hội thoại của trợ lý dùng Claude. Kháng nghị các hồ sơ bị từ chối chiếm dưới 0.5% traffic nhưng mang phần lớn rủi ro pháp lý, và mẫu review hằng tuần hiếm khi có case nào như vậy. Nội dung hội thoại chỉ được lưu trong kho review đã che PII của cơ quan. Chiến lược lấy mẫu nên thay đổi thế nào?"
+   },
+   "options": [
+    {
+     "en": "Increase the uniform random sample from 1% to 10% of conversations so more appeals are captured by chance while the overall estimate stays unbiased.",
+     "vi": "Tăng mẫu ngẫu nhiên đều từ 1% lên 10% hội thoại để bắt được nhiều kháng nghị hơn nhờ ngẫu nhiên mà ước lượng tổng thể vẫn không lệch."
+    },
+    {
+     "en": "Review only appeals conversations from now on, since they carry the risk.",
+     "vi": "Từ nay chỉ review hội thoại kháng nghị, vì chúng mang rủi ro."
+    },
+    {
+     "en": "Copy full unredacted transcripts of all appeals to analysts' laptops for deeper review.",
+     "vi": "Sao chép toàn bộ transcript chưa che PII của mọi kháng nghị về laptop của analyst để review sâu hơn."
+    },
+    {
+     "en": "Stratify by intent and risk tier, oversample appeals within the redacted store, and re-weight when reporting overall quality.",
+     "vi": "Phân tầng theo intent và mức rủi ro, lấy dư mẫu kháng nghị trong kho đã che PII, và tái trọng số khi báo cáo chất lượng tổng thể."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: stratified sampling with deliberate oversampling of rare, high-risk cohorts gives enough appeals cases to measure quality, while re-weighting keeps overall metrics unbiased — and staying inside the redacted store respects the retention constraint. <b>A</b> multiplies review cost roughly tenfold yet still yields few appeals. <b>B</b> loses visibility into the other 99.5% of traffic. <b>C</b> violates the stated data-retention and privacy constraint; better measurement never justifies leaking sensitive data.",
+    "vi": "<b>D</b> đúng: lấy mẫu phân tầng, chủ động lấy dư các nhóm hiếm rủi ro cao sẽ cho đủ case kháng nghị để đo chất lượng, trong khi tái trọng số giữ cho chỉ số tổng thể không bị lệch — và nằm trong kho đã che PII là tôn trọng ràng buộc lưu trữ. <b>A</b> nhân chi phí review khoảng mười lần mà vẫn được rất ít kháng nghị. <b>B</b> mất tầm nhìn với 99.5% traffic còn lại. <b>C</b> vi phạm ràng buộc lưu trữ và quyền riêng tư đã nêu; đo tốt hơn không bao giờ biện minh cho việc làm rò dữ liệu nhạy cảm."
+   }
+  },
+  {
+   "id": "d5-q21",
+   "skill": "d5s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A B2B SaaS company relies on thumbs-up/down buttons to monitor its in-app documentation assistant. Fewer than 2% of sessions leave feedback, mostly negative, and the growth team proposes tuning the prompt to maximise thumbs-up rate. Support engineers suspect many unhappy users simply rephrase the question or open a ticket. Which TWO changes produce a more trustworthy online quality signal? (Choose TWO.)",
+    "vi": "Một công ty SaaS B2B dựa vào nút thumbs-up/down để giám sát trợ lý tài liệu trong app. Chưa tới 2% phiên để lại phản hồi, phần lớn là tiêu cực, và đội growth đề xuất chỉnh prompt để tối đa hóa tỉ lệ thumbs-up. Kỹ sư hỗ trợ nghi rằng nhiều người dùng không hài lòng chỉ hỏi lại bằng cách khác hoặc mở ticket. HAI thay đổi nào tạo ra tín hiệu chất lượng online đáng tin hơn? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Optimise the prompt directly to maximise thumbs-up rate, since explicit ratings are the clearest, least ambiguous signal of user satisfaction available.",
+     "vi": "Tối ưu prompt trực tiếp để tối đa tỉ lệ thumbs-up, vì đánh giá tường minh là tín hiệu rõ ràng, ít mơ hồ nhất về sự hài lòng của người dùng."
+    },
+    {
+     "en": "Add implicit signals such as rephrased re-asks, ticket creation after a session and abandonment, analysed alongside explicit feedback.",
+     "vi": "Thêm tín hiệu ngầm như hỏi lại bằng cách diễn đạt khác, tạo ticket sau phiên, bỏ ngang, phân tích cùng phản hồi tường minh."
+    },
+    {
+     "en": "Count sessions without feedback as satisfied, since users who are unhappy usually complain.",
+     "vi": "Tính các phiên không có phản hồi là hài lòng, vì người không hài lòng thường sẽ phàn nàn."
+    },
+    {
+     "en": "Have domain experts periodically grade a stratified sample of sessions to anchor and validate the automated signals.",
+     "vi": "Cho chuyên gia nghiệp vụ định kỳ chấm một mẫu phân tầng các phiên để làm mốc và kiểm chứng các tín hiệu tự động."
+    },
+    {
+     "en": "Make the feedback widget mandatory before users can close the assistant.",
+     "vi": "Bắt buộc người dùng phản hồi trước khi được đóng trợ lý."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>D</b> are correct. Implicit behavioural signals cover the silent majority who never click a button (B), and periodic expert grading of a stratified sample provides ground truth to validate both explicit and implicit signals (D). <b>A</b> invites Goodhart's law: optimising a sparse, skewed proxy encourages sycophantic or flattering answers rather than correct ones. <b>C</b> contradicts the observed behaviour — unhappy users are rephrasing or filing tickets, not complaining via the widget. <b>E</b> degrades the experience and produces low-effort, noisy ratings.",
+    "vi": "<b>B</b> và <b>D</b> đúng. Tín hiệu hành vi ngầm bao phủ đa số im lặng không bao giờ bấm nút (B), và chuyên gia định kỳ chấm một mẫu phân tầng cung cấp ground truth để kiểm chứng cả tín hiệu tường minh lẫn ngầm (D). <b>A</b> mời gọi định luật Goodhart: tối ưu một proxy thưa và lệch sẽ khuyến khích câu trả lời xu nịnh thay vì câu trả lời đúng. <b>C</b> mâu thuẫn với hành vi quan sát được — người không hài lòng đang hỏi lại hoặc mở ticket, không phàn nàn qua widget. <b>E</b> làm xấu trải nghiệm và tạo ra đánh giá qua loa, nhiều nhiễu."
+   }
+  },
+  {
+   "id": "d5-q22",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A telecom provider deploys a Claude agent that can look up accounts, apply plan changes and issue service credits through tools. The weekly dashboard currently reports average turns per conversation and average tokens per conversation, both of which fell after the last release. Leadership asks whether the agent got better. Which primary online metric set is MOST appropriate for this agentic workload?",
+    "vi": "Một nhà mạng triển khai agent Claude có thể tra cứu tài khoản, đổi gói cước và cấp tín dụng dịch vụ qua tool. Dashboard hằng tuần hiện báo cáo số lượt trung bình mỗi hội thoại và số token trung bình mỗi hội thoại, cả hai đều giảm sau lần phát hành gần nhất. Lãnh đạo hỏi agent có tốt lên không. Bộ metric online chính nào PHÙ HỢP NHẤT cho khối lượng công việc agentic này?"
+   },
+   "options": [
+    {
+     "en": "Average turns and tokens per conversation, tracked week over week, since fewer turns and tokens mean the agent resolves issues more efficiently.",
+     "vi": "Số lượt và token trung bình mỗi hội thoại, theo dõi theo tuần, vì ít lượt và ít token hơn nghĩa là agent xử lý vấn đề hiệu quả hơn."
+    },
+    {
+     "en": "Verified resolution rate (change present in billing, issue not reopened), tool-call policy-violation rate, and cost per resolved task.",
+     "vi": "Tỉ lệ giải quyết đã xác minh (thay đổi có trong hệ thống tính cước, sự việc không bị mở lại), tỉ lệ vi phạm chính sách ở lệnh gọi tool, và chi phí mỗi tác vụ được giải quyết."
+    },
+    {
+     "en": "The share of conversations in which the agent tells the customer the requested change has been completed, broken down by request type.",
+     "vi": "Tỉ lệ hội thoại mà agent báo với khách hàng rằng thay đổi được yêu cầu đã hoàn tất, chia theo loại yêu cầu."
+    },
+    {
+     "en": "A calibrated LLM judge's tone and empathy score on a weekly sample of responses, since customer satisfaction drives retention.",
+     "vi": "Điểm giọng điệu và sự đồng cảm từ một LLM judge đã hiệu chuẩn trên mẫu phản hồi hằng tuần, vì sự hài lòng của khách hàng quyết định tỉ lệ giữ chân."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: for agentic tasks, the outcome that matters is a verified change in the environment, constrained by safety (no policy-violating credits or plan changes) and efficiency normalised per success. <b>A</b> can fall because the agent gives up or ends conversations prematurely; efficiency without success is meaningless. <b>C</b> is the agent's self-report, which can be confidently wrong. <b>D</b> is a reasonable secondary metric for tone, but it doesn't measure whether the customer's problem was actually solved.",
+    "vi": "<b>B</b> đúng: với tác vụ agentic, kết quả quan trọng là một thay đổi đã xác minh trong môi trường, bị ràng buộc bởi an toàn (không cấp tín dụng hay đổi gói vi phạm chính sách) và hiệu quả chuẩn hóa trên mỗi lần thành công. <b>A</b> có thể giảm vì agent bỏ cuộc hoặc kết thúc hội thoại quá sớm; hiệu quả mà không thành công thì vô nghĩa. <b>C</b> là lời tự báo cáo của agent, có thể sai một cách tự tin. <b>D</b> là metric phụ hợp lý cho giọng điệu, nhưng không đo được vấn đề của khách hàng có thật sự được giải quyết hay không."
+   }
+  },
+  {
+   "id": "d5-q23",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A property-management SaaS company shipped a new prompt for its tenant-messaging assistant after it beat the old prompt by five points on the offline golden set, which was built 14 months ago. In the online A/B test, the new prompt loses on resolution rate. Traffic analysis shows that since then, maintenance-scheduling requests through a new tool have become a large share of conversations. What should the team do?",
+    "vi": "Một công ty SaaS quản lý bất động sản đã ship prompt mới cho trợ lý nhắn tin với người thuê sau khi nó thắng prompt cũ năm điểm trên golden set offline, vốn được xây 14 tháng trước. Trong A/B test online, prompt mới thua về tỉ lệ giải quyết. Phân tích traffic cho thấy từ đó tới nay, yêu cầu đặt lịch bảo trì qua một tool mới đã chiếm phần lớn hội thoại. Đội nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Treat it as distribution shift: find which online slices lost, refresh the golden set from recent traffic including the new tool, and re-evaluate.",
+     "vi": "Coi đây là dịch chuyển phân phối: tìm slice online nào thua, làm mới golden set từ traffic gần đây gồm cả tool mới, và đánh giá lại."
+    },
+    {
+     "en": "Trust the offline result, because the golden set was curated and labelled by experts, while two-arm online metrics are noisy and swayed by seasonality.",
+     "vi": "Tin kết quả offline, vì golden set được chuyên gia tuyển chọn và gán nhãn, còn metric online hai nhánh thì nhiễu và bị ảnh hưởng bởi tính mùa vụ."
+    },
+    {
+     "en": "Trust the online result and stop running offline evals, since they no longer predict production.",
+     "vi": "Tin kết quả online và ngừng chạy eval offline, vì chúng không còn dự đoán được production."
+    },
+    {
+     "en": "Extend the A/B test indefinitely until the two results converge.",
+     "vi": "Kéo dài A/B test vô thời hạn cho tới khi hai kết quả hội tụ."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: offline and online disagree because the golden set no longer reflects what users do — a large, new tool-driven slice is missing. Slice-level online analysis finds where the new prompt loses, and refreshing the offline set from recent traffic restores its predictive power. <b>B</b> trusts a stale instrument over direct evidence. <b>C</b> discards the pre-release safety net instead of repairing it. <b>D</b> waits for a convergence that won't come, because the offline set's distribution is the problem.",
+    "vi": "<b>A</b> đúng: offline và online bất đồng vì golden set không còn phản ánh hành vi người dùng — thiếu hẳn một slice lớn, mới, dựa trên tool. Phân tích online theo slice tìm ra nơi prompt mới thua, và làm mới tập offline từ traffic gần đây khôi phục khả năng dự đoán của nó. <b>B</b> tin một dụng cụ đo đã lỗi thời hơn là bằng chứng trực tiếp. <b>C</b> vứt bỏ lưới an toàn trước phát hành thay vì sửa nó. <b>D</b> chờ một sự hội tụ sẽ không đến, vì chính phân phối của tập offline là vấn đề."
+   }
+  },
+  {
+   "id": "d5-q24",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An insurance company wants to move its retrieval-grounded policy Q&A assistant to a newer Claude model. Offline evals look good, but compliance is worried that real customer questions contain phrasing the golden set doesn't cover, and an ungrounded answer about coverage could create liability. The team has a judge for groundedness that has already been calibrated against compliance reviewers. Which rollout measurement plan is BEST?",
+    "vi": "Một công ty bảo hiểm muốn chuyển trợ lý hỏi đáp chính sách dựa trên retrieval sang một model Claude mới hơn. Eval offline trông tốt, nhưng bộ phận compliance lo rằng câu hỏi thật của khách hàng có cách diễn đạt mà golden set không bao phủ, và một câu trả lời không có căn cứ về phạm vi bảo hiểm có thể tạo ra trách nhiệm pháp lý. Đội có một judge chấm groundedness đã được hiệu chuẩn với người review compliance. Kế hoạch đo lường khi rollout nào TỐT NHẤT?"
+   },
+   "options": [
+    {
+     "en": "Switch all traffic to the new model and rely on customer complaints to detect problems.",
+     "vi": "Chuyển toàn bộ traffic sang model mới và dựa vào khiếu nại của khách để phát hiện vấn đề."
+    },
+    {
+     "en": "Run the offline suite five more times to confirm the results are stable, then switch all traffic.",
+     "vi": "Chạy bộ offline thêm năm lần để xác nhận kết quả ổn định, rồi chuyển toàn bộ traffic."
+    },
+    {
+     "en": "Shadow the new model on mirrored traffic scored by the calibrated groundedness judge, then canary with guardrails and automatic rollback.",
+     "vi": "Chạy shadow model mới trên traffic nhân bản, chấm bằng judge groundedness đã hiệu chuẩn, rồi canary với guardrail và rollback tự động."
+    },
+    {
+     "en": "Have compliance reviewers manually read every answer the new model produces during the first month, and widen the rollout only after they sign off.",
+     "vi": "Cho người review compliance đọc thủ công mọi câu trả lời model mới tạo ra trong tháng đầu, và chỉ mở rộng rollout sau khi họ ký duyệt."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: shadow mode measures the new model on the real phrasing distribution with no customer exposure, the already-calibrated judge gives a trustworthy groundedness comparison, and a canary with automatic rollback limits blast radius if something slips through. <b>A</b> uses customers as the test harness, and complaints are lagging and sparse. <b>B</b> re-confirms stability on the very set compliance believes lacks coverage. <b>D</b> doesn't scale, delays detection, and ignores the calibrated judge built for exactly this purpose.",
+    "vi": "<b>C</b> đúng: shadow mode đo model mới trên đúng phân phối cách diễn đạt thật mà không để khách hàng tiếp xúc, judge đã hiệu chuẩn cho phép so sánh groundedness đáng tin, và canary với rollback tự động giới hạn phạm vi ảnh hưởng nếu có gì lọt qua. <b>A</b> dùng khách hàng làm môi trường thử, và khiếu nại thì chậm và thưa. <b>B</b> xác nhận lại độ ổn định trên đúng bộ mà compliance cho là thiếu bao phủ. <b>D</b> không mở rộng được, chậm phát hiện, và bỏ qua judge đã hiệu chuẩn được xây cho đúng mục đích này."
+   }
+  },
+  {
+   "id": "d5-q25",
+   "skill": "d5s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A hospital network operates a retrieval-grounded assistant that answers clinicians' questions from internal treatment protocols. The online dashboard tracks average response length and total tokens per day. A patient-safety review asks for metrics that would actually reveal when answers drift from the protocols or when the assistant answers without adequate evidence. Which TWO metrics should be added to online monitoring? (Choose TWO.)",
+    "vi": "Một mạng lưới bệnh viện vận hành trợ lý dựa trên retrieval trả lời câu hỏi của bác sĩ từ các phác đồ điều trị nội bộ. Dashboard online đang theo dõi độ dài trung bình câu trả lời và tổng token mỗi ngày. Một buổi review an toàn người bệnh yêu cầu các metric thực sự phát hiện được khi câu trả lời lệch khỏi phác đồ hoặc khi trợ lý trả lời mà không đủ bằng chứng. HAI metric nào nên được thêm vào giám sát online? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Groundedness rate on sampled live traffic, scored by a judge calibrated against clinician reviewers.",
+     "vi": "Tỉ lệ groundedness trên traffic thật được lấy mẫu, chấm bởi judge đã hiệu chuẩn với bác sĩ review."
+    },
+    {
+     "en": "BLEU score of each answer against a reference answer written in advance for every live question.",
+     "vi": "Điểm BLEU của mỗi câu trả lời so với câu trả lời tham chiếu viết sẵn cho mọi câu hỏi thật."
+    },
+    {
+     "en": "Average number of citations per answer, treating a higher count as stronger grounding because each claim is then tied to a protocol section.",
+     "vi": "Số trích dẫn trung bình mỗi câu trả lời, coi số càng cao là bám nguồn càng chắc vì mỗi khẳng định khi đó gắn với một mục phác đồ."
+    },
+    {
+     "en": "Daily token cost per clinician, since higher cost signals the assistant is struggling.",
+     "vi": "Chi phí token mỗi ngày trên mỗi bác sĩ, vì chi phí cao hơn báo hiệu trợ lý đang gặp khó."
+    },
+    {
+     "en": "Abstention/escalation rate segmented by retrieval outcome: does it decline when no relevant protocol is retrieved?",
+     "vi": "Tỉ lệ từ chối/chuyển tiếp phân theo kết quả retrieval: trợ lý có từ chối khi không truy xuất được phác đồ liên quan không?"
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>E</b> are correct. A calibrated groundedness rate on sampled live traffic directly measures drift from the protocols (A). Segmenting abstention/escalation by retrieval outcome reveals whether the assistant answers without evidence when retrieval comes back empty or irrelevant — the second risk the review named (E). <b>B</b> is infeasible online (no reference answers for live questions) and rewards wording overlap, not correctness. <b>C</b> is a proxy: more citations don't mean the citations support the claims. <b>D</b> is an operational cost signal, not a quality or safety measure.",
+    "vi": "<b>A</b> và <b>E</b> đúng. Tỉ lệ groundedness đã hiệu chuẩn trên traffic thật được lấy mẫu đo trực tiếp việc lệch khỏi phác đồ (A). Phân tách tỉ lệ từ chối/chuyển tiếp theo kết quả retrieval cho thấy trợ lý có trả lời khi không có bằng chứng lúc retrieval trả về rỗng hoặc không liên quan hay không — rủi ro thứ hai mà buổi review nêu ra (E). <b>B</b> không khả thi online (không có câu trả lời tham chiếu cho câu hỏi thật) và thưởng cho trùng lặp từ ngữ chứ không phải độ đúng. <b>C</b> là proxy: nhiều trích dẫn không có nghĩa trích dẫn hỗ trợ khẳng định. <b>D</b> là tín hiệu chi phí vận hành, không phải thước đo chất lượng hay an toàn."
+   }
+  }
+ ]
+}
