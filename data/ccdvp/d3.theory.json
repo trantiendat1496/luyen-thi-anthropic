@@ -1,0 +1,999 @@
+{
+ "tagline": {
+  "en": "Record before you need it, read what each record can really prove, and let measured patterns, not impressions, decide what happens next.",
+  "vi": "Ghi lại trước khi cần đến, hiểu mỗi bản ghi thật sự chứng minh được gì, và để quy luật đo được, chứ không phải cảm giác, quyết định bước tiếp theo."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "Keep a <b>RECORD</b>: <b>R</b>ecord before access → <b>E</b>very input field counts → <b>C</b>ontent is not metadata → <b>O</b>wn identity for the agent → <b>R</b>ules for spikes and for runs → <b>D</b>ivide by finished tasks.",
+   "vi": "Hãy giữ <b>RECORD</b> (hồ sơ): <b>R</b>ecord – bật ghi trước khi cấp quyền → <b>E</b>very – cộng đủ mọi trường input → <b>C</b>ontent – nội dung khác metadata → <b>O</b>wn – agent có danh tính riêng → <b>R</b>ules – luật cho đột biến và cho chuỗi → <b>D</b>ivide – chia cho số việc hoàn thành."
+  },
+  "analogy": {
+   "en": "Think of a hospital ward. The chart is started when the patient arrives, not when a complaint is filed; the monitor beeps for a sudden change, while the nurse reads the chart for a slow one; and the head doctor compares many patients before calling something a pattern. A chart that nobody reads helps no one.",
+   "vi": "Hãy nghĩ tới một khoa bệnh viện. Bệnh án được mở khi bệnh nhân nhập viện, không phải khi có đơn khiếu nại; máy theo dõi kêu khi có thay đổi đột ngột, còn y tá đọc bệnh án để thấy thay đổi chậm; và trưởng khoa so nhiều bệnh nhân trước khi gọi điều gì đó là quy luật. Bệnh án không ai đọc thì chẳng giúp được ai."
+  },
+  "goldenRules": [
+   {
+    "en": "What was not recorded at the time cannot be recovered: switch it on before people get access.",
+    "vi": "Thứ không được ghi đúng lúc thì không lấy lại được: bật ghi trước khi mọi người có quyền dùng."
+   },
+   {
+    "en": "Total input is uncached plus cache writes plus cache reads, and tool charges come on top.",
+    "vi": "Tổng input là phần ngoài cache cộng ghi cache cộng đọc cache, rồi còn thêm phí tool."
+   },
+   {
+    "en": "Wording lives in the Compliance API, events in the audit log, operations in OpenTelemetry.",
+    "vi": "Nguyên văn ở Compliance API, sự kiện ở audit log, vận hành ở OpenTelemetry."
+   },
+   {
+    "en": "Filter personal fields before storage, not on the dashboard.",
+    "vi": "Lọc trường cá nhân trước khi lưu, không phải trên dashboard."
+   },
+   {
+    "en": "One rule catches the spike, another catches the drift; you need both.",
+    "vi": "Một luật bắt đột biến, một luật bắt trôi dạt; cần cả hai."
+   },
+   {
+    "en": "The stronger the action, the stronger the evidence and the gate it needs.",
+    "vi": "Hành động càng mạnh thì bằng chứng và cổng kiểm soát càng phải chặt."
+   },
+   {
+    "en": "Trust exit codes, results and diffs; a tidy summary proves nothing.",
+    "vi": "Tin exit code, kết quả và diff; bản tóm tắt gọn gàng không chứng minh gì."
+   },
+   {
+    "en": "Compare per finished task and per cohort before you name a cause.",
+    "vi": "So theo việc hoàn thành và theo nhóm trước khi kết luận nguyên nhân."
+   }
+  ]
+ },
+ "skills": {
+  "d3s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "True input is three numbers added",
+      "vi": "Input thật là tổng của ba con số"
+     },
+     "body": {
+      "en": "Once caching is on, <code>input_tokens</code> counts only the part outside the cached prefix. The real total is <code>input_tokens</code> + <code>cache_creation_input_tokens</code> + <code>cache_read_input_tokens</code>, and each has its own price: a write costs more than normal input, a read far less. A dashboard with only the first field shows savings that do not exist. It also misses the rise after a deploy, when a changed prefix makes every cache entry be written again.",
+      "vi": "Khi đã bật cache, <code>input_tokens</code> chỉ đếm phần nằm ngoài prefix được cache. Tổng thật là <code>input_tokens</code> + <code>cache_creation_input_tokens</code> + <code>cache_read_input_tokens</code>, và mỗi loại có giá riêng: ghi cache đắt hơn input thường, đọc cache rẻ hơn nhiều. Dashboard chỉ có trường đầu tiên sẽ báo khoản tiết kiệm không có thật. Nó cũng bỏ sót đợt tăng sau khi deploy, lúc prefix thay đổi khiến mọi cache entry phải ghi lại."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Some charges are not tokens",
+      "vi": "Có khoản phí không tính bằng token"
+     },
+     "body": {
+      "en": "Web search is billed per search on top of tokens, and code execution time is charged separately as well. A cost metric built from tokens alone can agree with the token reports and still fall below the invoice, mostly on routes that search a lot. Each search leaves a <code>web_search_tool_result</code> block in the response, so your code can count them, record the number per request and add the price. A route without tools that matches the bill exactly is a strong hint that this is the gap.",
+      "vi": "Web search tính tiền theo từng lượt tìm, cộng thêm vào token, và thời gian chạy code execution cũng tính riêng. Chỉ số chi phí chỉ dựng từ token có thể khớp báo cáo token mà vẫn thấp hơn hóa đơn, nhất là ở route tìm kiếm nhiều. Mỗi lượt tìm để lại một block <code>web_search_tool_result</code> trong response, nên code của bạn đếm được, ghi con số theo từng request và cộng khoản đó vào. Nếu route không dùng tool lại khớp hóa đơn, đó là dấu hiệu mạnh cho thấy lỗ hổng nằm ở đây."
+     },
+     "lesson": "489366"
+    },
+    {
+     "term": {
+      "en": "Match the record to the question",
+      "vi": "Chọn đúng bản ghi cho câu hỏi"
+     },
+     "body": {
+      "en": "Each source answers a different kind of question. <ul><li><b>Compliance API</b>: what was said or shared; it carries content plus audit events.</li><li><b>Audit log</b>: who did what and when; no prompts, no replies.</li><li><b>OpenTelemetry</b>: how the tools are running; operational data, content only if someone turned it on.</li></ul>If an investigator needs wording and the SIEM holds only events, pull that person's chats through the Compliance API instead of searching the logs harder.",
+      "vi": "Mỗi nguồn trả lời một loại câu hỏi. <ul><li><b>Compliance API</b>: đã nói hoặc chia sẻ gì; có nội dung cùng các sự kiện audit.</li><li><b>Audit log</b>: ai làm gì, lúc nào; không có prompt, không có câu trả lời.</li><li><b>OpenTelemetry</b>: công cụ đang vận hành ra sao; dữ liệu vận hành, chỉ có nội dung nếu ai đó đã bật.</li></ul>Nếu người điều tra cần nguyên văn mà SIEM chỉ có sự kiện, hãy lấy các chat của người đó qua Compliance API thay vì cố tìm kỹ hơn trong log."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Turn recording on before access",
+      "vi": "Bật ghi nhận trước khi cấp quyền"
+     },
+     "body": {
+      "en": "Activity events, and the transcripts of work done locally on a member's computer, are captured only during periods when the Compliance API is enabled. Weeks without it stay empty for good; no later pull can fill them. So enable it, confirm that test events arrive, and only then let people in. The connection to the SIEM can follow, since it changes who reads the record and not whether it exists.",
+      "vi": "Các sự kiện hoạt động và transcript của phiên chạy trên máy thành viên chỉ được ghi khi Compliance API đang bật. Những tuần không bật sẽ trống vĩnh viễn; không lần kéo dữ liệu nào về sau bù được. Vì vậy hãy bật, xác nhận sự kiện thử đã về, rồi mới cho người dùng vào. Việc nối sang SIEM có thể làm sau, vì nó chỉ thay đổi ai đọc bản ghi, không quyết định bản ghi có tồn tại hay không."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Make content capture an explicit policy",
+      "vi": "Đặt chính sách rõ ràng về thu nội dung"
+     },
+     "body": {
+      "en": "In Cowork's export, current desktop clients send only metadata unless a device policy turns content on, but some older versions send prompt text when no policy is set. Relying on the default therefore fails on a mixed fleet. Set the policy to metadata only, update the old clients, and delete the text that was already collected. Metadata events keep flowing, so security does not lose the signal it uses.",
+      "vi": "Với dữ liệu export của Cowork, desktop client hiện hành chỉ gửi metadata trừ khi chính sách thiết bị bật nội dung, nhưng một số phiên bản cũ gửi cả prompt khi chưa đặt chính sách. Vì vậy dựa vào mặc định sẽ hỏng khi máy trong công ty chạy lẫn phiên bản. Hãy đặt chính sách chỉ metadata, nâng cấp client cũ và xóa phần văn bản đã lỡ thu. Sự kiện metadata vẫn chảy về, nên bên bảo mật không mất tín hiệu đang dùng."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Fleet telemetry belongs in managed settings",
+      "vi": "Telemetry toàn công ty nằm ở managed settings"
+     },
+     "body": {
+      "en": "A setting that engineers can edit is only a request. Put the configuration of the Claude Code telemetry export into managed settings, which individuals cannot change or override. By default this export holds operational data; logging of prompts is a separate opt-in. If policy forbids collecting prompt text, simply leave that option off, and do not collect first and filter later.",
+      "vi": "Thiết lập mà kỹ sư sửa được thì chỉ là lời đề nghị. Hãy đặt cấu hình export telemetry của Claude Code vào managed settings, nơi cá nhân không đổi hay ghi đè được. Mặc định, phần export này chỉ có dữ liệu vận hành; ghi lại prompt là một tùy chọn bật riêng. Nếu chính sách cấm thu nội dung prompt, chỉ cần để tắt tùy chọn đó, đừng thu trước rồi lọc sau."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Metadata can still identify people",
+      "vi": "Metadata vẫn nhận diện được người"
+     },
+     "body": {
+      "en": "\"Metadata only\" does not mean anonymous. Cowork's export always carries each member's email address and the paths of connected folders, and a path can name a person, client or project. If you promised data that does not identify staff, strip these fields in the collector, before anything is stored. Filtering in the dashboard is too late, because the identifying copy already exists.",
+      "vi": "\"Chỉ metadata\" không có nghĩa là ẩn danh. Dữ liệu export của Cowork luôn kèm địa chỉ email của thành viên và đường dẫn các thư mục đã kết nối, mà đường dẫn có thể nêu tên người, khách hàng hay dự án. Nếu đã hứa dữ liệu không nhận diện nhân viên, hãy loại các trường này ngay tại collector, trước khi lưu. Lọc ở dashboard là quá muộn, vì bản có thể nhận diện đã tồn tại rồi."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Not everything follows your retention window",
+      "vi": "Không phải thứ gì cũng theo cửa sổ retention"
+     },
+     "body": {
+      "en": "A custom window deletes chats and files, and also local session transcripts. It does not shorten the activity feed, which is kept for six years, or the transcripts of sessions that ran in the cloud, which last as long unless the member deletes them. A chat in a project follows the project's window. So before you tell an investigator what still exists, sort the request by record type and by where the session ran.",
+      "vi": "Cửa sổ tùy chỉnh sẽ xóa chat, file và cả transcript của phiên chạy cục bộ. Nó không rút ngắn activity feed, vốn được giữ sáu năm, hay transcript của phiên chạy trên cloud, cũng giữ từng ấy trừ khi thành viên tự xóa. Chat nằm trong project thì theo cửa sổ của project. Vì vậy trước khi trả lời người điều tra còn gì, hãy phân loại theo kiểu bản ghi và nơi phiên đã chạy."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Archive what must outlive the window",
+      "vi": "Lưu trữ riêng thứ phải sống lâu hơn cửa sổ"
+     },
+     "body": {
+      "en": "The Compliance API reads what still exists; it does not bring back chats that retention has deleted. The window is also set once for the whole organization, so when one unit must delete early, every unit gets that short window, and a department cannot simply have a longer one of its own. If one duty requires a longer period than the organization's window, a named reviewer has to copy those items into your own archive before the deletion date. The plan to fetch them when a complaint comes in fails for each complaint that arrives late.",
+      "vi": "Compliance API đọc những gì còn tồn tại; nó không đưa trở lại các chat đã bị retention xóa. Cửa sổ này cũng được đặt một lần cho cả tổ chức, nên khi một bộ phận phải xóa sớm thì mọi bộ phận đều nhận cửa sổ ngắn đó, và một phòng ban không thể có riêng một cửa sổ dài hơn. Nếu một nghĩa vụ đòi thời hạn dài hơn cửa sổ của tổ chức, một người review cụ thể phải chép các mục đó sang kho lưu trữ riêng trước ngày bị xóa. Kế hoạch \"có khiếu nại thì lấy ra\" sẽ thất bại với mọi khiếu nại đến muộn."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Hook verdicts show the wait at each gate",
+      "vi": "Phán quyết của hook cho thấy thời gian chờ ở từng cổng"
+     },
+     "body": {
+      "en": "Each hook decision, allow or block, reaches the OpenTelemetry export as a timed entry. The time between a block and the later allow is the wait at that gate. If people complain about slow approvals, calculate this per gate before you remove one: the gate that feels slowest may not be, and the data may already sit unread in your collector. Compare it with violations that reached production.",
+      "vi": "Mỗi quyết định của hook được ghi vào OpenTelemetry export kèm mốc thời gian và phán quyết. Khoảng cách giữa lần chặn và lần cho qua sau đó chính là thời gian chờ ở cổng ấy. Nếu có người than duyệt chậm, hãy tính con số này theo từng cổng trước khi bỏ cổng nào: cổng bị cho là chậm nhất có thể không phải, và dữ liệu có khi đã nằm sẵn trong collector mà chưa ai xem. Hãy đối chiếu với số vi phạm lọt ra production."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Log attempts before the tool runs",
+      "vi": "Ghi lại lần thử trước khi tool chạy"
+     },
+     "body": {
+      "en": "<code>PostToolUse</code> fires after a tool has succeeded, so an audit log written there lacks precisely the failures. To record every attempt, write the entry from a <code>PreToolUse</code> hook on that tool, and exit 0 so that the command goes ahead. Choose the event by the question: \"what was tried\" belongs before the call, formatting and linting belong after it.",
+      "vi": "<code>PostToolUse</code> chỉ kích hoạt sau khi tool thành công, nên audit log viết ở đó thiếu đúng các lần thất bại. Muốn ghi mọi lần thử, hãy viết bản ghi từ hook <code>PreToolUse</code> của tool đó, và exit 0 để lệnh vẫn chạy. Chọn event theo câu hỏi: \"đã thử làm gì\" thuộc về trước lệnh gọi, còn format và lint thuộc về sau."
+     },
+     "lesson": "489386"
+    },
+    {
+     "term": {
+      "en": "Prove which instructions were loaded",
+      "vi": "Chứng minh chỉ dẫn nào đã được nạp"
+     },
+     "body": {
+      "en": "If a rule seems to be ignored, first find out whether it was ever in context. The <code>InstructionsLoaded</code> event fires when a <code>CLAUDE.md</code> or rule file loads, so a small hook can write down file and session across the whole team. This separates two faults: a file that never loaded, and a file that loaded but was not followed. Asking Claude what it read is no reliable record.",
+      "vi": "Khi một quy tắc có vẻ bị phớt lờ, trước hết hãy xác định nó có từng nằm trong context không. Event <code>InstructionsLoaded</code> kích hoạt khi một <code>CLAUDE.md</code> hay file rule được nạp, nên một hook nhỏ có thể ghi lại file và phiên cho cả đội. Cách này tách hai loại lỗi: file chưa từng được nạp, và file đã nạp nhưng không được làm theo. Hỏi Claude đã đọc gì không phải là bản ghi đáng tin."
+     },
+     "lesson": "489386"
+    },
+    {
+     "term": {
+      "en": "Give the agent its own identity",
+      "vi": "Cấp danh tính riêng cho agent"
+     },
+     "body": {
+      "en": "When a pipeline agent borrows an engineer's credentials, the log cannot separate what the engineer did from what the agent did. Run each unattended job under the agent's identity, with a token that is short-lived and limited to that job. The log then answers \"who\", and a leaked token opens little. A note in the commit message or in the job's name is easy to forget and proves nothing.",
+      "vi": "Khi agent trong pipeline mượn credential của một kỹ sư, log không thể tách việc kỹ sư làm với việc agent làm. Hãy chạy mỗi job không người trông bằng danh tính của agent, với token ngắn hạn và chỉ đủ cho job đó. Khi ấy log trả lời được câu \"ai\", và token lỡ lộ cũng không mở được nhiều. Ghi chú trong commit message hay tên job rất dễ quên và không chứng minh gì."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Status comes from results, not from prose",
+      "vi": "Trạng thái lấy từ kết quả, không từ lời văn"
+     },
+     "body": {
+      "en": "A headless run can end in an error or stop halfway and still leave a confident summary. Record the exit code and the JSON result of each run, and count success from those. Add a <code>Stop</code> hook that runs the tests and keeps the turn open while they fail. A dashboard that reads the closing message measures how well Claude writes, not what it finished.",
+      "vi": "Một lần chạy headless có thể kết thúc bằng lỗi hoặc dừng giữa chừng mà vẫn để lại bản tóm tắt rất tự tin. Hãy ghi exit code và kết quả JSON của từng lần chạy, rồi tính tỷ lệ thành công từ đó. Thêm hook <code>Stop</code> chạy test và không cho kết thúc lượt khi test còn trượt. Dashboard đọc câu kết chỉ đo được Claude viết hay thế nào, không đo được nó đã làm xong gì."
+     },
+     "lesson": "489389"
+    },
+    {
+     "term": {
+      "en": "Where Claude Tag leaves evidence",
+      "vi": "Claude Tag để lại bằng chứng ở đâu"
+     },
+     "body": {
+      "en": "No single page lists each task with its requester. <ul><li>Who asked, and what was reported: the Slack thread.</li><li>Which record changed: the connected tool's own log, filtered to Claude Tag's service account.</li><li>Who removed a channel's scope or disconnected a workspace: the Claude organization's audit log, read through the Compliance API.</li></ul>Removing a scope deletes that channel's transcripts, so the audit log may be the only trace left.",
+      "vi": "Không có trang nào liệt kê mọi việc kèm người yêu cầu. <ul><li>Ai yêu cầu và đã báo cáo gì: thread Slack.</li><li>Bản ghi nào bị sửa: log riêng của công cụ được kết nối, lọc theo service account của Claude Tag.</li><li>Ai gỡ scope của channel hoặc ngắt workspace: audit log của tổ chức Claude, đọc qua Compliance API.</li></ul>Gỡ scope sẽ xóa transcript của channel đó, nên audit log có thể là dấu vết duy nhất còn lại."
+     },
+     "lesson": "489392"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Input: uncached, write, read",
+     "vi": "Input = ngoài cache + ghi + đọc"
+    },
+    {
+     "en": "Server tools billed per use",
+     "vi": "Server tool tính theo lượt"
+    },
+    {
+     "en": "Content → Compliance API",
+     "vi": "Nội dung → Compliance API"
+    },
+    {
+     "en": "Record on before access opens",
+     "vi": "Bật ghi trước khi mở quyền"
+    },
+    {
+     "en": "Filter identity in the collector",
+     "vi": "Lọc danh tính tại collector"
+    },
+    {
+     "en": "Archive before the window ends",
+     "vi": "Lưu trữ trước khi hết cửa sổ"
+    },
+    {
+     "en": "PreToolUse logs every attempt",
+     "vi": "PreToolUse ghi mọi lần thử"
+    },
+    {
+     "en": "Agent runs as itself",
+     "vi": "Agent chạy bằng danh tính riêng"
+    },
+    {
+     "en": "Exit code and JSON, not prose",
+     "vi": "Exit code và JSON, không phải lời văn"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Reading <code>input_tokens</code> as the whole input after caching is turned on.",
+     "vi": "Coi <code>input_tokens</code> là toàn bộ input sau khi bật cache."
+    },
+    {
+     "en": "Planning to enable the Compliance API later and \"pull the history then\".",
+     "vi": "Định bật Compliance API sau rồi \"lúc đó kéo lịch sử về\"."
+    },
+    {
+     "en": "Calling an export anonymous because it is metadata only.",
+     "vi": "Gọi dữ liệu export là ẩn danh vì chỉ có metadata."
+    },
+    {
+     "en": "Writing an audit log from <code>PostToolUse</code>: failed commands never appear.",
+     "vi": "Viết audit log từ <code>PostToolUse</code>: lệnh thất bại không bao giờ xuất hiện."
+    },
+    {
+     "en": "Counting a run as successful because its summary sounds finished.",
+     "vi": "Tính một lần chạy là thành công vì bản tóm tắt nghe như đã xong."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Record",
+      "vi": "Bản ghi"
+     },
+     {
+      "en": "Answers",
+      "vi": "Trả lời câu hỏi"
+     },
+     {
+      "en": "Content of chats?",
+      "vi": "Có nội dung chat?"
+     },
+     {
+      "en": "Watch out",
+      "vi": "Lưu ý"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Compliance API",
+       "vi": "Compliance API"
+      },
+      {
+       "en": "What was said, shared or done",
+       "vi": "Đã nói, chia sẻ, làm gì"
+      },
+      {
+       "en": "Yes",
+       "vi": "Có"
+      },
+      {
+       "en": "Some records exist only while it is on",
+       "vi": "Một số bản ghi chỉ có khi đang bật"
+      }
+     ],
+     [
+      {
+       "en": "Audit log",
+       "vi": "Audit log"
+      },
+      {
+       "en": "Who did what, and when",
+       "vi": "Ai làm gì, lúc nào"
+      },
+      {
+       "en": "No",
+       "vi": "Không"
+      },
+      {
+       "en": "Wrong source for wording",
+       "vi": "Không phải nơi tìm nguyên văn"
+      }
+     ],
+     [
+      {
+       "en": "OpenTelemetry",
+       "vi": "OpenTelemetry"
+      },
+      {
+       "en": "How the tools are running",
+       "vi": "Công cụ vận hành ra sao"
+      },
+      {
+       "en": "Only if turned on",
+       "vi": "Chỉ khi được bật"
+      },
+      {
+       "en": "Emails and folder paths identify people",
+       "vi": "Email và đường dẫn nhận diện được người"
+      }
+     ],
+     [
+      {
+       "en": "Full data export",
+       "vi": "Full data export"
+      },
+      {
+       "en": "Everything, in bulk",
+       "vi": "Toàn bộ, theo khối"
+      },
+      {
+       "en": "Yes",
+       "vi": "Có"
+      },
+      {
+       "en": "Primary Owner only, not for single cases",
+       "vi": "Chỉ Primary Owner, không dành cho từng vụ"
+      }
+     ],
+     [
+      {
+       "en": "Usage analytics",
+       "vi": "Usage analytics"
+      },
+      {
+       "en": "Adoption and spend",
+       "vi": "Mức độ dùng và chi tiêu"
+      },
+      {
+       "en": "No",
+       "vi": "Không"
+      },
+      {
+       "en": "Describes use, does not prove an event",
+       "vi": "Mô tả việc dùng, không chứng minh sự kiện"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d3s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Begin with one steady metric",
+      "vi": "Bắt đầu với một chỉ số ổn định"
+     },
+     "body": {
+      "en": "A detection loop is only as good as its baseline. For the first one, choose a single number that is measured often and has stayed level for a long time, such as the hourly error rate of one service. A metric that is new, sparse or changing with a launch has no normal level yet, so each breach would be open to dispute. One loop that people trust is worth more than five that they argue about.",
+      "vi": "Vòng phát hiện chỉ tốt bằng đường nền của nó. Với vòng đầu tiên, hãy chọn một con số duy nhất được đo thường xuyên và đã ổn định lâu, như tỷ lệ lỗi theo giờ của một dịch vụ. Chỉ số mới, thưa dữ liệu hoặc đang biến động vì một đợt ra mắt thì chưa có mức bình thường, nên lần vượt ngưỡng nào cũng gây tranh cãi. Một vòng được tin cậy đáng giá hơn năm vòng còn phải bàn cãi."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Bands from a rolling baseline",
+      "vi": "Dải kiểm soát từ đường nền trượt"
+     },
+     "body": {
+      "en": "Take the mean of a long recent period and the standard deviation around it, and measure new readings in units of that deviation. The threshold then reflects how much the metric really varies, where a fixed limit on a single day's value turns noise into pages. Compare against a baseline that excludes the newest reading. Keep detection in ordinary, tested code; Claude comes in after a breach, to explain it.",
+      "vi": "Lấy trung bình của một giai đoạn dài gần đây cùng độ lệch chuẩn quanh nó, rồi đo số mới theo đơn vị độ lệch đó. Khi ấy ngưỡng phản ánh mức dao động thật của chỉ số, trong khi giới hạn cố định trên giá trị của một ngày biến nhiễu thành cảnh báo. So với đường nền không chứa số đo mới nhất. Giữ phần phát hiện bằng code thông thường có kiểm thử; Claude chỉ vào cuộc sau khi vượt ngưỡng, để giải thích."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Spike rule plus run rule",
+      "vi": "Luật bắt đột biến cộng luật bắt chuỗi"
+     },
+     "body": {
+      "en": "A three-sigma rule sees sudden jumps. It is blind to a metric that moves a little and stays there, for hours or weeks, without leaving the band. Add a rule about sequence: around eight readings in a row on one side of the mean, or most of the last few beyond one sigma. Tightening the spike threshold instead would raise false alarms and still react late. Send drift to diagnosis or a ticket, not to the pager.",
+      "vi": "Luật ba sigma nhìn thấy cú nhảy đột ngột. Nó mù trước chỉ số lệch một chút rồi ở lì đó hàng giờ hay hàng tuần mà không ra khỏi dải. Hãy thêm luật về chuỗi: khoảng tám số đo liên tiếp nằm cùng một phía của trung bình, hoặc phần lớn vài số gần nhất vượt một sigma. Siết ngưỡng đột biến thì chỉ tăng báo động giả mà vẫn phản ứng muộn. Hãy đưa trôi dạt vào khâu chẩn đoán hoặc ticket, đừng gọi người trực vì nó."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Put a floor under sigma",
+      "vi": "Đặt sàn cho sigma"
+     },
+     "body": {
+      "en": "If a metric is almost flat, its standard deviation is close to zero, and a tiny, harmless change counts as many sigmas. The arithmetic is right and the alarm is useless. Set a minimum deviation in the metric's own units, at the smallest change that would matter to users. Do not simply widen the rule to more sigmas, because that would also hide real faults on metrics with normal variation.",
+      "vi": "Nếu một chỉ số gần như phẳng, độ lệch chuẩn của nó sát 0, và một thay đổi tí hon vô hại cũng thành nhiều sigma. Phép tính đúng nhưng cảnh báo vô dụng. Hãy đặt mức độ lệch tối thiểu theo đơn vị của chính chỉ số, bằng thay đổi nhỏ nhất mà người dùng cảm nhận được. Đừng chỉ nới luật lên nhiều sigma hơn, vì cách đó cũng che mất lỗi thật ở những chỉ số dao động bình thường."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Watch the side that hurts",
+      "vi": "Canh đúng phía gây hại"
+     },
+     "body": {
+      "en": "For an error rate only the high side is bad, so a script may test only readings above the mean. Copy it to a success rate or a volume, and it stays silent during the worst drop. For each metric decide which direction is harmful, and write spike and run rules for that side, or for both. A monitor that runs on time and reports nothing is healthy only if it can see the failure you fear.",
+      "vi": "Với tỷ lệ lỗi, chỉ phía cao là xấu, nên script có thể chỉ kiểm tra số đo trên trung bình. Chép nó sang tỷ lệ thành công hay lưu lượng thì nó im lặng giữa cú sụt tệ nhất. Với mỗi chỉ số, hãy xác định hướng nào gây hại rồi viết luật đột biến và luật chuỗi cho phía đó, hoặc cho cả hai. Một bộ giám sát chạy đúng giờ mà không báo gì chỉ thật sự khỏe khi nó nhìn thấy được kiểu hỏng bạn lo."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Expect a number of chance breaches",
+      "vi": "Tính trước số lần vượt ngưỡng do ngẫu nhiên"
+     },
+     "body": {
+      "en": "Even a healthy metric crosses its bands. With hourly readings on a bell curve, a month brings about a hundred readings above one sigma, around sixteen above two and roughly one above three. Compare the observed count with this expectation before you call a review. If it fits and there is no lasting shift or user impact, keep the tiers as they are. That is why one sigma is only logged.",
+      "vi": "Ngay cả chỉ số khỏe mạnh cũng vượt dải. Với số đo theo giờ có phân bố hình chuông, mỗi tháng có khoảng một trăm số trên một sigma, chừng mười sáu số trên hai và khoảng một số trên ba. Hãy so số đếm được với kỳ vọng này trước khi mở cuộc rà soát sự cố. Nếu khớp, không có dịch chuyển kéo dài và người dùng không bị ảnh hưởng, cứ giữ nguyên các tầng. Vì thế một sigma chỉ được ghi log."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Match power to certainty",
+      "vi": "Quyền hạn tương xứng độ chắc chắn"
+     },
+     "body": {
+      "en": "Map each band to an allowed response in version-controlled configuration. <ul><li>One sigma: write it to the log.</li><li>Two sigma or a drift rule: start Claude with read-only tools to diagnose.</li><li>Three sigma: Claude may act, but only by opening a pull request or running a runbook approved earlier.</li></ul>Even the top band can be noise, which is why it never opens a free path to production.",
+      "vi": "Gắn mỗi dải với một phản ứng được phép, đặt trong cấu hình có quản lý phiên bản. <ul><li>Một sigma: ghi vào log.</li><li>Hai sigma hoặc luật trôi dạt: khởi động Claude với tool chỉ đọc để chẩn đoán.</li><li>Ba sigma: Claude được hành động, nhưng chỉ bằng cách mở pull request hoặc chạy runbook đã duyệt trước.</li></ul>Ngay cả dải cao nhất cũng có thể là nhiễu, nên nó không bao giờ mở lối đi tự do vào production."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Measure the loop at both ends",
+      "vi": "Đo vòng lặp ở cả hai đầu"
+     },
+     "body": {
+      "en": "Two questions, two measures. Speed: the time from a breach to a written diagnosis in the triage queue, compared with the earlier way of working. Learning: the share of findings that become merged fixes, and whether incidents of the same class return. The second should improve because each fix leaves an eval behind. The number of alerts or of agent runs says only that the loop is busy.",
+      "vi": "Hai câu hỏi, hai thước đo. Tốc độ: thời gian từ lúc vượt ngưỡng tới lúc có bản chẩn đoán trong hàng đợi triage, so với cách làm cũ. Học hỏi: tỷ lệ phát hiện trở thành bản sửa được merge, và sự cố cùng loại có quay lại không. Vế sau phải tốt lên vì mỗi bản sửa để lại một eval. Số cảnh báo hay số lần agent chạy chỉ cho biết vòng lặp đang bận."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "A routine for changes that page nobody",
+      "vi": "Routine cho thay đổi không ai được báo"
+     },
+     "body": {
+      "en": "Some problems stay below each paging threshold while the dashboard shows them clearly. Paging more would exhaust the on-call engineer. Instead, schedule a routine that compares the dashboard with the previous check, investigates what is new and posts only if something changed. Slow trouble is then looked at, and quiet days stay quiet.",
+      "vi": "Có những vấn đề nằm dưới mọi ngưỡng gọi trực trong khi dashboard thể hiện rất rõ. Gọi nhiều hơn thì kỹ sư trực kiệt sức. Thay vào đó, hãy đặt một routine so dashboard với trạng thái ở lần kiểm tra trước, điều tra phần mới và chỉ đăng khi có thay đổi. Nhờ vậy sự cố chậm được xem xét, còn ngày yên ổn vẫn yên ổn."
+     },
+     "lesson": "489394"
+    },
+    {
+     "term": {
+      "en": "Narrow proactive replies before silencing them",
+      "vi": "Thu hẹp trả lời chủ động trước khi tắt"
+     },
+     "body": {
+      "en": "In a mixed channel, some unprompted answers are valuable and others bury them. Turning automatic replies off loses both, because the useful alerts carry no mention. First tell Claude in the channel which kinds of post to investigate and which to ignore. Switch the setting off only where hardly any unprompted reply helps anybody.",
+      "vi": "Trong một channel lẫn lộn, có câu trả lời tự phát quý và có câu che lấp chúng. Tắt trả lời tự động là mất cả hai, vì những cảnh báo hữu ích không mention Claude. Trước hết hãy nói với Claude ngay trong channel loại bài nào cần điều tra, loại nào bỏ qua. Chỉ tắt hẳn ở nơi hầu như không câu trả lời tự phát nào giúp được ai."
+     },
+     "lesson": "489394"
+    },
+    {
+     "term": {
+      "en": "A record without a reader is no control",
+      "vi": "Bản ghi không người đọc thì không phải kiểm soát"
+     },
+     "body": {
+      "en": "Logs do not protect anyone until somebody looks at them. If the evidence was there for months and nobody noticed, more recording is not the answer. Send the Compliance API data to the place where security already works, normally the SIEM, and name the person who reviews it there. A new, separate dashboard would become one more place that nobody opens.",
+      "vi": "Log không bảo vệ được ai cho tới khi có người nhìn vào. Nếu bằng chứng nằm đó nhiều tháng mà không ai thấy, ghi thêm không phải lời giải. Hãy đưa dữ liệu Compliance API vào nơi đội bảo mật vốn đang làm việc, thường là SIEM, và chỉ định người xem xét ở đó. Một dashboard riêng mới lập chỉ thành thêm một nơi không ai mở."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Scheduled runs write only to their log",
+      "vi": "Lần chạy theo lịch chỉ ghi vào log"
+     },
+     "body": {
+      "en": "A GitHub Action that runs on a mention answers with comments. A run started by a schedule has no thread to answer, so its text stays in that run's log. Green runs with no message do not mean that monitoring failed; the delivery step is missing. Add a step that posts the result to a channel or an issue, and test it once with a manual trigger.",
+      "vi": "GitHub Action chạy theo mention sẽ trả lời bằng comment. Lần chạy theo lịch không có thread nào để trả lời, nên phần văn bản nằm lại trong log của lần chạy đó. Các lần chạy xanh mà không có tin nhắn không có nghĩa là giám sát hỏng; chỉ thiếu bước gửi đi. Hãy thêm bước đăng kết quả lên channel hoặc issue, rồi thử một lần bằng kích hoạt thủ công."
+     },
+     "lesson": "489401"
+    },
+    {
+     "term": {
+      "en": "Three spend readers, one spend setter",
+      "vi": "Ba cách đọc chi tiêu, một cách để đặt"
+     },
+     "body": {
+      "en": "Use the analytics dashboard for the regular review of trends, Analytics chat for a single question in plain language, and the Analytics API for data that flows into finance tools for reconciliation or chargeback. All three only read. To change members' caps from code you need the Spend Limits API. Choosing the wrong one leads to monthly manual copying, or to automation that cannot change anything.",
+      "vi": "Dùng analytics dashboard cho việc rà soát xu hướng định kỳ, Analytics chat cho một câu hỏi lẻ bằng ngôn ngữ thường, và Analytics API cho dữ liệu đổ vào công cụ tài chính để đối soát hoặc phân bổ chi phí. Cả ba chỉ đọc. Muốn đổi cap của thành viên bằng code thì cần Spend Limits API. Chọn sai sẽ dẫn đến chép tay hằng tháng, hoặc tự động hóa mà không thay đổi được gì."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "Review caps in both directions",
+      "vi": "Rà soát cap theo cả hai chiều"
+     },
+     "body": {
+      "en": "A review that looks only at groups that hit the ceiling misses half of the picture. Groups far below theirs hold room that others need, so include both and move limits before a team is blocked. Choose the rhythm by stability: weekly while a rollout or a new surface is still taking shape, monthly once the settings hold. Changing caps only on request means the review always comes after the blockage.",
+      "vi": "Buổi rà soát chỉ xem các nhóm chạm trần sẽ bỏ sót nửa bức tranh. Nhóm dùng thấp hơn hẳn mức của mình đang giữ phần mà nhóm khác cần, nên hãy xem cả hai và điều chỉnh trước khi có đội bị chặn. Chọn nhịp theo độ ổn định: hằng tuần khi đợt triển khai hay một surface mới còn đang định hình, hằng tháng khi thiết lập đã yên. Chỉ đổi cap khi có người xin thì lần rà soát nào cũng đến sau lúc bị nghẽn."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "List price here, billed price there",
+      "vi": "Chỗ này giá niêm yết, chỗ kia giá thực trả"
+     },
+     "body": {
+      "en": "For Claude Tag, the Usage page measures spend at list price, because limits are enforced on that basis. The Analytics dashboard shows spend after negotiated discounts. With a discount, two different totals for the same month are expected and are not a leak. Compare like with like before you freeze anything. Promotional credits are another known difference: the Usage page shows them as zero.",
+      "vi": "Với Claude Tag, trang Usage đo chi tiêu theo giá niêm yết vì giới hạn được áp trên cơ sở đó. Analytics dashboard thể hiện chi tiêu sau chiết khấu đã thương lượng. Khi có chiết khấu, hai tổng khác nhau cho cùng một tháng là điều bình thường, không phải rò rỉ. Hãy so cùng loại với nhau trước khi khóa bất cứ thứ gì. Credit khuyến mãi là một khác biệt đã biết nữa: trang Usage hiển thị chúng bằng 0."
+     },
+     "lesson": "489392"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "One stable metric first",
+     "vi": "Bắt đầu bằng một chỉ số ổn định"
+    },
+    {
+     "en": "Spike rule and run rule",
+     "vi": "Luật đột biến và luật chuỗi"
+    },
+    {
+     "en": "Minimum sigma for flat metrics",
+     "vi": "Sigma tối thiểu cho chỉ số phẳng"
+    },
+    {
+     "en": "Check the harmful direction",
+     "vi": "Kiểm tra đúng hướng gây hại"
+    },
+    {
+     "en": "Log, diagnose, act through gates",
+     "vi": "Ghi log, chẩn đoán, hành động qua cổng"
+    },
+    {
+     "en": "Routine for slow changes",
+     "vi": "Routine cho thay đổi chậm"
+    },
+    {
+     "en": "Named reader in the SIEM",
+     "vi": "Người đọc đích danh trong SIEM"
+    },
+    {
+     "en": "List price ≠ billed spend",
+     "vi": "Giá niêm yết ≠ số thực trả"
+    },
+    {
+     "en": "Review low users too",
+     "vi": "Rà cả nhóm dùng ít"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Lowering the three-sigma limit to catch drift: more noise, and slow change still slips through.",
+     "vi": "Hạ ngưỡng ba sigma để bắt trôi dạt: thêm nhiễu mà thay đổi chậm vẫn lọt."
+    },
+    {
+     "en": "Reusing an error-rate script for a success rate without rules for falling values.",
+     "vi": "Dùng lại script cho tỷ lệ lỗi với tỷ lệ thành công mà không có luật cho phía giảm."
+    },
+    {
+     "en": "Treating a normal number of band crossings as a service incident.",
+     "vi": "Coi số lần vượt dải bình thường là một sự cố dịch vụ."
+    },
+    {
+     "en": "Assuming a green scheduled run has told somebody: its text stays in the log.",
+     "vi": "Nghĩ rằng lần chạy theo lịch màu xanh đã báo cho ai đó: phần văn bản vẫn nằm trong log."
+    },
+    {
+     "en": "Hunting for a leak when two pages simply use different price bases.",
+     "vi": "Đi tìm chỗ rò rỉ trong khi hai trang chỉ dùng hai cơ sở giá khác nhau."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Pattern",
+      "vi": "Dạng tín hiệu"
+     },
+     {
+      "en": "Rule that sees it",
+      "vi": "Luật bắt được"
+     },
+     {
+      "en": "Response",
+      "vi": "Phản ứng"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "One reading far outside",
+       "vi": "Một số đo vượt rất xa"
+      },
+      {
+       "en": "Three sigma",
+       "vi": "Ba sigma"
+      },
+      {
+       "en": "Act through a gate: pull request or approved runbook",
+       "vi": "Hành động qua cổng: pull request hoặc runbook đã duyệt"
+      }
+     ],
+     [
+      {
+       "en": "Many readings slightly off, same side",
+       "vi": "Nhiều số đo lệch nhẹ cùng phía"
+      },
+      {
+       "en": "Run rule",
+       "vi": "Luật chuỗi"
+      },
+      {
+       "en": "Read-only diagnosis, ticket",
+       "vi": "Chẩn đoán chỉ đọc, ticket"
+      }
+     ],
+     [
+      {
+       "en": "Occasional reading above one sigma",
+       "vi": "Thỉnh thoảng vượt một sigma"
+      },
+      {
+       "en": "Expected by chance",
+       "vi": "Ngẫu nhiên dự kiến"
+      },
+      {
+       "en": "Log only",
+       "vi": "Chỉ ghi log"
+      }
+     ],
+     [
+      {
+       "en": "Flat metric, tiny change alarms",
+       "vi": "Chỉ số phẳng, thay đổi nhỏ cũng báo"
+      },
+      {
+       "en": "None: sigma is too small",
+       "vi": "Không luật nào: sigma quá nhỏ"
+      },
+      {
+       "en": "Set a minimum sigma",
+       "vi": "Đặt sigma tối thiểu"
+      }
+     ],
+     [
+      {
+       "en": "Visible on the dashboard, no page",
+       "vi": "Thấy trên dashboard, không ai được gọi"
+      },
+      {
+       "en": "None fires",
+       "vi": "Không luật nào kích hoạt"
+      },
+      {
+       "en": "Scheduled comparison routine",
+       "vi": "Routine so sánh theo lịch"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Tiered response: log, diagnose, act"
+   ]
+  },
+  "d3s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "Follow input growth across the run",
+      "vi": "Theo dõi input tăng dần trong lần chạy"
+     },
+     "body": {
+      "en": "Print the input tokens of each request, not only the total. The first request holds the fixed part: definitions, system prompt, question. If the count then climbs steadily while replies stay short, the growth is earlier tool results, which are sent and billed again on every later request. Comparing an early request with a late one shows which part to attack before you choose a remedy.",
+      "vi": "Hãy in số token input của từng request, không chỉ tổng. Request đầu tiên chứa phần cố định: định nghĩa tool, system prompt, câu hỏi. Nếu sau đó con số tăng đều trong khi câu trả lời vẫn ngắn, phần tăng là các kết quả tool trước đó, bị gửi và tính tiền lại ở mọi request sau. So một request đầu với một request cuối sẽ chỉ ra phần cần xử lý trước khi chọn cách chữa."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Choose the remedy by what dominates",
+      "vi": "Chọn cách chữa theo phần chiếm nhiều nhất"
+     },
+     "body": {
+      "en": "Two features, two targets. When old tool results dominate and the lookups do not depend on each other, programmatic tool calling keeps the raw data inside a script, and Claude reads only what the script prints. When a large fixed prefix dominates, such as many tool definitions, prompt caching makes the repeats cheap. Shortening the replies helps neither, and the first option gains little if Claude must think about each result before the next call.",
+      "vi": "Hai tính năng, hai mục tiêu. Khi kết quả tool cũ chiếm phần lớn và các lượt tra cứu không phụ thuộc nhau, programmatic tool calling giữ dữ liệu thô bên trong script, Claude chỉ đọc phần script in ra. Khi prefix cố định lớn chiếm phần lớn, như nhiều định nghĩa tool, prompt caching làm phần lặp lại rẻ đi. Rút ngắn câu trả lời không giúp được trường hợp nào, và cách thứ nhất ít lợi nếu Claude phải suy nghĩ về từng kết quả trước lượt gọi kế."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Count tokens per finished task",
+      "vi": "Tính token trên mỗi việc hoàn thành"
+     },
+     "body": {
+      "en": "A lower effort level uses fewer tokens per run, but it may stop early, and then people send more prompts to complete the work. A comparison per run hides that cost. Add up everything until the task is done, including each follow-up, and divide by finished tasks. Then change one level at a time, starting from the default. Keep the lower level where quality holds without rework.",
+      "vi": "Mức effort thấp dùng ít token hơn cho mỗi lần chạy, nhưng có thể dừng sớm, và khi đó mọi người phải gửi thêm prompt để làm nốt. So theo lần chạy sẽ che mất chi phí này. Hãy cộng tất cả cho đến khi việc xong, kể cả từng prompt tiếp theo, rồi chia cho số việc hoàn thành. Sau đó đổi từng mức một, bắt đầu từ mặc định. Giữ mức thấp ở nơi chất lượng vẫn đạt mà không phải làm lại."
+     },
+     "lesson": "489407"
+    },
+    {
+     "term": {
+      "en": "Members at the cap are not one group",
+      "vi": "Người chạm cap không phải một nhóm đồng nhất"
+     },
+     "body": {
+      "en": "Reaching a cap can mean expensive habits or an unrealistic cap. Split the blocked members by group, by model and by the work they delivered, and compare them with peers in the same job. If they use the top model for routine tasks, change the default or guide them. If the usage matches heavy, real work, set a better cap. One rule for everybody, tighter or looser, is wrong for one of the two.",
+      "vi": "Chạm cap có thể do thói quen tốn kém hoặc do cap không thực tế. Hãy tách các thành viên bị chặn theo nhóm, theo model và theo khối lượng công việc họ làm ra, rồi so với đồng nghiệp cùng vai trò. Nếu họ dùng model mạnh nhất cho việc thường ngày, hãy đổi mặc định hoặc hướng dẫn họ. Nếu mức dùng khớp với việc nặng có thật, hãy đặt cap hợp lý hơn. Một luật chung cho tất cả, dù siết hay nới, đều sai với một trong hai nhóm."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "Build group views by joining data",
+      "vi": "Dựng góc nhìn theo nhóm bằng cách ghép dữ liệu"
+     },
+     "body": {
+      "en": "The exported spend file has one row per member and no department. Join it to a current membership list, then total per group. Decide beforehand how to treat people who belong to two groups or changed teams, and check that the sum still equals the export. The dashboard's group view and the Analytics API give some breakdowns directly; guessing departments from names or splitting the total by headcount gives a false picture.",
+      "vi": "File chi tiêu xuất ra có một dòng cho mỗi thành viên và không có phòng ban. Hãy ghép với danh sách thành viên hiện hành, rồi cộng theo nhóm. Quyết định trước cách xử lý người thuộc hai nhóm hoặc đã đổi đội, và kiểm tra tổng vẫn bằng file gốc. Chế độ xem theo nhóm của dashboard và Analytics API có sẵn vài cách chia; đoán phòng ban từ tên hay chia tổng theo đầu người sẽ cho bức tranh sai."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "Regular blocks point to unattended work",
+      "vi": "Khối đều đặn cho thấy việc không ai trông"
+     },
+     "body": {
+      "en": "Look at the shape of usage over time. People work irregularly in office hours. Equal blocks at the same times every night and weekend, some under the names of people on holiday, are scheduled tasks that nobody watches. They go on using the shared pool until someone deletes them. Ask the owners to go through their lists and remove what is no longer read; a lower cap would hit daytime work as well.",
+      "vi": "Hãy nhìn hình dạng mức dùng theo thời gian. Con người làm việc không đều trong giờ hành chính. Những khối bằng nhau, đúng giờ mỗi đêm và cuối tuần, có khối mang tên người đang nghỉ phép, là scheduled task không ai theo dõi. Chúng cứ tiêu pool chung cho đến khi có người xóa. Hãy đề nghị chủ sở hữu rà lại danh sách và bỏ những việc không còn ai đọc; hạ cap sẽ ảnh hưởng cả công việc ban ngày."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "Follow findings through to a merged fix",
+      "vi": "Theo phát hiện tới bản sửa được merge"
+     },
+     "body": {
+      "en": "Counting findings shows activity, not value. Connect the triage queue with the pull request history to see what share ended in merged code. For the rest, use the logged decisions to see where it stopped: dismissed, scheduled for later, or never triaged. Each needs a different answer. Many dismissals mean that the bands need tuning, while many untouched items mean that an owner lacks time.",
+      "vi": "Đếm số phát hiện chỉ cho thấy hoạt động, không cho thấy giá trị. Hãy nối hàng đợi triage với lịch sử pull request để xem tỷ lệ nào kết thúc bằng code được merge. Với phần còn lại, dùng các quyết định đã ghi để biết nó dừng ở đâu: bị bỏ, hẹn làm sau, hay chưa từng triage. Mỗi loại cần một cách xử lý. Bị bỏ nhiều nghĩa là phải chỉnh lại dải kiểm soát, còn tồn đọng nhiều nghĩa là người phụ trách thiếu thời gian."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "One channel per team, one line per team",
+      "vi": "Mỗi đội một channel, mỗi đội một dòng"
+     },
+     "body": {
+      "en": "Claude Tag's spend is broken down by channel, not by person. If several teams share one channel, their cost appears as one line and one limit covers them all. Give each team its own channel, and the standard page becomes a report per team, with each channel's limit serving as its budget. For figures per person on Enterprise, the Analytics API can group by user, but that means building a report of your own.",
+      "vi": "Chi tiêu của Claude Tag được chia theo channel, không theo người. Nếu vài đội dùng chung một channel, chi phí của họ gộp thành một dòng và chung một giới hạn. Hãy cho mỗi đội một channel riêng, trang sẵn có sẽ thành báo cáo theo đội, còn giới hạn của channel đóng vai trò ngân sách. Muốn có số theo từng người trên Enterprise thì Analytics API nhóm được theo người dùng, nhưng phải tự dựng báo cáo."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Spend that no channel row shows",
+      "vi": "Khoản chi không dòng channel nào hiển thị"
+     },
+     "body": {
+      "en": "The organization's total can be higher than the sum of its channels. Workspace members without a linked Claude account may send Claude Tag one-to-one messages for a limited time, paid by the organization. This counts toward the total but not in the channel list. Messages from people with a linked account are billed to their own seat. If you do not want this cost, turn on the member-access restriction or turn direct messages off.",
+      "vi": "Tổng của tổ chức có thể lớn hơn tổng các channel cộng lại. Thành viên workspace chưa liên kết tài khoản Claude có thể nhắn riêng với Claude Tag trong thời gian giới hạn, do tổ chức trả. Khoản này tính vào tổng nhưng không nằm trong danh sách channel. Tin nhắn của người đã liên kết tài khoản thì tính vào seat của họ. Nếu không muốn khoản này, hãy bật giới hạn quyền truy cập theo thành viên hoặc tắt direct message."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "One agent, two names in the logs",
+      "vi": "Một agent, hai cái tên trong log"
+     },
+     "body": {
+      "en": "Through a channel's connections, Claude Tag acts under its own service account. If a requester lets it use their personal connector, the action is logged in the tool under that person's name. A log filtered to the service account alone therefore counts too few. Match the tasks in question with the requesters' entries too, and note the rule, so that the next analyst does not report lost work.",
+      "vi": "Qua connection của channel, Claude Tag hành động bằng service account riêng. Nếu người yêu cầu cho phép dùng connector cá nhân, công cụ sẽ ghi hành động dưới tên người đó. Vì vậy log chỉ lọc theo service account sẽ đếm thiếu. Hãy khớp các việc liên quan với cả bản ghi mang tên người yêu cầu, và ghi lại quy tắc này để người phân tích sau không báo nhầm là mất việc."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Spend checking time where nobody watched",
+      "vi": "Dành thời gian kiểm tra cho nơi không ai trông"
+     },
+     "body": {
+      "en": "With many runs and little time, order them by supervision. A short session that an engineer followed needs a glance. Overnight and pipeline runs need a real check, because nobody saw what happened. The tone or length of the summary is no guide, since each run ends with a tidy one. Auto mode does not lower this bar: its classifier looks for dangerous actions, not for wrong code.",
+      "vi": "Khi có nhiều lần chạy mà ít thời gian, hãy xếp thứ tự theo mức được giám sát. Phiên ngắn có kỹ sư theo dõi chỉ cần liếc qua. Lần chạy qua đêm và trong pipeline cần kiểm tra thật, vì không ai thấy chuyện gì đã xảy ra. Giọng văn hay độ dài bản tóm tắt không phải chỉ dấu, vì lần nào cũng kết thúc gọn gàng. Auto mode không hạ thấp yêu cầu này: classifier của nó tìm hành động nguy hiểm, không tìm code sai."
+     },
+     "lesson": "489389"
+    },
+    {
+     "term": {
+      "en": "Read the diff for files outside the plan",
+      "vi": "Đọc diff để tìm file ngoài kế hoạch"
+     },
+     "body": {
+      "en": "Begin with what changed, not with what the run says about itself. Read the planned files, then search for any that were never part of the task, because a summary seldom mentions them. For important changes, ask a fresh session or subagent for a review: without the history of the work, it does not share the assumptions of the first run and sees what that run explained away.",
+      "vi": "Hãy bắt đầu từ phần đã thay đổi, không phải từ lời lần chạy tự kể. Đọc các file có trong kế hoạch, rồi tìm những file chưa từng thuộc nhiệm vụ, vì bản tóm tắt hiếm khi nhắc tới. Với thay đổi quan trọng, hãy nhờ một phiên mới hoặc subagent review: không mang theo lịch sử công việc, nó không chia sẻ giả định của lần chạy đầu và thấy được điều lần chạy đó đã tự bào chữa."
+     },
+     "lesson": "489389"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Input per request, early versus late",
+     "vi": "Input từng request, đầu so với cuối"
+    },
+    {
+     "en": "Old results → programmatic calling",
+     "vi": "Kết quả cũ → programmatic tool calling"
+    },
+    {
+     "en": "Large fixed prefix → caching",
+     "vi": "Prefix cố định lớn → cache"
+    },
+    {
+     "en": "Tokens per finished task",
+     "vi": "Token trên mỗi việc xong"
+    },
+    {
+     "en": "Join spend with group lists",
+     "vi": "Ghép chi tiêu với danh sách nhóm"
+    },
+    {
+     "en": "Night blocks = scheduled tasks",
+     "vi": "Khối ban đêm = scheduled task"
+    },
+    {
+     "en": "Findings → merged fixes",
+     "vi": "Phát hiện → bản sửa đã merge"
+    },
+    {
+     "en": "Service account plus requester name",
+     "vi": "Service account cộng tên người yêu cầu"
+    },
+    {
+     "en": "Check unwatched runs first",
+     "vi": "Kiểm tra lần chạy không ai trông trước"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Shortening replies to cut cost when old tool results make up most of the input.",
+     "vi": "Rút ngắn câu trả lời để giảm chi phí trong khi kết quả tool cũ chiếm phần lớn input."
+    },
+    {
+     "en": "Comparing effort levels per run and ignoring the prompts needed to finish the job.",
+     "vi": "So các mức effort theo lần chạy mà bỏ qua các prompt cần thêm để làm xong."
+    },
+    {
+     "en": "Reading every cap hit as misuse, or every one as a cap that is too low.",
+     "vi": "Coi mọi lần chạm cap là lạm dụng, hoặc mọi lần đều do cap quá thấp."
+    },
+    {
+     "en": "Reporting missing work after filtering a tool's log to one identity only.",
+     "vi": "Báo mất việc sau khi chỉ lọc log của công cụ theo một danh tính."
+    },
+    {
+     "en": "Sampling the runs with weak summaries: the risk is where nobody watched.",
+     "vi": "Chọn kiểm tra các lần chạy có tóm tắt kém: rủi ro nằm ở nơi không ai theo dõi."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Pattern in the data",
+      "vi": "Dạng trong dữ liệu"
+     },
+     {
+      "en": "Likely meaning",
+      "vi": "Ý nghĩa khả dĩ"
+     },
+     {
+      "en": "Next check",
+      "vi": "Kiểm tra tiếp"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Input climbs with every request",
+       "vi": "Input tăng theo từng request"
+      },
+      {
+       "en": "Old tool results are resent",
+       "vi": "Kết quả tool cũ bị gửi lại"
+      },
+      {
+       "en": "Can the lookups run in a script?",
+       "vi": "Có thể tra cứu bằng script không?"
+      }
+     ],
+     [
+      {
+       "en": "Same high input from the first request",
+       "vi": "Input cao như nhau từ request đầu"
+      },
+      {
+       "en": "Large fixed prefix",
+       "vi": "Prefix cố định lớn"
+      },
+      {
+       "en": "Is the prefix cached?",
+       "vi": "Prefix đã được cache chưa?"
+      }
+     ],
+     [
+      {
+       "en": "Equal blocks at night and weekends",
+       "vi": "Khối bằng nhau ban đêm, cuối tuần"
+      },
+      {
+       "en": "Unwatched scheduled tasks",
+       "vi": "Scheduled task không ai trông"
+      },
+      {
+       "en": "Who still reads the output?",
+       "vi": "Còn ai đọc kết quả không?"
+      }
+     ],
+     [
+      {
+       "en": "Total above the sum of channels",
+       "vi": "Tổng lớn hơn tổng các channel"
+      },
+      {
+       "en": "Direct messages without a linked account",
+       "vi": "Tin nhắn riêng chưa liên kết tài khoản"
+      },
+      {
+       "en": "Is the access restriction off?",
+       "vi": "Giới hạn truy cập có đang tắt không?"
+      }
+     ],
+     [
+      {
+       "en": "Fewer log entries than reported tasks",
+       "vi": "Log ít hơn số việc đã báo"
+      },
+      {
+       "en": "Work under requesters' names",
+       "vi": "Việc ghi dưới tên người yêu cầu"
+      },
+      {
+       "en": "Which tasks used a personal connector?",
+       "vi": "Việc nào dùng connector cá nhân?"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  }
+ }
+}

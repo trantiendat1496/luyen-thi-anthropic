@@ -101,16 +101,16 @@
      "vi": "Mở rộng hook sang Bash và từ chối các lệnh có chứa chuỗi <code>safety/</code>, vì script nào ghi vào đó cũng phải nêu đường dẫn."
     },
     {
-     "en": "Turn on Bash sandboxing with <code>safety/</code> denied for writes, so that child processes are covered as well.",
-     "vi": "Bật sandbox cho Bash và cấm ghi vào <code>safety/</code>, để các tiến trình con cũng bị áp dụng."
+     "en": "Add a <code>PostToolUse</code> hook on Bash that looks for changes in <code>safety/</code> and exits with code 2, so that Claude is told to undo them.",
+     "vi": "Thêm hook <code>PostToolUse</code> cho Bash, tìm thay đổi trong <code>safety/</code> và thoát với mã 2, để Claude được báo phải hoàn tác."
     },
     {
-     "en": "State in <code>CLAUDE.md</code> that no command, script or generator may touch <code>safety/</code>, and that Claude must check this before each commit.",
-     "vi": "Ghi trong <code>CLAUDE.md</code> rằng không lệnh, script hay bộ sinh code nào được đụng vào <code>safety/</code>, và Claude phải kiểm tra trước mỗi commit."
+     "en": "State in <code>CLAUDE.md</code> that no command, script or generator may touch <code>safety/</code>, and that Claude must check this before each commit it makes.",
+     "vi": "Ghi trong <code>CLAUDE.md</code> rằng không lệnh, script hay bộ sinh code nào được đụng vào <code>safety/</code>, và Claude phải kiểm tra trước mỗi commit nó tạo."
     },
     {
-     "en": "Add a <code>PostToolUse</code> hook on Bash that logs every command, so that the team can trace which one changed a protected file.",
-     "vi": "Thêm hook <code>PostToolUse</code> cho Bash để ghi log mọi lệnh, giúp nhóm truy ra lệnh nào đã thay đổi file được bảo vệ."
+     "en": "Add a <code>PostToolUse</code> hook on Bash that logs every command and exits with code 0, so that the team can trace which one changed a protected file.",
+     "vi": "Thêm hook <code>PostToolUse</code> cho Bash để ghi log mọi lệnh và thoát với mã 0, giúp nhóm truy ra lệnh nào đã thay đổi file được bảo vệ."
     },
     {
      "en": "Add a required pull request check, outside the agent's control, that fails when the diff touches <code>safety/</code>.",
@@ -122,8 +122,8 @@
     4
    ],
    "explanation": {
-    "en": "<b>B</b> and <b>E</b> are correct. The matcher sees the tool, not the effect, so a script started from Bash never reaches the hook. A sandbox write rule is applied by the operating system to the command and its child processes, and a required check judges the final diff however the change was made. Bash sandboxing catches mistakes but is not a security boundary, which is why the independent check matters. <b>A</b> inspects command text, but this script held the path in its own code. <b>C</b> is advice that the model may miss. <b>D</b> helps to investigate and prevents nothing.",
-    "vi": "<b>B</b> và <b>E</b> đúng. Matcher nhìn thấy tool chứ không thấy tác động, nên script khởi chạy từ Bash không bao giờ chạm tới hook. Quy tắc cấm ghi của sandbox được hệ điều hành áp dụng cho lệnh và các tiến trình con, còn check bắt buộc xét diff cuối cùng bất kể thay đổi được tạo ra bằng cách nào. Sandbox cho Bash chặn được sơ suất nhưng không phải ranh giới bảo mật, vì thế check độc lập mới quan trọng. <b>A</b> soi nội dung lệnh, nhưng script này chứa đường dẫn trong code của chính nó. <b>C</b> là lời khuyên mà model có thể bỏ sót. <b>D</b> giúp điều tra và không ngăn được gì."
+    "en": "<b>B</b> and <b>E</b> are correct. An <code>Edit|Write</code> matcher misses files that a shell command rewrites. A hook after each Bash call cannot undo the change, but it checks the folder itself, and exit code 2 puts the problem in front of Claude while it can still restore the file. The required check judges the final diff, however the change was made, and stops anything that got through. <b>A</b> inspects the command text, but this script held the path in its own code. <b>C</b> is advice that the model may miss. <b>D</b> helps an investigation and stops nothing.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Matcher <code>Edit|Write</code> không kích hoạt khi một lệnh shell ghi lại file. Hook chạy sau mỗi lời gọi Bash không tự hoàn tác được thay đổi, nhưng nó kiểm tra chính thư mục, và mã thoát 2 đưa vấn đề tới Claude khi vẫn còn kịp khôi phục file. Check bắt buộc xét diff cuối cùng, bất kể thay đổi được tạo ra bằng cách nào, và chặn những gì đã lọt qua. <b>A</b> soi nội dung lệnh, nhưng script này chứa đường dẫn trong code của chính nó. <b>C</b> là lời khuyên mà model có thể bỏ sót. <b>D</b> giúp điều tra và không chặn được gì."
    }
   },
   {

@@ -104,33 +104,33 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "A ferry operator turned on Anthropic's managed Code Review for its booking repository. Branch protection lists the Claude Code Review check as required, and leaders believed that serious findings would therefore stop a merge. Last week a pull request with an open Important finding about double charging was merged with every required check passing. The finding was correct and had been posted two hours before the merge. What explains this, and what should the team do?",
-    "vi": "Một hãng phà bật Code Review managed của Anthropic cho repository đặt vé. Branch protection liệt kê check Claude Code Review là bắt buộc, và lãnh đạo tin rằng vì thế phát hiện nghiêm trọng sẽ chặn merge. Tuần trước, một pull request còn phát hiện Important đang mở về việc thu tiền hai lần vẫn được merge với mọi check bắt buộc đều đạt. Phát hiện đó đúng và đã được đăng hai giờ trước khi merge. Điều gì giải thích việc này và nhóm nên làm gì?"
+    "en": "A ferry operator turned on Anthropic's managed Code Review for its booking repository, and leaders believed that serious findings would now stop a merge. Last week a pull request with an open Important finding about double charging was merged after a colleague had approved it without reading the findings. The finding was correct and had been posted two hours before the merge. What explains this, and what should the team do to get the behavior that leaders expected?",
+    "vi": "Một hãng phà bật Code Review managed của Anthropic cho repository đặt vé, và lãnh đạo tin rằng từ nay phát hiện nghiêm trọng sẽ chặn merge. Tuần trước, một pull request còn phát hiện Important đang mở về việc thu tiền hai lần vẫn được merge sau khi một đồng nghiệp phê duyệt mà không đọc các phát hiện. Phát hiện đó đúng và đã được đăng hai giờ trước khi merge. Điều gì giải thích việc này và nhóm nên làm gì để có được hành vi lãnh đạo mong đợi?"
    },
    "options": [
     {
-     "en": "The review level is too shallow to block; raise it to Deep so that Important findings fail the required check.",
-     "vi": "Mức review quá nông để chặn; hãy nâng lên Deep để phát hiện Important làm check bắt buộc thất bại."
+     "en": "The review runs only when a pull request opens; run it on every push, so that Important findings can block.",
+     "vi": "Review chỉ chạy khi pull request được mở; hãy cho chạy ở mọi lần push để phát hiện Important có thể chặn."
     },
     {
-     "en": "REVIEW.md does not say that Important findings block; add that sentence so that the check run fails on them.",
-     "vi": "REVIEW.md không ghi rằng phát hiện Important sẽ chặn; hãy thêm câu đó để check run thất bại khi gặp chúng."
+     "en": "REVIEW.md does not say that Important findings block; add that sentence, so that the review refuses such merges.",
+     "vi": "REVIEW.md không ghi rằng phát hiện Important sẽ chặn; hãy thêm câu đó để review từ chối các lần merge như vậy."
     },
     {
-     "en": "The review ran too late; delay merges by a day so that the reviewer has time to withdraw its approval.",
-     "vi": "Review chạy quá muộn; hãy hoãn merge một ngày để reviewer có thời gian rút lại phê duyệt."
+     "en": "The review came too late; delay every merge by a day, so that it has time to withdraw its approval.",
+     "vi": "Review đến quá muộn; hãy hoãn mọi lần merge một ngày để nó có thời gian rút lại phê duyệt."
     },
     {
-     "en": "Its check concludes neutral, which counts as passing; add a separate merge rule for open findings.",
-     "vi": "Check của nó kết luận neutral, vốn được tính là đạt; hãy thêm một merge rule riêng cho phát hiện đang mở."
+     "en": "Findings never block a merge by themselves; add a merge gate that reads the severity counts of the check run.",
+     "vi": "Phát hiện tự nó không bao giờ chặn merge; hãy thêm cổng merge đọc số đếm theo severity của check run."
     }
    ],
    "answer": [
     3
    ],
    "explanation": {
-    "en": "By itself managed Code Review neither approves nor blocks. Its check run concludes neutral, or sometimes skipped, and GitHub treats both as passing for a required check. Blocking has to come from a separate rule, such as required conversation resolution, or from human approval set by a Claude Approvals policy (D). Measure the reviewer's precision before it gains that weight. A changes how thorough the review is, not how the check concludes. B uses REVIEW.md, which adjusts what is reported and at what severity, not merge behaviour. C assumes an approval that the review never gives, and the finding was already there before the merge.",
-    "vi": "Tự thân Code Review managed không phê duyệt cũng không chặn. Check run của nó kết luận neutral, đôi khi là skipped, và GitHub coi cả hai là đạt với check bắt buộc. Việc chặn phải đến từ một quy tắc riêng, như bắt buộc resolve conversation, hoặc từ phê duyệt của con người do policy Claude Approvals quy định (D). Hãy đo precision của reviewer trước khi để nó ảnh hưởng đến quyết định merge. A đổi độ kỹ của review, không đổi kết luận của check. B dùng REVIEW.md, vốn chỉnh nội dung và severity được báo, không chỉnh hành vi merge. C giả định một phê duyệt mà review không hề đưa ra, và phát hiện đã có trước khi merge."
+    "en": "Managed Code Review posts findings but neither approves nor blocks a pull request; that decision stays with people and with branch protection. The check run also publishes a count for each severity; a check of the team's own can read it and fail while an Important finding is open (D). A changes when the review runs, not what it may do. B misreads REVIEW.md, which sets the passes, the meaning of Important and what to skip. C assumes an approval that the review never gives, and the finding was already there before the merge.",
+    "vi": "Code Review managed đăng các phát hiện nhưng không phê duyệt cũng không chặn pull request; quyết định đó thuộc về con người và branch protection. Nhóm muốn chặn merge theo phát hiện có thể đọc số đếm theo severity mà check run công bố, và cho check riêng của mình thất bại khi còn phát hiện Important đang mở (D). A đổi thời điểm review chạy, không đổi quyền hạn của nó. B hiểu sai REVIEW.md, vốn quy định các lượt review, ý nghĩa của Important và những gì cần bỏ qua. C giả định một phê duyệt mà review không hề đưa ra, và phát hiện đã có trước khi merge."
    }
   },
   {
@@ -266,16 +266,16 @@
      "vi": "Tạo lại việc kiểm tra thành routine của Claude Tag trong channel, để nó không phụ thuộc vào tài khoản của một người."
     },
     {
-     "en": "Run the check every ten minutes instead, so that a missing \"all normal\" message is noticed much sooner than before.",
-     "vi": "Chạy kiểm tra mỗi mười phút, để việc thiếu tin \"mọi thứ bình thường\" được nhận ra sớm hơn nhiều."
+     "en": "Run the check every hour instead, so that a missing \"all normal\" message is noticed much sooner than before.",
+     "vi": "Chạy kiểm tra mỗi giờ, để việc thiếu tin \"mọi thứ bình thường\" được nhận ra sớm hơn nhiều."
     },
     {
      "en": "Set up the routine in a one-to-one direct message with Claude, so that the channel stays free of automated posts.",
      "vi": "Thiết lập routine trong tin nhắn riêng một-một với Claude, để channel không có bài đăng tự động."
     },
     {
-     "en": "Post only when a reading changes or needs attention, and monitor separately that the checks still run.",
-     "vi": "Chỉ đăng khi chỉ số thay đổi hoặc cần chú ý, và giám sát riêng để biết việc kiểm tra còn chạy."
+     "en": "Have it post only when a reading needs attention, so that every post is worth reading.",
+     "vi": "Chỉ cho nó đăng khi có chỉ số cần chú ý, để bài đăng nào cũng đáng đọc."
     }
    ],
    "answer": [
@@ -283,8 +283,8 @@
     4
    ],
    "explanation": {
-    "en": "There were two faults: a team duty tied to one person, and messages that taught people to ignore the channel. A Claude Tag routine set up in the channel uses the channel's connections and keeps running if its creator leaves (B). Posting only when something needs attention restores the signal, and because silence is now normal, a separate liveness check is needed to expose a stopped job (E). A repeats the ownership risk with another person. C adds noise to a muted channel, and routines run at most hourly. D ties the work to one account again and hides it from the team.",
-    "vi": "Có hai lỗi: nhiệm vụ của đội gắn với một người, và những tin nhắn khiến mọi người quen bỏ qua channel. Routine Claude Tag lập trong channel dùng connection của channel và vẫn chạy khi người tạo rời đi (B). Chỉ đăng khi có điều cần chú ý sẽ khôi phục tín hiệu, và vì giờ đây im lặng là bình thường, cần một liveness check riêng để phát hiện khi job đã dừng (E). A lặp lại rủi ro sở hữu với một người khác. C thêm nhiễu vào channel đã bị tắt thông báo, và routine chạy dày nhất mỗi giờ một lần. D lại gắn công việc với một tài khoản và giấu nó khỏi cả đội."
+    "en": "There were two faults: a team duty tied to one person, and messages that taught people to ignore the channel. A Claude Tag routine belongs to the channel, uses the channel's connections and keeps running if its creator leaves (B); anyone there can list, change or stop it. When it posts only what needs attention, a post always means that there is something to look at, and the team can unmute the channel (E). A repeats the ownership risk with another person. C adds noise to a channel that people have already muted. D hides the work from the team in one person's conversation.",
+    "vi": "Có hai lỗi: nhiệm vụ của đội gắn với một người, và những tin nhắn khiến mọi người quen bỏ qua channel. Routine của Claude Tag thuộc về channel, dùng connection của channel và vẫn chạy khi người tạo rời đi (B); bất kỳ ai ở đó cũng có thể liệt kê, sửa hoặc dừng nó. Khi nó chỉ đăng điều cần chú ý, mỗi bài đăng luôn có nghĩa là có thứ cần xem, và đội có thể bật lại thông báo channel (E). A lặp lại rủi ro sở hữu với một người khác. C thêm nhiễu vào channel mà mọi người đã tắt thông báo. D giấu công việc khỏi cả đội trong hội thoại của một người."
    }
   },
   {
@@ -294,17 +294,17 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A reinsurance group distributes a Claude Code plugin through its private git marketplace, with auto-update turned on. The plugin contains a release-notes skill and a hook that blocks force pushes. Three weeks ago the platform team merged a fix that closes a gap in the hook. New hires have the fixed hook, but engineers who installed the plugin earlier still run the old one. The plugin.json file has said \"version\": \"1.2.0\" since spring. What is the cause, and what should the release process change?",
-    "vi": "Một tập đoàn tái bảo hiểm phân phối plugin Claude Code qua marketplace git riêng, có bật auto-update. Plugin gồm một skill release-notes và một hook chặn force push. Ba tuần trước, nhóm nền tảng merge bản sửa bịt một lỗ hổng trong hook. Nhân viên mới có hook đã sửa, nhưng các kỹ sư cài plugin từ trước vẫn chạy bản cũ. File plugin.json ghi \"version\": \"1.2.0\" từ mùa xuân. Nguyên nhân là gì và quy trình phát hành nên thay đổi ra sao?"
+    "en": "A reinsurance group distributes a Claude Code plugin through its private marketplace. The plugin contains a release-notes skill and a hook that blocks force pushes. Three weeks ago the platform team merged a fix that closes a gap in the hook. New hires have the fixed hook, but engineers who installed the plugin earlier still run the old one, and nobody can tell which copy is which. The plugin.json file has said \"version\": \"1.2.0\" since spring. What is the cause, and what should the release process change?",
+    "vi": "Một tập đoàn tái bảo hiểm phân phối plugin Claude Code qua marketplace riêng. Plugin gồm một skill release-notes và một hook chặn force push. Ba tuần trước, nhóm nền tảng merge bản sửa bịt một lỗ hổng trong hook. Nhân viên mới có hook đã sửa, nhưng các kỹ sư cài plugin từ trước vẫn chạy bản cũ, và không ai phân biệt được bản nào với bản nào. File plugin.json ghi \"version\": \"1.2.0\" từ mùa xuân. Nguyên nhân là gì và quy trình phát hành nên thay đổi ra sao?"
    },
    "options": [
     {
-     "en": "Hooks never update through plugins; move the hook into each repository's settings and keep only the skill in the plugin.",
-     "vi": "Hook không bao giờ cập nhật qua plugin; hãy chuyển hook vào settings của từng repository và chỉ giữ skill trong plugin."
+     "en": "Hooks cannot be delivered through plugins; move the hook into each repository's settings and keep only the skill in the plugin.",
+     "vi": "Hook không thể phân phối qua plugin; hãy chuyển hook vào settings của từng repository và chỉ giữ skill trong plugin."
     },
     {
-     "en": "The version string never changed, so installed copies stay cached; bump it on each release and verify the rollout.",
-     "vi": "Chuỗi version không đổi nên bản đã cài vẫn nằm trong cache; hãy tăng version mỗi lần phát hành và xác minh rollout."
+     "en": "The version never changed, so the fix is not tracked as an update; raise it with every release and confirm the update arrives.",
+     "vi": "Version không đổi nên bản sửa không được tính là bản cập nhật; hãy tăng nó mỗi lần phát hành và xác nhận máy đã có."
     },
     {
      "en": "Personal skills override the plugin's copy; ask engineers to delete any personal skill that shares the plugin's name.",
@@ -319,8 +319,8 @@
     1
    ],
    "explanation": {
-    "en": "Users receive a new copy only when the plugin's computed version differs from the one they have. With an unchanged version string, new installs fetch the current files while existing users keep their cached copy, which is exactly the split seen here. Bump the version on each release, or omit it so that commits are tracked, and confirm which version machines load (B). A is false, because plugins carry hooks, and copies spread over repositories would drift. C concerns skill names, but the stale part is a hook, and plugin skills are namespaced anyway. D misuses an allowlist of permitted sources, which does not refresh anything.",
-    "vi": "Người dùng chỉ nhận bản mới khi version mà Claude Code tính cho plugin khác với bản họ đang có. Chuỗi version không đổi thì lượt cài mới lấy file hiện tại, còn người dùng cũ giữ bản trong cache, đúng sự phân tách thấy ở đây. Hãy tăng version mỗi lần phát hành, hoặc bỏ trường này để theo dõi theo commit, và xác nhận máy đang nạp version nào (B). A sai, vì plugin có mang theo hook, và các bản sao rải khắp repository sẽ lệch nhau. C nói về tên skill, trong khi phần cũ là hook, và skill của plugin vốn có namespace. D dùng sai một allowlist về nguồn được phép, vốn không làm mới thứ gì."
+    "en": "A plugin should be versioned like any other dependency, because the version is what makes updates and tracking work across a team. With \"1.2.0\" before and after the fix, installed copies have nothing newer to move to, and nobody can tell the two apart. Raise the version with each release and check that machines receive it (B). A is false, since hooks are one of the things a plugin bundles, and copies spread over repositories would drift. C concerns skill names, but the old part is a hook, and plugin skills are namespaced anyway. D misuses a setting that limits which marketplaces people may add; it refreshes nothing.",
+    "vi": "Plugin cần được đánh version như mọi dependency khác, vì version là thứ khiến việc cập nhật và theo dõi hoạt động trong cả nhóm. Với \"1.2.0\" cả trước lẫn sau bản sửa, bản đã cài không có gì mới hơn để chuyển sang, và không ai phân biệt được hai bản. Hãy tăng version mỗi lần phát hành và kiểm tra máy đã nhận được nó (B). A sai, vì hook là một trong những thứ plugin đóng gói, và các bản sao rải khắp repository sẽ lệch nhau. C nói về tên skill, trong khi phần cũ là hook, và skill của plugin vốn có namespace. D dùng sai một thiết lập giới hạn marketplace mà mọi người được thêm; nó không làm mới thứ gì."
    }
   }
  ]

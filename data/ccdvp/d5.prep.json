@@ -177,8 +177,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "A private bank's adviser agent passes 74% of its tool-use eval. Transcripts of the failures show one pattern: Claude hesitates between find_client, search_accounts and lookup_customer, which return overlapping data, and often picks the one lacking the needed field. Arguments are valid in nearly every call, and the other nine tools are used correctly. The team keeps a separate held-out task set. Which change should the team evaluate first?",
-    "vi": "Agent hỗ trợ cố vấn của một ngân hàng tư nhân đạt 74% trong eval sử dụng tool. Transcript các ca trượt cho thấy một mẫu hình: Claude lưỡng lự giữa find_client, search_accounts và lookup_customer, vốn trả dữ liệu chồng lấn, và thường chọn đúng tool thiếu trường cần thiết. Tham số hợp lệ ở gần như mọi call, và chín tool còn lại được dùng đúng. Nhóm có một tập task held-out riêng. Nhóm nên đánh giá thay đổi nào trước tiên?"
+    "en": "A private bank's adviser agent passes 74% of its tool-use eval. Transcripts of the failures show one pattern: Claude hesitates between find_client, search_accounts and lookup_customer, which return overlapping data, and often picks the one lacking the needed field. Arguments are valid in nearly every call, and the other nine tools are used correctly. Which change should the team test first?",
+    "vi": "Agent hỗ trợ cố vấn của một ngân hàng tư nhân đạt 74% trong eval sử dụng tool. Transcript các ca trượt cho thấy một mẫu hình: Claude lưỡng lự giữa find_client, search_accounts và lookup_customer, vốn trả dữ liệu chồng lấn, và thường chọn đúng tool thiếu trường cần thiết. Tham số hợp lệ ở gần như mọi call, và chín tool còn lại được dùng đúng. Nhóm nên thử thay đổi nào trước tiên?"
    },
    "options": [
     {
@@ -186,24 +186,24 @@
      "vi": "Thêm input_examples cho cả mười hai tool, để Claude thấy các call cụ thể, hợp lệ của từng tool trước khi chọn."
     },
     {
-     "en": "Turn on strict mode for the three lookup tools, so that every call they receive is guaranteed to conform to its schema.",
-     "vi": "Bật strict mode cho ba tool tra cứu, để mọi call chúng nhận được chắc chắn tuân theo schema."
+     "en": "Keep all three lookup tools, and give each one a longer description, so that Claude has more text to tell them apart by.",
+     "vi": "Giữ cả ba tool tra cứu, và viết cho mỗi tool một description dài hơn, để Claude có thêm thông tin mà phân biệt chúng với nhau."
     },
     {
-     "en": "Merge the three lookup tools into one with a clear description, leave the other tools alone, and rerun both task sets.",
-     "vi": "Gộp ba tool tra cứu thành một tool có mô tả rõ ràng, giữ nguyên các tool khác, rồi chạy lại cả hai tập task."
+     "en": "Merge the three lookup tools into one that takes the fields to return, leave the other tools alone, and rerun the eval.",
+     "vi": "Gộp ba tool tra cứu thành một tool nhận tham số là các trường cần trả về, giữ nguyên các tool khác, rồi chạy lại eval."
     },
     {
-     "en": "Rewrite the descriptions of all twelve tools in one pass, because better descriptions are the largest factor in tool performance.",
-     "vi": "Viết lại mô tả của cả mười hai tool trong một lượt, vì mô tả tốt hơn là yếu tố lớn nhất trong hiệu quả dùng tool."
+     "en": "Rewrite the descriptions of all twelve tools in one pass, because good descriptions have a strong influence on which tool Claude picks.",
+     "vi": "Viết lại mô tả của cả mười hai tool trong một lượt, vì mô tả tốt ảnh hưởng mạnh tới việc Claude chọn tool nào."
     }
    ],
    "answer": [
     2
    ],
    "explanation": {
-    "en": "C is correct. The transcripts locate the fault in selection among three overlapping tools, not in arguments and not in the other nine. Consolidating them removes the ambiguity, leaving the rest untouched keeps the result attributable, and the held-out set shows whether the gain generalizes. A is wrong: input_examples help with complex or format-sensitive arguments, and arguments are already valid here. B is wrong: strict mode enforces the schema of a call but does not help Claude choose which tool to call. D is wrong: descriptions do matter greatly, but rewriting nine tools that work risks new regressions and hides which edit had an effect.",
-    "vi": "C đúng. Transcript khoanh lỗi vào việc chọn giữa ba tool chồng lấn, không phải tham số và không phải chín tool kia. Gộp chúng lại sẽ loại bỏ sự mơ hồ, giữ nguyên phần còn lại giúp quy được kết quả về đúng thay đổi, và tập held-out cho biết mức tăng có tổng quát hóa hay không. A sai: input_examples có ích với tham số phức tạp hoặc nhạy về định dạng, mà ở đây tham số vốn đã hợp lệ. B sai: strict mode ép schema của một call nhưng không giúp Claude chọn nên gọi tool nào. D sai: mô tả đúng là rất quan trọng, nhưng viết lại chín tool đang chạy tốt có thể gây regression mới và che mất chỉnh sửa nào có tác dụng."
+    "en": "C is correct. The transcripts locate the fault in the choice among three tools that do nearly the same job. One tool with a parameter for the needed fields removes that choice, and because nothing else changes, the next eval run shows what the merge achieved. A is wrong: input_examples show what valid arguments look like, and the arguments are valid already. B is wrong: longer descriptions help between tools with different jobs, but near-twins stay hard to tell apart. D is wrong: nine of these tools work well, and rewriting them all risks new faults and hides which edit had an effect.",
+    "vi": "C đúng. Transcript khoanh lỗi vào việc chọn giữa ba tool làm gần như cùng một việc. Một tool duy nhất với tham số nêu các trường cần lấy sẽ loại bỏ lựa chọn đó, và vì không có gì khác thay đổi, lần chạy eval kế tiếp cho thấy việc gộp mang lại điều gì. A sai: input_examples cho thấy tham số hợp lệ trông ra sao, mà tham số ở đây vốn đã hợp lệ. B sai: description dài hơn có ích giữa các tool khác việc, còn các tool gần như sinh đôi thì vẫn khó phân biệt. D sai: chín tool trong số này đang chạy tốt, viết lại tất cả có thể gây lỗi mới và che mất chỉnh sửa nào có tác dụng."
    }
   },
   {

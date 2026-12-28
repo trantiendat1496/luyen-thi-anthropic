@@ -894,21 +894,21 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "After a regression in a pharmacy chatbot that gave incorrect dosage-timing guidance for six hours, the first postmortem draft reads: \"Root cause: engineer pushed an untested prompt change. Action items: engineers must be more careful with prompts; add a reminder to the team wiki.\" The change went straight from a pull request to 100% of traffic, and the existing eval suite has no dosage-timing cases. How should the draft be revised?",
-        "vi": "Sau một đợt suy giảm khiến chatbot nhà thuốc đưa hướng dẫn sai về thời điểm dùng thuốc trong sáu giờ, bản nháp postmortem đầu tiên viết: “Nguyên nhân gốc: kỹ sư đẩy thay đổi prompt chưa kiểm thử. Action item: kỹ sư phải cẩn thận hơn với prompt; thêm lời nhắc vào wiki của nhóm.” Thay đổi đi thẳng từ pull request tới 100% traffic, và bộ eval hiện có không có case nào về thời điểm dùng thuốc. Bản nháp nên được sửa thế nào?"
+        "en": "After a regression in a pharmacy chatbot that gave incorrect dosage-timing guidance for six hours, the first postmortem draft reads: \"Root cause: engineer pushed an untested prompt change. Action items: engineers must be more careful with prompts; add a reminder to the team wiki.\" The change went live without any eval run, the existing eval suite has no dosage-timing cases, and the team learned of the problem from a customer. How should the draft be revised?",
+        "vi": "Sau một đợt suy giảm khiến chatbot nhà thuốc đưa hướng dẫn sai về thời điểm dùng thuốc trong sáu giờ, bản nháp postmortem đầu tiên viết: “Nguyên nhân gốc: kỹ sư đẩy thay đổi prompt chưa kiểm thử. Action item: kỹ sư phải cẩn thận hơn với prompt; thêm lời nhắc vào wiki của nhóm.” Thay đổi được đưa vào chạy mà không qua lần eval nào, bộ eval hiện có không có case nào về thời điểm dùng thuốc, và nhóm biết tới vấn đề nhờ một khách hàng. Bản nháp nên được sửa thế nào?"
       },
       "options": [
         {
-          "en": "Keep the root cause as written but add a mandatory second human approver for every prompt change as the single action item.",
-          "vi": "Giữ nguyên nguyên nhân gốc như đã viết nhưng thêm yêu cầu bắt buộc một người duyệt thứ hai cho mọi thay đổi prompt, làm action item duy nhất."
+          "en": "Keep the root cause as written, but add a mandatory second human approver for every prompt change as the single action item.",
+          "vi": "Giữ nguyên nguyên nhân gốc như đã viết, nhưng thêm yêu cầu bắt buộc một người duyệt thứ hai cho mọi thay đổi prompt, làm action item duy nhất."
         },
         {
           "en": "Change the root cause to model non-determinism, since the same prompt occasionally produced correct guidance.",
           "vi": "Đổi nguyên nhân gốc thành tính không tất định của model, vì cùng prompt đó đôi khi vẫn cho hướng dẫn đúng."
         },
         {
-          "en": "Reframe around systemic gaps (no dosage-timing evals, no eval gate, no canary, late detection) with owned, dated actions for each.",
-          "vi": "Viết lại quanh các lỗ hổng hệ thống (không có eval về thời điểm dùng thuốc, không eval gate, không canary, phát hiện muộn) với action có người phụ trách và hạn chót cho từng mục."
+          "en": "Describe the gaps in the system (no dosage-timing evals, no eval gate, late detection), with an owned action for each.",
+          "vi": "Mô tả các lỗ hổng của hệ thống (không có eval về thời điểm dùng thuốc, không eval gate, phát hiện muộn), mỗi mục có action và người phụ trách."
         },
         {
           "en": "Restrict prompt editing rights to a single senior engineer so that untested changes can no longer be pushed.",
@@ -919,8 +919,8 @@
         2
       ],
       "explanation": {
-        "en": "C is correct. A blameless postmortem asks why the system allowed an untested change to reach every user and go unnoticed for six hours: the eval suite lacked dosage-timing cases, there was no automated gate, no progressive rollout, and no alert. Owned, dated actions that change the system (regression cases from the incident, CI eval gate, canary with rollback criteria, a quality alert) prevent recurrence regardless of who makes the next change. A is wrong: a second reviewer helps but still relies on human vigilance and keeps the blame framing. B is wrong: non-determinism describes behavior, not why a bad change shipped undetected. D is wrong: it creates a bottleneck and single point of failure without adding any detection.",
-        "vi": "C đúng. Postmortem blameless đặt câu hỏi vì sao hệ thống cho phép một thay đổi chưa kiểm thử tới tay mọi người dùng và không bị phát hiện suốt sáu giờ: bộ eval thiếu case về thời điểm dùng thuốc, không có gate tự động, không có progressive rollout, và không có alert. Các action có người phụ trách, có hạn chót và thay đổi hệ thống (regression case từ sự cố, CI eval gate, canary với tiêu chí rollback, alert chất lượng) ngăn tái diễn bất kể ai thực hiện thay đổi tiếp theo. A sai: người duyệt thứ hai có ích nhưng vẫn dựa vào sự cẩn thận của con người và giữ cách nhìn đổ lỗi. B sai: tính không tất định mô tả hành vi, không giải thích vì sao thay đổi lỗi được phát hành mà không bị phát hiện. D sai: tạo nút thắt cổ chai và điểm hỏng đơn lẻ mà không thêm khả năng phát hiện nào."
+        "en": "C is correct. A blameless postmortem describes the system, not the person: why could an untested change go live, and why did nobody notice for six hours? The suite lacked dosage-timing cases, no gate ran the evals, and nothing raised an alert. Actions that close these gaps, each with an owner, protect the service whoever makes the next change. A is wrong: a second reviewer still relies on human attention and keeps the blame framing. B is wrong: it describes how a model behaves, not why a bad change went live undetected. D is wrong: it creates a bottleneck and adds no way of detecting errors.",
+        "vi": "C đúng. Postmortem blameless mô tả hệ thống, không mô tả con người: vì sao một thay đổi chưa kiểm thử được đưa vào chạy, và vì sao không ai nhận ra trong sáu giờ? Bộ eval thiếu case về thời điểm dùng thuốc, không gate nào chạy eval, và không có cảnh báo nào. Các action bịt những lỗ hổng này, mỗi mục có người phụ trách, bảo vệ dịch vụ bất kể ai thực hiện thay đổi tiếp theo. A sai: người duyệt thứ hai vẫn dựa vào sự chú ý của con người và giữ cách nhìn đổ lỗi. B sai: nó mô tả cách model hành xử, không giải thích vì sao thay đổi lỗi được đưa vào chạy mà không bị phát hiện. D sai: tạo nút thắt cổ chai và không thêm cách phát hiện lỗi nào."
       }
     },
     {
@@ -930,8 +930,8 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "An online marketplace's refunds agent issued duplicate refunds for about 300 orders. A network timeout caused the harness to re-run an entire agent turn, and the model called issue_refund again for the same order. The team mitigated by disabling automatic refunds behind a feature flag and has now added an idempotency key to the refund tool. Which follow-up best turns this incident into durable protection?",
-        "vi": "Agent hoàn tiền của một sàn thương mại điện tử đã hoàn tiền trùng cho khoảng 300 đơn hàng. Một lần timeout mạng khiến harness chạy lại cả một lượt agent, và model gọi issue_refund lần nữa cho cùng đơn hàng. Nhóm đã giảm thiểu bằng cách tắt hoàn tiền tự động qua feature flag và giờ đã thêm idempotency key vào tool hoàn tiền. Hành động tiếp theo nào biến sự cố này thành lớp bảo vệ bền vững tốt nhất?"
+        "en": "An online marketplace's refunds agent issued duplicate refunds for about 300 orders. When customers wrote a second time about the same order, Claude called issue_refund again. The team contained the damage by turning automatic refunds off, and has now fixed the refund tool so that it refuses a second refund for an order. Which follow-up best turns this incident into durable protection?",
+        "vi": "Agent hoàn tiền của một sàn thương mại điện tử đã hoàn tiền trùng cho khoảng 300 đơn hàng. Khi khách nhắn lần thứ hai về cùng một đơn, Claude lại gọi issue_refund. Nhóm đã chặn thiệt hại bằng cách tắt hoàn tiền tự động, và giờ đã sửa tool hoàn tiền để nó từ chối lần hoàn thứ hai cho một đơn. Hành động tiếp theo nào biến sự cố này thành lớp bảo vệ bền vững tốt nhất?"
       },
       "options": [
         {
@@ -943,20 +943,20 @@
           "vi": "Giao nhóm kiểm tra ngẫu nhiên thủ công năm mươi hội thoại hoàn tiền mỗi tuần và báo cáo bất cứ thứ gì trông giống hoàn tiền trùng hoặc lỗi."
         },
         {
-          "en": "Add an LLM judge that rates the overall helpfulness of a sample of refund conversations each day and alerts whenever the average score drops.",
-          "vi": "Thêm một LLM judge chấm mức độ hữu ích tổng thể của một mẫu hội thoại hoàn tiền mỗi ngày và cảnh báo mỗi khi điểm trung bình giảm."
+          "en": "Ask a second model to rate the overall helpfulness of a sample of refund conversations each day, and alert whenever the average score drops.",
+          "vi": "Nhờ một model thứ hai chấm mức độ hữu ích tổng thể của một mẫu hội thoại hoàn tiền mỗi ngày, và cảnh báo mỗi khi điểm trung bình giảm."
         },
         {
-          "en": "Turn the failing traces, with a simulated timeout, into CI regression cases checking one refund per order, and alert on repeated refund calls.",
-          "vi": "Biến các trace lỗi, kèm timeout giả lập, thành regression case trong CI kiểm tra mỗi đơn chỉ một lần hoàn tiền, và alert khi có call hoàn tiền lặp lại."
+          "en": "Write the incident up as an eval that recreates it, fails if any order is refunded twice, and stays in the CI suite.",
+          "vi": "Viết sự cố thành một eval tái hiện nó, báo fail nếu có đơn nào được hoàn hai lần, và giữ lâu dài trong bộ eval của CI."
         }
       ],
       "answer": [
         3
       ],
       "explanation": {
-        "en": "D is correct. A learning loop needs both prevention and detection: regression cases reproducing the failure (including the timeout and re-run path) with a deterministic grader block any future harness or prompt change that reintroduces duplicates, and an alert on repeated refund calls per order detects the class of failure in minutes rather than via customer complaints. A is wrong: prompt examples are probabilistic, add tokens to every call, and do nothing about a harness that re-runs turns. B is wrong: a small manual sample is slow and unlikely to catch a low-rate failure. C is wrong: an overall helpfulness score is not sensitive to duplicate side effects, which can look perfectly helpful.",
-        "vi": "D đúng. Vòng học tập cần cả ngăn chặn lẫn phát hiện: regression case tái hiện lỗi (gồm cả timeout và đường chạy lại) với grader tất định sẽ chặn mọi thay đổi harness hay prompt sau này làm lỗi trùng quay lại, còn alert khi có nhiều call hoàn tiền cho một đơn phát hiện lớp lỗi này trong vài phút thay vì qua khiếu nại của khách. A sai: ví dụ trong prompt chỉ mang tính xác suất, tốn thêm token ở mọi call và không xử lý harness chạy lại lượt. B sai: mẫu thủ công nhỏ vừa chậm vừa khó bắt được lỗi tần suất thấp. C sai: điểm hữu ích tổng thể không nhạy với side effect bị lặp, vốn có thể trông rất hữu ích."
+        "en": "D is correct. An incident should leave behind an eval that repeats the request that caused it and checks the outcome. Because it stays in the suite, any later change that brings the duplicate back fails before release. A is wrong: an example in the prompt is advice that Claude may miss, and it is sent with every request. B is wrong: a small manual sample is slow and unlikely to catch a rare failure. C is wrong: a helpfulness score does not test for a second refund, and such a conversation can look perfectly helpful.",
+        "vi": "D đúng. Một sự cố nên để lại một eval lặp lại yêu cầu đã gây ra nó và kiểm tra kết quả. Vì nó nằm lại trong bộ eval, mọi thay đổi sau này làm lỗi trùng quay lại sẽ fail trước khi release. A sai: ví dụ trong prompt chỉ là lời khuyên mà Claude có thể bỏ sót, lại bị gửi kèm mọi request. B sai: mẫu thủ công nhỏ vừa chậm vừa khó bắt được lỗi hiếm. C sai: điểm hữu ích không kiểm tra lần hoàn tiền thứ hai, và một hội thoại như vậy có thể trông rất hữu ích."
       }
     },
     {
@@ -1156,33 +1156,33 @@
       "select": 1,
       "difficulty": 3,
       "stem": {
-        "en": "A national tax authority's helpdesk assistant shows a sharp drop in its groundedness SLI starting at 02:10. Three changes happened in the preceding day: prompt version 18 was deployed at 16:00 yesterday, the \"rulings\" collection was re-indexed with a new embedding model finishing at 02:00, and a tool timeout setting was changed at 09:00 today. Cohort analysis shows nearly all low-groundedness answers come from queries that retrieved from the rulings collection. What is the best next step?",
-        "vi": "Trợ lý helpdesk của cơ quan thuế quốc gia cho thấy SLI groundedness giảm mạnh bắt đầu từ 02:10. Có ba thay đổi trong ngày trước đó: prompt phiên bản 18 được deploy lúc 16:00 hôm qua, collection “rulings” được index lại bằng embedding model mới, hoàn tất lúc 02:00, và một thiết lập timeout của tool được đổi lúc 09:00 hôm nay. Phân tích cohort cho thấy gần như mọi câu trả lời có groundedness thấp đều đến từ các query truy xuất từ collection rulings. Bước tiếp theo tốt nhất là gì?"
+        "en": "A national tax authority's helpdesk assistant answers from several document collections. The share of answers that staff mark as wrong jumped at 02:10. Three changes happened around that time: a new system prompt went live at 16:00 yesterday, a new version of the \"rulings\" collection was released at 02:00, and a tool timeout was changed at 09:00 today. Nearly all wrong answers used the rulings collection. The on-call engineer can approve one action. What is the best next step?",
+        "vi": "Trợ lý helpdesk của cơ quan thuế quốc gia trả lời dựa trên nhiều bộ tài liệu. Tỉ lệ câu trả lời bị nhân viên đánh dấu sai tăng vọt lúc 02:10. Có ba thay đổi quanh thời điểm đó: system prompt mới được đưa vào chạy lúc 16:00 hôm qua, phiên bản mới của bộ tài liệu “rulings” được phát hành lúc 02:00, và timeout của một tool được đổi lúc 09:00 hôm nay. Gần như mọi câu trả lời sai đều dùng bộ rulings. Kỹ sư on-call có thể phê duyệt một hành động. Bước tiếp theo tốt nhất là gì?"
       },
       "options": [
         {
-          "en": "Restore the rulings collection to its previous index snapshot and confirm recovery using retrieval metrics and the groundedness SLI.",
-          "vi": "Khôi phục collection rulings về snapshot index trước đó và xác nhận phục hồi bằng các metric retrieval và SLI groundedness."
+          "en": "Roll the rulings collection back to its previous version, and confirm that wrong answers return to normal.",
+          "vi": "Rollback bộ rulings về phiên bản trước, và xác nhận tỉ lệ câu trả lời sai trở về mức bình thường."
         },
         {
-          "en": "Roll back prompt version 18, since prompt changes are the most common cause of quality regressions in LLM systems.",
-          "vi": "Rollback prompt phiên bản 18, vì thay đổi prompt là nguyên nhân phổ biến nhất gây suy giảm chất lượng trong hệ thống LLM."
+          "en": "Roll back the system prompt, since prompt changes are the most common cause of sudden drops in answer quality.",
+          "vi": "Rollback system prompt, vì thay đổi prompt là nguyên nhân phổ biến nhất khiến chất lượng câu trả lời giảm đột ngột."
         },
         {
-          "en": "Wait another 24 hours to collect more data, because the drop could be normal day-to-day variation in user questions.",
-          "vi": "Chờ thêm 24 giờ để thu thập thêm dữ liệu, vì mức giảm có thể là biến động bình thường hằng ngày của câu hỏi người dùng."
+          "en": "Wait another 24 hours to collect more data, because the jump could be normal day-to-day variation in user questions.",
+          "vi": "Chờ thêm 24 giờ để thu thập thêm dữ liệu, vì mức tăng có thể là biến động bình thường hằng ngày của câu hỏi người dùng."
         },
         {
-          "en": "Open a ticket with the model provider, since an unannounced model behavior change is the likeliest explanation for a sudden drop.",
-          "vi": "Mở ticket với nhà cung cấp model, vì thay đổi hành vi model không được thông báo là lời giải thích khả dĩ nhất cho mức giảm đột ngột."
+          "en": "Open a ticket with the model provider, since an unannounced change in the model is the likeliest explanation.",
+          "vi": "Mở ticket với nhà cung cấp model, vì một thay đổi không được thông báo ở model là lời giải thích khả dĩ nhất."
         }
       ],
       "answer": [
         0
       ],
       "explanation": {
-        "en": "A is correct. Evidence points to one change: the drop began minutes after the re-index finished, before the tool timeout change, and long after the prompt deploy, and the failing cohort is concentrated in the re-indexed collection. Restoring the previous snapshot is a targeted, reversible mitigation, and retrieval metrics confirm whether it worked. B is wrong: it relies on a prior rather than the timeline and cohort data; the prompt ran for about ten hours without the drop. C is wrong: a sharp, cohort-specific drop aligned with a change is not noise, and waiting extends user impact. D is wrong: it ignores the in-house change that correlates with both the timing and the cohort.",
-        "vi": "A đúng. Bằng chứng chỉ vào một thay đổi: mức giảm bắt đầu vài phút sau khi index lại xong, trước lần đổi timeout của tool và rất lâu sau lần deploy prompt, và cohort lỗi tập trung ở collection vừa index lại. Khôi phục snapshot trước đó là cách giảm thiểu có mục tiêu, đảo ngược được, và metric retrieval xác nhận nó có hiệu quả không. B sai: dựa vào định kiến thay vì dòng thời gian và dữ liệu cohort; prompt đã chạy khoảng mười giờ mà không có mức giảm. C sai: mức giảm đột ngột, tập trung theo cohort và khớp với một thay đổi không phải nhiễu, và chờ đợi kéo dài tác động tới người dùng. D sai: bỏ qua thay đổi nội bộ khớp cả về thời điểm lẫn cohort."
+        "en": "A is correct. Triage asks what changed just before the problem. The jump began ten minutes after the new collection was released, and the wrong answers are concentrated in that collection. Rolling back that one change is targeted, and the metric shows whether it worked. B is wrong: the new prompt ran for about ten hours without the jump. C is wrong: a sharp jump that lines up with a change and with one collection is not noise, and waiting prolongs the harm to users. D is wrong: it ignores an in-house change that matches both the timing and the affected answers.",
+        "vi": "A đúng. Triage hỏi điều gì đã thay đổi ngay trước khi có vấn đề. Mức tăng bắt đầu mười phút sau khi bộ tài liệu mới được phát hành, và câu trả lời sai tập trung ở chính bộ đó. Rollback đúng một thay đổi này là có mục tiêu, và chỉ số cho biết nó có hiệu quả không. B sai: prompt mới đã chạy khoảng mười giờ mà không có mức tăng. C sai: mức tăng đột ngột khớp với một thay đổi và với một bộ tài liệu không phải là nhiễu, và chờ đợi kéo dài tác hại tới người dùng. D sai: bỏ qua thay đổi nội bộ khớp cả về thời điểm lẫn nhóm câu trả lời bị ảnh hưởng."
       }
     },
     {
@@ -1305,28 +1305,28 @@
       },
       "options": [
         {
-          "en": "Return failures as tool_result with is_error set and a clear retryable message, add bounded retries in the wrapper, and count tool errors in telemetry.",
-          "vi": "Trả lỗi dưới dạng tool_result có is_error và thông điệp rõ ràng có thể thử lại, thêm retry có giới hạn trong wrapper, và đếm lỗi tool trong telemetry."
+          "en": "Return each failure as a tool_result with is_error set to true, and a message that says what failed and what Claude should try next.",
+          "vi": "Trả mỗi lỗi dưới dạng tool_result có is_error bằng true, kèm thông điệp nói rõ cái gì hỏng và Claude nên thử gì tiếp theo."
         },
         {
-          "en": "Adopt the stricter prompt and add few-shot examples showing the assistant apologizing generically whenever a tool returns any text beginning with the word ERROR.",
-          "vi": "Áp dụng prompt chặt hơn và thêm ví dụ few-shot cho thấy trợ lý xin lỗi chung chung mỗi khi tool trả về bất kỳ văn bản nào bắt đầu bằng chữ ERROR."
+          "en": "Adopt the stricter prompt and add examples showing the assistant apologizing generically whenever a tool returns any text beginning with the word ERROR.",
+          "vi": "Áp dụng prompt chặt hơn và thêm các ví dụ cho thấy trợ lý xin lỗi chung chung mỗi khi tool trả về bất kỳ văn bản nào bắt đầu bằng chữ ERROR."
         },
         {
           "en": "Remove check_inventory from the tool list during warehouse deploys so that the assistant cannot see availability at all while the API is unstable.",
           "vi": "Gỡ check_inventory khỏi danh sách tool trong các đợt deploy kho để trợ lý hoàn toàn không thấy tình trạng hàng khi API không ổn định."
         },
         {
-          "en": "Switch to a larger model that is better at recognizing error strings inside tool output and at avoiding unsupported stock claims.",
-          "vi": "Chuyển sang model lớn hơn, giỏi nhận ra chuỗi lỗi trong output của tool và tránh khẳng định tồn kho không có căn cứ."
+          "en": "Switch to a larger model that is better at spotting error strings inside tool output and less likely to make unsupported stock claims.",
+          "vi": "Chuyển sang model lớn hơn, giỏi nhận ra chuỗi lỗi trong output của tool hơn và ít khẳng định tồn kho không có căn cứ hơn."
         }
       ],
       "answer": [
         0
       ],
       "explanation": {
-        "en": "A is correct. The origin is the tool contract: a failure is disguised as normal data, so the model reasonably interprets it as an inventory answer. Signaling the failure with is_error, retrying transient upstream errors in deterministic code, and measuring tool error rates fixes the root cause and makes future deploy issues visible. B is wrong: prompt wording treats the symptom and still leaves the model guessing about availability. C is wrong: removing the tool guarantees worse answers and needs manual coordination with every deploy. D is wrong: a bigger model cannot reliably recover from a contract that hides failures.",
-        "vi": "A đúng. Nguồn lỗi là hợp đồng của tool: lỗi bị ngụy trang thành dữ liệu bình thường, nên model hiểu nó là câu trả lời về tồn kho là hợp lý. Báo lỗi bằng is_error, thử lại lỗi upstream tạm thời trong code tất định và đo tỉ lệ lỗi tool sẽ sửa nguyên nhân gốc và làm lộ ra các sự cố deploy sau này. B sai: câu chữ prompt chỉ xử lý triệu chứng và model vẫn phải đoán tình trạng hàng. C sai: gỡ tool chắc chắn làm câu trả lời tệ hơn và cần phối hợp thủ công mỗi lần deploy. D sai: model lớn hơn không thể phục hồi đáng tin cậy từ một hợp đồng che giấu lỗi."
+        "en": "A is correct. The fault is in what the tool returns: a failure is disguised as normal data, so the model reasonably reads it as an inventory answer. With is_error set and a message about the next step, Claude knows that it has no stock figure, and it can try another way or tell the shopper that availability is unknown right now. B is wrong: prompt wording treats the symptom and leaves the model guessing about availability. C is wrong: without the tool, the assistant cannot see availability at all, and someone must act at every deploy. D is wrong: a bigger model still receives a failure labeled as an ordinary result.",
+        "vi": "A đúng. Lỗi nằm ở thứ mà tool trả về: thất bại bị ngụy trang thành dữ liệu bình thường, nên model hiểu nó là câu trả lời về tồn kho là hợp lý. Khi có is_error và thông điệp về bước tiếp theo, Claude biết mình không có số liệu tồn kho, và có thể thử cách khác hoặc nói với người mua rằng hiện chưa rõ tình trạng hàng. B sai: câu chữ prompt chỉ xử lý triệu chứng và model vẫn phải đoán tình trạng hàng. C sai: không có tool, trợ lý hoàn toàn không thấy tình trạng hàng, và phải có người can thiệp ở mỗi lần deploy. D sai: model lớn hơn vẫn nhận một thất bại được dán nhãn là kết quả bình thường."
       }
     },
     {
@@ -1562,8 +1562,8 @@
       "select": 2,
       "difficulty": 1,
       "stem": {
-        "en": "A news publisher's headline-and-summary generator published 37 summaries that ended mid-sentence over two days. The cause: a prompt change asked for longer summaries, outputs began hitting stop_reason 'max_tokens', and the publishing step did not check stop_reason. The postmortem draft lists five action items. Which TWO are well-formed action items that durably reduce the chance of recurrence? (Choose TWO.)",
-        "vi": "Công cụ tạo tiêu đề và tóm tắt của một nhà xuất bản tin tức đã đăng 37 bản tóm tắt bị cụt giữa câu trong hai ngày. Nguyên nhân: một thay đổi prompt yêu cầu tóm tắt dài hơn, output bắt đầu chạm stop_reason 'max_tokens', và bước đăng bài không kiểm tra stop_reason. Bản nháp postmortem liệt kê năm action item. HAI action item nào được viết đúng chuẩn và giảm bền vững khả năng tái diễn? (Chọn HAI.)"
+        "en": "A news publisher's headline-and-summary generator published 37 summaries that ended mid-sentence over two days. The cause: a prompt change asked for longer summaries, the outputs were cut off at the request's token limit, and the publishing step did not check that a summary was complete. The postmortem draft lists five action items. Which TWO are well-formed action items that durably reduce the chance of recurrence? (Choose TWO.)",
+        "vi": "Công cụ tạo tiêu đề và tóm tắt của một nhà xuất bản tin tức đã đăng 37 bản tóm tắt bị cụt giữa câu trong hai ngày. Nguyên nhân: một thay đổi prompt yêu cầu tóm tắt dài hơn, output bị cắt ở giới hạn token của request, và bước đăng bài không kiểm tra bản tóm tắt đã trọn vẹn chưa. Bản nháp postmortem liệt kê năm action item. HAI action item nào được viết đúng chuẩn và giảm bền vững khả năng tái diễn? (Chọn HAI.)"
       },
       "options": [
         {
@@ -1571,20 +1571,20 @@
           "vi": "Biên tập viên và kỹ sư sẽ cẩn thận hơn khi thay đổi các prompt ảnh hưởng tới nội dung được đăng trong thời gian tới."
         },
         {
-          "en": "Investigate ways to improve overall summary quality across the newsroom, timeline to be decided by leadership next quarter.",
-          "vi": "Tìm hiểu cách cải thiện chất lượng tóm tắt nói chung trong toà soạn, thời hạn do lãnh đạo quyết định vào quý tới."
+          "en": "Investigate ways to improve overall summary quality across the newsroom, with an owner to be named by leadership next quarter.",
+          "vi": "Tìm hiểu cách cải thiện chất lượng tóm tắt nói chung trong toà soạn, người phụ trách sẽ do lãnh đạo chỉ định vào quý tới."
         },
         {
           "en": "Schedule an organization-wide awareness session about AI-generated content risks for every editorial staff member.",
           "vi": "Tổ chức buổi nâng cao nhận thức toàn công ty về rủi ro nội dung do AI tạo ra cho mọi nhân viên biên tập."
         },
         {
-          "en": "Block publishing when stop_reason is not end_turn, with a test covering truncation; owner: platform lead, due in two weeks.",
-          "vi": "Chặn đăng bài khi stop_reason không phải end_turn, kèm test cho trường hợp bị cắt; người phụ trách: platform lead, hạn hai tuần."
+          "en": "Block publishing when a summary was cut off, with a test that covers this case; owner: platform lead.",
+          "vi": "Chặn đăng bài khi bản tóm tắt bị cắt, kèm test cho trường hợp này; người phụ trách: platform lead."
         },
         {
-          "en": "Alert on max_tokens stop rate per prompt version and add long-summary cases to the CI eval gate; owner: ML lead, due in one sprint.",
-          "vi": "Cảnh báo theo tỉ lệ dừng do max_tokens cho từng phiên bản prompt và thêm ca tóm tắt dài vào eval gate của CI; người phụ trách: ML lead, hạn một sprint."
+          "en": "Add long-summary cases to the evals that gate prompt changes in CI; owner: ML lead.",
+          "vi": "Thêm ca tóm tắt dài vào bộ eval chặn thay đổi prompt trong CI; người phụ trách: ML lead."
         }
       ],
       "answer": [
@@ -1592,8 +1592,8 @@
         4
       ],
       "explanation": {
-        "en": "D and E are correct. Good action items are specific, verifiable, owned, dated, and change the system rather than people's intentions. D adds a deterministic guard where the defect escaped (publishing ignored stop_reason) and E adds detection and a pre-release gate for the triggering change class. A is wrong: 'be more careful' is a blame-adjacent intention with no mechanism. B is wrong: it is vague, unowned, and undated. C is wrong: awareness training does not change the pipeline that let truncated text publish.",
-        "vi": "D và E đúng. Action item tốt phải cụ thể, kiểm chứng được, có người phụ trách, có hạn, và thay đổi hệ thống chứ không phải ý định của con người. D thêm chốt chặn tất định đúng chỗ lỗi lọt qua (bước đăng bài bỏ qua stop_reason), còn E thêm phát hiện và cổng chặn trước release cho loại thay đổi đã gây lỗi. A sai: 'cẩn thận hơn' là ý định mang màu đổ lỗi, không có cơ chế. B sai: mơ hồ, không người phụ trách, không hạn. C sai: đào tạo nâng cao nhận thức không thay đổi pipeline đã để văn bản bị cắt được đăng."
+        "en": "D and E are correct. A good action item has an owner and changes the system rather than people's intentions. D adds a deterministic check where the defect got through, and E turns the incident into evals, so that a prompt change of this kind fails before release. A is wrong: 'be more careful' points at people and names no mechanism. B is wrong: it is vague, has no owner and does not address truncation. C is wrong: an awareness session does not change the pipeline that let cut-off text go out.",
+        "vi": "D và E đúng. Action item tốt phải có người phụ trách và thay đổi hệ thống chứ không phải ý định của con người. D thêm kiểm tra tất định đúng chỗ lỗi lọt qua, còn E biến sự cố thành eval, để thay đổi prompt kiểu này fail trước khi release. A sai: 'cẩn thận hơn' nhắm vào con người và không nêu cơ chế nào. B sai: mơ hồ, không người phụ trách và không xử lý việc bị cắt. C sai: buổi nâng cao nhận thức không thay đổi pipeline đã để văn bản bị cắt được đăng."
       }
     },
     {
@@ -1752,21 +1752,21 @@
       "select": 1,
       "difficulty": 3,
       "stem": {
-        "en": "A telehealth provider's symptom-intake assistant gave wrong urgency advice to patients who described chest pain using informal phrases. The fix, a prompt change, is ready. Policy forbids storing or reusing patient conversations, so traces kept only metadata, but clinicians documented the phrasing patterns in de-identified incident notes. The team wants this incident to permanently protect future releases. What is the best way to build the regression coverage?",
-        "vi": "Trợ lý tiếp nhận triệu chứng của một nhà cung cấp khám bệnh từ xa đưa lời khuyên mức độ khẩn cấp sai cho bệnh nhân mô tả đau ngực bằng cách nói thông tục. Bản sửa, một thay đổi prompt, đã sẵn sàng. Chính sách cấm lưu hoặc tái sử dụng hội thoại bệnh nhân, nên trace chỉ giữ metadata, nhưng bác sĩ đã ghi lại các mẫu cách diễn đạt trong ghi chú sự cố đã khử định danh. Nhóm muốn sự cố này bảo vệ vĩnh viễn các bản release sau. Cách tốt nhất để xây dựng regression coverage là gì?"
+        "en": "A telehealth provider's symptom-intake assistant gave wrong urgency advice to patients who described chest pain in informal phrases. The fix, a prompt change, is ready. Policy forbids storing or reusing patient conversations, so no transcripts exist, but clinicians wrote down the kinds of phrases in incident notes that contain no patient data. The team wants this incident to permanently protect future releases. What is the best way to build the test for it?",
+        "vi": "Trợ lý tiếp nhận triệu chứng của một nhà cung cấp khám bệnh từ xa đưa lời khuyên mức độ khẩn cấp sai cho bệnh nhân mô tả đau ngực bằng cách nói thông tục. Bản sửa, một thay đổi prompt, đã sẵn sàng. Chính sách cấm lưu hoặc tái sử dụng hội thoại bệnh nhân, nên không có transcript nào, nhưng bác sĩ đã ghi lại các kiểu diễn đạt trong ghi chú sự cố không chứa dữ liệu bệnh nhân. Nhóm muốn sự cố này bảo vệ vĩnh viễn các bản release sau. Cách tốt nhất để xây dựng bài kiểm tra cho nó là gì?"
       },
       "options": [
         {
-          "en": "Have clinicians write synthetic cases from the documented patterns, confirm they fail on the old prompt and pass on the fix, and add them to the blocking release suite.",
-          "vi": "Nhờ bác sĩ viết các ca tổng hợp từ mẫu đã ghi lại, xác nhận chúng fail với prompt cũ và pass với bản sửa, rồi thêm vào bộ test chặn release."
+          "en": "Have clinicians write made-up cases from the notes, confirm they fail on the old prompt and pass on the new one, and add them to the release evals.",
+          "vi": "Nhờ bác sĩ viết các ca giả định từ ghi chú, xác nhận chúng fail với prompt cũ và pass với prompt mới, rồi thêm vào bộ eval chặn release."
         },
         {
-          "en": "Temporarily enable full conversation logging for chest-pain sessions for the next month so that real patient transcripts can be collected and added to the regression suite.",
-          "vi": "Tạm bật ghi log toàn bộ hội thoại cho các phiên đau ngực trong tháng tới để thu thập transcript bệnh nhân thật và đưa vào regression suite."
+          "en": "Turn on full conversation logging for chest-pain sessions for the next month, so that real patient transcripts can be collected and added to the evals.",
+          "vi": "Bật ghi log toàn bộ hội thoại cho các phiên đau ngực trong tháng tới, để thu thập được transcript của bệnh nhân thật và đưa chúng vào bộ eval."
         },
         {
-          "en": "Rely on the existing general triage suite, since it already includes many chest-pain cases written in formal clinical language that should generalize.",
-          "vi": "Dựa vào bộ test phân loại chung hiện có, vì nó đã có nhiều ca đau ngực viết bằng ngôn ngữ y khoa chuẩn mà lẽ ra sẽ khái quát được."
+          "en": "Rely on the existing evals, since they already include many chest-pain cases in formal clinical language that should also cover the informal phrases.",
+          "vi": "Dựa vào bộ eval hiện có, vì nó đã có nhiều ca đau ngực viết bằng ngôn ngữ y khoa chuẩn, lẽ ra bao phủ được cả cách nói thông tục."
         },
         {
           "en": "Ship the prompt fix and track patient complaint volume over the next month as the signal that the regression has not returned.",
@@ -1777,8 +1777,8 @@
         0
       ],
       "explanation": {
-        "en": "A is correct. Under privacy constraints, regression cases can be reconstructed rather than copied: synthetic cases built from documented patterns capture the failure without patient data. Verifying they fail on the old version and pass on the fix proves the cases actually detect this regression, and making them blocking turns the lesson into a release gate. B is wrong: it violates the policy and creates new privacy risk. C is wrong: the existing suite missed this failure precisely because it lacks informal phrasing. D is wrong: complaints are a lagging, harmful signal in a clinical setting, not a regression test.",
-        "vi": "A đúng. Khi có ràng buộc quyền riêng tư, regression case có thể được tái dựng thay vì sao chép: ca tổng hợp từ các mẫu đã ghi lại nắm bắt được lỗi mà không cần dữ liệu bệnh nhân. Kiểm chứng chúng fail ở phiên bản cũ và pass ở bản sửa chứng minh các ca thực sự phát hiện được lỗi này, và đặt chúng làm chặn release biến bài học thành cổng kiểm soát. B sai: vi phạm chính sách và tạo rủi ro quyền riêng tư mới. C sai: bộ test hiện có bỏ sót lỗi chính vì thiếu cách diễn đạt thông tục. D sai: khiếu nại là tín hiệu trễ và gây hại trong bối cảnh y tế, không phải regression test."
+        "en": "A is correct. An eval can use invented inputs, so cases written from the notes capture the failure without patient data. Seeing them fail on the old prompt first proves that they really detect this failure, and keeping them in the gating suite makes the protection permanent. B is wrong: it breaks the policy to obtain something the team does not need. C is wrong: the existing cases missed this failure because they contain no informal phrases. D is wrong: complaints arrive after patients have been harmed and do not stop a bad release.",
+        "vi": "A đúng. Eval có thể dùng input tự dựng, nên các ca viết từ ghi chú nắm bắt được lỗi mà không cần dữ liệu bệnh nhân. Thấy chúng fail với prompt cũ trước đã chứng minh chúng thực sự phát hiện được lỗi này, và giữ chúng trong bộ eval chặn release khiến lớp bảo vệ là lâu dài. B sai: vi phạm chính sách để lấy thứ nhóm không cần. C sai: các ca hiện có bỏ sót lỗi vì không có cách nói thông tục. D sai: khiếu nại đến sau khi bệnh nhân đã bị ảnh hưởng và không chặn được một bản release xấu."
       }
     },
     {

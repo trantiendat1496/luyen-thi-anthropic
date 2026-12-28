@@ -1,0 +1,1438 @@
+{
+ "tagline": {
+  "en": "Continue what paused, gate what ships, question every limit, and check what Claude really saw before you change the model.",
+  "vi": "Tiếp tục phần bị tạm dừng, đặt cổng cho thứ sắp phát hành, chất vấn mọi giới hạn, và xem Claude thật sự đã thấy gì trước khi đổi model."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "Production systems need <b>GATES</b>: <b>G</b>o on from a pause (never restart) → <b>A</b>llowlist per environment → <b>T</b>est every configuration change → <b>E</b>xplain a limit before raising it → <b>S</b>ource first, then effort.",
+   "vi": "Hệ thống production cần <b>GATES</b> (những cánh cổng): <b>G</b>o on – đi tiếp từ chỗ tạm dừng, không chạy lại → <b>A</b>llowlist – theo từng môi trường → <b>T</b>est – kiểm thử mọi thay đổi cấu hình → <b>E</b>xplain – giải thích được giới hạn rồi mới nâng → <b>S</b>ource – lo nguồn dữ liệu trước, effort sau."
+  },
+  "analogy": {
+   "en": "Think of a canal with locks. A boat that waits in a lock continues from there and does not go back to the harbor; each lock has its own keeper and its own key; and when boats queue up, you first find out which lock is slow before you pay for a wider canal. The captain, finally, trusts the depth on the current chart and not the one remembered from last year.",
+   "vi": "Hãy hình dung một con kênh có nhiều âu thuyền. Thuyền đang chờ trong âu sẽ đi tiếp từ đó chứ không quay về bến; mỗi âu có người gác và chìa khóa riêng; và khi thuyền ùn lại, bạn tìm xem âu nào chậm trước khi bỏ tiền mở rộng cả con kênh. Sau cùng, thuyền trưởng tin độ sâu trên hải đồ hiện hành, không tin con số nhớ từ năm ngoái."
+  },
+  "goldenRules": [
+   {
+    "en": "A pause is not a failure: append the content, send the same tools and the container ID, and go on.",
+    "vi": "Tạm dừng không phải thất bại: nối nội dung, gửi lại đúng tools và container ID rồi chạy tiếp."
+   },
+   {
+    "en": "Show progress from the stream; run tools only from the finished message.",
+    "vi": "Hiển thị tiến độ từ stream; chỉ chạy tool từ message đã hoàn tất."
+   },
+   {
+    "en": "Release waits for an explicit yes; rollback is rehearsed and ready.",
+    "vi": "Release phải chờ một cái gật đầu rõ ràng; rollback thì đã tập trước và luôn sẵn sàng."
+   },
+   {
+    "en": "Where a rule must hold, use configuration; an instruction only advises.",
+    "vi": "Luật nào bắt buộc thì dùng cấu hình; chỉ dẫn chỉ là lời khuyên."
+   },
+   {
+    "en": "Name the limit that is binding before you buy more of anything.",
+    "vi": "Gọi tên đúng giới hạn đang chặn trước khi mua thêm bất cứ thứ gì."
+   },
+   {
+    "en": "Prompts, skills and hooks are code: review them, run the evals, keep the last good version.",
+    "vi": "Prompt, skill và hook đều là code: review, chạy eval, giữ lại bản tốt gần nhất."
+   },
+   {
+    "en": "Grant read first; add write when a workflow proves the need and the risk owner agrees.",
+    "vi": "Cấp quyền đọc trước; thêm quyền ghi khi quy trình chứng minh nhu cầu và chủ rủi ro đồng ý."
+   },
+   {
+    "en": "Look at the context before you blame the model, and correct the source before the prompt.",
+    "vi": "Xem context trước khi trách model, và sửa nguồn trước khi sửa prompt."
+   }
+  ]
+ },
+ "skills": {
+  "d2s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Continue a paused turn, never restart it",
+      "vi": "Tiếp tục lượt bị tạm dừng, đừng chạy lại"
+     },
+     "body": {
+      "en": "<code>pause_turn</code> is not an error: the API has only interrupted a long turn that contains server-side work. Append the returned content, unchanged, as the assistant turn and call again with the same tools list. Sending the user's prompt from the beginning throws away finished searches, so you pay for them twice. Treat this stop reason as its own branch in the loop, separate from <code>tool_use</code> (your code must act) and from a finished answer.",
+      "vi": "<code>pause_turn</code> không phải lỗi: API chỉ ngắt tạm một lượt dài có phần việc chạy phía server. Hãy nối nguyên vẹn nội dung vừa nhận thành lượt assistant rồi gọi lại với đúng danh sách tools cũ. Nếu gửi lại prompt của người dùng từ đầu, bạn vứt bỏ các lượt tìm kiếm đã xong và phải trả tiền hai lần. Trong vòng lặp, hãy coi stop reason này là một nhánh riêng, khác với <code>tool_use</code> (code của bạn phải làm việc) và khác với câu trả lời đã hoàn tất."
+     },
+     "lesson": "489366"
+    },
+    {
+     "term": {
+      "en": "Carry the container ID forward",
+      "vi": "Mang container ID sang request kế tiếp"
+     },
+     "body": {
+      "en": "When Claude runs a script in the code execution container and that script calls your tool, the script is waiting inside that container. Save the container's identifier from the response and pass it along when you return the results. Full history and correct tools are not enough: without the ID, the waiting script is never resumed. The same applies when a paused turn has used code execution.",
+      "vi": "Khi Claude chạy script trong container của code execution và script đó gọi tool của bạn, script đang nằm chờ bên trong chính container ấy. Hãy lưu mã định danh container từ response và gửi kèm khi trả kết quả. Có đủ lịch sử và đúng tools vẫn chưa đủ: thiếu ID thì script đang chờ không bao giờ chạy tiếp. Quy tắc này cũng áp dụng khi một lượt bị tạm dừng có dùng code execution."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Assemble the answer from all text blocks",
+      "vi": "Ghép câu trả lời từ mọi text block"
+     },
+     "body": {
+      "en": "A response is a list of blocks, not one string. With web search, Claude may write a little, search, then write more, so the text is spread over several blocks with search blocks in between. Code that shows only the first block displays a cut-off answer although the call succeeded and the output token count is high. Filter by block type <code>text</code> and concatenate everything you find.",
+      "vi": "Response là một danh sách block, không phải một chuỗi duy nhất. Với web search, Claude có thể viết một đoạn, tìm kiếm, rồi viết tiếp, nên văn bản nằm rải ở nhiều block, xen giữa là các block tìm kiếm. Code chỉ hiển thị block đầu tiên sẽ cho ra câu trả lời cụt dù lệnh gọi thành công và số token output rất cao. Hãy lọc các block kiểu <code>text</code> rồi nối tất cả lại."
+     },
+     "lesson": "489366"
+    },
+    {
+     "term": {
+      "en": "Server tools never reach your handler",
+      "vi": "Server tool không bao giờ gọi vào handler của bạn"
+     },
+     "body": {
+      "en": "Web search executes on Anthropic's side. You declare it in <code>tools</code>, and the results come back already inside the response. A local function with the same name is dead code: the fact that it is never called is expected behavior, not a loop bug. Only tools that you define yourself need a handler and a <code>tool_result</code>.",
+      "vi": "Web search chạy ở phía Anthropic. Bạn khai báo nó trong <code>tools</code>, còn kết quả đã nằm sẵn trong response. Một hàm cục bộ trùng tên là code thừa: việc hàm đó không bao giờ được gọi là đúng thiết kế, không phải lỗi vòng lặp. Chỉ những tool do bạn tự định nghĩa mới cần handler và <code>tool_result</code>."
+     },
+     "lesson": "489366"
+    },
+    {
+     "term": {
+      "en": "Pair results by ID, not by order",
+      "vi": "Ghép kết quả theo ID, không theo thứ tự"
+     },
+     "body": {
+      "en": "One response can request several tools, and calls that run at the same time finish in any order. Store each output together with the <code>id</code> of the call that produced it, and write that value into <code>tool_use_id</code>. Matching by completion order creates a silent fault: nothing fails, yet Claude reads one item's data as another's, mostly when one source is slow.",
+      "vi": "Một response có thể yêu cầu nhiều tool, và các call chạy song song có thể xong theo thứ tự bất kỳ. Hãy lưu mỗi kết quả kèm <code>id</code> của đúng call sinh ra nó, rồi ghi giá trị đó vào <code>tool_use_id</code>. Ghép theo thứ tự hoàn thành tạo ra lỗi âm thầm: không call nào báo lỗi, nhưng Claude đọc dữ liệu của đối tượng này thành của đối tượng khác, nhất là khi có một nguồn chậm."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "Answer every call, including failed ones",
+      "vi": "Trả lời mọi call, kể cả call bị lỗi"
+     },
+     "body": {
+      "en": "Each <code>tool_use</code> block needs its own result, and all results of one round belong in a single user message. If one call fails, catch the exception and return a normal result with <code>is_error: true</code> and a message that says what happened and what to try next. An uncaught exception stops the loop and loses the results that did succeed. Run read-only, independent calls in parallel; run calls that write data or need a fixed order one after another.",
+      "vi": "Mỗi block <code>tool_use</code> cần một kết quả riêng, và mọi kết quả của cùng một vòng phải nằm trong một user message duy nhất. Nếu một call hỏng, hãy bắt exception và trả về kết quả bình thường có <code>is_error: true</code>, kèm thông báo chuyện gì xảy ra và nên thử gì tiếp. Exception không được bắt sẽ dừng cả vòng lặp và làm mất luôn các kết quả đã thành công. Hãy chạy song song những call chỉ đọc và độc lập; những call ghi dữ liệu hoặc cần thứ tự cố định thì chạy lần lượt."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "Check the block type before the name",
+      "vi": "Kiểm tra loại block trước khi lấy tên"
+     },
+     "body": {
+      "en": "In a stream, an opening event announces every kind of block: text, tool call or thinking. Only a tool block has a tool name. Code that looks up the name on every opening event crashes as soon as Claude writes a sentence before it calls a tool. Test for <code>tool_use</code> first, then map the name to a status phrase that users understand.",
+      "vi": "Trong stream, sự kiện mở đầu xuất hiện cho mọi loại block: văn bản, tool call hoặc thinking. Chỉ block tool mới có tên tool. Code tra tên ở mọi sự kiện mở block sẽ crash ngay khi Claude viết một câu trước khi gọi tool. Hãy kiểm tra <code>tool_use</code> trước, rồi mới đổi tên tool thành dòng trạng thái dễ hiểu cho người dùng."
+     },
+     "lesson": "489411"
+    },
+    {
+     "term": {
+      "en": "Stream for display, act on the final message",
+      "vi": "Stream để hiển thị, hành động theo message cuối"
+     },
+     "body": {
+      "en": "A tool's input arrives in fragments, so whatever you read before the block closes may be an incomplete value, even if it happens to parse. So use events only for the status line, which can appear as soon as the tool block opens. Run the tool from the object returned by <code>stream.get_final_message()</code>. That object has the same shape as a non-streamed response, so an existing loop keeps its code: change the request call, add the status handler, and leave the rest alone.",
+      "vi": "Input của tool đến theo từng mảnh, nên những gì đọc được trước khi block đóng lại có thể là giá trị chưa trọn vẹn, dù tình cờ parse được. Vì vậy chỉ dùng event cho dòng trạng thái, vốn hiện được ngay khi block tool mở ra. Hãy chạy tool từ object mà <code>stream.get_final_message()</code> trả về. Object này có cùng cấu trúc với response không stream, nên vòng lặp sẵn có vẫn giữ nguyên: chỉ đổi lệnh gửi request, thêm phần xử lý trạng thái, còn lại không đụng tới."
+     },
+     "lesson": "489411"
+    },
+    {
+     "term": {
+      "en": "Keep long conversations below the window",
+      "vi": "Giữ hội thoại dài dưới ngưỡng context window"
+     },
+     "body": {
+      "en": "Every turn sends the whole history again, so input grows until a request no longer fits and fails. Server-side compaction is an opt-in setting on the request: past a trigger size, the API replaces older turns with a summary, and the conversation goes on. This removes the cause. Retrying repeats the same oversized request, and starting over loses all earlier decisions. A summary can still drop details, so keep durable facts in memory or in a source that Claude can read again.",
+      "vi": "Mỗi lượt đều gửi lại toàn bộ lịch sử, nên input lớn dần cho tới khi request không còn vừa và thất bại. Server-side compaction là một thiết lập bật thêm trên request: khi vượt ngưỡng, API thay các lượt cũ bằng bản tóm tắt và hội thoại tiếp tục. Cách này xử lý đúng nguyên nhân. Retry chỉ gửi lại đúng request quá cỡ đó, còn làm lại từ đầu thì mất hết các quyết định trước. Bản tóm tắt vẫn có thể rơi chi tiết, nên hãy giữ thông tin lâu dài trong memory hoặc ở nguồn mà Claude đọc lại được."
+     },
+     "lesson": "489374"
+    },
+    {
+     "term": {
+      "en": "Which loops deserve a hosted agent",
+      "vi": "Vòng lặp nào nên giao cho hosted agent"
+     },
+     "body": {
+      "en": "Judge each workload separately. Managed Agents fit jobs that run for minutes or hours, write files and must survive a dropped connection: the loop, sandbox and event history live on Anthropic's side, so a client can reconnect and read what it missed. A short loop that already works, or one where you need full control, can stay in your own code. When capacity for reliability work is limited, move the fragile long job first and leave the healthy one.",
+      "vi": "Hãy xét từng workload riêng. Managed Agents hợp với việc chạy hàng phút đến hàng giờ, ghi nhiều file và phải sống sót khi mất kết nối: vòng lặp, sandbox và lịch sử event nằm phía Anthropic, nên client có thể kết nối lại và đọc phần đã lỡ. Vòng lặp ngắn đang chạy tốt, hoặc nơi bạn cần toàn quyền kiểm soát, có thể ở lại trong code của bạn. Khi nguồn lực cho độ tin cậy có hạn, hãy chuyển việc dài và mong manh trước, để yên việc đang ổn."
+     },
+     "lesson": "489373"
+    },
+    {
+     "term": {
+      "en": "A production gate that fails closed",
+      "vi": "Cổng production đóng khi hỏng"
+     },
+     "body": {
+      "en": "Allowlist and hook work together. If the release tool is pre-approved, a hook that crashes stops nothing, because the call was already permitted. Take release off the allowlist and run in <code>dontAsk</code> mode: now only an explicit allow from the hook lets it through, and a missing hook means a denied release. Leave rollback pre-approved, since recovery must stay fast and its runbook was reviewed earlier.",
+      "vi": "Allowlist và hook phối hợp với nhau. Nếu tool release đã được duyệt sẵn thì một hook bị crash không chặn được gì, vì call vốn đã được phép. Hãy bỏ release khỏi allowlist và chạy ở chế độ <code>dontAsk</code>: lúc này chỉ quyết định allow rõ ràng của hook mới cho qua, và hook vắng mặt nghĩa là release bị từ chối. Vẫn để rollback được duyệt sẵn, vì phục hồi phải nhanh và runbook của nó đã được xem xét từ trước."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Finish a release with a health check",
+      "vi": "Kết thúc release bằng kiểm tra sức khỏe"
+     },
+     "body": {
+      "en": "A deploy tool that reports success proves only that the rollout ended. Many faults appear minutes later, so the job should wait, read the error rate of every endpoint, compare it with a limit written in advance, and roll back by itself when the limit is passed. This works only if rollback is a single command that is practised regularly in staging. A path that is first tried during an outage is not a recovery plan.",
+      "vi": "Tool deploy báo thành công chỉ chứng minh rằng quá trình rollout đã kết thúc. Nhiều lỗi vài phút sau mới lộ ra, nên job cần chờ, đọc tỷ lệ lỗi của từng endpoint, so với ngưỡng đã ghi sẵn và tự rollback khi vượt ngưỡng. Điều này chỉ hiệu quả khi rollback là một lệnh duy nhất được tập thường xuyên trên staging. Một đường lui chỉ được thử lần đầu giữa sự cố thì không phải là kế hoạch phục hồi."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Same model does not mean same features",
+      "vi": "Cùng model không có nghĩa cùng tính năng"
+     },
+     "body": {
+      "en": "A standby platform may serve the same model and still lack a feature that your agent needs. Web search is not offered by every cloud platform, and programmatic tool calling runs only on some of them. Before you rely on failover, list the server tools and request options in use, check each one on the standby, and decide what replaces a missing one. Endpoints and credentials are only half of the runbook.",
+      "vi": "Nền tảng dự phòng có thể chạy cùng model mà vẫn thiếu tính năng agent của bạn cần. Web search không có trên mọi nền tảng cloud, còn programmatic tool calling chỉ chạy trên một số nền tảng. Trước khi trông cậy vào failover, hãy liệt kê các server tool và tùy chọn request đang dùng, kiểm tra từng cái trên nền tảng dự phòng và quyết định thứ thay thế nếu thiếu. Endpoint và credential mới chỉ là một nửa của runbook."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Claude Tag: let the symptom name the switch",
+      "vi": "Claude Tag: để triệu chứng chỉ ra công tắc"
+     },
+     "body": {
+      "en": "The kind of silence is a clue. <ul><li>An \"unavailable\" reply to every mention, with no work started: the Scheduled tasks capability is off for the Claude organization. It is required even if nobody plans recurring jobs.</li><li>No reply of any kind in several channels: the prepaid usage balance is not funded.</li><li>A message in the thread that a limit was reached: a spend limit.</li></ul>Check these organization-level conditions before you debug a channel's tools or instructions.",
+      "vi": "Kiểu im lặng chính là manh mối. <ul><li>Mọi mention đều nhận câu trả lời \"unavailable\" và không việc nào bắt đầu: khả năng Scheduled tasks của tổ chức Claude đang tắt. Nó bắt buộc phải bật dù không ai định chạy việc định kỳ.</li><li>Nhiều channel không có bất kỳ phản hồi nào: số dư usage trả trước chưa được nạp.</li><li>Có thông báo trong thread rằng đã chạm giới hạn: đó là spend limit.</li></ul>Hãy kiểm tra các điều kiện cấp tổ chức này trước khi debug tool hay instructions của một channel."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "A lower switch outlives the one above",
+      "vi": "Công tắc cấp dưới vẫn bật khi cấp trên tắt"
+     },
+     "body": {
+      "en": "On an Enterprise plan, Claude Tag's enable switch exists at Slack, workspace and channel level. A scope that has its own On value keeps running after the level above is turned off; only scopes that inherit follow the change. Typical case: a pilot channel that was switched on first keeps answering. Set it back to Inherit, then check that it is quiet. For a stop everywhere, use the organization's main switch instead.",
+      "vi": "Trên gói Enterprise, công tắc bật Claude Tag tồn tại ở cấp Slack, workspace và channel. Scope nào có giá trị On riêng thì vẫn chạy sau khi cấp trên bị tắt; chỉ những scope đang kế thừa mới đổi theo. Trường hợp điển hình: channel thử nghiệm được bật từ sớm vẫn tiếp tục trả lời. Hãy đưa nó về Inherit rồi kiểm tra xem đã im chưa. Muốn dừng ở mọi nơi thì dùng công tắc chính của tổ chức."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Repository reach has a ceiling on GitHub",
+      "vi": "Trần truy cập repository nằm ở GitHub"
+     },
+     "body": {
+      "en": "Bundles and the repository picker can only hand out what the Claude GitHub App was installed for. If older repositories work in a channel and a new one does not, look at the App's repository selection on GitHub before you touch channel settings. A person's own GitHub access is no evidence, because Claude Tag signs in as the App and not as the requester.",
+      "vi": "Bundle và bộ chọn repository chỉ cấp lại được những gì Claude GitHub App đã được cài cho. Nếu các repository cũ dùng được trong channel còn một repository mới thì không, hãy xem danh sách repository được chọn của App trên GitHub trước khi đụng tới cấu hình channel. Việc một người tự mở được repository không chứng minh gì, vì Claude Tag đăng nhập bằng App chứ không bằng tài khoản người yêu cầu."
+     },
+     "lesson": "489392"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "pause_turn → append and resend",
+     "vi": "pause_turn → nối vào, gửi tiếp"
+    },
+    {
+     "en": "Return container ID with results",
+     "vi": "Trả container ID kèm kết quả"
+    },
+    {
+     "en": "Join every text block",
+     "vi": "Nối mọi text block"
+    },
+    {
+     "en": "One result per call ID",
+     "vi": "Mỗi call ID một kết quả"
+    },
+    {
+     "en": "Stream status, run final message",
+     "vi": "Stream trạng thái, chạy message cuối"
+    },
+    {
+     "en": "Compaction for growing history",
+     "vi": "Compaction khi lịch sử phình to"
+    },
+    {
+     "en": "Release off allowlist, rollback on",
+     "vi": "Bỏ release, giữ rollback trong allowlist"
+    },
+    {
+     "en": "Check errors after every release",
+     "vi": "Kiểm tra lỗi sau mỗi release"
+    },
+    {
+     "en": "Failover: compare features first",
+     "vi": "Failover: so tính năng trước"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Restarting from the user's prompt after <code>pause_turn</code>: finished searches are repeated and billed again.",
+     "vi": "Chạy lại từ prompt của người dùng sau <code>pause_turn</code>: các lượt tìm kiếm đã xong bị lặp lại và tính tiền lần nữa."
+    },
+    {
+     "en": "Running a tool as soon as partial input parses: the value may still be incomplete.",
+     "vi": "Chạy tool ngay khi input dở dang parse được: giá trị có thể vẫn chưa trọn vẹn."
+    },
+    {
+     "en": "Debugging the loop because a server tool never calls your function: it is not supposed to.",
+     "vi": "Đi debug vòng lặp vì server tool không gọi hàm của bạn: vốn dĩ nó không gọi."
+    },
+    {
+     "en": "Trusting a hook while the same tool is pre-approved: if the hook fails, the release still goes out.",
+     "vi": "Tin vào hook trong khi chính tool đó đã được duyệt sẵn: hook hỏng thì release vẫn đi qua."
+    },
+    {
+     "en": "Assuming failover is safe because the model is the same: features differ between platforms.",
+     "vi": "Cho rằng failover an toàn vì cùng model: tính năng khác nhau giữa các nền tảng."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Signal",
+      "vi": "Tín hiệu"
+     },
+     {
+      "en": "What it means",
+      "vi": "Ý nghĩa"
+     },
+     {
+      "en": "What to do",
+      "vi": "Việc cần làm"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "<code>tool_use</code>",
+       "vi": "<code>tool_use</code>"
+      },
+      {
+       "en": "Your code must run a tool",
+       "vi": "Code của bạn phải chạy tool"
+      },
+      {
+       "en": "Return one result per call, in one message",
+       "vi": "Trả mỗi call một kết quả, trong một message"
+      }
+     ],
+     [
+      {
+       "en": "<code>pause_turn</code>",
+       "vi": "<code>pause_turn</code>"
+      },
+      {
+       "en": "A long server-side turn was interrupted",
+       "vi": "Lượt dài phía server bị ngắt tạm"
+      },
+      {
+       "en": "Append the content, resend with the same tools",
+       "vi": "Nối nội dung, gửi lại với cùng tools"
+      }
+     ],
+     [
+      {
+       "en": "Script waits, history is complete",
+       "vi": "Script đứng chờ, lịch sử vẫn đủ"
+      },
+      {
+       "en": "The container was not named",
+       "vi": "Chưa chỉ ra container"
+      },
+      {
+       "en": "Send the container ID back",
+       "vi": "Gửi lại container ID"
+      }
+     ],
+     [
+      {
+       "en": "Answer is cut, token count is high",
+       "vi": "Câu trả lời cụt, token cao"
+      },
+      {
+       "en": "Only one text block was read",
+       "vi": "Chỉ đọc một text block"
+      },
+      {
+       "en": "Join all text blocks",
+       "vi": "Nối mọi text block"
+      }
+     ],
+     [
+      {
+       "en": "Input grows until requests fail",
+       "vi": "Input tăng tới khi request lỗi"
+      },
+      {
+       "en": "History fills the window",
+       "vi": "Lịch sử lấp đầy window"
+      },
+      {
+       "en": "Turn on server-side compaction",
+       "vi": "Bật server-side compaction"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d2s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Spend limit or throughput limit?",
+      "vi": "Giới hạn chi tiêu hay giới hạn throughput?"
+     },
+     "body": {
+      "en": "Claude Tag can stop for two different reasons. A spend limit blocks new work until the month resets or an admin raises it, and the thread says that a limit was reached. A throughput limit only pauses work, and the reply names a short wait. If the Usage page shows plenty of room and work resumes after minutes, more budget changes nothing. Spread the load or reduce unprompted work instead.",
+      "vi": "Claude Tag có thể dừng vì hai lý do khác nhau. Spend limit chặn việc mới cho tới khi sang tháng hoặc admin nâng mức, và thread báo rõ đã chạm giới hạn. Throughput limit chỉ làm công việc tạm dừng, và câu trả lời nêu một khoảng chờ ngắn. Nếu trang Usage còn dư nhiều và việc chạy lại sau vài phút thì tăng ngân sách không thay đổi được gì. Hãy giãn tải hoặc giảm việc Claude tự khởi động."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Every channel draws on two limits",
+      "vi": "Mỗi channel tính vào hai giới hạn"
+     },
+     "body": {
+      "en": "A channel's spend counts toward its own limit and toward the organization-wide limit, and whichever is reached first stops new work. When channels that are far below their own limit are refused too, the shared ceiling is the suspect, especially if many channels were added after it was set. Raising one channel's number does not help then. Group DM work counts in the same way.",
+      "vi": "Chi tiêu của một channel được tính vào giới hạn riêng của nó và cả giới hạn toàn tổ chức; chạm cái nào trước thì việc mới dừng ở đó. Khi cả những channel còn xa mức riêng cũng bị từ chối, nghi phạm là trần chung, nhất là khi nhiều channel được thêm sau lúc đặt trần. Khi đó nâng số của một channel không giúp gì. Việc trong group DM cũng được tính như vậy."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Who can change what",
+      "vi": "Ai được đổi cái gì"
+     },
+     "body": {
+      "en": "Roles split along two lines. Spend limits sit on the Usage page, where an Owner or a built-in Admin can edit them. Access bundles need an Owner or, on Enterprise, someone whose custom role holds the Claude Tag Admin permission; the built-in Admin role cannot manage them. Pairing a workspace and the organization's main switch stay with Owners. Knowing this avoids a queue behind one Owner when someone else is already allowed to act.",
+      "vi": "Quyền chia theo hai hướng. Spend limit nằm ở trang Usage, Owner hoặc Admin mặc định đều sửa được. Access bundle cần Owner hoặc, trên Enterprise, người có custom role mang quyền Claude Tag Admin; role Admin mặc định không quản lý được bundle. Việc pair workspace và công tắc chính của tổ chức thuộc về Owner. Nắm rõ điều này giúp tránh xếp hàng chờ một Owner trong khi người khác đã có quyền làm."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "An unfunded balance looks like an outage",
+      "vi": "Số dư chưa nạp trông giống sự cố"
+     },
+     "body": {
+      "en": "Channel work is paid from the organization's usage balance. If it was never funded, Claude Tag stays silent in every channel: no answer and no error. A limit, in contrast, produces a message in the thread. So total silence in several unrelated channels should send you to the balance first, before permissions or service status.",
+      "vi": "Việc trong channel được trả từ số dư usage của tổ chức. Nếu số dư chưa từng được nạp, Claude Tag im lặng ở mọi channel: không trả lời, không báo lỗi. Ngược lại, chạm giới hạn thì có thông báo trong thread. Vì vậy, khi nhiều channel không liên quan cùng im bặt, hãy xem số dư trước, rồi mới tới quyền hay trạng thái dịch vụ."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "First lever for a noisy channel",
+      "vi": "Đòn bẩy đầu tiên cho channel ồn ào"
+     },
+     "body": {
+      "en": "Reading a channel costs nothing; the working sessions that Claude starts on its own do. Where volume is high and few unprompted replies are useful, switch off Respond automatically for that channel: mentions still get a full answer. A lower spend limit is a poor first move, because it would also block the requests that people value. Where some unprompted work is useful, narrow it by instruction instead.",
+      "vi": "Đọc channel không tốn tiền; những phiên làm việc Claude tự khởi động mới tốn. Nơi nhiều tin nhắn mà ít câu trả lời tự phát hữu ích, hãy tắt Respond automatically cho channel đó: ai mention vẫn được trả lời đầy đủ. Hạ spend limit là bước đầu kém, vì nó chặn luôn cả những yêu cầu mọi người cần. Nếu một phần việc tự phát vẫn có ích thì hãy thu hẹp bằng chỉ dẫn."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Set a model where the work differs",
+      "vi": "Đặt model tại nơi công việc khác biệt"
+     },
+     "body": {
+      "en": "The default model is set per scope, and lower scopes inherit it until they get their own value. To save on one simple, high-volume channel, set a smaller model on that channel's page and leave the parent alone. Changing the workspace or organization default would also move the channels that need the stronger model. Test the smaller model on that channel's real tasks first.",
+      "vi": "Model mặc định đặt theo scope, và scope dưới kế thừa cho đến khi có giá trị riêng. Để tiết kiệm ở một channel đơn giản nhưng nhiều việc, hãy đặt model nhỏ hơn ngay trên trang của channel đó và để yên cấp trên. Đổi mặc định của workspace hay tổ chức sẽ kéo theo cả những channel cần model mạnh. Hãy thử model nhỏ với việc thật của channel đó trước."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "A shared pool needs caps",
+      "vi": "Pool dùng chung thì cần cap"
+     },
+     "body": {
+      "en": "On an Enterprise agreement, consumption comes from one pool for the whole organization, separate from the fee per member. More seats do not reserve a share for anyone. Caps are optional, and a level without one has no ceiling, so a single busy group can drain what the others planned to use. A cap on that group is the direct protection for the rest.",
+      "vi": "Với hợp đồng Enterprise, mức tiêu thụ lấy từ một pool chung cho cả tổ chức, tách khỏi phí theo thành viên. Mua thêm seat không giữ phần riêng cho ai. Cap không bắt buộc, và cấp nào không đặt cap thì không có trần, nên một nhóm dùng nhiều có thể rút cạn phần các nhóm khác dự tính. Đặt cap cho chính nhóm đó là cách bảo vệ trực tiếp cho phần còn lại."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "Ask why before raising a cap",
+      "vi": "Hỏi vì sao trước khi nâng cap"
+     },
+     "body": {
+      "en": "A request for more is a question, not a form to sign. Two causes look alike from outside. Either spend is inflated, because routine work runs on the most capable model or at high effort; then change the default model or cap the effort. Or the cap was set below what the job really needs; then set a new base. A repeated raise with flat output volume points to the first, yet check both before deciding.",
+      "vi": "Yêu cầu xin thêm là một câu hỏi, không phải tờ đơn để ký. Nhìn từ ngoài, hai nguyên nhân trông giống nhau. Hoặc chi tiêu bị đội lên vì việc thường ngày chạy trên model mạnh nhất hay ở effort cao; khi đó hãy đổi model mặc định hoặc giới hạn effort. Hoặc cap đặt thấp hơn nhu cầu thật; khi đó hãy đặt lại mức nền. Nâng nhiều lần mà khối lượng đầu ra không đổi thì nghiêng về vế đầu, nhưng vẫn phải kiểm tra cả hai."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "The contract type shapes peak planning",
+      "vi": "Loại hợp đồng quyết định cách chuẩn bị cao điểm"
+     },
+     "body": {
+      "en": "A sales-assisted contract bills usage afterwards, month by month. Self-serve Enterprise works the other way round: credits are bought first, and usage pauses when they are gone. A team on prepaid credits that expects overage on next month's invoice will simply stop in its busiest week. Estimate the peak from past usage and load the credits before it starts.",
+      "vi": "Hợp đồng có đội sales hỗ trợ tính tiền sau, theo từng tháng. Enterprise tự phục vụ thì ngược lại: mua credit trước, và hết credit là việc sử dụng tạm dừng. Đội dùng credit trả trước mà nghĩ phần vượt sẽ nằm ở hóa đơn tháng sau thì sẽ đứng máy đúng tuần bận nhất. Hãy ước lượng cao điểm từ dữ liệu cũ và nạp credit trước khi nó bắt đầu."
+     },
+     "lesson": "489382"
+    },
+    {
+     "term": {
+      "en": "Let the call choose its fields",
+      "vi": "Để lệnh gọi tự chọn trường"
+     },
+     "body": {
+      "en": "A tool that always returns the full record fills the input with data nobody asked for, and that data is sent again on each later turn. Add a parameter that lists the available fields, state in the description that Claude should request only what the question needs, and return exactly those. If tool choice and arguments are already right, the payload is the part to fix, not the description's trigger or the model.",
+      "vi": "Tool luôn trả về cả bản ghi sẽ nhồi vào input những dữ liệu không ai hỏi, và dữ liệu đó bị gửi lại ở mỗi lượt sau. Hãy thêm tham số liệt kê các trường có thể lấy, ghi trong description rằng Claude chỉ yêu cầu đúng phần câu hỏi cần, rồi trả về đúng những trường đó. Nếu Claude đã chọn đúng tool và đúng đối số thì phần cần sửa là dữ liệu trả về, không phải cách mô tả hay model."
+     },
+     "lesson": "489384"
+    },
+    {
+     "term": {
+      "en": "Trim search results before Claude reads them",
+      "vi": "Lọc kết quả tìm kiếm trước khi Claude đọc"
+     },
+     "body": {
+      "en": "Raw search results can take most of the input on research requests. Newer versions of the web search tool use dynamic filtering on models that support it: code sifts the results, and only relevant parts enter the context. If the sources are good but tokens are the bottleneck, change the tool's version and compare input tokens per question before and after. Blocking domains or cutting searches would change the evidence, not just the volume.",
+      "vi": "Kết quả tìm kiếm thô có thể chiếm phần lớn input của các request nghiên cứu. Các phiên bản web search mới dùng dynamic filtering trên model có hỗ trợ: code sàng lọc kết quả và chỉ phần liên quan mới vào context. Nếu nguồn đã tốt mà token là nút thắt, hãy đổi phiên bản tool rồi so số token input trên mỗi câu hỏi trước và sau. Chặn bớt domain hay giảm số lần tìm sẽ làm thay đổi bằng chứng, không chỉ giảm dung lượng."
+     },
+     "lesson": "489366"
+    },
+    {
+     "term": {
+      "en": "See a plugin's context cost before installing",
+      "vi": "Xem chi phí context của plugin trước khi cài"
+     },
+     "body": {
+      "en": "Everything a plugin loads competes for the same window. Claude Code's plugin details list the components and give an estimate of the context they will use, and you can read them before you install. That is quicker than removing plugins one at a time after sessions slow down. Look at the hooks on the same screen, because they run with your privileges.",
+      "vi": "Mọi thứ plugin nạp vào đều tranh nhau cùng một context window. Trang chi tiết plugin trong Claude Code liệt kê các thành phần và ước tính lượng context chúng sẽ dùng, và bạn đọc được trước khi cài. Cách này nhanh hơn việc gỡ từng plugin sau khi phiên làm việc đã chậm. Cũng nên xem luôn phần hook ở đó, vì chúng chạy với quyền của bạn."
+     },
+     "lesson": "489379"
+    },
+    {
+     "term": {
+      "en": "Find where sessions wait",
+      "vi": "Tìm chỗ các phiên phải chờ"
+     },
+     "body": {
+      "en": "More parallel sessions help only if work is what limits you. If model usage is low and reviews are quick but sessions sit at approval prompts, pre-approve the routine build, test and lint commands that the organization considers safe. Keep the human decision for the step with real risk, such as a production release. If review is the queue, add no sessions: the ceiling is what one person can review well.",
+      "vi": "Tăng số phiên song song chỉ có ích khi khối lượng việc là điểm giới hạn. Nếu model còn dư, review nhanh mà các phiên cứ đứng ở hộp thoại xin duyệt, hãy duyệt sẵn các lệnh build, test, lint thường ngày mà tổ chức coi là an toàn. Giữ quyết định của con người cho bước có rủi ro thật, như release production. Nếu hàng đợi nằm ở khâu review thì đừng thêm phiên: trần là lượng việc một người review cho tử tế được."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "Write down limits, then test them",
+      "vi": "Ghi giới hạn ra, rồi kiểm thử"
+     },
+     "body": {
+      "en": "An agent can overload a downstream system because nothing in the repository tells it how much that system can take. Fix it in two layers. Put the ceiling and its reason into <code>CLAUDE.md</code>, so that each session knows it. Then turn the incident into an eval that repeats the request and fails if the limit is broken, so that a later change cannot bring the fault back unseen.",
+      "vi": "Agent có thể làm quá tải hệ thống phía sau vì trong repository không có gì cho nó biết hệ thống đó chịu được bao nhiêu. Hãy sửa ở hai lớp. Ghi mức trần kèm lý do vào <code>CLAUDE.md</code> để phiên nào cũng biết. Sau đó biến sự cố thành một eval lặp lại yêu cầu ấy và trượt khi giới hạn bị phá, để thay đổi về sau không thể lặng lẽ mang lỗi trở lại."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Pick the automation surface by its limits",
+      "vi": "Chọn cách tự động hóa theo giới hạn của nó"
+     },
+     "body": {
+      "en": "Start from the job's needs. <ul><li><b>Cloud scheduled task</b>: nothing to host, a trigger by schedule, API call or GitHub event; at most hourly, and it runs on Anthropic's side.</li><li><b><code>claude -p</code></b>: runs in your own network under your own scheduler, and can return JSON that follows a schema.</li><li><b>Agent SDK</b>: for work that lives inside your product.</li></ul>Data behind the firewall and a script that needs structured output both point to the second option.",
+      "vi": "Hãy bắt đầu từ nhu cầu của công việc. <ul><li><b>Cloud scheduled task</b>: không phải host gì, kích hoạt theo lịch, lệnh gọi API hoặc sự kiện GitHub; dày nhất là mỗi giờ một lần và chạy phía Anthropic.</li><li><b><code>claude -p</code></b>: chạy trong mạng của bạn, theo scheduler của bạn, và trả được JSON theo schema.</li><li><b>Agent SDK</b>: cho việc nằm bên trong sản phẩm của bạn.</li></ul>Dữ liệu sau tường lửa và một script cần đầu ra có cấu trúc đều dẫn tới lựa chọn thứ hai."
+     },
+     "lesson": "489402"
+    },
+    {
+     "term": {
+      "en": "One early measure, one late measure",
+      "vi": "Một chỉ số sớm, một chỉ số muộn"
+     },
+     "body": {
+      "en": "Pair two kinds of evidence. A leading indicator moves soon and shows that the automation is used, for example the share of pipeline failures explained without calling a person. A lagging indicator shows later whether delivery improved; the DORA measures do this. Prefer numbers that the pipeline logs and deployment tools already record, since they need no survey and cannot be shaped by whoever reports them.",
+      "vi": "Hãy ghép hai loại bằng chứng. Chỉ số sớm (leading) thay đổi nhanh và cho thấy tự động hóa có được dùng, ví dụ tỷ lệ lỗi pipeline được giải thích mà không phải gọi người. Chỉ số muộn (lagging) cho thấy về sau việc phát hành phần mềm có tốt lên không; các chỉ số DORA làm việc này. Ưu tiên con số mà log pipeline và công cụ deploy đã ghi sẵn, vì không cần khảo sát và người báo cáo không thể uốn nắn."
+     },
+     "lesson": "489367"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Spend limit ≠ throughput limit",
+     "vi": "Spend limit ≠ throughput limit"
+    },
+    {
+     "en": "Channel limit plus organization limit",
+     "vi": "Giới hạn channel cộng giới hạn tổ chức"
+    },
+    {
+     "en": "Total silence → check balance",
+     "vi": "Im bặt → kiểm tra số dư"
+    },
+    {
+     "en": "No cap means no ceiling",
+     "vi": "Không cap nghĩa là không trần"
+    },
+    {
+     "en": "Raise request → ask why",
+     "vi": "Xin nâng cap → hỏi vì sao"
+    },
+    {
+     "en": "Return only requested fields",
+     "vi": "Chỉ trả trường được yêu cầu"
+    },
+    {
+     "en": "Dynamic filtering trims search",
+     "vi": "Dynamic filtering gọt kết quả tìm"
+    },
+    {
+     "en": "Pre-approve safe commands only",
+     "vi": "Chỉ duyệt sẵn lệnh an toàn"
+    },
+    {
+     "en": "Private data → <code>claude -p</code>",
+     "vi": "Dữ liệu nội bộ → <code>claude -p</code>"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Doubling a spend limit when replies ask for a short wait: that is throughput, not budget.",
+     "vi": "Tăng gấp đôi spend limit khi câu trả lời yêu cầu chờ một lát: đó là throughput, không phải ngân sách."
+    },
+    {
+     "en": "Buying seats to give a group more room: seats do not divide the shared pool.",
+     "vi": "Mua thêm seat để một nhóm có thêm phần: seat không chia pool chung."
+    },
+    {
+     "en": "Approving the third raise in a row without looking at model and effort settings.",
+     "vi": "Duyệt lần nâng thứ ba liên tiếp mà không xem cấu hình model và effort."
+    },
+    {
+     "en": "Changing the organization's default model to save money in one channel.",
+     "vi": "Đổi model mặc định của cả tổ chức chỉ để tiết kiệm ở một channel."
+    },
+    {
+     "en": "Adding parallel sessions while the real queue is approvals or review.",
+     "vi": "Thêm phiên song song trong khi hàng đợi thật nằm ở khâu duyệt hoặc review."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Symptom",
+      "vi": "Triệu chứng"
+     },
+     {
+      "en": "Likely limit",
+      "vi": "Giới hạn khả dĩ"
+     },
+     {
+      "en": "First move",
+      "vi": "Bước đầu tiên"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Short pause, then work resumes",
+       "vi": "Dừng ngắn rồi chạy lại"
+      },
+      {
+       "en": "Throughput",
+       "vi": "Throughput"
+      },
+      {
+       "en": "Spread or cut unprompted work",
+       "vi": "Giãn tải hoặc giảm việc tự phát"
+      }
+     ],
+     [
+      {
+       "en": "Channels below their limit are refused",
+       "vi": "Channel còn dư mức vẫn bị từ chối"
+      },
+      {
+       "en": "Organization-wide spend limit",
+       "vi": "Spend limit toàn tổ chức"
+      },
+      {
+       "en": "Review the shared ceiling",
+       "vi": "Xem lại trần chung"
+      }
+     ],
+     [
+      {
+       "en": "No reply or error anywhere",
+       "vi": "Không trả lời, không lỗi ở mọi nơi"
+      },
+      {
+       "en": "Unfunded usage balance",
+       "vi": "Số dư usage chưa nạp"
+      },
+      {
+       "en": "Fund the balance",
+       "vi": "Nạp số dư"
+      }
+     ],
+     [
+      {
+       "en": "Same cap raised again, same output",
+       "vi": "Nâng cap lần nữa, đầu ra như cũ"
+      },
+      {
+       "en": "Model or effort default, or a wrong base",
+       "vi": "Model hay effort mặc định, hoặc mức nền sai"
+      },
+      {
+       "en": "Check both causes",
+       "vi": "Kiểm tra cả hai nguyên nhân"
+      }
+     ],
+     [
+      {
+       "en": "Tool results dominate the input",
+       "vi": "Kết quả tool chiếm phần lớn input"
+      },
+      {
+       "en": "Payload size",
+       "vi": "Kích thước dữ liệu trả về"
+      },
+      {
+       "en": "Fields parameter or filtering",
+       "vi": "Tham số chọn trường hoặc lọc"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d2s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "Treat prompts and settings as code",
+      "vi": "Coi prompt và cấu hình như code"
+     },
+     "body": {
+      "en": "A prompt, a skill, a hook or <code>CLAUDE.md</code> steers the agent as much as source code does, so it deserves the same discipline: stored in Git, changed by pull request, tested before merge. Run the eval suite on each such change and make the pass rate a merge check, so that a deleted line which looks harmless shows its effect at once. Keep every released version, and restoring the last good one becomes a single step instead of an evening of reconstruction.",
+      "vi": "Prompt, skill, hook hay <code>CLAUDE.md</code> điều khiển agent không kém gì mã nguồn, nên cần cùng kỷ luật: lưu trong Git, đổi qua pull request, kiểm thử trước khi merge. Hãy chạy bộ eval ở mỗi thay đổi như vậy và đặt tỷ lệ đạt làm điều kiện merge, để một dòng bị xóa tưởng vô hại lộ tác động ngay. Giữ lại mọi phiên bản đã phát hành thì việc quay về bản tốt gần nhất chỉ là một bước, thay vì cả buổi tối dựng lại."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Decide the stop rule before rollout",
+      "vi": "Chốt luật dừng trước khi rollout"
+     },
+     "body": {
+      "en": "If a gradual rollout shows one metric up and another down, a team without agreed limits can only argue. Before launch, write down which metrics must not get worse, the threshold for each, the response when it is crossed, and one named owner. Keep this in version-controlled configuration and let plain code compare the numbers, so that a breach triggers a rollback approved in advance instead of a meeting.",
+      "vi": "Khi bản phát hành từng phần cho thấy chỉ số này tăng, chỉ số kia giảm, đội không có ngưỡng thống nhất chỉ còn biết tranh cãi. Trước khi phát hành, hãy ghi rõ những chỉ số không được xấu đi, ngưỡng của từng cái, phản ứng khi vượt ngưỡng và một người chịu trách nhiệm cụ thể. Để tất cả trong cấu hình có quản lý phiên bản và cho code thuần so các con số, để khi vượt ngưỡng thì rollback đã duyệt trước được kích hoạt, thay vì mở một cuộc họp."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Output read by code is a contract",
+      "vi": "Đầu ra cho code đọc là một hợp đồng"
+     },
+     "body": {
+      "en": "A parser that searches prose for a certain phrase breaks when a new model words things differently, although the text is still good for people. For fields that a program consumes, pass a JSON schema so the output is constrained to that shape, and read the object from the structured field. Before you change a model, run the downstream format checks as well as the quality evals: a migration can pass one and fail the other.",
+      "vi": "Một parser dò cụm từ cố định trong văn xuôi sẽ hỏng khi model mới diễn đạt khác đi, dù văn bản vẫn tốt với người đọc. Với trường mà chương trình sử dụng, hãy truyền JSON schema để đầu ra bị ràng vào đúng khuôn đó, rồi đọc object ở trường có cấu trúc. Trước khi đổi model, hãy chạy cả kiểm tra định dạng của hệ thống phía sau lẫn eval chất lượng: một lần chuyển đổi có thể đạt cái này mà trượt cái kia."
+     },
+     "lesson": "489402"
+    },
+    {
+     "term": {
+      "en": "One MCP server per environment",
+      "vi": "Mỗi môi trường một MCP server"
+     },
+     "body": {
+      "en": "A permission rule for an MCP tool can name the server and the tool, but not the arguments. A single release tool with an <code>environment</code> parameter therefore cannot be allowed for staging only. Run a separate server for each environment, each with its own token, and give a job only the token it needs. A policy sentence in <code>CLAUDE.md</code> does not replace this, because it only advises.",
+      "vi": "Quy tắc quyền cho MCP tool nêu được tên server và tên tool, nhưng không nêu được đối số. Vì thế, một tool release duy nhất có tham số <code>environment</code> không thể chỉ cho phép ở staging. Hãy chạy server riêng cho từng môi trường, mỗi server một token, và chỉ đưa cho job token nó cần. Một câu chính sách trong <code>CLAUDE.md</code> không thay thế được, vì đó chỉ là lời khuyên."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Predictable automation without a human present",
+      "vi": "Tự động hóa đoán trước được khi không có người"
+     },
+     "body": {
+      "en": "At night nobody answers a prompt, so choose behavior in advance. In <code>dontAsk</code> mode, any call that would normally ask for permission and is not on the allowlist is denied at once: the job neither hangs nor improvises. Give it a short list that includes one rollback script, tested in staging, approved beforehand and started by fixed limits. An agent that may compose its own recovery commands from a general shell can do harm quickly and differently each time.",
+      "vi": "Ban đêm không ai trả lời hộp thoại xin phép, nên phải chọn trước cách ứng xử. Ở chế độ <code>dontAsk</code>, mọi call vốn phải xin phép mà không có trong allowlist đều bị từ chối ngay: job không treo mà cũng không tự ứng biến. Hãy cấp một danh sách ngắn, trong đó có một script rollback đã thử ở staging, được duyệt trước và kích hoạt theo ngưỡng cố định. Agent được tự soạn lệnh phục hồi bằng shell tổng quát có thể gây hại rất nhanh, và mỗi lần một kiểu."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Build trust in small steps",
+      "vi": "Xây lòng tin từng bước nhỏ"
+     },
+     "body": {
+      "en": "Put gates in place before automation speeds anything up. Then widen in order of risk: <ul><li>read and explain, such as summarizing a broken build;</li><li>write behind review, where each fix arrives as a pull request and cannot go straight to main;</li><li>deploy, freely in development and with a named approver in production.</li></ul>The agent may prepare everything up to the production gate, but a person opens it.",
+      "vi": "Hãy dựng cổng kiểm soát trước khi để tự động hóa tăng tốc. Sau đó mở rộng theo mức rủi ro: <ul><li>đọc và giải thích, như tóm tắt một bản build hỏng;</li><li>ghi nhưng có review, mỗi bản sửa đến dưới dạng pull request và không thể đi thẳng vào main;</li><li>deploy, tự do ở môi trường development và cần người duyệt đích danh ở production.</li></ul>Agent có thể chuẩn bị mọi thứ tới trước cổng production, còn người mở cổng là con người."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "The MCP connector needs two entries",
+      "vi": "MCP connector cần hai mục khai báo"
+     },
+     "body": {
+      "en": "<code>mcp_servers</code> only declares the connection: address, name and, if needed, a token. Access comes from a second entry in <code>tools</code>, of type <code>mcp_toolset</code>, which points to the server by that same name. If it is missing, a healthy server is of no use, because Claude sees none of its tools. You write no schemas: the server describes its tools itself.",
+      "vi": "<code>mcp_servers</code> chỉ khai báo kết nối: địa chỉ, tên và token nếu cần. Quyền sử dụng đến từ mục thứ hai trong <code>tools</code>, kiểu <code>mcp_toolset</code>, trỏ tới server bằng chính tên đó. Thiếu mục này thì server khỏe mạnh cũng vô dụng, vì Claude không thấy tool nào của nó. Bạn không phải viết schema: server tự mô tả các tool của mình."
+     },
+     "lesson": "489390"
+    },
+    {
+     "term": {
+      "en": "Switch off everything, then add back reads",
+      "vi": "Tắt hết, rồi bật lại phần đọc"
+     },
+     "body": {
+      "en": "By default a toolset offers all of a server's tools, including those that delete. Set <code>default_config</code> to disabled and enable by name only the tools the job needs. Reads stay available, destructive tools are never offered, and a tool that the provider adds later stays off as well. This also saves the context that unused definitions would take. An instruction not to delete leaves the tool within reach.",
+      "vi": "Mặc định, toolset đưa ra mọi tool của server, kể cả tool xóa. Hãy đặt <code>default_config</code> ở trạng thái tắt và bật đích danh những tool công việc cần. Phần đọc vẫn dùng được, tool phá hủy không bao giờ được đưa ra, và tool mà nhà cung cấp thêm sau này cũng vẫn tắt. Cách này còn tiết kiệm phần context mà các định nghĩa thừa chiếm. Một câu dặn đừng xóa thì vẫn để tool trong tầm tay."
+     },
+     "lesson": "489390"
+    },
+    {
+     "term": {
+      "en": "Tool, skill or MCP: follow the maintainer",
+      "vi": "Tool, skill hay MCP: nhìn vào người bảo trì"
+     },
+     "body": {
+      "en": "Ask who changes the thing when it changes. <ul><li>A small function used by one application: a tool in that codebase.</li><li>A procedure that people follow: a skill, owned by the process team and shared.</li><li>A connection used by many agents: an MCP server, run by the team or vendor that owns the system.</li></ul>Copies of the same integration in several agents are the warning sign, since one API change breaks them all.",
+      "vi": "Hãy hỏi ai sẽ sửa khi thứ đó thay đổi. <ul><li>Hàm nhỏ chỉ một ứng dụng dùng: tool trong chính codebase đó.</li><li>Quy trình con người làm theo: skill, do đội nắm quy trình sở hữu và chia sẻ.</li><li>Kết nối nhiều agent cùng dùng: MCP server, do đội hoặc nhà cung cấp sở hữu hệ thống vận hành.</li></ul>Dấu hiệu cảnh báo là cùng một phần tích hợp bị chép vào nhiều agent, vì một thay đổi API làm hỏng tất cả."
+     },
+     "lesson": "489390"
+    },
+    {
+     "term": {
+      "en": "Merge tools only when they overlap",
+      "vi": "Chỉ gộp tool khi chúng chồng lấn"
+     },
+     "body": {
+      "en": "Combine tools when they do nearly the same job and Claude has to guess between them; a parameter then selects the part that is needed. Tools with different purposes that Claude rarely confuses should stay apart, because one tool with a mode switch hides their differences and makes its description harder to write. Let an eval with labeled questions decide, not the number of tools.",
+      "vi": "Hãy gộp khi các tool làm gần như cùng một việc và Claude phải đoán chọn cái nào; lúc đó một tham số sẽ chọn phần cần lấy. Những tool khác mục đích và hiếm khi bị nhầm thì nên để riêng, vì một tool có công tắc chế độ sẽ che mất khác biệt và khiến description khó viết hơn. Để bộ eval có gán nhãn quyết định, đừng để số lượng tool quyết định."
+     },
+     "lesson": "489384"
+    },
+    {
+     "term": {
+      "en": "Managed-only switches silence local setup",
+      "vi": "Khóa managed-only vô hiệu cấu hình cục bộ"
+     },
+     "body": {
+      "en": "Two managed settings change what counts. <code>allowManagedHooksOnly</code> means that hooks in project, user or local settings no longer run, so a release gate in the repository stops working without an error. <code>allowManagedMcpServersOnly</code> means that a server in the project's file is ignored unless it is on the managed list. When you turn either on, first move the gates and servers you rely on into the managed file, then test on a real runner.",
+      "vi": "Hai managed setting làm thay đổi thứ có hiệu lực. <code>allowManagedHooksOnly</code> khiến hook trong cấu hình project, user hay local không chạy nữa, nên cổng release đặt trong repository ngừng hoạt động mà không báo lỗi. <code>allowManagedMcpServersOnly</code> khiến server trong file của project bị bỏ qua nếu không có trong danh sách managed. Trước khi bật, hãy chuyển những cổng và server bạn đang dựa vào sang file managed, rồi thử trên một runner thật."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Plugin layout and command names",
+      "vi": "Cấu trúc plugin và tên lệnh"
+     },
+     "body": {
+      "en": "Claude Code finds plugin parts by location. The manifest goes inside <code>.claude-plugin/</code>, but <code>hooks/hooks.json</code>, <code>.mcp.json</code> and the skill and agent folders belong at the plugin's root; files placed beside the manifest are not found. Skills get the plugin's name as a prefix, <code>/plugin:skill</code>, which prevents collisions. Scripts that used the short command must be updated when a skill moves into a plugin.",
+      "vi": "Claude Code tìm các thành phần của plugin theo vị trí. Manifest nằm trong <code>.claude-plugin/</code>, còn skill, agent, <code>hooks/hooks.json</code> và <code>.mcp.json</code> phải ở thư mục gốc của plugin; đặt cạnh manifest thì không được nhận ra. Skill mang tên plugin làm tiền tố, dạng <code>/plugin:skill</code>, nhờ vậy không đụng tên. Script nào đang gọi lệnh ngắn phải được cập nhật khi skill chuyển vào plugin."
+     },
+     "lesson": "489379"
+    },
+    {
+     "term": {
+      "en": "A plugin cannot carry permissions",
+      "vi": "Plugin không mang theo được permission"
+     },
+     "body": {
+      "en": "A plugin can deliver skills, subagents, hooks and server configuration, but from its <code>settings.json</code> only two display and agent keys are respected. Deny rules placed there are ignored, so teammates get the skills and not the protection. Rules that must hold for everyone, such as blocking reads of secret files, belong in managed settings.",
+      "vi": "Plugin phân phối được skill, subagent, hook và cấu hình server, nhưng trong <code>settings.json</code> của nó chỉ hai khóa về agent và hiển thị được chấp nhận. Quy tắc deny đặt ở đó bị bỏ qua, nên đồng đội nhận được skill nhưng không nhận được lớp bảo vệ. Những luật bắt buộc với mọi người, như chặn đọc file bí mật, phải nằm trong managed settings."
+     },
+     "lesson": "489379"
+    },
+    {
+     "term": {
+      "en": "Same skill name: the managed one wins",
+      "vi": "Trùng tên skill: bản managed thắng"
+     },
+     "body": {
+      "en": "Skills deployed by administrators outrank personal and project skills that share their name. After a central rollout, a repository's own version can disappear from use although its file did not change. The order is deliberate, since it protects mandatory standards. Pick a distinct name for the local skill, or ask the owner of the managed one to include what your team needs; editing the local copy has no effect.",
+      "vi": "Skill do quản trị viên triển khai đứng trên skill cá nhân và skill của project nếu trùng tên. Sau một đợt triển khai tập trung, bản riêng của repository có thể không còn được dùng dù file không đổi. Thứ tự này là cố ý, để bảo vệ các chuẩn bắt buộc. Hãy đặt tên khác cho skill cục bộ, hoặc đề nghị chủ của bản managed bổ sung phần đội bạn cần; sửa bản cục bộ không có tác dụng."
+     },
+     "lesson": "489376"
+    },
+    {
+     "term": {
+      "en": "Stricter publishing is not retroactive",
+      "vi": "Siết Publishing không có hiệu lực ngược"
+     },
+     "body": {
+      "en": "Moving Publishing to Requires review holds back new submissions and new versions until someone else approves them. Skills already in the organization library stay there unreviewed. So do not claim that the whole library is vetted: check the heavily used ones against the new rule and let an Owner remove those that fail. Turning off Public projects behaves differently, because existing public projects become private at once.",
+      "vi": "Chuyển Publishing sang Requires review sẽ giữ lại các bản nộp mới và phiên bản mới cho đến khi người khác phê duyệt. Những skill đã nằm trong thư viện tổ chức vẫn ở đó mà chưa ai xem xét. Vì vậy đừng tuyên bố cả thư viện đã được kiểm định: hãy soát những skill dùng nhiều theo luật mới và để Owner gỡ cái không đạt. Tắt Public projects thì khác, vì các project công khai đang có sẽ thành riêng tư ngay."
+     },
+     "lesson": "489404"
+    },
+    {
+     "term": {
+      "en": "Feedback should also name the good parts",
+      "vi": "Góp ý phải nêu cả phần tốt"
+     },
+     "body": {
+      "en": "When you compare outputs with and without a skill, Claude revises the skill from what you write. If the comments list only faults, the revision may remove something nobody said was valuable. For each version you prefer, say what makes it better; for each fault, be specific. Change one thing per round and run the same prompts again, so that you can see which edit caused which effect.",
+      "vi": "Khi bạn so đầu ra có skill và không có skill, Claude sửa skill dựa trên điều bạn viết. Nếu góp ý chỉ kể lỗi, bản sửa có thể bỏ mất phần hay mà không ai nói là quý. Với mỗi bản bạn thích, hãy ghi điều gì làm nó tốt hơn; với mỗi lỗi, hãy nói cụ thể. Mỗi vòng chỉ đổi một thứ rồi chạy lại đúng các prompt cũ, để thấy chỉnh sửa nào gây ra tác động nào."
+     },
+     "lesson": "489377"
+    },
+    {
+     "term": {
+      "en": "The app adds its own system prompt",
+      "vi": "App tự thêm system prompt riêng"
+     },
+     "body": {
+      "en": "Tone and layout in the Claude apps come partly from a system prompt that the app puts in front of each conversation. A direct API request does not contain it, so the same model can sound different. That is no proof of a weaker model. Write your own system prompt for role, tone and format. The published app prompts are useful to read as examples.",
+      "vi": "Giọng điệu và bố cục trong các app Claude một phần đến từ system prompt mà app đặt trước mỗi cuộc hội thoại. Request gọi thẳng API không có phần đó, nên cùng một model có thể nghe khác đi. Điều này không chứng minh model yếu hơn. Hãy tự viết system prompt quy định vai trò, giọng điệu và định dạng. Các system prompt của app được công bố là ví dụ tốt để đọc."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Start read-only, add write with a sign-off",
+      "vi": "Bắt đầu chỉ đọc, thêm quyền ghi khi có người ký duyệt"
+     },
+     "body": {
+      "en": "Read access is useful from the first day and changes nothing in the source system. Write lets Claude alter records on a member's behalf, so grant it for each group separately, after a real workflow has shown the need and the person who owns the data risk has agreed. Giving write to everyone now to avoid a second round of setup accepts a risk that nobody has asked for.",
+      "vi": "Quyền đọc có ích ngay từ ngày đầu và không thay đổi gì ở hệ thống nguồn. Quyền ghi cho phép Claude sửa dữ liệu thay mặt thành viên, nên hãy cấp riêng cho từng nhóm, sau khi một quy trình thật cho thấy nhu cầu và người sở hữu rủi ro dữ liệu đã đồng ý. Cấp quyền ghi cho tất cả ngay bây giờ để khỏi cấu hình lần hai là nhận một rủi ro mà không ai cần."
+     },
+     "lesson": "489391"
+    },
+    {
+     "term": {
+      "en": "Widening is easy, narrowing needs notice",
+      "vi": "Nới thì dễ, siết phải báo trước"
+     },
+     "body": {
+      "en": "Connector settings can be reversed technically, but their effects are not symmetrical. New access breaks nothing. Removing a connector or its write tools breaks the routines people have built on it, even if the switch can be flipped back. Ship the additions right away, and announce reductions early to the groups whose daily work depends on them.",
+      "vi": "Về kỹ thuật, cấu hình connector đảo ngược được, nhưng tác động hai chiều không như nhau. Thêm quyền không làm hỏng gì. Gỡ một connector hoặc các tool ghi của nó sẽ làm gãy những quy trình mọi người đã dựng trên đó, dù công tắc có thể bật lại. Hãy áp dụng ngay các phần bổ sung, còn phần cắt giảm thì báo sớm cho những nhóm có việc hằng ngày phụ thuộc vào nó."
+     },
+     "lesson": "489391"
+    },
+    {
+     "term": {
+      "en": "Start the slow Claude Tag prerequisites early",
+      "vi": "Khởi động sớm các điều kiện mất thời gian của Claude Tag"
+     },
+     "body": {
+      "en": "Two items can delay a launch for days. A Claude organization with zero data retention, customer-managed keys or the HIPAA configuration cannot run Claude Tag, so ask the account team for a separate organization to hold the pairing. A tool that accepts only known IP addresses needs Anthropic's published egress range on its list. Do not generate the pairing code early: it expires within minutes and works once.",
+      "vi": "Hai hạng mục có thể làm trễ ngày chạy nhiều hôm. Tổ chức Claude đang dùng zero data retention, khóa do khách hàng quản lý hoặc cấu hình HIPAA thì không chạy được Claude Tag, nên hãy nhờ account team mở một tổ chức riêng để pair. Công cụ chỉ nhận IP trong danh sách thì cần thêm dải egress mà Anthropic công bố. Đừng tạo mã pairing sớm: mã hết hạn sau ít phút và chỉ dùng một lần."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Test new instructions in a new thread",
+      "vi": "Thử chỉ dẫn mới trong thread mới"
+     },
+     "body": {
+      "en": "A running Claude Tag thread keeps the instructions, skills and plugins that it started with. Connections and domain rules are different: they are read on every request. So an old thread that ignores an updated instruction says nothing about whether it was saved. After any configuration change, begin a new top-level thread and check the behavior there.",
+      "vi": "Một thread Claude Tag đang chạy giữ nguyên instructions, skill và plugin từ lúc bắt đầu. Connection và domain rule thì khác: chúng được đọc ở mỗi request. Vì vậy, thread cũ không theo chỉ dẫn mới không nói lên điều gì về việc đã lưu hay chưa. Sau mỗi thay đổi cấu hình, hãy mở một thread mới ở cấp ngoài cùng và kiểm tra hành vi ở đó."
+     },
+     "lesson": "489392"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Config change → eval gate",
+     "vi": "Đổi cấu hình → qua cổng eval"
+    },
+    {
+     "en": "Threshold and owner before rollout",
+     "vi": "Ngưỡng và người phụ trách trước rollout"
+    },
+    {
+     "en": "JSON schema for machine readers",
+     "vi": "JSON schema cho máy đọc"
+    },
+    {
+     "en": "One server per environment",
+     "vi": "Mỗi môi trường một server"
+    },
+    {
+     "en": "mcp_servers + mcp_toolset",
+     "vi": "mcp_servers + mcp_toolset"
+    },
+    {
+     "en": "Default off, enable reads",
+     "vi": "Mặc định tắt, bật phần đọc"
+    },
+    {
+     "en": "Managed-only ignores project hooks",
+     "vi": "Managed-only bỏ qua hook project"
+    },
+    {
+     "en": "Managed skill wins same name",
+     "vi": "Trùng tên, skill managed thắng"
+    },
+    {
+     "en": "Read first, write after sign-off",
+     "vi": "Đọc trước, ghi sau khi duyệt"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Putting a policy in <code>CLAUDE.md</code> because the allow rule cannot match arguments: split the servers instead.",
+     "vi": "Ghi chính sách vào <code>CLAUDE.md</code> vì allow rule không khớp được đối số: hãy tách server."
+    },
+    {
+     "en": "Turning on a managed-only setting without moving the project's hooks and servers first.",
+     "vi": "Bật thiết lập managed-only mà chưa chuyển hook và server của project sang."
+    },
+    {
+     "en": "Announcing that everything is vetted on the day review is switched on: old skills were never checked.",
+     "vi": "Tuyên bố mọi thứ đã được kiểm định ngay ngày bật review: skill cũ chưa hề được soát."
+    },
+    {
+     "en": "Judging an instruction change from a thread that was already running.",
+     "vi": "Đánh giá thay đổi instructions từ một thread đang chạy sẵn."
+    },
+    {
+     "en": "Merging unrelated tools only to have fewer of them.",
+     "vi": "Gộp các tool không liên quan chỉ để có ít tool hơn."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Building block",
+      "vi": "Thành phần"
+     },
+     {
+      "en": "Best for",
+      "vi": "Phù hợp nhất cho"
+     },
+     {
+      "en": "Who maintains it",
+      "vi": "Ai bảo trì"
+     },
+     {
+      "en": "What it does not do",
+      "vi": "Điều nó không làm"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Local tool",
+       "vi": "Tool cục bộ"
+      },
+      {
+       "en": "A function or system of one application",
+       "vi": "Hàm hoặc hệ thống của một ứng dụng"
+      },
+      {
+       "en": "Your team",
+       "vi": "Đội của bạn"
+      },
+      {
+       "en": "Share itself with other agents",
+       "vi": "Tự chia sẻ cho agent khác"
+      }
+     ],
+     [
+      {
+       "en": "Skill",
+       "vi": "Skill"
+      },
+      {
+       "en": "A procedure or standard",
+       "vi": "Một quy trình hoặc chuẩn"
+      },
+      {
+       "en": "The owner of the process",
+       "vi": "Chủ quy trình"
+      },
+      {
+       "en": "Force compliance",
+       "vi": "Bắt buộc tuân thủ"
+      }
+     ],
+     [
+      {
+       "en": "MCP server",
+       "vi": "MCP server"
+      },
+      {
+       "en": "A live connection used by many agents",
+       "vi": "Kết nối trực tiếp cho nhiều agent"
+      },
+      {
+       "en": "The team or vendor behind the system",
+       "vi": "Đội hoặc nhà cung cấp của hệ thống"
+      },
+      {
+       "en": "Teach a procedure",
+       "vi": "Dạy quy trình"
+      }
+     ],
+     [
+      {
+       "en": "Plugin",
+       "vi": "Plugin"
+      },
+      {
+       "en": "Shipping a whole setup in one install",
+       "vi": "Giao cả bộ thiết lập trong một lần cài"
+      },
+      {
+       "en": "The publisher, by version",
+       "vi": "Người phát hành, theo version"
+      },
+      {
+       "en": "Deliver permission rules",
+       "vi": "Mang theo quy tắc permission"
+      }
+     ],
+     [
+      {
+       "en": "Managed settings",
+       "vi": "Managed settings"
+      },
+      {
+       "en": "Rules nobody may bypass",
+       "vi": "Luật không ai được vượt qua"
+      },
+      {
+       "en": "Platform or IT admin",
+       "vi": "Admin nền tảng hoặc IT"
+      },
+      {
+       "en": "Leave room for local exceptions",
+       "vi": "Chừa ngoại lệ cục bộ"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Tool, Skill or MCP server: who maintains it?"
+   ]
+  },
+  "d2s4": {
+   "theory": [
+    {
+     "term": {
+      "en": "Two sources of an answer",
+      "vi": "Hai nguồn của một câu trả lời"
+     },
+     "body": {
+      "en": "Claude answers from training or from what is in the context window. Training covers general, older knowledge; it cannot contain last week's notice or your internal codes, and there it may produce a plausible guess. Adding context, through search, a lookup tool or a document, fixes exactly these gaps: recent facts and private facts. It does not fix weak reasoning or a wrong format when the facts were already present.",
+      "vi": "Claude trả lời từ những gì đã học khi huấn luyện hoặc từ những gì có trong context window. Phần huấn luyện bao gồm kiến thức chung, cũ hơn; nó không thể chứa thông báo tuần trước hay mã nội bộ của bạn, và ở đó nó có thể đưa ra một phỏng đoán nghe hợp lý. Bổ sung context bằng tìm kiếm, tool tra cứu hoặc tài liệu sẽ lấp đúng các lỗ hổng này: thông tin mới và thông tin riêng. Nó không chữa được lập luận yếu hay sai định dạng khi dữ kiện vốn đã có đủ."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Open the trace before blaming the model",
+      "vi": "Mở trace trước khi trách model"
+     },
+     "body": {
+      "en": "A wrong fact is usually a sign of missing, outdated or poor context, not of intent to deceive. So first look at what the failed request really contained: was the current document there, did a tool run, what did it return? Only this tells you whether to repair retrieval, the source or the prompt. Swapping the model or adding \"do not invent\" leaves the gap where it was.",
+      "vi": "Một dữ kiện sai thường là dấu hiệu context thiếu, cũ hoặc kém, chứ không phải ý định lừa dối. Vì vậy trước tiên hãy xem request bị lỗi thật sự chứa gì: tài liệu hiện hành có ở đó không, tool có chạy không, nó trả về gì? Chỉ có vậy bạn mới biết phải sửa khâu truy xuất, nguồn hay prompt. Đổi model hoặc thêm câu \"không được bịa\" thì lỗ hổng vẫn nguyên chỗ cũ."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Faithful to a wrong page",
+      "vi": "Trung thực với một trang sai"
+     },
+     "body": {
+      "en": "If the trace shows that the right page was retrieved and Claude repeated it correctly, retrieval and generation both worked: the page itself is out of date. Correct it at the source, so that every reader and every tool benefits, and name an owner who updates it with each policy change. Patching the prompt with the right value creates a second copy that will go stale too.",
+      "vi": "Nếu trace cho thấy đúng trang đã được lấy về và Claude nhắc lại chính xác, thì truy xuất và sinh câu trả lời đều ổn: chính trang đó đã lỗi thời. Hãy sửa tại nguồn để mọi người đọc và mọi tool cùng hưởng, rồi chỉ định người cập nhật mỗi khi chính sách đổi. Vá giá trị đúng vào prompt chỉ tạo thêm một bản sao rồi cũng sẽ cũ đi."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Missing data needs access, not more effort",
+      "vi": "Thiếu dữ liệu thì cần quyền truy cập, không cần thêm effort"
+     },
+     "body": {
+      "en": "Effort controls how hard Claude works with what it can reach. It cannot reveal data that lives in a system without a connection. If two increases changed nothing, ask whether the fact is available at all, then add a tool that reads that system and repeat the question. Claude can only call tools that are loaded in the session.",
+      "vi": "Effort điều khiển mức độ Claude ra sức với những gì nó tiếp cận được. Nó không làm lộ ra dữ liệu nằm trong hệ thống chưa kết nối. Nếu tăng hai lần mà không khác gì, hãy hỏi dữ kiện đó có truy cập được hay không, rồi thêm tool đọc hệ thống ấy và hỏi lại. Claude chỉ gọi được những tool đã nạp trong phiên."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Lower effort means fewer lookups",
+      "vi": "Hạ effort thì ít tra cứu hơn"
+     },
+     "body": {
+      "en": "On every turn Claude decides whether to answer directly or to fetch more, and the effort level influences that decision. After effort is lowered to save tokens, a tool that works perfectly may be called much less, and users receive confident answers from memory. Watch the call rate, not only tool errors. Restore the level for questions that depend on live data, measure again, and keep the lower one for work that needs no lookup.",
+      "vi": "Ở mỗi lượt, Claude quyết định trả lời thẳng hay lấy thêm thông tin, và mức effort ảnh hưởng tới quyết định đó. Sau khi hạ effort để tiết kiệm token, một tool hoạt động hoàn hảo có thể ít được gọi hẳn, còn người dùng nhận câu trả lời tự tin từ trí nhớ. Hãy theo dõi tỷ lệ gọi tool, không chỉ lỗi của tool. Đưa effort về mức cũ cho các câu hỏi cần dữ liệu cập nhật, đo lại, và giữ mức thấp cho việc không cần tra cứu."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Fence the search with allowed domains",
+      "vi": "Rào tìm kiếm bằng allowed domains"
+     },
+     "body": {
+      "en": "<code>allowed_domains</code> restricts search results to the sites you list, which is stronger than asking for official sources in the prompt. Write bare hosts without a protocol: a bare domain also covers its subdomains, while an entry that is too narrow silently excludes the pages you need. If searches succeed but come back empty, suspect this list first, and test it with a page you know exists. Then show the title and address of each source next to the answer.",
+      "vi": "<code>allowed_domains</code> giới hạn kết quả tìm kiếm trong các trang bạn liệt kê, chắc chắn hơn việc dặn trong prompt là chỉ dùng nguồn chính thức. Hãy ghi host trần, không kèm giao thức: domain trần bao luôn các subdomain, còn một mục quá hẹp sẽ lặng lẽ loại mất trang bạn cần. Nếu lượt tìm thành công mà kết quả rỗng, hãy nghi danh sách này trước và thử với một trang bạn biết chắc là có. Sau đó hiển thị tiêu đề và địa chỉ từng nguồn cạnh câu trả lời."
+     },
+     "lesson": "489366"
+    },
+    {
+     "term": {
+      "en": "A result list is not proof",
+      "vi": "Danh sách kết quả không phải bằng chứng"
+     },
+     "body": {
+      "en": "The search result block records what the search returned. It does not show that Claude used each page or that a statement matches it. An answer can list an official page and still misstate a value from it. Keep the list for review, and have a person compare the important claims with the pages, above all numbers, clauses and safety details.",
+      "vi": "Block kết quả tìm kiếm ghi lại những gì lượt tìm trả về. Nó không chứng tỏ Claude đã dùng từng trang hay một câu khẳng định khớp với trang đó. Câu trả lời có thể liệt kê một trang chính thức mà vẫn nói sai một giá trị trong đó. Hãy lưu danh sách để kiểm tra, và để con người đối chiếu các khẳng định quan trọng với trang gốc, nhất là con số, điều khoản và chi tiết an toàn."
+     },
+     "lesson": "489366"
+    },
+    {
+     "term": {
+      "en": "Searching and downloading take different paths",
+      "vi": "Tìm kiếm và tải về đi hai đường khác nhau"
+     },
+     "body": {
+      "en": "In Claude Tag, web search happens on Anthropic's servers, outside the channel's network rules. Opening or downloading a page from the sandbox does pass those rules, and a host without a connection or domain entry is blocked. So Claude can quote a page and still fail to fetch its file. This is neither inconsistent nor invented: add a domain entry if the download is needed.",
+      "vi": "Trong Claude Tag, web search diễn ra trên server của Anthropic, nằm ngoài quy tắc mạng của channel. Mở hay tải một trang từ sandbox thì phải qua các quy tắc đó, và host không có connection hay domain entry sẽ bị chặn. Vì vậy Claude có thể trích một trang mà vẫn không tải được file của trang ấy. Đây không phải mâu thuẫn hay bịa đặt: nếu cần tải, hãy thêm domain entry."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Read exact figures again after compaction",
+      "vi": "Đọc lại số liệu chính xác sau compaction"
+     },
+     "body": {
+      "en": "Compaction replaces the conversation with a summary, and a summary may blur a tolerance, an ID or a clause number. What was right before can be slightly wrong afterwards. If Claude still has a tool for the source, tell it to read the relevant passage again before it states an exact value. This is safer than hoping that the summary kept each digit, and cheaper than carrying the full document all the time.",
+      "vi": "Compaction thay cuộc hội thoại bằng bản tóm tắt, và bản tóm tắt có thể làm nhòe một dung sai, một mã ID hay số điều khoản. Điều trước đó đúng thì sau đó có thể lệch đi chút ít. Nếu Claude vẫn còn tool đọc nguồn, hãy yêu cầu nó đọc lại đoạn liên quan trước khi nêu giá trị chính xác. Cách này an toàn hơn việc hy vọng bản tóm tắt giữ đủ từng chữ số, và rẻ hơn việc luôn mang theo cả tài liệu."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Memory belongs to one product",
+      "vi": "Memory thuộc về từng sản phẩm"
+     },
+     "body": {
+      "en": "Written memory works the same way everywhere, as notes that are loaded when a new conversation begins, but each product stores its own. A preference saved in the chat app is unknown to Claude Code, which reads <code>CLAUDE.md</code> files. Put rules for a codebase into the repository, where every session and teammate gets them. Leave changeable details out of memory and look them up fresh.",
+      "vi": "Memory dạng ghi chép hoạt động giống nhau ở mọi nơi, là các ghi chú được nạp khi bắt đầu cuộc hội thoại sau, nhưng mỗi sản phẩm lưu riêng. Một thói quen lưu trong app chat thì Claude Code không biết, vì nó đọc các file <code>CLAUDE.md</code>. Hãy đặt quy ước của codebase vào repository, nơi mọi phiên và mọi đồng đội đều nhận được. Đừng ghi các chi tiết hay thay đổi vào memory; hãy tra mới mỗi lần."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Trace a surprising phrase to its source",
+      "vi": "Lần một cụm từ lạ về nguồn của nó"
+     },
+     "body": {
+      "en": "Much is placed before the user's first message: the developers' system prompt, tool descriptions, skills, memory notes. A phrase that the user never typed usually comes from there. A closing line that every user sees suggests the system prompt; a habit that fits one person suggests saved memory. Check both before you treat it as data from another conversation.",
+      "vi": "Có rất nhiều thứ được đặt trước tin nhắn đầu tiên của người dùng: system prompt của nhà phát triển, mô tả tool, skill, ghi chú memory. Cụm từ mà người dùng chưa từng gõ thường đến từ đó. Câu kết mà ai cũng thấy thì gợi tới system prompt; thói quen chỉ khớp với một người thì gợi tới memory đã lưu. Hãy kiểm tra cả hai trước khi coi đó là dữ liệu rò rỉ từ cuộc hội thoại khác."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "Ask subagents to return their sources",
+      "vi": "Yêu cầu subagent trả kèm nguồn"
+     },
+     "body": {
+      "en": "Only a subagent's final report reaches the main session; the pages it read stay in its own context. If links are missing from the report, the main session cannot recover them. Make the requirement permanent: state in the subagent's description or output format that every claim comes with a source that can be cited. Asking afterwards, or by hand each time, does not last.",
+      "vi": "Chỉ báo cáo cuối của subagent tới được phiên chính; các trang nó đã đọc nằm lại trong context riêng. Nếu báo cáo thiếu link thì phiên chính không thể khôi phục. Hãy biến yêu cầu thành cố định: ghi trong description hoặc định dạng đầu ra của subagent rằng mỗi khẳng định phải kèm nguồn trích dẫn được. Hỏi lại sau đó, hoặc nhắc tay từng lần, không phải cách bền."
+     },
+     "lesson": "489369"
+    },
+    {
+     "term": {
+      "en": "Connect the source people keep pasting",
+      "vi": "Kết nối nguồn mà mọi người cứ phải dán"
+     },
+     "body": {
+      "en": "Frequent copying from one system shows which connector to enable first. A read-only connector gives live context and respects each member's existing rights in the source. When the content is shared by the whole group and the risk owner agrees to reading, open that one now and decide on the others later. Waiting for a complete connector plan delays the most useful step.",
+      "vi": "Việc cứ phải chép từ một hệ thống cho biết nên bật connector nào trước. Connector chỉ đọc mang lại context luôn cập nhật và tôn trọng quyền sẵn có của từng thành viên ở nguồn. Khi nội dung vốn cả nhóm đều đọc và người sở hữu rủi ro đồng ý cho đọc, hãy mở connector đó ngay, các connector khác tính sau. Chờ một kế hoạch connector đầy đủ sẽ làm chậm bước hữu ích nhất."
+     },
+     "lesson": "489391"
+    },
+    {
+     "term": {
+      "en": "Build timelines that show their gaps",
+      "vi": "Dựng timeline để lộ chỗ thiếu bằng chứng"
+     },
+     "body": {
+      "en": "For an incident record, ask Claude to reconstruct events with timestamps from logs and messages, not to summarize. Ask it also to mark each point it is not sure about. Then reviewers know where evidence is thin, for instance during a gap in the logs, and can check those lines first. Without such marks, a smooth text makes strong and weak statements look the same.",
+      "vi": "Với hồ sơ sự cố, hãy yêu cầu Claude dựng lại các sự kiện kèm mốc thời gian từ log và tin nhắn, thay vì tóm tắt. Cũng yêu cầu nó đánh dấu từng điểm chưa chắc chắn. Khi đó người review biết chỗ nào bằng chứng mỏng, ví dụ đoạn log bị trống, và kiểm tra những dòng đó trước. Không có dấu hiệu này, một văn bản trôi chảy khiến câu chắc và câu yếu trông như nhau."
+     },
+     "lesson": "489396"
+    },
+    {
+     "term": {
+      "en": "Organization instructions guide, not guarantee",
+      "vi": "Organization instructions định hướng, không bảo đảm"
+     },
+     "body": {
+      "en": "A rule for every conversation, such as naming the source document whenever internal text is quoted, belongs in the organization instructions, because they are always present. A skill loads only when a task matches it, so it suits a specific workflow. Both steer Claude and neither enforces. Tell the people who rely on the rule that they still need spot checks.",
+      "vi": "Quy tắc áp dụng cho mọi cuộc hội thoại, như nêu tên tài liệu gốc mỗi khi trích nội dung nội bộ, nên nằm trong organization instructions vì phần này luôn có mặt. Skill chỉ được nạp khi công việc khớp, nên hợp với một quy trình cụ thể. Cả hai đều định hướng Claude chứ không cưỡng chế. Hãy nói rõ với những người dựa vào quy tắc rằng họ vẫn cần kiểm tra ngẫu nhiên."
+     },
+     "lesson": "489404"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Weights versus window",
+     "vi": "Trọng số và context window"
+    },
+    {
+     "en": "Trace first, then fix",
+     "vi": "Xem trace trước, sửa sau"
+    },
+    {
+     "en": "Stale page → fix the source",
+     "vi": "Trang cũ → sửa tại nguồn"
+    },
+    {
+     "en": "No access → add a tool",
+     "vi": "Không truy cập → thêm tool"
+    },
+    {
+     "en": "Low effort, fewer tool calls",
+     "vi": "Effort thấp, ít gọi tool"
+    },
+    {
+     "en": "Bare domain covers subdomains",
+     "vi": "Domain trần bao cả subdomain"
+    },
+    {
+     "en": "Result list ≠ verified claim",
+     "vi": "Danh sách kết quả ≠ đã kiểm chứng"
+    },
+    {
+     "en": "Reread figures after compaction",
+     "vi": "Đọc lại số sau compaction"
+    },
+    {
+     "en": "Sources in the subagent's format",
+     "vi": "Nguồn nằm trong định dạng subagent"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Raising effort when the needed data sits in a system that Claude cannot reach.",
+     "vi": "Tăng effort khi dữ liệu cần thiết nằm trong hệ thống Claude không truy cập được."
+    },
+    {
+     "en": "Adding \"never make things up\" instead of checking what the request contained.",
+     "vi": "Thêm câu \"không được bịa\" thay vì kiểm tra request đã chứa gì."
+    },
+    {
+     "en": "Reading an empty result list as proof that the page does not exist: the domain filter may exclude it.",
+     "vi": "Coi danh sách rỗng là bằng chứng trang không tồn tại: có thể bộ lọc domain đã loại nó."
+    },
+    {
+     "en": "Treating a listed official page as proof that each sentence is right.",
+     "vi": "Coi một trang chính thức có trong danh sách là bằng chứng mọi câu đều đúng."
+    },
+    {
+     "en": "Expecting a preference saved in one Claude product to appear in another.",
+     "vi": "Mong một tùy chọn lưu ở sản phẩm Claude này xuất hiện ở sản phẩm khác."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "What the trace shows",
+      "vi": "Trace cho thấy gì"
+     },
+     {
+      "en": "Cause",
+      "vi": "Nguyên nhân"
+     },
+     {
+      "en": "Fix",
+      "vi": "Cách sửa"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "The fact is not in the context, no tool for it",
+       "vi": "Context không có dữ kiện, cũng không có tool"
+      },
+      {
+       "en": "Missing access",
+       "vi": "Thiếu quyền truy cập"
+      },
+      {
+       "en": "Add a tool, connector or document",
+       "vi": "Thêm tool, connector hoặc tài liệu"
+      }
+     ],
+     [
+      {
+       "en": "A tool exists but was not called",
+       "vi": "Có tool nhưng không được gọi"
+      },
+      {
+       "en": "Effort lowered or vague description",
+       "vi": "Effort bị hạ hoặc description mơ hồ"
+      },
+      {
+       "en": "Restore effort, measure the call rate",
+       "vi": "Khôi phục effort, đo tỷ lệ gọi"
+      }
+     ],
+     [
+      {
+       "en": "The search ran and returned nothing",
+       "vi": "Đã tìm nhưng kết quả rỗng"
+      },
+      {
+       "en": "Domain list too narrow",
+       "vi": "Danh sách domain quá hẹp"
+      },
+      {
+       "en": "Allow the bare domain and test",
+       "vi": "Cho phép domain trần rồi thử lại"
+      }
+     ],
+     [
+      {
+       "en": "The right page came back and was quoted correctly",
+       "vi": "Lấy đúng trang và nhắc lại đúng"
+      },
+      {
+       "en": "Outdated source",
+       "vi": "Nguồn lỗi thời"
+      },
+      {
+       "en": "Correct the page, name an owner",
+       "vi": "Sửa trang, chỉ định người phụ trách"
+      }
+     ],
+     [
+      {
+       "en": "Right before the summary, wrong after it",
+       "vi": "Đúng trước tóm tắt, sai sau đó"
+      },
+      {
+       "en": "Detail lost in compaction",
+       "vi": "Mất chi tiết khi compaction"
+      },
+      {
+       "en": "Reread the source for exact values",
+       "vi": "Đọc lại nguồn để lấy số chính xác"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  }
+ }
+}

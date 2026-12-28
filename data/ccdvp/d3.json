@@ -816,33 +816,33 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A bank is rolling out Claude Code to 600 engineers. The platform team must report weekly token usage and cost per team and see how often tool permission prompts are accepted or rejected. The CISO forbids collecting prompt text, shell commands or file paths in telemetry, and engineers must not be able to disable telemetry or send it elsewhere. Which configuration BEST meets these requirements?",
-    "vi": "Một ngân hàng triển khai Claude Code cho 600 kỹ sư. Đội platform phải báo cáo hàng tuần lượng token và chi phí theo từng team, đồng thời xem tần suất các yêu cầu cấp quyền tool được chấp nhận hay từ chối. CISO cấm thu thập nội dung prompt, lệnh shell hay đường dẫn file trong telemetry, và kỹ sư không được phép tắt telemetry hoặc gửi nó đi nơi khác. Cấu hình nào đáp ứng TỐT NHẤT các yêu cầu này?"
+    "en": "A bank is rolling out Claude Code to 600 engineers. The platform team must report every week on usage patterns and performance in its existing observability stack. The CISO forbids collecting prompt text in this telemetry. In a pilot, two teams changed their own settings and vanished from the reports, so engineers must not be able to turn the export off or change it. Which configuration BEST meets these requirements?",
+    "vi": "Một ngân hàng triển khai Claude Code cho 600 kỹ sư. Đội platform phải báo cáo hằng tuần về mô hình sử dụng và hiệu năng trong hệ thống observability sẵn có. CISO cấm thu thập nội dung prompt trong telemetry này. Ở đợt thử nghiệm, hai team đã đổi settings của mình và biến mất khỏi báo cáo, nên kỹ sư không được phép tắt hay thay đổi việc xuất dữ liệu. Cấu hình nào đáp ứng TỐT NHẤT các yêu cầu này?"
    },
    "options": [
     {
-     "en": "Publish an internal setup guide asking every engineer to export <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code> and the corporate OTLP endpoint in their shell profile, checked by a quarterly audit.",
-     "vi": "Phát hành hướng dẫn nội bộ yêu cầu mọi kỹ sư export <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code> và OTLP endpoint của công ty trong shell profile, có kiểm tra định kỳ hằng quý."
+     "en": "Publish a setup guide that asks every engineer to turn on the OpenTelemetry export in their own settings, and audit the laptops each quarter.",
+     "vi": "Phát hành hướng dẫn yêu cầu mọi kỹ sư tự bật việc xuất OpenTelemetry trong settings của mình, và kiểm tra laptop hằng quý."
     },
     {
-     "en": "Set <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code>, the OTLP endpoint and a team attribute in the managed settings <code>env</code> block, leaving the prompt and tool-detail logging flags unset.",
-     "vi": "Đặt <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code>, OTLP endpoint và một attribute ghi team trong khối <code>env</code> của managed settings, không bật các cờ log nội dung prompt và chi tiết tool."
+     "en": "Configure the OpenTelemetry export in managed settings, and leave the separate opt-in for logging prompts turned off.",
+     "vi": "Cấu hình việc xuất OpenTelemetry trong managed settings, và để tắt tùy chọn riêng cho việc ghi log prompt."
     },
     {
-     "en": "Commit a <code>.claude/settings.json</code> to every repository that enables telemetry, sets the corporate OTLP endpoint and adds a team attribute, protected by CODEOWNERS review.",
-     "vi": "Commit file <code>.claude/settings.json</code> vào mọi repository để bật telemetry, đặt OTLP endpoint của công ty và thêm attribute team, được bảo vệ bằng review CODEOWNERS."
+     "en": "Commit the OpenTelemetry export to each repository's <code>.claude/settings.json</code>, and ask code owners to review any change to that file.",
+     "vi": "Commit cấu hình xuất OpenTelemetry vào <code>.claude/settings.json</code> của từng repository, và nhờ code owner review mọi thay đổi ở file đó."
     },
     {
-     "en": "Enable <code>OTEL_LOG_TOOL_DETAILS</code> so tool activity is fully visible, then strip commands, file paths and prompt fragments in a collector processor before storage.",
-     "vi": "Bật <code>OTEL_LOG_TOOL_DETAILS</code> để thấy đầy đủ hoạt động tool, rồi lọc bỏ lệnh, đường dẫn file và mẩu prompt bằng một processor ở collector trước khi lưu."
+     "en": "Turn on the export together with prompt logging in managed settings, then remove the prompt text in the collector before it is stored.",
+     "vi": "Bật việc xuất dữ liệu cùng với ghi log prompt trong managed settings, rồi xóa nội dung prompt ở collector trước khi lưu."
     }
    ],
    "answer": [
     1
    ],
    "explanation": {
-    "en": "<b>B</b> is correct. Managed settings are enforced by administrators, and when they set the OTLP endpoint or credentials Claude Code ignores conflicting developer values, so engineers cannot switch telemetry off or redirect it. Token and cost metrics and tool-decision signals are emitted without content, while prompt text stays redacted and tool parameters, commands and paths stay out unless the two <code>OTEL_LOG_*</code> flags are enabled. <b>A</b> is voluntary and easy to undo. <b>C</b> fails because repository settings cannot enable telemetry or choose its destination, and any developer can edit them. <b>D</b> collects exactly the data the CISO forbids; scrubbing after the fact means it has already left the laptop.",
-    "vi": "<b>B</b> đúng. Managed settings do admin áp đặt, và khi chúng đặt OTLP endpoint hoặc thông tin xác thực thì Claude Code bỏ qua các giá trị xung đột do lập trình viên đặt, nên kỹ sư không thể tắt hay chuyển hướng telemetry. Metric token, chi phí và tín hiệu quyết định tool được phát ra không kèm nội dung; nội dung prompt vẫn bị che, còn tham số tool, lệnh và đường dẫn không được ghi trừ khi bật hai cờ <code>OTEL_LOG_*</code>. <b>A</b> mang tính tự nguyện và dễ bị gỡ bỏ. <b>C</b> sai vì settings ở cấp repository không thể bật telemetry hay chọn đích đến, và lập trình viên nào cũng sửa được. <b>D</b> thu đúng loại dữ liệu CISO cấm; lọc sau nghĩa là dữ liệu đã rời khỏi máy."
+    "en": "<b>B</b> is correct. By default Claude Code's telemetry is operational data, and prompts are logged only if someone opts in, so leaving that off meets the CISO's rule. Managed settings are deployed centrally, and engineers cannot edit or override them. <b>A</b> is voluntary, and the pilot has already shown that people change their own settings. <b>C</b> puts the setting in a file that lives in each repository, which does not bind an engineer's machine the way managed settings do. <b>D</b> collects exactly the text the CISO forbids; removing it later means that it has already left the laptop.",
+    "vi": "<b>B</b> đúng. Mặc định telemetry của Claude Code là dữ liệu vận hành, và prompt chỉ được ghi log khi có người chủ động bật, nên để tắt tùy chọn đó là đáp ứng quy định của CISO. Managed settings được triển khai tập trung, kỹ sư không thể sửa hay ghi đè. <b>A</b> mang tính tự nguyện, mà đợt thử nghiệm đã cho thấy mọi người tự đổi settings. <b>C</b> đặt cấu hình trong file nằm ở từng repository, không ràng buộc máy của kỹ sư như managed settings. <b>D</b> thu đúng loại nội dung CISO cấm; xóa sau nghĩa là nó đã rời khỏi laptop."
    }
   },
   {
@@ -1001,33 +1001,33 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A market-intelligence startup's research agent uses the server-side web search tool on the Messages API. Its per-request cost metric multiplies the four token buckets in <code>usage</code> by their prices. Month-end spend is consistently about 25% above that metric, with the gap largest on the research route and almost zero on the summarization route, which uses no tools. Token counts reconcile with the Usage & Cost Analytics API. What is the most likely gap and fix?",
-    "vi": "Agent nghiên cứu của một startup phân tích thị trường dùng công cụ web search phía server trên Messages API. Chỉ số chi phí theo request của họ nhân bốn nhóm token trong <code>usage</code> với giá tương ứng. Chi tiêu cuối tháng luôn cao hơn chỉ số đó khoảng 25%, chênh lệch lớn nhất ở route nghiên cứu và gần như bằng 0 ở route tóm tắt, vốn không dùng tool. Số token khớp với Usage & Cost Analytics API. Khoảng hở và cách sửa khả dĩ nhất là gì?"
+    "en": "A market-intelligence startup's research agent uses the web search tool on the Messages API. Its per-request cost metric multiplies the token counts in <code>usage</code>, cached tokens included, by their prices. Month-end spend is consistently about 25% above that metric. The gap is largest on the research route and almost zero on the summarization route, which uses no tools. The metric's token totals match the token totals on the bill. What is the most likely gap and fix?",
+    "vi": "Agent nghiên cứu của một startup phân tích thị trường dùng tool web search trên Messages API. Chỉ số chi phí theo request của họ nhân số token trong <code>usage</code>, kể cả token cache, với giá tương ứng. Chi tiêu cuối tháng luôn cao hơn chỉ số đó khoảng 25%. Chênh lệch lớn nhất ở route nghiên cứu và gần như bằng 0 ở route tóm tắt, vốn không dùng tool. Tổng token của chỉ số khớp với tổng token trên hóa đơn. Nguyên nhân chênh lệch khả dĩ nhất và cách sửa là gì?"
    },
    "options": [
     {
-     "en": "Thinking tokens are billed separately from <code>output_tokens</code>, so the metric must add the thinking budget of every request on top of the reported output tokens.",
-     "vi": "Token suy nghĩ được tính phí tách riêng khỏi <code>output_tokens</code>, nên chỉ số phải cộng thêm ngân sách suy nghĩ của mọi request vào số output token được báo."
+     "en": "The pages that the searches return are missing from <code>usage</code>, so the metric must count their tokens separately and add them to the input tokens of each request.",
+     "vi": "Các trang mà lượt tìm kiếm trả về không có trong <code>usage</code>, nên chỉ số phải đếm riêng token của chúng và cộng vào input token của từng request."
     },
     {
-     "en": "Cached reads are billed at the full input price whenever a request also uses tools, so the metric must price <code>cache_read_input_tokens</code> at the base input rate for the research route.",
-     "vi": "Cache read bị tính theo giá input đầy đủ mỗi khi request có dùng tool, nên chỉ số phải tính <code>cache_read_input_tokens</code> theo giá input cơ bản cho route nghiên cứu."
+     "en": "Cached tokens are billed at the full input price whenever a request also uses tools, so the metric must price cache reads at the normal rate on the research route.",
+     "vi": "Token cache bị tính theo giá input đầy đủ mỗi khi request có dùng tool, nên chỉ số phải tính cache read theo giá thường ở route nghiên cứu."
     },
     {
-     "en": "Server tool usage is charged per use on top of tokens; record <code>usage.server_tool_use</code> counts (or count the API's tool spans) per request and add them to the cost metric.",
-     "vi": "Việc dùng server tool bị tính phí theo lượt, cộng thêm ngoài token; hãy ghi số đếm <code>usage.server_tool_use</code> (hoặc đếm tool span của API) theo request và cộng vào chỉ số chi phí."
+     "en": "Each web search is billed on top of the tokens, so the metric must count the searches in every response and add their charge to the cost of that request.",
+     "vi": "Mỗi lượt web search bị tính phí ngoài token, nên chỉ số phải đếm số lượt tìm trong từng response và cộng phí đó vào chi phí request."
     },
     {
-     "en": "The tracing backend is dropping spans for the research route because its spans are larger, so the metric must be scaled up by the observed drop rate of that route.",
-     "vi": "Backend tracing đang làm rơi span của route nghiên cứu vì span của route này lớn hơn, nên chỉ số phải được nhân lên theo tỉ lệ rơi quan sát được của route đó."
+     "en": "The metric loses some of the research route's requests because they run longer, so its result must be scaled up by the share of requests that are missing.",
+     "vi": "Chỉ số bỏ mất một phần request của route nghiên cứu vì chúng chạy lâu hơn, nên kết quả phải được nhân lên theo tỉ lệ request bị thiếu."
     }
    ],
    "answer": [
     2
    ],
    "explanation": {
-    "en": "<b>C</b> is correct. Server tools such as web search carry a per-use charge in addition to tokens; the response's <code>usage.server_tool_use</code> reports those counts, and the Claude API emits a tool span for each server-tool use (request spans do not carry the counts). A token-only model under-counts exactly the tool-heavy route. <b>A</b> is wrong: thinking tokens are part of output tokens and are already in <code>output_tokens</code>. <b>B</b> invents a pricing rule; cache reads are discounted regardless of tools. <b>D</b> cannot explain it: the metric is computed from responses, and token totals already reconcile.",
-    "vi": "<b>C</b> đúng. Server tool như web search có phí theo lượt dùng, cộng thêm ngoài token; trường <code>usage.server_tool_use</code> của response báo các số đếm đó, và Claude API phát một tool span cho mỗi lần dùng server tool (request span không mang số đếm này). Mô hình chỉ tính token sẽ đếm thiếu đúng ở route dùng nhiều tool. <b>A</b> sai: token suy nghĩ là một phần của output token và đã nằm trong <code>output_tokens</code>. <b>B</b> bịa ra quy tắc giá; cache read được giảm giá bất kể có tool hay không. <b>D</b> không giải thích được: chỉ số tính từ response, và tổng token đã khớp."
+    "en": "<b>C</b> is correct. Each web search is billed in addition to the tokens, so a token-only metric undercounts exactly the route that searches. The response also holds one <code>web_search_tool_result</code> block per search, which makes the searches easy to count. <b>A</b> and <b>D</b> would both make the token totals fall short of the bill, yet they match. <b>B</b> invents a pricing rule: reading a cached prefix costs less than normal input, and tool definitions are themselves a common thing to cache.",
+    "vi": "<b>C</b> đúng. Mỗi lượt web search bị tính phí cộng thêm ngoài token, nên chỉ số chỉ tính token sẽ đếm thiếu đúng ở route có tìm kiếm. Mỗi lượt tìm kiếm cũng thêm một block <code>web_search_tool_result</code> vào response, nên rất dễ đếm. <b>A</b> và <b>D</b> đều sẽ khiến tổng token thấp hơn hóa đơn, trong khi hai bên khớp nhau. <b>B</b> bịa ra quy tắc giá: đọc prefix đã cache rẻ hơn input thường, và chính định nghĩa tool là thứ hay được cache."
    }
   },
   {

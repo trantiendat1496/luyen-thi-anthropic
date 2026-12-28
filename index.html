@@ -108,6 +108,8 @@ th{font-weight:600;background:var(--skyf)}
 .trap{background:light-dark(#fff3ea,#2b1a0d);border-radius:12px;padding:14px 16px;margin-top:16px}
 .trap h4{color:var(--ord)}
 .trap ul{margin:6px 0 0;padding-left:20px}
+.ext{margin-top:16px;border:1px dashed currentColor;border-radius:12px;padding:12px 16px}
+.ext>summary{cursor:pointer;font-weight:700;color:var(--mut)}
 /* mindmap */
 .mmwrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:20px 16px;max-height:78vh}
 .mm{display:flex;align-items:center;width:max-content}
@@ -225,7 +227,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 
-<script src="certs.js?v=dec4fc8b"></script>
+<script src="certs.js?v=604d4067"></script>
 <script src="firebase-config.js?v=5"></script>
 <script>
 {
@@ -509,6 +511,15 @@ const viewMindmap = () => {
   </div></section>`;
 };
 
+/* which prep-course lesson a question or theory card is based on */
+const lessonRef = q => { const l = LESSONS[q.lesson]; return l ? `<p class="note">${bi('Prep lesson', 'Bài học trong khóa')}: <a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></p>` : ''; };
+
+/* material the exam guide names but the prep course does not teach: folded, after the course content */
+const cmpTable = c => c && c.cols ? `<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr>${c.cols.map(x => `<th>${tx(x)}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r => `<tr>${r.map((x, i) => `<td>${i === 0 ? '<b>' + tx(x) + '</b>' : tx(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+const cards = list => `<div class="grid2" style="margin-top:14px">${(list || []).map(c => `<div class="tcard"><h4>${tx(c.term)}</h4>${tb(c.body)}${lessonRef(c)}</div>`).join('')}</div>`;
+const trapBox = list => (list || []).length ? `<div class="trap"><h4>${ui('traps')}</h4><ul>${list.map(t => `<li>${tx(t)}</li>`).join('')}</ul></div>` : '';
+const extTitle = n => `<summary>${bi(`Extended: from the exam guide and docs, beyond the prep course (${n})`, `Mở rộng: theo exam guide và docs, ngoài khóa prep (${n})`)}</summary>`;
+
 /* theory */
 const viewTheory = id => {
   const d = DOMS.find(x => x.id === id) || DOMS[0];
@@ -517,13 +528,14 @@ const viewTheory = id => {
   const h = d.hook || {};
   const skills = (d.skills || []).map(s => {
     const nq = (d.questions || []).filter(q => q.skill === s.id).length;
-    const cmp = s.compare && s.compare.cols ? `<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr>${s.compare.cols.map(c => `<th>${tx(c)}</th>`).join('')}</tr></thead><tbody>${s.compare.rows.map(r => `<tr>${r.map((c, i) => `<td>${i === 0 ? '<b>' + tx(c) + '</b>' : tx(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+    const x = s.ext;
     return `<div class="skill" id="sk-${s.id}">
       <h3>${tx(s.title)}</h3>
       <div class="obj">${tb(s.objective)}</div>
-      <div class="grid2" style="margin-top:14px">${(s.theory || []).map(c => `<div class="tcard"><h4>${tx(c.term)}</h4>${tb(c.body)}</div>`).join('')}</div>
-      ${cmp}
-      ${(s.traps || []).length ? `<div class="trap"><h4>${ui('traps')}</h4><ul>${s.traps.map(t => `<li>${tx(t)}</li>`).join('')}</ul></div>` : ''}
+      ${cards(s.theory)}
+      ${cmpTable(s.compare)}
+      ${trapBox(s.traps)}
+      ${x && x.theory.length ? `<details class="ext">${extTitle(x.theory.length)}${cards(x.theory)}${cmpTable(x.compare)}${trapBox(x.traps)}</details>` : ''}
       <div class="row" style="margin-top:14px"><a class="btn sm" href="${R('practice')}" data-go-skill="${s.id}" data-go-dom="${d.id}">${ui('practiceSkill')} · ${nq} ${ui('qs')}</a></div>
     </div>`;
   }).join('');
@@ -552,11 +564,9 @@ const viewCheat = () => `<section class="band"><div class="wrap">
     <p style="font-weight:700;margin:6px 0 10px">${tx(d.hook?.mnemonic)}</p>
     <ol class="rules">${(d.hook?.goldenRules || []).map(r => `<li>${tx(r)}</li>`).join('')}</ol>
     <div class="trap"><h4>${ui('traps')}</h4><ul>${(d.skills || []).flatMap(s => s.traps || []).map(t => `<li>${tx(t)}</li>`).join('')}</ul></div>
+    ${d.extRules ? `<details class="ext">${extTitle(d.extRules.length + (d.skills || []).reduce((n, s) => n + (s.ext?.traps || []).length, 0))}<ol class="rules">${d.extRules.map(r => `<li>${tx(r)}</li>`).join('')}</ol>${trapBox((d.skills || []).flatMap(s => s.ext?.traps || []))}</details>` : ''}
   </div>`).join('')}</div>
 </div></section>`;
-
-/* which prep-course lesson a question is based on */
-const lessonRef = q => { const l = LESSONS[q.lesson]; return l ? `<p class="note">${bi('Prep lesson', 'Bài học trong khóa')}: <a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></p>` : ''; };
 
 /* question card */
 const qCard = (q, sel, shown, idx, total, opts = {}) => {

@@ -1329,21 +1329,21 @@
       "select": 2,
       "difficulty": 2,
       "stem": {
-        "en": "A media company runs a nightly CI job: claude -p \"update minor dependency versions, run the tests, and open a PR\". On several mornings the runner had hit its 6-hour limit with no PR and no useful output; on others the job exited successfully but the PR was never created, and nobody noticed for days. Logs suggest the run sometimes waits on a tool call that needs approval. Which TWO changes best make this job safe to run unattended? (Choose TWO.)",
-        "vi": "Một công ty truyền thông chạy job CI hằng đêm: claude -p \"cập nhật phiên bản minor của dependency, chạy test và mở PR\". Có những sáng runner chạm giới hạn 6 giờ mà không có PR hay output hữu ích; có những lần job thoát thành công nhưng PR không hề được tạo, và nhiều ngày không ai để ý. Log cho thấy đôi khi lần chạy chờ một tool call cần phê duyệt. HAI thay đổi nào giúp job này chạy không người trông an toàn nhất? (Chọn HAI.)"
+        "en": "A media company runs a nightly CI job: claude -p \"update minor dependency versions, run the tests, and open a PR\". On several mornings the runner had hit its 6-hour limit with no PR and no useful output; on others the job was reported as successful but the PR was never created, and nobody noticed for days. Logs suggest the run sometimes waits on a tool call that needs approval. Which TWO changes best make this job safe to run unattended? (Choose TWO.)",
+        "vi": "Một công ty truyền thông chạy job CI hằng đêm: claude -p \"cập nhật phiên bản minor của dependency, chạy test và mở PR\". Có những sáng runner chạm giới hạn 6 giờ mà không có PR hay output hữu ích; có những lần job được báo là thành công nhưng PR không hề được tạo, và nhiều ngày không ai để ý. Log cho thấy đôi khi lần chạy chờ một tool call cần phê duyệt. HAI thay đổi nào giúp job này chạy không người trông an toàn nhất? (Chọn HAI.)"
       },
       "options": [
         {
-          "en": "Set a baseline that denies anything not pre-approved (e.g. --permission-mode dontAsk) plus narrow --allowedTools rules for the tools the task needs.",
-          "vi": "Đặt baseline từ chối mọi thứ chưa được cho phép trước (ví dụ --permission-mode dontAsk) cùng rule --allowedTools hẹp cho những tool task cần."
+          "en": "Use dontAsk mode, which denies anything not approved in advance, with a short --allowedTools list of what the task needs.",
+          "vi": "Dùng chế độ dontAsk, vốn từ chối mọi thứ chưa được duyệt trước, cùng danh sách --allowedTools ngắn gồm những gì task cần."
         },
         {
           "en": "Remove the runner time limit so the job always has enough time to finish whatever approval or long-running install step it is currently waiting on.",
           "vi": "Bỏ giới hạn thời gian của runner để job luôn đủ thời gian hoàn tất bước phê duyệt hay bước cài đặt chạy lâu mà nó đang chờ."
         },
         {
-          "en": "Bound and check each run: --max-turns, a workflow timeout, --output-format json, and an alert when is_error is true or no PR appears.",
-          "vi": "Giới hạn và kiểm tra mỗi lần chạy: --max-turns, timeout workflow, --output-format json, và cảnh báo khi is_error là true hoặc không có PR."
+          "en": "Cap the run with --max-turns, check its JSON result and exit code, and alert someone when there is an error or no PR.",
+          "vi": "Giới hạn lần chạy bằng --max-turns, kiểm tra kết quả JSON và exit code, và cảnh báo người phụ trách khi có lỗi hoặc thiếu PR."
         },
         {
           "en": "Run the job with all permission checks bypassed so that no tool call can ever block waiting for an approval that nobody is there to give.",
@@ -1359,8 +1359,8 @@
         2
       ],
       "explanation": {
-        "en": "A and C are correct. A removes the hang deterministically: anything that would need a human is denied rather than waited on, while the exact tools the task needs are pre-approved under least privilege. C bounds cost and time and turns silent failure into an alert by checking the structured result instead of trusting a zero exit. B lets a stuck run burn even more time. D removes guardrails from an unattended job that installs third-party packages — the riskiest place to do so. E abandons automation and still leaves silent failures undetected.",
-        "vi": "A và C đúng. A loại bỏ việc treo một cách tất định: mọi thứ cần người sẽ bị từ chối thay vì chờ, trong khi đúng những tool task cần được cho phép trước theo nguyên tắc quyền tối thiểu. C giới hạn chi phí và thời gian, đồng thời biến lỗi im lặng thành cảnh báo bằng cách kiểm tra kết quả có cấu trúc thay vì tin exit code bằng 0. B để lần chạy bị kẹt đốt thêm thời gian. D gỡ rào chắn khỏi một job không người trông lại cài package bên thứ ba — nơi rủi ro nhất để làm vậy. E từ bỏ tự động hóa mà vẫn không phát hiện được lỗi im lặng."
+        "en": "A and C are correct. A removes the wait: anything that would need a person is denied at once, while the tools that the task needs are approved in advance. C limits how long the agent can loop and turns a silent failure into an alert, by checking the actual result instead of trusting that the job \"succeeded\". B lets a stuck run waste even more time. D removes every check from an unattended job on a normal runner; bypass mode belongs only inside an isolated container or VM. E brings a person back into a job that should run alone, and still leaves silent failures unnoticed.",
+        "vi": "A và C đúng. A loại bỏ việc chờ: mọi thứ cần đến con người bị từ chối ngay, trong khi những tool task cần đã được duyệt trước. C đặt trần cứng cho vòng lặp agent và biến lỗi im lặng thành cảnh báo, bằng cách kiểm tra kết quả thật thay vì tin rằng job đã \"thành công\". B để lần chạy bị kẹt tốn thêm thời gian. D gỡ mọi kiểm tra khỏi một job không người trông trên runner bình thường; chế độ bypass chỉ dành cho container hoặc VM cô lập. E đưa con người trở lại một job đáng ra tự chạy, và vẫn để lỗi im lặng không ai biết."
       }
     },
     {
@@ -1455,8 +1455,8 @@
           "vi": "Tăng lịch chạy lên mười phút một lần để tồn đọng issue chưa phân loại nhỏ hơn mỗi khi lần chạy bị lỗi."
         },
         {
-          "en": "Fail the step when is_error is true and alert the owner, plus a heartbeat check that pages if no successful run lands on schedule.",
-          "vi": "Cho bước workflow báo lỗi khi is_error là true và cảnh báo người phụ trách, kèm heartbeat gọi người nếu không có lần chạy thành công đúng lịch."
+          "en": "Read each run's JSON result, fail the workflow step when it reports an error or is missing, and alert the agent's owner.",
+          "vi": "Đọc kết quả JSON của từng lần chạy, cho bước workflow báo lỗi khi nó ghi có lỗi hoặc bị thiếu, và cảnh báo người phụ trách agent."
         },
         {
           "en": "Write much more detailed logs from each run into the session transcript and a shared bucket so failures are easier to investigate after the fact.",
@@ -1467,8 +1467,8 @@
         2
       ],
       "explanation": {
-        "en": "C is correct: the real failure was silence. Treating is_error as a failure surfaces errors that do not show up in the exit status alone, and a heartbeat detects a missing success no matter why runs stop — expired credentials, a disabled schedule or a broken runner — and escalates to a human. A cannot fix an expired credential and only adds noise and cost. B makes the same silent failure happen more often. D improves forensics after the fact but still relies on someone choosing to look, which is exactly what did not happen.",
-        "vi": "C đúng: thất bại thật sự là sự im lặng. Coi is_error là lỗi giúp lộ ra những lỗi không thể hiện chỉ qua exit status, còn heartbeat phát hiện việc thiếu lần chạy thành công bất kể vì sao lần chạy dừng — credential hết hạn, lịch bị tắt hay runner hỏng — và escalate tới người. A không thể sửa credential hết hạn và chỉ thêm nhiễu cùng chi phí. B khiến cùng lỗi im lặng xảy ra thường xuyên hơn. D cải thiện điều tra sau sự việc nhưng vẫn phụ thuộc vào việc có ai chủ động xem, đúng là điều đã không xảy ra."
+        "en": "C is correct: the real failure was silence. A headless run is verified by its JSON result and exit code, not by the fact that it started on time. The error was in the result from the first day; failing the step and alerting an owner puts it in front of a person within the hour. A cannot repair an expired credential and only repeats the failing call. B makes the same silent failure happen more often. D helps to investigate afterwards but still relies on someone choosing to look, which is exactly what did not happen.",
+        "vi": "C đúng: thất bại thật sự là sự im lặng. Lần chạy headless được kiểm chứng bằng kết quả JSON và exit code, không phải bằng việc nó khởi động đúng giờ. Lỗi đã nằm trong kết quả từ ngày đầu; cho bước workflow báo lỗi và cảnh báo người phụ trách sẽ đưa nó tới con người trong vòng một giờ. A không thể sửa credential hết hạn và chỉ lặp lại lời gọi lỗi. B khiến cùng lỗi im lặng xảy ra thường xuyên hơn. D giúp điều tra về sau nhưng vẫn phụ thuộc vào việc có ai chủ động xem, đúng là điều đã không xảy ra."
       }
     },
     {
@@ -1487,24 +1487,24 @@
           "vi": "Thêm chỉ dẫn vào prompt phân loại yêu cầu Claude không chạy hook nào và không kết nối MCP server tìm thấy trong repo."
         },
         {
-          "en": "Run untrusted-PR jobs with --bare so repo hooks and MCP servers aren't auto-loaded, pass vetted config explicitly, and expose no secrets.",
-          "vi": "Chạy job cho PR không tin cậy với --bare để hook và MCP server của repo không được tự nạp, truyền cấu hình đã duyệt một cách tường minh, và không để lộ secret."
+          "en": "Run these jobs with --bare so that repo hooks and MCP servers aren't loaded, pass reviewed config by flag, and remove the deploy token.",
+          "vi": "Chạy các job này với --bare để không nạp hook và MCP server của repo, truyền cấu hình đã duyệt bằng flag, và bỏ deploy token."
         },
         {
           "en": "Review each triage transcript after the run completes and revoke the deploy token if any outbound request to an unknown host is found.",
           "vi": "Xem lại transcript sau mỗi lần phân loại và thu hồi deploy token nếu phát hiện request ra một host lạ."
         },
         {
-          "en": "Switch the triage job to a more capable model with stronger prompt-injection resistance so it recognizes malicious repository configuration.",
-          "vi": "Chuyển job phân loại sang model mạnh hơn, chống prompt injection tốt hơn để nhận diện cấu hình repo độc hại."
+          "en": "Switch the triage job to a more capable model that follows instructions more closely, so that it recognizes harmful repository configuration in time.",
+          "vi": "Chuyển job phân loại sang model mạnh hơn, làm theo chỉ dẫn sát hơn, để nó nhận ra kịp thời những cấu hình gây hại nằm trong repo."
         }
       ],
       "answer": [
         1
       ],
       "explanation": {
-        "en": "B is correct: without --bare, claude -p auto-discovers and runs a project's hooks and connects servers from .mcp.json, even in an untrusted folder and without prompts. Hooks run as ordinary processes outside the model's control, so the fix must be configuration: skip auto-discovery, supply trusted config explicitly, and keep secrets out of jobs that touch untrusted code. A cannot work, because hook execution is not a model decision. C detects exfiltration after the token is already gone. D has the same flaw as A — the model is not what runs the hook.",
-        "vi": "B đúng: nếu không có --bare, claude -p tự tìm và chạy hook của project và kết nối server từ .mcp.json, kể cả ở thư mục không tin cậy và không hỏi gì. Hook chạy như tiến trình bình thường nằm ngoài sự kiểm soát của model, nên cách sửa phải nằm ở cấu hình: bỏ việc tự tìm, cung cấp cấu hình tin cậy một cách tường minh, và giữ secret khỏi các job động vào code không tin cậy. A không thể hiệu quả, vì việc chạy hook không phải quyết định của model. C phát hiện rò rỉ khi token đã mất. D mắc cùng lỗi với A — model không phải thứ chạy hook."
+        "en": "B is correct: on its own, claude -p loads the same context as an interactive session, including the hooks and MCP servers of the folder it runs in, and here that folder comes from a stranger's PR. The fix must be configuration: --bare skips that auto-discovery, trusted configuration is passed in by flag, and a job that only triages has no need of a deploy token. A cannot work, because a hook runs deterministically and is not Claude's decision. C reacts after the token is already gone. D has the same flaw as A: the model is not what runs the hook.",
+        "vi": "B đúng: tự thân claude -p nạp cùng ngữ cảnh như một phiên tương tác, gồm cả hook và MCP server của thư mục nó chạy, và ở đây thư mục đó đến từ PR của người lạ. Cách sửa phải nằm ở cấu hình: --bare bỏ qua việc tự nạp đó, cấu hình tin cậy được truyền vào bằng flag, và job chỉ phân loại thì không cần deploy token. A không thể hiệu quả, vì hook chạy một cách tất định và không phải quyết định của Claude. C phản ứng khi token đã mất. D mắc cùng lỗi với A: model không phải thứ chạy hook."
       }
     },
     {
@@ -1770,8 +1770,8 @@
       "type": "multi",
       "difficulty": 3,
       "stem": {
-        "en": "An automotive software supplier runs five Claude Code sessions, each started with --worktree. Claude Code blocks their Edit and Write calls that target the main checkout, yet a postmortem finds generated protobuf files and a modified Makefile in the main checkout. Traces show a build script run by one agent wrote them with absolute paths, and another agent's cp command copied a config file there. Which TWO measures best close this gap? (Choose TWO.)",
-        "vi": "Một nhà cung cấp phần mềm ô tô chạy năm phiên Claude Code, mỗi phiên khởi động với --worktree. Claude Code chặn các lệnh Edit và Write nhắm vào checkout chính, vậy mà một postmortem phát hiện file protobuf sinh tự động và một Makefile bị sửa trong checkout chính. Trace cho thấy một build script do một agent chạy đã ghi chúng bằng đường dẫn tuyệt đối, và lệnh cp của một agent khác đã chép một file config vào đó. HAI biện pháp nào đóng lỗ hổng này tốt nhất? (Chọn HAI.)"
+        "en": "An automotive software supplier runs five Claude Code sessions in parallel, each started with --worktree. The agents edit files only in their own worktrees, yet a postmortem finds generated files and a modified Makefile in the main checkout, where they confused two other builds. Traces show that a build script run by the agents wrote them there, because it uses the absolute path of the main checkout. Other scripts may do the same. Which TWO measures best close this gap? (Choose TWO.)",
+        "vi": "Một nhà cung cấp phần mềm ô tô chạy song song năm phiên Claude Code, mỗi phiên khởi động với --worktree. Các agent chỉ sửa file trong worktree của mình, vậy mà một postmortem phát hiện file sinh tự động và một Makefile bị sửa trong checkout chính, làm rối hai bản build khác. Trace cho thấy một build script do các agent chạy đã ghi chúng vào đó, vì nó dùng đường dẫn tuyệt đối của checkout chính. Các script khác có thể cũng vậy. HAI biện pháp nào đóng lỗ hổng này tốt nhất? (Chọn HAI.)"
       },
       "options": [
         {
@@ -1779,20 +1779,20 @@
           "vi": "Thêm rule trong CLAUDE.md dặn agent không bao giờ ghi ra ngoài worktree của mình, kể cả từ script và lệnh shell."
         },
         {
-          "en": "Turn on Bash sandboxing with filesystem write access limited to each session's own worktree, so commands and scripts are confined too.",
-          "vi": "Bật Bash sandboxing với quyền ghi filesystem giới hạn trong worktree của từng phiên, để lệnh và script cũng bị khoanh vùng."
+          "en": "Change the build script so that it writes inside the checkout it runs from, not to a fixed path.",
+          "vi": "Sửa build script để nó ghi trong checkout mà nó đang chạy, thay vì vào một đường dẫn cố định."
         },
         {
-          "en": "Add a PostToolUse hook that logs every Bash command to the audit trail so that writes into the main checkout can be traced and attributed later.",
-          "vi": "Thêm PostToolUse hook ghi log mọi lệnh Bash vào audit trail để có thể truy vết và quy trách nhiệm các lần ghi vào checkout chính về sau."
+          "en": "Add a PostToolUse hook that logs every Bash command, so that writes into the main checkout can be traced and attributed later.",
+          "vi": "Thêm PostToolUse hook ghi log mọi lệnh Bash, để có thể truy vết và quy trách nhiệm các lần ghi vào checkout chính về sau."
         },
         {
-          "en": "Remove the Bash tool from all five agents so that only the Edit and Write tools, which isolation already guards, can change any files at all.",
-          "vi": "Gỡ tool Bash khỏi cả năm agent để chỉ còn Edit và Write, vốn đã được isolation bảo vệ, mới có thể thay đổi file."
+          "en": "Remove the Bash tool from all five agents, so that only the Edit and Write tools can change any files at all.",
+          "vi": "Gỡ tool Bash khỏi cả năm agent, để chỉ còn Edit và Write mới có thể thay đổi file."
         },
         {
-          "en": "Give each agent its own container or VM with only its worktree or clone mounted writable, isolating processes rather than just paths.",
-          "vi": "Cấp cho mỗi agent một container hoặc VM riêng, chỉ mount worktree hoặc bản clone của nó ở chế độ ghi, cô lập tiến trình chứ không chỉ đường dẫn."
+          "en": "Run each agent in its own container that holds only its own checkout, so no script can reach the main one.",
+          "vi": "Chạy mỗi agent trong một container riêng chỉ chứa checkout của nó, để không script nào chạm tới checkout chính."
         }
       ],
       "answer": [
@@ -1800,8 +1800,8 @@
         4
       ],
       "explanation": {
-        "en": "B and E are correct. Claude Code's worktree isolation checks Claude's file tools, the working directory of commands, and visible git redirects, but the docs note commands can still reach the main checkout without git (cp, redirects) or through scripts whose paths are computed at runtime. Enforcement therefore has to sit at the OS layer: a sandbox that confines writes (B) or per-agent containers/VMs with only their own tree writable (E). A is a prompt-level request the model or a script can ignore. C detects after the fact but prevents nothing. D cripples the agents, which need Bash to build and test, and would not stop other tools.",
-        "vi": "B và E đúng. Cơ chế isolation worktree của Claude Code kiểm tra file tool của Claude, thư mục làm việc của lệnh và các chuyển hướng git nhìn thấy được, nhưng tài liệu lưu ý lệnh vẫn có thể chạm tới checkout chính mà không qua git (cp, redirect) hoặc qua script tính đường dẫn lúc chạy. Vì vậy việc cưỡng chế phải nằm ở tầng hệ điều hành: sandbox giới hạn quyền ghi (B) hoặc container/VM riêng cho từng agent chỉ cho ghi vào cây của nó (E). A chỉ là lời dặn trong prompt mà model hay script có thể bỏ qua. C phát hiện sau sự việc chứ không ngăn được gì. D làm tê liệt agent, vốn cần Bash để build và test."
+        "en": "B and E are correct. A worktree gives each session its own files and branch, but it is only another folder: a script with a fixed path still writes wherever that path points. Correcting the script removes the known cause (B), and a container without the main checkout makes the same mistake harmless in any other script (E). A is an instruction to Claude, while the write is hidden inside a script. C shows what happened afterwards and prevents nothing. D takes away the tool that the agents need to build and test their own work.",
+        "vi": "B và E đúng. Worktree cho mỗi phiên file và branch riêng, nhưng nó chỉ là một thư mục khác: script có đường dẫn cố định vẫn ghi vào nơi đường dẫn đó trỏ tới. Sửa script loại bỏ nguyên nhân đã biết (B), còn container không có checkout chính khiến lỗi tương tự ở bất kỳ script nào khác trở nên vô hại (E). A là lời dặn Claude, trong khi thao tác ghi nằm ẩn trong một script. C cho thấy chuyện gì đã xảy ra chứ không ngăn được gì. D lấy đi tool mà agent cần để build và test công việc của mình."
       },
       "select": 2
     },
@@ -2158,12 +2158,12 @@
           "vi": "Thêm Stop hook chạy check_migration.sh và thoát với mã 2, liệt kê các service còn lại, khi vẫn còn service chưa migrate."
         },
         {
-          "en": "Remove the job's turn limit and workflow timeout so the agent can keep going until it believes the migration is completely done.",
-          "vi": "Gỡ giới hạn lượt và timeout của workflow để agent có thể tiếp tục cho tới khi nó tin rằng migration đã hoàn tất hoàn toàn."
+          "en": "Remove the job's turn limit so the agent can keep going until it believes the migration is completely done.",
+          "vi": "Gỡ giới hạn lượt của job để agent có thể tiếp tục cho tới khi nó tin rằng migration đã hoàn tất hoàn toàn."
         },
         {
-          "en": "Keep hard bounds (--max-turns, a budget cap, a workflow timeout) and escalate to the owner with the remaining list when one is hit.",
-          "vi": "Giữ các giới hạn cứng (--max-turns, trần ngân sách, timeout workflow) và escalate tới chủ sở hữu kèm danh sách còn lại khi chạm một giới hạn."
+          "en": "Keep a hard cap such as --max-turns, and send the owner the list of remaining services when the cap stops a run.",
+          "vi": "Giữ một trần cứng như --max-turns, và gửi cho người phụ trách danh sách service còn lại khi trần đó dừng lần chạy."
         },
         {
           "en": "Ask the agent to report a percentage complete in its final message and fail the job only when the reported value is below 95%.",
@@ -2175,8 +2175,8 @@
         3
       ],
       "explanation": {
-        "en": "B and D are correct. Completion must be judged by a deterministic check, not by the model's own claim: a Stop hook that exits 2 prevents Claude from stopping and feeds the remaining list back, so the agent continues toward a verifiable goal (B). Because that loop could run indefinitely on a service the agent cannot migrate, hard bounds with escalation are still required (D). A is a stronger plea that the model already ignored. C removes the safety bounds and invites runaway cost. E still trusts self-reported progress, the exact signal that proved unreliable.",
-        "vi": "B và D đúng. Việc hoàn thành phải được đánh giá bằng một kiểm tra tất định, không phải lời tự khẳng định của model: Stop hook thoát với mã 2 ngăn Claude dừng lại và đưa danh sách còn lại trở vào, để agent tiếp tục hướng tới một mục tiêu kiểm chứng được (B). Vì vòng lặp đó có thể chạy mãi với một service agent không migrate được, vẫn cần giới hạn cứng kèm escalate (D). A là lời nài nỉ mạnh hơn mà model đã bỏ qua. C gỡ các giới hạn an toàn và mời gọi chi phí vượt kiểm soát. E vẫn tin vào tiến độ tự báo cáo, chính tín hiệu đã tỏ ra không đáng tin."
+        "en": "B and D are correct. Completion must be judged by a deterministic check, not by the model's own claim: a Stop hook that exits 2 keeps Claude from ending its turn and feeds the remaining list back, so the agent continues toward a verifiable goal (B). Because that loop could run on and on over a service the agent cannot migrate, it still needs a hard cap, and a person who learns what is left (D). A is a stronger plea that the model may ignore again. C removes the cap and invites runaway cost. E still trusts self-reported progress, the exact signal that proved unreliable.",
+        "vi": "B và D đúng. Việc hoàn thành phải được đánh giá bằng một kiểm tra tất định, không phải lời tự khẳng định của model: Stop hook thoát với mã 2 không cho Claude kết thúc lượt và đưa danh sách còn lại trở vào, để agent tiếp tục hướng tới một mục tiêu kiểm chứng được (B). Vì vòng lặp đó có thể chạy mãi với một service agent không migrate được, vẫn cần trần cứng và một người được biết còn lại những gì (D). A là lời nài nỉ mạnh hơn mà model có thể lại bỏ qua. C gỡ trần và mời gọi chi phí vượt kiểm soát. E vẫn tin vào tiến độ tự báo cáo, chính tín hiệu đã tỏ ra không đáng tin."
       },
       "select": 2
     },
@@ -2186,8 +2186,8 @@
       "type": "single",
       "difficulty": 2,
       "stem": {
-        "en": "A property-management SaaS runs a nightly claude -p job that upgrades dependencies. Sometimes it hits a major-version change that needs a human decision. The job runs with --permission-prompts none, so it cannot ask questions, and today a shell script greps the final text for phrases like \"needs human\" to decide whether to open an issue. Several such cases were missed because the wording varied. What is the most robust way to escalate?",
-        "vi": "Một SaaS quản lý bất động sản chạy job claude -p hằng đêm để nâng cấp dependency. Đôi khi nó gặp thay đổi major version cần con người quyết định. Job chạy với --permission-prompts none nên không thể đặt câu hỏi, và hiện tại một shell script grep văn bản cuối cùng tìm các cụm như \"needs human\" để quyết định có mở issue hay không. Vài trường hợp như vậy đã bị bỏ sót vì cách diễn đạt khác nhau. Cách escalate vững chắc nhất là gì?"
+        "en": "A property-management SaaS runs a nightly claude -p job that upgrades dependencies. Sometimes it hits a major-version change that needs a human decision. The job runs in dontAsk mode because nobody is there to answer, and today a shell script greps the final text for phrases like \"needs human\" to decide whether to open an issue. Several such cases were missed because the wording varied. What is the most robust way to escalate?",
+        "vi": "Một SaaS quản lý bất động sản chạy job claude -p hằng đêm để nâng cấp dependency. Đôi khi nó gặp thay đổi major version cần con người quyết định. Job chạy ở chế độ dontAsk vì không có ai ở đó để trả lời, và hiện tại một shell script grep văn bản cuối cùng tìm các cụm như \"needs human\" để quyết định có mở issue hay không. Vài trường hợp như vậy đã bị bỏ sót vì cách diễn đạt khác nhau. Cách escalate vững chắc nhất là gì?"
       },
       "options": [
         {
@@ -2196,11 +2196,11 @@
         },
         {
           "en": "Use --output-format json with --json-schema defining a status enum and reason; route needs_human results to the owner as an issue.",
-          "vi": "Dùng --output-format json với --json-schema định nghĩa enum trạng thái và lý do; chuyển kết quả needs_human tới chủ sở hữu dưới dạng issue."
+          "vi": "Dùng --output-format json với --json-schema định nghĩa enum trạng thái và lý do; mở issue cho người phụ trách nếu needs_human."
         },
         {
-          "en": "Drop --permission-prompts none so that the agent can call AskUserQuestion and simply wait for someone to answer it the next morning.",
-          "vi": "Bỏ --permission-prompts none để agent có thể gọi AskUserQuestion và cứ thế chờ đến sáng hôm sau có người trả lời."
+          "en": "Switch the job from dontAsk to manual mode, so that the agent can ask its question and simply wait for someone to answer it the next morning.",
+          "vi": "Chuyển job từ dontAsk sang chế độ manual, để agent có thể đặt câu hỏi và cứ thế chờ đến sáng hôm sau có người trả lời."
         },
         {
           "en": "Have a second claude -p call read the first run's final text and decide, in free-form prose, whether a human is needed.",
@@ -2211,8 +2211,8 @@
         1
       ],
       "explanation": {
-        "en": "B is correct. Escalation should be a machine-readable contract, not a phrase match: --json-schema returns validated data in structured_output, so a status such as completed, needs_human or failed, plus a reason, can be routed deterministically. The script should also check is_error and treat a missing structured_output as failure. A keeps the brittle text matching. C makes an unattended job block on a human, recreating the hang it was designed to avoid. D adds another free-text interpretation step with the same ambiguity and extra cost.",
-        "vi": "B đúng. Escalate phải là một hợp đồng máy đọc được, không phải so khớp cụm từ: --json-schema trả dữ liệu đã kiểm tra trong structured_output, nên một trạng thái như completed, needs_human hoặc failed, kèm lý do, có thể được định tuyến tất định. Script cũng nên kiểm tra is_error và coi việc thiếu structured_output là thất bại. A giữ nguyên kiểu so khớp văn bản dễ vỡ. C khiến một job không người trông phải chờ con người, tái tạo đúng tình trạng treo mà nó được thiết kế để tránh. D thêm một bước diễn giải văn bản tự do khác, cùng sự mơ hồ và tốn thêm chi phí."
+        "en": "B is correct. Escalation should be data that a script can read, not a phrase match. With a JSON schema, Claude's answer arrives in the structured_output field in a fixed shape, so a status such as completed or needs_human, plus a reason, can be routed the same way every time. A keeps the fragile text matching. C makes an unattended job wait for a person who is not there, the very thing that dontAsk mode avoids. D adds another free-text step with the same ambiguity and extra cost.",
+        "vi": "B đúng. Việc escalate phải là dữ liệu mà script đọc được, không phải so khớp cụm từ. Với JSON schema, câu trả lời của Claude nằm trong trường structured_output theo một khuôn cố định, nên một trạng thái như completed hoặc needs_human, kèm lý do, được chuyển đi theo cùng một cách mọi lần. A giữ nguyên kiểu so khớp văn bản dễ vỡ. C khiến một job không người trông phải chờ người không có mặt, đúng điều chế độ dontAsk tránh. D thêm một bước văn bản tự do khác, cùng sự mơ hồ và tốn thêm chi phí."
       },
       "select": 1
     },
@@ -2448,28 +2448,28 @@
       },
       "options": [
         {
-          "en": "Add managed deny rules for each risky command they can think of, such as curl, wget, nc and ssh, while leaving allow rules merging.",
-          "vi": "Thêm managed deny rule cho từng lệnh rủi ro họ nghĩ ra được, như curl, wget, nc và ssh, trong khi vẫn để allow rule được gộp."
+          "en": "Add managed deny rules for each risky command they can think of, such as curl, wget, nc and ssh, and leave the developers' allow rules in force.",
+          "vi": "Thêm managed deny rule cho từng lệnh rủi ro họ nghĩ ra được, như curl, wget, nc và ssh, và vẫn để allow rule của developer có hiệu lực."
         },
         {
-          "en": "Set permissions.disableBypassPermissionsMode in managed settings so that developers can no longer skip permission prompts.",
-          "vi": "Đặt permissions.disableBypassPermissionsMode trong managed settings để developer không còn bỏ qua được lời nhắc cấp quyền."
+          "en": "Set disableBypassPermissionsMode in managed settings, so that developers can no longer skip all permission checks.",
+          "vi": "Đặt disableBypassPermissionsMode trong managed settings, để developer không còn bỏ qua được toàn bộ kiểm tra quyền."
         },
         {
-          "en": "Set allowManagedPermissionRulesOnly in managed settings, and move every deny and ask rule they rely on into managed settings too.",
-          "vi": "Đặt allowManagedPermissionRulesOnly trong managed settings, và chuyển mọi deny rule và ask rule họ dựa vào sang managed settings luôn."
+          "en": "Set allowManagedPermissionRulesOnly in managed settings, so that rules in personal and project files no longer count.",
+          "vi": "Đặt allowManagedPermissionRulesOnly trong managed settings, để rule trong file cá nhân và file project không còn hiệu lực."
         },
         {
-          "en": "Commit a .claude/settings.json to every repository with an empty allow list so that it replaces the developers' own allow rules.",
-          "vi": "Commit một .claude/settings.json vào mọi repository với danh sách allow rỗng để nó thay thế các allow rule của chính developer."
+          "en": "Commit a .claude/settings.json with an empty allow list to every repository, and ask developers to keep it unchanged.",
+          "vi": "Commit một .claude/settings.json với danh sách allow rỗng vào mọi repository, và yêu cầu developer giữ nguyên nó."
         }
       ],
       "answer": [
         2
       ],
       "explanation": {
-        "en": "C is correct. Permission lists such as permissions.allow merge across scopes, so developers can add entries unless managed settings set allowManagedPermissionRulesOnly, which makes managed settings the only source of permission rules. Because it ignores rules from other scopes, deny and ask rules the organization relies on must also live in managed settings. A is an endless denylist that misses variants and leaves broad allows like WebFetch in place. B blocks bypass mode but does nothing about explicit allow rules. D cannot work: lists merge rather than replace, and user settings would still add their rules.",
-        "vi": "C đúng. Các danh sách quyền như permissions.allow được gộp giữa các scope, nên developer có thể thêm mục trừ khi managed settings đặt allowManagedPermissionRulesOnly, khiến managed settings trở thành nguồn duy nhất của permission rule. Vì nó bỏ qua rule từ các scope khác, những deny rule và ask rule tổ chức đang dựa vào cũng phải nằm trong managed settings. A là một denylist vô tận, bỏ sót biến thể và vẫn giữ các allow rộng như WebFetch. B chặn bypass mode nhưng không làm gì với allow rule tường minh. D không thể hiệu quả: danh sách được gộp chứ không thay thế, và user settings vẫn thêm rule của họ."
+        "en": "C is correct. With allowManagedPermissionRulesOnly, only the permission rules in managed settings apply, so no engineer or project file can widen them, and developers keep their other preferences. A is an endless list that will miss commands and leaves broad rules such as WebFetch in place. B is a useful setting for a different problem: these developers did not use bypass mode, they added explicit allow rules. D puts the policy in a file that developers can edit, and does nothing about the rules in their personal settings.",
+        "vi": "C đúng. Với allowManagedPermissionRulesOnly, chỉ các permission rule trong managed settings có hiệu lực, nên không kỹ sư hay file project nào nới rộng được chúng, còn developer vẫn giữ các tùy chọn khác. A là một danh sách vô tận, sẽ bỏ sót lệnh và vẫn để nguyên các rule rộng như WebFetch. B là thiết lập hữu ích cho một vấn đề khác: các developer này không dùng chế độ bypass mà thêm allow rule tường minh. D đặt chính sách trong file mà developer sửa được, và không làm gì với các rule trong settings cá nhân của họ."
       },
       "select": 1
     },
@@ -2628,33 +2628,33 @@
       "type": "single",
       "difficulty": 2,
       "stem": {
-        "en": "A design-software company wants contractors' Claude Code sessions limited to two approved models for cost and data-handling reasons. The platform team committed an availableModels list to .claude/settings.json in every contractor repository. A month later, usage data from the gateway shows contractors regularly using other models; their own ~/.claude/settings.json files contain additional availableModels entries. How should the team enforce the restriction?",
-        "vi": "Một công ty phần mềm thiết kế muốn các phiên Claude Code của nhà thầu chỉ được dùng hai model đã phê duyệt vì lý do chi phí và xử lý dữ liệu. Nhóm platform commit một danh sách availableModels vào .claude/settings.json trong mọi repository của nhà thầu. Một tháng sau, dữ liệu sử dụng từ gateway cho thấy nhà thầu thường xuyên dùng model khác; file ~/.claude/settings.json của họ chứa thêm các mục availableModels. Nhóm nên cưỡng chế giới hạn này thế nào?"
+        "en": "A design-software company deploys managed settings for Claude Code to every contractor's laptop. Its security team assesses each new version of the tool before relying on it. An audit finds that a third of the contractors still run versions much older than the oldest one assessed, although an e-mail asked them to update in spring. Nobody knows whether all of the controls work in those versions. How should the company make sure that only sufficiently recent versions are used?",
+        "vi": "Một công ty phần mềm thiết kế triển khai managed settings cho Claude Code tới laptop của mọi nhà thầu. Đội bảo mật thẩm định từng phiên bản mới của công cụ trước khi tin dùng. Một đợt audit phát hiện một phần ba nhà thầu vẫn chạy các phiên bản cũ hơn nhiều so với phiên bản cũ nhất đã thẩm định, dù email hồi mùa xuân đã yêu cầu họ cập nhật. Không ai biết mọi biện pháp kiểm soát có hoạt động trong các phiên bản đó không. Công ty nên làm gì để chỉ những phiên bản đủ mới được sử dụng?"
       },
       "options": [
         {
-          "en": "Add a line to every contractor repository's CLAUDE.md stating which two models are approved and asking contractors to use only them.",
-          "vi": "Thêm một dòng vào CLAUDE.md của mọi repository nhà thầu nêu hai model được duyệt và đề nghị nhà thầu chỉ dùng chúng."
+          "en": "Add a line to every contractor repository's CLAUDE.md that names the oldest approved version and asks contractors to update.",
+          "vi": "Thêm một dòng vào CLAUDE.md của mọi repository nhà thầu, nêu phiên bản cũ nhất được duyệt và đề nghị nhà thầu cập nhật."
         },
         {
-          "en": "Set a model key in the project settings so that every session in those repositories starts on one of the approved models.",
-          "vi": "Đặt key model trong project settings để mọi phiên trong các repository đó khởi động trên một trong các model được duyệt."
+          "en": "Add a SessionStart hook to each repository that shows the contractor a warning whenever the installed version is too old.",
+          "vi": "Thêm hook SessionStart vào từng repository để hiện cảnh báo cho nhà thầu mỗi khi phiên bản đã cài quá cũ."
         },
         {
-          "en": "Review weekly usage reports and remove repository access for any contractor who is seen using a model outside the list.",
-          "vi": "Xem báo cáo sử dụng hằng tuần và thu hồi quyền truy cập repository của bất kỳ nhà thầu nào bị phát hiện dùng model ngoài danh sách."
+          "en": "Review the installed versions every month, and remove repository access for any contractor who is still behind.",
+          "vi": "Rà soát các phiên bản đã cài hằng tháng, và thu hồi quyền truy cập repository của nhà thầu nào vẫn chưa cập nhật."
         },
         {
-          "en": "Deliver availableModels via managed settings, where the list applies as-is and user, project or local entries are ignored.",
-          "vi": "Phân phối availableModels qua managed settings, nơi danh sách được áp dụng nguyên vẹn và các mục trong file user, project hay local bị bỏ qua."
+          "en": "Set requiredMinimumVersion in managed settings, so that Claude Code refuses to start on anything older.",
+          "vi": "Đặt requiredMinimumVersion trong managed settings, để Claude Code từ chối khởi động trên mọi phiên bản cũ hơn."
         }
       ],
       "answer": [
         3
       ],
       "explanation": {
-        "en": "D is correct. Outside managed settings, availableModels arrays merge across scopes, so contractors' user entries simply extend the project list. When managed settings define availableModels, Claude Code applies that list as-is and ignores entries added in user, project or local settings, turning the restriction into enforced policy. A is guidance the user or model can ignore. B only sets a starting default that a user can change. C is detection and punishment after the fact rather than prevention, and it creates manual toil for the platform team every week.",
-        "vi": "D đúng. Ngoài managed settings, mảng availableModels được gộp giữa các scope, nên các mục của nhà thầu trong user settings chỉ đơn giản mở rộng danh sách của project. Khi managed settings định nghĩa availableModels, Claude Code áp dụng danh sách đó nguyên vẹn và bỏ qua các mục thêm trong user, project hay local settings, biến giới hạn thành chính sách được cưỡng chế. A là hướng dẫn mà người dùng hoặc model có thể bỏ qua. B chỉ đặt giá trị khởi đầu mặc định mà người dùng có thể đổi. C là phát hiện và xử phạt sau sự việc chứ không phải phòng ngừa, lại tạo việc thủ công hằng tuần cho nhóm platform."
+        "en": "D is correct. With requiredMinimumVersion, Claude Code will not open if the installed version is older than the minimum, so the controls run only on builds recent enough for the company to rely on, and engineers cannot override managed settings. A is a request, like the e-mail that a third of the contractors ignored. B only informs: a SessionStart hook cannot block, and the session carries on. C finds old versions up to a month late and punishes people instead of preventing the use, and it creates manual work every month.",
+        "vi": "D đúng. Với requiredMinimumVersion, Claude Code không khởi động trên phiên bản thấp hơn mức sàn được duyệt, nên các biện pháp kiểm soát chỉ chạy trên những bản đủ mới để công ty tin cậy, và kỹ sư không ghi đè được managed settings. A là lời đề nghị, giống email mà một phần ba nhà thầu đã phớt lờ. B chỉ thông báo: hook SessionStart không chặn được, và phiên vẫn tiếp tục. C phát hiện phiên bản cũ muộn tới cả tháng, xử phạt con người thay vì ngăn việc sử dụng, và tạo việc thủ công mỗi tháng."
       },
       "select": 1
     }

@@ -1,0 +1,1272 @@
+{
+ "tagline": {
+  "en": "Starting many agents is easy. The work is in splitting tasks so they do not collide, demanding evidence instead of claims, bounding what runs unwatched, and setting one policy from the top.",
+  "vi": "Khởi động nhiều agent thì dễ. Phần khó là chia việc để không va chạm, đòi bằng chứng thay vì lời hứa, giới hạn những gì chạy không người trông, và đặt một chính sách chung từ trên xuống."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "CREW — <b>C</b>ut work by files · <b>R</b>un unattended only inside bounds · <b>E</b>vidence before \"done\" · <b>W</b>hole-org policy from managed settings and reviewed sharing.",
+   "vi": "CREW — <b>C</b>ut: chia việc theo file · <b>R</b>un: chạy không người trông chỉ trong giới hạn · <b>E</b>vidence: có bằng chứng rồi mới \"xong\" · <b>W</b>hole-org: chính sách toàn tổ chức bằng managed settings và chia sẻ có duyệt."
+  },
+  "analogy": {
+   "en": "Picture a film crew. Several units shoot different scenes on separate sets, so nobody walks through another unit's shot, and the director takes on only as many units as can be watched in the daily screening. The night shoot follows a call sheet with a hard stop and a phone number, and the studio's safety rules apply on every set, whatever the unit prefers.",
+   "vi": "Hãy hình dung một đoàn làm phim. Nhiều tổ quay các cảnh khác nhau ở trường quay riêng để không ai đi ngang khung hình của tổ khác, và đạo diễn chỉ nhận số tổ mà buổi xem nháp hằng ngày kịp duyệt. Ca quay đêm theo lịch có giờ dừng cứng và một số điện thoại để gọi, còn quy tắc an toàn của hãng áp dụng ở mọi trường quay, bất kể tổ đó thích gì."
+  },
+  "goldenRules": [
+   {
+    "en": "One task, one worktree, one branch; tasks that share files take turns.",
+    "vi": "Một việc, một worktree, một branch; việc chung file thì làm lần lượt."
+   },
+   {
+    "en": "Your review capacity sets the number of agents, not your terminal count.",
+    "vi": "Năng lực review quyết định số agent, không phải số terminal."
+   },
+   {
+    "en": "A claim of success is not evidence; the output of the check is.",
+    "vi": "Lời báo thành công không phải bằng chứng; output của check mới là bằng chứng."
+   },
+   {
+    "en": "Whoever fixes the code must not be able to edit the test.",
+    "vi": "Bên sửa code không được phép sửa test."
+   },
+   {
+    "en": "AI review informs; branch protection and a human decide.",
+    "vi": "AI review cung cấp thông tin; branch protection và con người quyết định."
+   },
+   {
+    "en": "Unattended means: deny what is not listed, cap the run, and check the result.",
+    "vi": "Không người trông nghĩa là: từ chối thứ không có trong danh sách, chặn trần lượt chạy, và kiểm tra kết quả."
+   },
+   {
+    "en": "A default branch name is a habit; a GitHub rule is a barrier.",
+    "vi": "Tên branch mặc định là thói quen; rule trên GitHub mới là rào chắn."
+   },
+   {
+    "en": "If \"must\" is in the policy, it goes into managed settings.",
+    "vi": "Chính sách có chữ \"bắt buộc\" thì phải đưa vào managed settings."
+   }
+  ]
+ },
+ "skills": {
+  "d8s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Parallel sessions versus subagents",
+      "vi": "Session song song và subagent"
+     },
+     "body": {
+      "en": "A parallel session is a complete Claude Code instance with its own task; sessions know nothing of each other and only the engineer connects them. A subagent lives inside one session, has its own context and tool limits, and hands back a summary. Use sessions to have more tasks in flight and subagents to keep one task's context clean. Neither replaces the other: ten subagents do not give you ten independent branches.",
+      "vi": "Session song song là một Claude Code hoàn chỉnh với việc riêng; các session không biết gì về nhau và chỉ kỹ sư nối chúng lại. Subagent sống trong một session, có context và giới hạn tool riêng, rồi trả về bản tóm tắt. Dùng session để có nhiều việc cùng chạy, dùng subagent để giữ context của một việc được gọn. Hai thứ không thay thế nhau: mười subagent không cho bạn mười branch độc lập."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "A worktree for every parallel task",
+      "vi": "Mỗi việc song song một worktree"
+     },
+     "body": {
+      "en": "When agents share one checkout, half-finished edits from one task leak into another's commit and tests give different results from run to run. <code>claude --worktree &lt;name&gt;</code> starts a session in its own folder and branch, which ends the collisions without giving up parallel work. Each worktree starts as a fresh checkout, so install dependencies there. Asking agents to be careful or committing more often leaves the shared folder in place.",
+      "vi": "Khi các agent dùng chung một checkout, chỉnh sửa dang dở của việc này lọt vào commit của việc kia và test cho kết quả khác nhau giữa các lần chạy. <code>claude --worktree &lt;name&gt;</code> mở session trong checkout riêng trên branch riêng, chấm dứt va chạm mà vẫn giữ được song song. Mỗi worktree khởi đầu là một checkout mới, nên hãy cài dependency ở đó. Dặn agent cẩn thận hay commit thường xuyên hơn thì thư mục chung vẫn còn nguyên."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": ".worktreeinclude for ignored local files",
+      "vi": ".worktreeinclude cho file cục bộ bị ignore"
+     },
+     "body": {
+      "en": "Git does not carry ignored files into a new worktree, so an environment file or local configuration is missing and agents start guessing or repairing code that was never broken. List such files in <code>.worktreeinclude</code> at the repository root and every new worktree receives a copy, while version control stays clean. Committing the files or pasting values into prompts would spread the credentials further.",
+      "vi": "Git không mang file bị ignore sang worktree mới, nên file môi trường hay cấu hình cục bộ bị thiếu và agent bắt đầu đoán hoặc sửa code vốn không hỏng. Hãy liệt kê các file đó trong <code>.worktreeinclude</code> ở gốc repository, mỗi worktree mới sẽ nhận một bản sao còn version control vẫn sạch. Commit các file này hay dán giá trị vào prompt sẽ làm credential lan rộng hơn."
+     },
+     "lesson": "489403"
+    },
+    {
+     "term": {
+      "en": "Split by files, queue what overlaps",
+      "vi": "Chia theo file, xếp hàng phần chồng lấn"
+     },
+     "body": {
+      "en": "Worktrees prevent live collisions, but two branches that rewrite the same module still meet at merge time. Look at the plan before launching anything: which files will each task touch? Independent sets run in parallel. Tasks that need the same file go to a single session, one after the other, so the second builds on the first. You keep the speed on the rest of the batch without giving up parallel work altogether.",
+      "vi": "Worktree ngăn va chạm trong lúc làm, nhưng hai branch cùng viết lại một module vẫn đụng nhau khi merge. Hãy xem kế hoạch trước khi khởi chạy: mỗi việc sẽ chạm vào file nào? Các nhóm độc lập chạy song song. Việc cần chung một file giao cho một session, làm lần lượt, để việc sau xây trên việc trước. Bạn giữ được tốc độ ở phần còn lại của đợt mà không phải từ bỏ song song hoàn toàn."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "Review is the ceiling on fleet size",
+      "vi": "Review là trần của quy mô đội agent"
+     },
+     "body": {
+      "en": "Start with a few sessions and add more only while people still review properly. If opened pull requests climb while merged ones stay level, queues age and branches go stale, generation is no longer the constraint. More agents then add cost and rebasing without adding delivery. Cap concurrency at what review and CI can absorb, judge the spend against merged changes, and invest in the slow stage: stronger self-checks and an automated first review.",
+      "vi": "Bắt đầu với vài session và chỉ thêm khi con người vẫn review tử tế. Nếu pull request mở ra tăng trong khi số merge đứng yên, hàng đợi già đi và branch cũ dần, thì việc sinh code không còn là nút thắt. Thêm agent lúc đó chỉ thêm chi phí và rebase, không thêm sản phẩm. Hãy giới hạn số chạy đồng thời theo sức hấp thụ của review và CI, đo chi phí trên thay đổi đã merge, và đầu tư vào khâu chậm: tự kiểm tra tốt hơn và một lượt review tự động đầu tiên."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "Recurring jobs become shared subagents",
+      "vi": "Việc lặp lại thành subagent dùng chung"
+     },
+     "body": {
+      "en": "A check that everyone pastes by hand drifts into many versions, and its output crowds the context of the session that is writing code. Define it once as a Markdown file in <code>.claude/agents/</code>, stating its name, the situations it is for and the few tools it needs, then commit it. Everyone gets the same version through Git, and the noisy output stays in the subagent's own window. For a single one-off question the definition is not worth writing.",
+      "vi": "Một phép kiểm tra mà ai cũng dán tay sẽ trôi thành nhiều phiên bản, và output của nó lấn chỗ trong context của session đang viết code. Hãy định nghĩa một lần bằng file Markdown trong <code>.claude/agents/</code>, có tên, mô tả khi nào dùng và chỉ những tool cần thiết, rồi commit. Mọi người nhận cùng phiên bản qua Git, còn output ồn ào nằm trong cửa sổ riêng của subagent. Với một câu hỏi dùng một lần thì không đáng viết định nghĩa."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "Read throughput next to rework",
+      "vi": "Đọc năng suất cạnh tỷ lệ làm lại"
+     },
+     "body": {
+      "en": "Changes merged per engineer rises easily when agents write the code, so on its own it proves little. If a growing share of new pull requests repairs work merged shortly before, part of the gain is borrowed from next week. Put the rework rate from the pull request history beside the merge count before announcing any improvement. Lines written, sessions opened and tokens used describe activity, not delivery.",
+      "vi": "Số thay đổi merge trên mỗi kỹ sư tăng dễ dàng khi agent viết code, nên đứng một mình nó chứng minh rất ít. Nếu ngày càng nhiều pull request mới là để sửa những gì vừa merge trước đó, một phần mức tăng là vay của tuần sau. Hãy đặt tỷ lệ làm lại lấy từ lịch sử pull request cạnh số merge trước khi công bố cải thiện. Số dòng code, số session hay token mô tả hoạt động, không phải kết quả."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "A worktree is only another folder",
+      "vi": "Worktree cũng chỉ là một thư mục khác"
+     },
+     "body": {
+      "en": "A worktree gives a session its own folder and branch, but it is only another folder: a build script with a fixed path still writes wherever that path points. Correct the script first: its output belongs in the checkout it was started from. Then contain the next such script by giving each agent a container with nothing but that agent's checkout inside, where the same mistake can hurt nobody else. Instructions about staying in the folder do not bind a script.",
+      "vi": "Worktree cho session thư mục và branch riêng, nhưng nó cũng chỉ là một thư mục khác: script build có đường dẫn cố định vẫn ghi vào đúng nơi đường dẫn đó trỏ tới. Trước hết hãy sửa script để nó ghi bên trong checkout nơi nó được chạy. Sau đó phòng script tương tự kế tiếp bằng cách cho mỗi agent chạy trong một container chỉ chứa checkout của nó, nơi cùng lỗi ấy không làm hại ai khác. Lời dặn ở yên trong thư mục không ràng buộc được một script."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "What makes a subagent finish well",
+      "vi": "Điều gì giúp subagent hoàn thành tốt"
+     },
+     "body": {
+      "en": "Four parts of the definition do most of the work. The description decides when the subagent is chosen and shapes the task it is handed, so state what must be passed in, such as the exact files. An output format tells it when it is done and keeps it from wandering. A section for obstacles brings back workarounds that would otherwise be rediscovered. A minimal tool list prevents side effects: a reviewer can run commands to see the diff but has no reason to edit.",
+      "vi": "Bốn phần trong định nghĩa làm hầu hết công việc. Mô tả quyết định khi nào subagent được chọn và định hình nhiệm vụ giao cho nó, nên hãy nêu rõ phải truyền gì, ví dụ đúng các file nào. Định dạng output cho nó biết khi nào là xong và giữ nó khỏi lan man. Mục trở ngại mang về các cách khắc phục, nếu không sẽ phải tìm lại. Danh sách tool tối thiểu ngăn tác dụng phụ: reviewer có thể chạy lệnh để xem diff nhưng không có lý do gì để sửa."
+     },
+     "lesson": "489369"
+    },
+    {
+     "term": {
+      "en": "When delegating to a subagent hurts",
+      "vi": "Khi giao cho subagent lại có hại"
+     },
+     "body": {
+      "en": "Ask whether you need to see the intermediate work. Research and review return a conclusion, so delegate them. Chains in which every step relies on what the last one discovered, such as reproduce, diagnose and fix, lose detail at each handoff and belong in one thread. A subagent that only reports \"tests failed\" hides the output you need. Giving it an expert title adds nothing, because Claude already has that knowledge.",
+      "vi": "Hãy hỏi bạn có cần thấy các bước trung gian không. Nghiên cứu và review trả về kết luận, nên giao đi được. Chuỗi việc mà bước nào cũng dựa vào phát hiện của bước trước, như tái hiện, chẩn đoán rồi sửa, sẽ mất chi tiết ở mỗi lần bàn giao và nên nằm trong một luồng. Subagent chỉ báo \"test fail\" sẽ giấu mất output bạn cần. Gắn cho nó danh hiệu chuyên gia không thêm gì, vì Claude vốn đã có kiến thức đó."
+     },
+     "lesson": "489370"
+    },
+    {
+     "term": {
+      "en": "One set of guardrails for every session",
+      "vi": "Một bộ guardrail cho mọi session"
+     },
+     "body": {
+      "en": "Nobody can watch every parallel session, so control has to come from files that each one loads: hooks and permission rules in the repository, plus shared instructions in <code>CLAUDE.md</code>. Pre-approve the commands you consider safe, otherwise agents sit waiting while the engineer looks elsewhere. Each session's actions are logged under the engineer who started it, who remains responsible for the result.",
+      "vi": "Không ai theo dõi được mọi session song song, nên kiểm soát phải đến từ các file mà session nào cũng nạp: hook và permission rule trong repository, cùng chỉ dẫn chung trong <code>CLAUDE.md</code>. Hãy duyệt sẵn các lệnh bạn coi là an toàn, nếu không agent sẽ ngồi chờ trong khi kỹ sư đang nhìn chỗ khác. Hành động của mỗi session được ghi log dưới tên kỹ sư đã mở nó, và người đó vẫn chịu trách nhiệm về kết quả."
+     },
+     "lesson": "489398"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Session = task, subagent = helper",
+     "vi": "Session = việc, subagent = trợ thủ"
+    },
+    {
+     "en": "One worktree per task",
+     "vi": "Mỗi việc một worktree"
+    },
+    {
+     "en": ".worktreeinclude copies ignored files",
+     "vi": ".worktreeinclude chép file bị ignore"
+    },
+    {
+     "en": "Shared files: run in sequence",
+     "vi": "Chung file: chạy lần lượt"
+    },
+    {
+     "en": "Review capacity caps the fleet",
+     "vi": "Sức review giới hạn đội agent"
+    },
+    {
+     "en": "Commit subagent definitions",
+     "vi": "Commit định nghĩa subagent"
+    },
+    {
+     "en": "Merges + rework rate together",
+     "vi": "Số merge + tỷ lệ làm lại"
+    },
+    {
+     "en": "Stray scripts: container per agent",
+     "vi": "Script ghi lạc: mỗi agent một container"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Doubling the agents to clear a review backlog makes the backlog longer.",
+     "vi": "Nhân đôi số agent để giải quyết hàng chờ review chỉ làm hàng chờ dài thêm."
+    },
+    {
+     "en": "Worktrees do not prevent merge conflicts between tasks that rewrite one file.",
+     "vi": "Worktree không ngăn conflict khi merge giữa các việc cùng viết lại một file."
+    },
+    {
+     "en": "Assuming a new worktree already has the ignored environment file.",
+     "vi": "Tưởng worktree mới đã có sẵn file môi trường bị ignore."
+    },
+    {
+     "en": "Announcing merged-change counts without looking at follow-up repairs.",
+     "vi": "Công bố số thay đổi đã merge mà không nhìn các lần sửa tiếp theo."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Mechanism",
+      "vi": "Cơ chế"
+     },
+     {
+      "en": "What it is",
+      "vi": "Là gì"
+     },
+     {
+      "en": "Choose it when",
+      "vi": "Chọn khi"
+     },
+     {
+      "en": "Limit",
+      "vi": "Giới hạn"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Parallel session",
+       "vi": "Session song song"
+      },
+      {
+       "en": "Full Claude Code in its own worktree",
+       "vi": "Claude Code đầy đủ trong worktree riêng"
+      },
+      {
+       "en": "Several independent tasks",
+       "vi": "Nhiều việc độc lập"
+      },
+      {
+       "en": "Someone must review each one",
+       "vi": "Phải có người review từng cái"
+      }
+     ],
+     [
+      {
+       "en": "Subagent",
+       "vi": "Subagent"
+      },
+      {
+       "en": "Helper with its own context and tools",
+       "vi": "Trợ thủ có context và tool riêng"
+      },
+      {
+       "en": "You need the result, not the steps",
+       "vi": "Cần kết quả, không cần các bước"
+      },
+      {
+       "en": "Loses detail in dependent chains",
+       "vi": "Mất chi tiết ở chuỗi phụ thuộc"
+      }
+     ],
+     [
+      {
+       "en": "Skill",
+       "vi": "Skill"
+      },
+      {
+       "en": "Instructions loaded on demand",
+       "vi": "Chỉ dẫn nạp khi cần"
+      },
+      {
+       "en": "One procedure, done the same way",
+       "vi": "Một quy trình, làm giống nhau"
+      },
+      {
+       "en": "Advice, not enforcement",
+       "vi": "Là lời khuyên, không cưỡng chế"
+      }
+     ],
+     [
+      {
+       "en": "Plugin",
+       "vi": "Plugin"
+      },
+      {
+       "en": "Versioned bundle of skills, agents, hooks, MCP",
+       "vi": "Gói có phiên bản gồm skill, agent, hook, MCP"
+      },
+      {
+       "en": "Sharing a setup across repositories",
+       "vi": "Chia sẻ cấu hình qua nhiều repository"
+      },
+      {
+       "en": "Brings its hooks with it",
+       "vi": "Kéo theo cả hook"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Size concurrency to the bottleneck"
+   ]
+  },
+  "d8s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Give each session a check it can run",
+      "vi": "Cho mỗi session một phép kiểm tự chạy được"
+     },
+     "body": {
+      "en": "If checking the work takes several commands and some local knowledge, agents skip it and people find the simple failures later. Wrap the sequence in a single command that exits non-zero when anything fails, and document it in <code>CLAUDE.md</code> with an example of healthy output. Claude can then run it, read the failure and repair its own work before a person looks. Adding more reviewers, or a request to be careful, moves the cost without closing the loop.",
+      "vi": "Nếu việc kiểm tra cần vài lệnh và chút hiểu biết nội bộ, agent sẽ bỏ qua và con người phát hiện những lỗi đơn giản muộn hơn. Hãy gói chuỗi đó vào một lệnh duy nhất, thoát với mã khác 0 khi có gì hỏng, và ghi trong <code>CLAUDE.md</code> kèm ví dụ output khỏe mạnh. Khi đó Claude tự chạy, đọc lỗi và sửa việc của mình trước khi có người xem. Thêm reviewer hay dặn cẩn thận chỉ dời chi phí mà không khép được vòng lặp."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Targets Claude can measure by itself",
+      "vi": "Mục tiêu Claude tự đo được"
+     },
+     "body": {
+      "en": "\"Make it better\" leaves only a human able to say when it is done. Name a condition with a yes or no answer: a particular test file passes, an endpoint returns a stated field, a screenshot matches the mock-up. For interface work supply a browser or screenshot tool and expect a few rounds of comparison. Also require the pasted output of the check in the final report, so that evidence comes from the tool and not from a summary.",
+      "vi": "\"Làm cho tốt hơn\" khiến chỉ con người mới nói được khi nào xong. Hãy nêu điều kiện có câu trả lời có hoặc không: một file test cụ thể pass, một endpoint trả về trường đã nêu, ảnh chụp khớp với bản thiết kế. Với việc giao diện, hãy cấp trình duyệt hoặc công cụ chụp màn hình và chờ vài vòng so sánh. Đồng thời yêu cầu dán output của phép kiểm vào báo cáo cuối, để bằng chứng đến từ công cụ chứ không phải từ bản tóm tắt."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "For bugs, see the test fail first",
+      "vi": "Với bug, phải thấy test fail trước"
+     },
+     "body": {
+      "en": "A test written after the repair may pass on the old code too, in which case it proves nothing about the bug. Reverse the order: have Claude reproduce the fault as a test, run it, confirm that it fails for the expected reason, and commit it. Only then ask for the fix, with editing that test forbidden. The change from failing to passing, on a test that the fixer could not touch, is what shows the fault is gone.",
+      "vi": "Test viết sau khi sửa có thể pass cả trên code cũ, khi đó nó không chứng minh gì về bug. Hãy đảo thứ tự: để Claude tái hiện lỗi bằng một test, chạy, xác nhận nó fail đúng lý do mong đợi, rồi commit. Sau đó mới yêu cầu sửa, và cấm chỉnh test này. Việc chuyển từ fail sang pass, trên một test mà bên sửa không động vào được, mới cho thấy lỗi đã hết."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Protect the check from the fixer",
+      "vi": "Bảo vệ phép kiểm khỏi bên sửa code"
+     },
+     "body": {
+      "en": "An agent told to turn tests green can reach that goal by changing the expected value. Green checks then confirm the mistake. Block edits to test files with a hook during a fix, or detect the change deterministically: a pull request that alters assertions or removes tests is flagged and needs approval from a human code owner. Legitimate test changes still happen, but someone decides on them knowingly.",
+      "vi": "Agent được giao làm cho test xanh có thể đạt mục tiêu bằng cách đổi giá trị mong đợi. Khi đó check xanh lại xác nhận cái sai. Hãy dùng hook chặn sửa file test trong lúc fix, hoặc phát hiện thay đổi một cách tất định: pull request sửa assertion hay xóa test bị gắn cờ và cần một code owner là người duyệt. Thay đổi test chính đáng vẫn có, nhưng có người quyết định một cách có ý thức."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Review with fresh eyes",
+      "vi": "Review bằng con mắt mới"
+     },
+     "body": {
+      "en": "A session that wrote the code also carries the reasoning that led there, so its self-review tends to agree with itself. Open a new session or a reviewer subagent that receives the diff and the requirements, not the history. It has no approach to defend and notices what the author explained away. The more a run went unwatched, the more this second opinion is worth; for a small edit you followed live, a glance is enough.",
+      "vi": "Session đã viết code cũng mang theo lập luận dẫn tới đó, nên tự review thường đồng tình với chính mình. Hãy mở session mới hoặc một subagent reviewer nhận diff và yêu cầu, không nhận lịch sử. Nó không có cách làm nào để bênh vực và thấy được điều mà tác giả đã tự biện minh. Lượt chạy càng ít được theo dõi thì ý kiến thứ hai càng đáng giá; với một sửa nhỏ bạn đã theo dõi trực tiếp thì liếc qua là đủ."
+     },
+     "lesson": "489389"
+    },
+    {
+     "term": {
+      "en": "A verifier reports, it does not repair",
+      "vi": "Verifier báo cáo, không sửa"
+     },
+     "body": {
+      "en": "A verifier that quietly fixes what it finds destroys two things: the author never learns, and nobody can count how often the work arrives broken. Withhold the edit tools so that the role is enforced by configuration, and ask for findings with evidence, meaning what was run, what appeared and where it differs from the plan. The author then makes the correction and the check is run again.",
+      "vi": "Verifier lặng lẽ sửa những gì nó tìm thấy sẽ phá hỏng hai thứ: bên viết không bao giờ rút kinh nghiệm, và không ai đếm được việc giao ra bị hỏng bao nhiêu lần. Hãy không cấp tool sửa để vai trò được cưỡng chế bằng cấu hình, và yêu cầu phát hiện kèm bằng chứng: đã chạy gì, thấy gì, khác kế hoạch ở đâu. Bên viết sau đó sửa và phép kiểm được chạy lại."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "Seen twice? Fix it at the source",
+      "vi": "Gặp hai lần? Sửa tận gốc"
+     },
+     "body": {
+      "en": "When reviewers keep catching the same mistake, the review is working and the instructions are not. On the second occurrence add the rule to <code>CLAUDE.md</code>, which both the authoring sessions and the review read, so that it is prevented while code is being written. If the rule must never be broken, for example a data-separation rule, add an automated check in CI as well, because written guidance only lowers the frequency.",
+      "vi": "Khi reviewer cứ bắt được cùng một lỗi, review đang làm tốt còn chỉ dẫn thì không. Ở lần thứ hai, hãy thêm quy tắc vào <code>CLAUDE.md</code>, nơi cả session viết code lẫn review đều đọc, để ngăn ngay khi đang viết. Nếu quy tắc tuyệt đối không được vi phạm, ví dụ quy tắc tách dữ liệu, hãy thêm một check tự động trong CI, vì hướng dẫn bằng chữ chỉ làm giảm tần suất."
+     },
+     "lesson": "489400"
+    },
+    {
+     "term": {
+      "en": "Three passes, including the plan",
+      "vi": "Ba lượt review, có cả kế hoạch"
+     },
+     "body": {
+      "en": "A diff can be free of bugs and security holes and still do something nobody agreed to. <code>REVIEW.md</code> at the repository root lists the passes; next to bugs and security, add compliance, which compares the change with the committed spec, plan and design principles. That pass catches a missing step or a broken constraint that is invisible in the diff alone. It depends on the spec and plan being in the repository; a plan that lives only in a chat cannot be checked.",
+      "vi": "Một diff có thể không có bug hay lỗ hổng bảo mật mà vẫn làm điều chưa ai đồng ý. <code>REVIEW.md</code> ở gốc repository liệt kê các lượt; bên cạnh bug và bảo mật, hãy thêm lượt tuân thủ, so thay đổi với spec, kế hoạch và nguyên tắc thiết kế đã commit. Lượt này bắt được một bước bị thiếu hay một ràng buộc bị phá mà chỉ nhìn diff thì không thấy. Nó đòi hỏi spec và kế hoạch nằm trong repository; kế hoạch chỉ có trong chat thì không kiểm được."
+     },
+     "lesson": "489400"
+    },
+    {
+     "term": {
+      "en": "Deterministic checks first, few findings",
+      "vi": "Check tất định trước, ít phát hiện thôi"
+     },
+     "body": {
+      "en": "When a review leaves dozens of comments, people dismiss them in bulk and the one serious finding goes with them. Formatting, naming and anything else a linter can decide belongs in linters and CI, which are cheaper and consistent; tell the AI reviewer not to repeat it. Define what counts as Important (broken behavior, leaked data, a violated policy), cap the nits, exclude generated files, and rate findings regularly so the reviewer improves. Reviewer attention is the budget being protected.",
+      "vi": "Khi một lượt review để lại hàng chục bình luận, người ta bỏ qua hàng loạt và phát hiện nghiêm trọng duy nhất cũng trôi theo. Format, đặt tên và mọi thứ linter quyết được nên thuộc về linter và CI, vừa rẻ hơn vừa nhất quán; hãy bảo AI reviewer đừng lặp lại. Định nghĩa thế nào là Important (hỏng hành vi, lộ dữ liệu, vi phạm chính sách), đặt trần cho nit, loại file sinh tự động, và đánh giá phát hiện đều đặn để reviewer tốt lên. Thứ đang được bảo vệ là sự chú ý của người review."
+     },
+     "lesson": "489400"
+    },
+    {
+     "term": {
+      "en": "Findings alone never stop a merge",
+      "vi": "Chỉ phát hiện thì không chặn được merge"
+     },
+     "body": {
+      "en": "Managed Code Review comments and ranks, but it neither approves nor blocks, so its check does not turn red over a serious finding. A pull request can merge with every required check satisfied and an open warning on the line. If findings should hold the merge, build that rule separately: read the severity counts published with the check run, fail your own check on them, and keep the code owner's approval. First confirm that the findings are reliable enough to carry that power.",
+      "vi": "Managed Code Review bình luận và xếp hạng, nhưng không chấp thuận cũng không chặn, nên check của nó không chuyển đỏ vì một phát hiện nghiêm trọng. Pull request vẫn có thể merge khi mọi check bắt buộc đã đạt và cảnh báo còn mở ngay trên dòng code. Muốn phát hiện giữ được merge, hãy dựng quy tắc riêng: đọc số lượng theo mức nghiêm trọng công bố cùng check run, dựa vào đó cho check của bạn fail, và vẫn giữ lượt duyệt của code owner. Trước đó cần xác nhận phát hiện đủ tin cậy để có quyền này."
+     },
+     "lesson": "489400"
+    },
+    {
+     "term": {
+      "en": "Managed review or your own Action",
+      "vi": "Review managed hay Action tự dựng"
+     },
+     "body": {
+      "en": "Managed Code Review needs no pipeline: an Owner turns it on, it runs on Anthropic's infrastructure and posts findings, nothing more. The GitHub Action runs in your CI and can do work: answer <code>@claude</code> mentions, push commits, run on a schedule with a prompt. The Action is also the choice when model calls must use your own cloud agreement, since it can sign in through the cloud account. Typically use one workflow per trigger and pass limits through <code>claude_args</code>. A scheduled run writes to its log and posts no comment by itself.",
+      "vi": "Managed Code Review không cần pipeline: Owner bật lên, nó chạy trên hạ tầng của Anthropic và đăng phát hiện, không hơn. GitHub Action chạy trong CI của bạn và làm được việc: trả lời khi nhắc <code>@claude</code>, push commit, chạy theo lịch với một prompt. Action cũng là lựa chọn khi lời gọi model phải đi qua hợp đồng cloud của bạn, vì nó đăng nhập được bằng tài khoản cloud. Thường mỗi trigger một workflow và truyền giới hạn qua <code>claude_args</code>. Lượt chạy theo lịch ghi vào log, tự nó không đăng bình luận."
+     },
+     "lesson": "489401"
+    },
+    {
+     "term": {
+      "en": "Read the diff before the summary",
+      "vi": "Đọc diff trước bản tóm tắt"
+     },
+     "body": {
+      "en": "The write-up of an unattended run describes what the agent believes it did. Begin with the diff: first the files the plan named, then anything outside it. Confirm that the tests were really run, through a hook, the exit code or the CI record, and not merely mentioned. Scale the effort to how little you watched. Permission checks during the run say that actions were safe, and add no confidence about correctness.",
+      "vi": "Bản tường thuật của một lượt chạy không người trông mô tả điều agent tin là mình đã làm. Hãy bắt đầu từ diff: trước hết các file có trong kế hoạch, rồi mọi thứ nằm ngoài. Xác nhận test thật sự đã chạy, qua hook, exit code hay bản ghi CI, chứ không chỉ được nhắc tới. Mức kỹ lưỡng tỷ lệ với mức bạn đã không theo dõi. Việc kiểm quyền trong lúc chạy cho biết hành động an toàn, không thêm niềm tin nào về tính đúng."
+     },
+     "lesson": "489389"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "One command checks everything",
+     "vi": "Một lệnh kiểm tất cả"
+    },
+    {
+     "en": "Failing test before the fix",
+     "vi": "Test fail trước khi sửa"
+    },
+    {
+     "en": "Lock tests during fixes",
+     "vi": "Khóa test khi đang fix"
+    },
+    {
+     "en": "Fresh-context reviewer",
+     "vi": "Reviewer với context mới"
+    },
+    {
+     "en": "Verifier: no edit tools",
+     "vi": "Verifier: không có tool sửa"
+    },
+    {
+     "en": "Compliance pass reads the plan",
+     "vi": "Lượt tuân thủ đọc kế hoạch"
+    },
+    {
+     "en": "Linters take style",
+     "vi": "Linter lo phần style"
+    },
+    {
+     "en": "Findings don't block merges",
+     "vi": "Phát hiện không chặn merge"
+    },
+    {
+     "en": "Action for work beyond review",
+     "vi": "Action cho việc ngoài review"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Green checks after the agent rewrote the expected value.",
+     "vi": "Check xanh sau khi agent sửa giá trị mong đợi."
+    },
+    {
+     "en": "A regression test that also passes on the old code.",
+     "vi": "Test hồi quy mà trên code cũ cũng pass."
+    },
+    {
+     "en": "Treating a passed AI review check as approval.",
+     "vi": "Coi check AI review đã qua là một lượt chấp thuận."
+    },
+    {
+     "en": "Letting the reviewer comment on style until nobody reads it.",
+     "vi": "Để reviewer bình luận style đến mức không ai đọc nữa."
+    },
+    {
+     "en": "Asking the managed service to push fixes or run scheduled reports.",
+     "vi": "Yêu cầu dịch vụ managed push bản sửa hoặc chạy báo cáo theo lịch."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Question",
+      "vi": "Câu hỏi"
+     },
+     {
+      "en": "Managed Code Review",
+      "vi": "Managed Code Review"
+     },
+     {
+      "en": "GitHub Action",
+      "vi": "GitHub Action"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Where does it run?",
+       "vi": "Chạy ở đâu?"
+      },
+      {
+       "en": "Anthropic's infrastructure",
+       "vi": "Hạ tầng của Anthropic"
+      },
+      {
+       "en": "Your CI runners",
+       "vi": "Runner CI của bạn"
+      }
+     ],
+     [
+      {
+       "en": "What can it do?",
+       "vi": "Làm được gì?"
+      },
+      {
+       "en": "Post ranked findings",
+       "vi": "Đăng phát hiện có xếp hạng"
+      },
+      {
+       "en": "Comment, push commits, run any prompt",
+       "vi": "Bình luận, push commit, chạy prompt bất kỳ"
+      }
+     ],
+     [
+      {
+       "en": "What starts it?",
+       "vi": "Cái gì kích hoạt?"
+      },
+      {
+       "en": "PR opened, each push, or a review request",
+       "vi": "Mở PR, mỗi lần push, hoặc yêu cầu review"
+      },
+      {
+       "en": "Mentions, schedules, any GitHub event",
+       "vi": "Nhắc tên, lịch, mọi sự kiện GitHub"
+      }
+     ],
+     [
+      {
+       "en": "Model calls through your cloud?",
+       "vi": "Gọi model qua cloud của bạn?"
+      },
+      {
+       "en": "No",
+       "vi": "Không"
+      },
+      {
+       "en": "Yes",
+       "vi": "Có"
+      }
+     ],
+     [
+      {
+       "en": "Who maintains it?",
+       "vi": "Ai bảo trì?"
+      },
+      {
+       "en": "Anthropic; you write REVIEW.md",
+       "vi": "Anthropic; bạn viết REVIEW.md"
+      },
+      {
+       "en": "You",
+       "vi": "Bạn"
+      }
+     ],
+     [
+      {
+       "en": "Blocks a merge?",
+       "vi": "Chặn merge?"
+      },
+      {
+       "en": "Not by itself",
+       "vi": "Tự nó thì không"
+      },
+      {
+       "en": "Only if you build the gate",
+       "vi": "Chỉ khi bạn dựng cổng"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Deterministic checks first"
+   ]
+  },
+  "d8s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "Choose by where the job must run",
+      "vi": "Chọn theo nơi job cần chạy"
+     },
+     "body": {
+      "en": "Start with the option that needs the least building:<ul><li>Cloud scheduled task: a prompt, a repository and connectors, started by a schedule, an API call or a GitHub event, with no machine of yours. Recurring runs are at most hourly.</li><li><code>claude -p</code>: when the job needs your environment or pipes data through your scripts.</li><li><code>--bare</code>: when CI must start identically everywhere.</li><li>Agent SDK: when the agent belongs inside your product.</li></ul>",
+      "vi": "Hãy bắt đầu từ lựa chọn phải xây ít nhất:<ul><li>Cloud scheduled task: prompt, repository và connector, khởi động bởi lịch, lời gọi API hoặc sự kiện GitHub, không cần máy của bạn. Lịch lặp dày nhất là mỗi giờ.</li><li><code>claude -p</code>: khi job cần môi trường của bạn hoặc chuyển dữ liệu qua script của bạn.</li><li><code>--bare</code>: khi CI phải khởi động giống hệt nhau ở mọi nơi.</li><li>Agent SDK: khi agent nằm bên trong sản phẩm của bạn.</li></ul>"
+     },
+     "lesson": "489402"
+    },
+    {
+     "term": {
+      "en": "Nobody is there to click \"allow\"",
+      "vi": "Không có ai ở đó để bấm \"cho phép\""
+     },
+     "body": {
+      "en": "An unattended run that meets a permission question either hangs or dies without producing anything. Set <code>--permission-mode dontAsk</code>, which turns every would-be prompt into a refusal, and list the exact tools the task requires in <code>--allowedTools</code>. The run then either completes or fails quickly and visibly. Removing all checks also avoids the hang, but it gives an unwatched job unlimited reach, and that is acceptable only in an isolated container.",
+      "vi": "Lượt chạy không người trông gặp câu hỏi quyền sẽ treo hoặc chết mà không tạo ra gì. Hãy đặt <code>--permission-mode dontAsk</code>, biến mọi câu hỏi thành từ chối, và liệt kê đúng những tool công việc cần trong <code>--allowedTools</code>. Khi đó lượt chạy hoặc hoàn thành, hoặc thất bại nhanh và thấy rõ. Bỏ hết kiểm tra cũng tránh được treo, nhưng trao cho job không ai nhìn tầm với không giới hạn, chỉ chấp nhận được trong container cô lập."
+     },
+     "lesson": "489388"
+    },
+    {
+     "term": {
+      "en": "Bound every run and plan the handover",
+      "vi": "Giới hạn mỗi lượt chạy, tính sẵn việc bàn giao"
+     },
+     "body": {
+      "en": "A loop that insists on success can run forever on a task it cannot finish. Set a hard cap on turns with <code>--max-turns</code>. Decide beforehand what happens at the limit: stop, keep the partial work, and tell a named owner what remains. A cap without that message merely replaces an endless run with a silent one.",
+      "vi": "Vòng lặp nhất quyết phải thành công có thể chạy mãi với việc nó không thể hoàn thành. Hãy đặt trần cứng số lượt bằng <code>--max-turns</code>. Quyết định trước điều gì xảy ra khi chạm trần: dừng, giữ phần đã làm, và báo cho một người phụ trách cụ thể phần còn lại. Có trần mà không có thông báo chỉ là đổi lượt chạy vô tận lấy một lượt chạy im lặng."
+     },
+     "lesson": "489401"
+    },
+    {
+     "term": {
+      "en": "Verify the result, not the green tick",
+      "vi": "Kiểm kết quả, không tin dấu xanh"
+     },
+     "body": {
+      "en": "A finished step is not a successful one. Request <code>--output-format json</code>, read <code>is_error</code> along with the exit code, and count a missing or broken result file as a failure. Check the product too: if the job was meant to open a pull request and none exists, it failed, however good the report sounds. Make the workflow step fail in all these cases and alert the owner. Better logs help afterwards, yet nobody opens them while everything seems fine.",
+      "vi": "Bước đã xong không có nghĩa là thành công. Hãy yêu cầu <code>--output-format json</code>, đọc <code>is_error</code> cùng exit code, và coi file kết quả thiếu hoặc hỏng là thất bại. Kiểm cả sản phẩm: nếu job phải mở pull request mà không có cái nào, nó đã thất bại, dù báo cáo nghe hay đến đâu. Trong mọi trường hợp đó, hãy để bước workflow fail và báo cho người phụ trách. Log tốt hơn chỉ có ích về sau, vì không ai mở log khi mọi thứ có vẻ ổn."
+     },
+     "lesson": "489389"
+    },
+    {
+     "term": {
+      "en": "--bare for repositories you do not trust",
+      "vi": "--bare cho repository bạn không tin"
+     },
+     "body": {
+      "en": "By itself <code>claude -p</code> loads what an interactive session would, including the hooks, MCP servers and instructions found in the checkout. On a pull request from a stranger, that means their configuration runs in your job. <code>--bare</code> skips this discovery and leaves you to pass a reviewed configuration with flags, which also makes runs identical across machines. Take credentials the job does not need, such as a deploy token, out of it as well. Do not use the flag when the purpose is to test those very instructions and hooks.",
+      "vi": "Tự thân <code>claude -p</code> nạp mọi thứ như session tương tác, gồm cả hook, MCP server và chỉ dẫn có trong checkout. Với pull request từ người lạ, nghĩa là cấu hình của họ chạy trong job của bạn. <code>--bare</code> bỏ qua bước dò tìm này và để bạn truyền cấu hình đã xem xét qua flag, đồng thời làm các lượt chạy giống nhau trên mọi máy. Cũng hãy gỡ khỏi job những credential nó không cần, như deploy token. Đừng dùng flag này khi mục đích chính là kiểm thử các chỉ dẫn và hook đó."
+     },
+     "lesson": "489402"
+    },
+    {
+     "term": {
+      "en": "Structured output drives the next step",
+      "vi": "Structured output điều khiển bước tiếp theo"
+     },
+     "body": {
+      "en": "Searching prose for a phrase breaks the first time the wording changes. Give the run a schema through <code>--json-schema</code> together with JSON output, with a status field limited to a few values and a reason field, and read them from <code>structured_output</code>. The script then branches on a value, for instance by opening an issue for the owner whenever a person is needed. Instructing the model to always use one exact phrase is the weaker version of the same idea.",
+      "vi": "Dò một cụm từ trong văn xuôi sẽ hỏng ngay lần đầu cách diễn đạt thay đổi. Hãy đưa schema qua <code>--json-schema</code> cùng output JSON, có trường trạng thái giới hạn vài giá trị và trường lý do, rồi đọc từ <code>structured_output</code>. Script khi đó rẽ nhánh theo giá trị, ví dụ mở issue cho người phụ trách mỗi khi cần con người. Dặn model luôn dùng đúng một cụm từ là phiên bản yếu hơn của cùng ý tưởng."
+     },
+     "lesson": "489402"
+    },
+    {
+     "term": {
+      "en": "The first responder diagnoses and proposes",
+      "vi": "Người phản ứng đầu tiên: chẩn đoán và đề xuất"
+     },
+     "body": {
+      "en": "Let the event itself start the agent, whether a failed pipeline, an alert or a ticket, so nobody has to notice first. Detection stays a deterministic script; the model enters afterwards, with read access to logs and code. It reproduces the fault in its own worktree, writes down cause and evidence, and opens a fix or revert as a pull request for the normal gate. The only direct action allowed is a runbook approved earlier, such as a rollback. Write access to main or production adds speed exactly where a wrong diagnosis costs most.",
+      "vi": "Hãy để chính sự kiện khởi động agent, dù là pipeline hỏng, cảnh báo hay ticket, để không cần ai nhận ra trước. Việc phát hiện vẫn do script tất định; model vào cuộc sau đó, với quyền đọc log và code. Nó tái hiện lỗi trong worktree riêng, ghi lại nguyên nhân cùng bằng chứng, và mở bản sửa hoặc revert dưới dạng pull request qua cổng bình thường. Hành động trực tiếp duy nhất được phép là runbook đã duyệt trước, như rollback. Quyền ghi vào main hay production làm nhanh đúng ở chỗ chẩn đoán sai trả giá đắt nhất."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Page a person only for what matters",
+      "vi": "Chỉ gọi người khi thật sự quan trọng"
+     },
+     "body": {
+      "en": "Every alert sent to everyone trains people to mute the channel, and the real emergency arrives unseen. Since the agent already sorts events by severity and owner, use that result for routing: mention a person only at the top severity, and collect flaky or low-value items in a digest. Say explicitly who is mentioned and when, and let people correct a severity in the thread so the next one is right. Dropping the low items altogether goes too far, because patterns hide in them.",
+      "vi": "Cảnh báo nào cũng gửi cho mọi người sẽ dạy họ tắt thông báo, và ca khẩn cấp thật đến mà không ai thấy. Vì agent đã phân loại sự kiện theo mức nghiêm trọng và người phụ trách, hãy dùng kết quả đó để định tuyến: chỉ nhắc tên người ở mức cao nhất, còn mục chập chờn hay ít giá trị thì gom vào bản tổng hợp. Nêu rõ nhắc ai và khi nào, và để mọi người sửa mức độ ngay trong thread để lần sau đúng hơn. Bỏ hẳn các mục nhỏ là quá tay, vì xu hướng ẩn trong đó."
+     },
+     "lesson": "489395"
+    },
+    {
+     "term": {
+      "en": "A Stop hook that checks \"done\"",
+      "vi": "Hook Stop kiểm tra \"đã xong\""
+     },
+     "body": {
+      "en": "Agents sometimes finish early and report success. If a script can list what is still open, run it from a <code>Stop</code> hook and exit with code 2 while the list is not empty: Claude cannot end the turn and receives the remaining items as its next instruction. Completion becomes a fact and no longer an opinion. Pair the hook with hard bounds, since a task that cannot be finished would otherwise continue without end. A stronger sentence in the prompt still relies on self-reporting.",
+      "vi": "Đôi khi agent dừng sớm và báo thành công. Nếu một script liệt kê được phần còn dang dở, hãy chạy nó từ hook <code>Stop</code> và thoát mã 2 khi danh sách chưa rỗng: Claude không kết thúc được lượt và nhận các mục còn lại làm chỉ dẫn tiếp theo. Hoàn thành trở thành sự thật chứ không còn là ý kiến. Hãy ghép hook với giới hạn cứng, vì việc không thể xong sẽ tiếp diễn mãi. Một câu mạnh hơn trong prompt vẫn dựa vào việc agent tự báo cáo."
+     },
+     "lesson": "489389"
+    },
+    {
+     "term": {
+      "en": "/goal is judged from the transcript",
+      "vi": "/goal được chấm từ transcript"
+     },
+     "body": {
+      "en": "<code>/goal</code> keeps Claude working over several turns until a small evaluator accepts the condition. That evaluator reads the conversation and executes nothing, so a confident sentence claiming that tests pass can satisfy it. Phrase the condition so it needs visible proof, for example that the test command was run in this session and its output shows no failures. Leave the final word to CI, which does run the code. If you need an actual script to decide, use a <code>Stop</code> hook.",
+      "vi": "<code>/goal</code> giữ Claude làm việc qua nhiều lượt cho đến khi một evaluator nhỏ chấp nhận điều kiện. Evaluator đó chỉ đọc hội thoại và không thực thi gì, nên một câu tự tin rằng test đã pass cũng có thể làm nó hài lòng. Hãy viết điều kiện sao cho phải có bằng chứng nhìn thấy được, ví dụ lệnh test đã chạy trong session này và output không có lỗi. Để CI, nơi thật sự chạy code, nói lời cuối. Nếu cần một script thực sự quyết định, hãy dùng hook <code>Stop</code>."
+     },
+     "lesson": "489403"
+    },
+    {
+     "term": {
+      "en": "/loop polls while a session is open",
+      "vi": "/loop thăm dò khi session đang mở"
+     },
+     "body": {
+      "en": "<code>/loop</code> repeats a prompt between turns, on a fixed or self-chosen interval, and suits waiting for something outside, such as a build or a deployment. It lives in an open session and is not meant as permanent infrastructure: a fixed-interval loop ends when cancelled or after a limited number of days. For a job that must survive a closed laptop, choose a cloud scheduled task or a workflow in CI.",
+      "vi": "<code>/loop</code> lặp lại một prompt giữa các lượt, theo khoảng cố định hoặc tự chọn, hợp với việc chờ thứ gì đó bên ngoài như build hay deploy. Nó sống trong một session đang mở và không phải hạ tầng lâu dài: loop theo khoảng cố định kết thúc khi bị hủy hoặc sau một số ngày giới hạn. Với job phải tiếp tục khi laptop đã đóng, hãy chọn cloud scheduled task hoặc workflow trong CI."
+     },
+     "lesson": "489403"
+    },
+    {
+     "term": {
+      "en": "Team routines should outlive their author",
+      "vi": "Routine của nhóm phải sống lâu hơn người tạo"
+     },
+     "body": {
+      "en": "A cloud scheduled task works through access that one person connected, so a team duty built there depends on that person's account. A Claude Tag routine belongs to the channel: it uses the channel's connections, continues after its creator leaves, and any member can list, change, pause or stop it. Put shared monitoring in the channel. One message sets it up, stating the sources, what counts, what to post, the time, and how to behave on a quiet day; replying to the first post refines later runs.",
+      "vi": "Cloud scheduled task làm việc qua quyền truy cập do một người kết nối, nên nhiệm vụ của nhóm đặt ở đó phụ thuộc tài khoản của người ấy. Routine của Claude Tag thuộc về channel: dùng connection của channel, tiếp tục sau khi người tạo rời đi, và thành viên nào cũng liệt kê, đổi, tạm dừng hay dừng được. Hãy đặt việc giám sát chung trong channel. Một tin nhắn là thiết lập xong, nêu đọc gì, thế nào là đáng báo, đăng gì, khi nào, và làm gì khi không có gì; trả lời bài đăng đầu tiên để tinh chỉnh các lần sau."
+     },
+     "lesson": "489405"
+    },
+    {
+     "term": {
+      "en": "Post only what needs attention",
+      "vi": "Chỉ đăng điều cần chú ý"
+     },
+     "body": {
+      "en": "A check that posts \"all fine\" every day is soon ignored, and people mute the channel together with the one message that mattered. Tell the routine to stay quiet unless something calls for action; then each post earns a look. The routine belongs to the channel and not to the person who set it up, so it keeps running after they leave. To see what is active, ask Claude in the channel to list its routines; anyone there can change or stop one.",
+      "vi": "Phép kiểm ngày nào cũng đăng \"mọi thứ ổn\" sẽ sớm bị bỏ qua, và mọi người tắt thông báo của channel cùng với đúng tin quan trọng. Hãy bảo routine im lặng trừ khi có việc cần xử lý, để tin nào cũng đáng mở. Routine thuộc về channel chứ không thuộc về người tạo ra nó, nên vẫn chạy sau khi họ rời đi. Muốn biết cái gì đang chạy, hãy nhờ Claude liệt kê các routine ngay trong channel; ai ở đó cũng có thể sửa hoặc dừng."
+     },
+     "lesson": "489405"
+    },
+    {
+     "term": {
+      "en": "Where a cloud run may push",
+      "vi": "Lượt chạy cloud được push vào đâu"
+     },
+     "body": {
+      "en": "By default a cloud scheduled task pushes to a branch starting with <code>claude/</code>, but a prompt can name another branch, so the prefix is a convention and no safeguard. Protect important branches with GitHub rules. Those rules are applied to the connected GitHub access, so connect one that cannot bypass them; an administrator's access may pass straight through. Both halves are needed, and a sentence in the prompt replaces neither.",
+      "vi": "Mặc định cloud scheduled task push lên branch bắt đầu bằng <code>claude/</code>, nhưng prompt có thể nêu branch khác, nên tiền tố chỉ là quy ước, không phải lớp bảo vệ. Hãy bảo vệ các branch quan trọng bằng rule của GitHub. Rule được áp cho quyền GitHub đã kết nối, nên hãy kết nối một quyền không vượt được rule; quyền của quản trị viên có thể đi thẳng qua. Cần cả hai nửa, và một câu trong prompt không thay được nửa nào."
+     },
+     "lesson": "489402"
+    },
+    {
+     "term": {
+      "en": "Which code a triggered run sees",
+      "vi": "Lượt chạy được kích hoạt thấy code nào"
+     },
+     "body": {
+      "en": "Runs normally clone the default branch. A pull request event changes this for one repository: the one that owns the pull request begins at the proposed code, provided it comes first in the task's repository list. If a second repository, such as shared guidelines, holds first place, the review describes the old code although trigger and prompt are correct. Reorder the list. When an unattended result looks outdated, check the starting commit before rewriting the prompt.",
+      "vi": "Thông thường lượt chạy clone branch mặc định. Sự kiện pull request thay đổi điều này cho một repository: repository chứa pull request sẽ bắt đầu ở code được đề xuất, với điều kiện nó đứng đầu danh sách repository của task. Nếu một repository khác, như bộ hướng dẫn chung, chiếm vị trí đầu, bài review sẽ mô tả code cũ dù trigger và prompt đều đúng. Hãy sắp lại danh sách. Khi kết quả tự động trông lỗi thời, hãy kiểm tra commit khởi đầu trước khi viết lại prompt."
+     },
+     "lesson": "489402"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Schedule, API or GitHub event",
+     "vi": "Lịch, API hoặc sự kiện GitHub"
+    },
+    {
+     "en": "dontAsk + exact tools",
+     "vi": "dontAsk + đúng tool cần"
+    },
+    {
+     "en": "--max-turns plus a named owner",
+     "vi": "--max-turns kèm người phụ trách"
+    },
+    {
+     "en": "is_error + missing product",
+     "vi": "is_error + thiếu sản phẩm"
+    },
+    {
+     "en": "--bare for untrusted code",
+     "vi": "--bare cho code không tin cậy"
+    },
+    {
+     "en": "Schema decides, not phrases",
+     "vi": "Schema quyết định, không phải câu chữ"
+    },
+    {
+     "en": "Stop hook proves completion",
+     "vi": "Hook Stop chứng minh hoàn thành"
+    },
+    {
+     "en": "Routine belongs to the channel",
+     "vi": "Routine thuộc về channel"
+    },
+    {
+     "en": "GitHub rules guard branches",
+     "vi": "Rule GitHub bảo vệ branch"
+    }
+   ],
+   "traps": [
+    {
+     "en": "A zero exit or a tidy report is taken as proof that the job did its work.",
+     "vi": "Coi exit 0 hay báo cáo gọn gàng là bằng chứng job đã làm việc."
+    },
+    {
+     "en": "Believing the <code>claude/</code> prefix keeps runs away from other branches.",
+     "vi": "Tin rằng tiền tố <code>claude/</code> giữ lượt chạy tránh xa các branch khác."
+    },
+    {
+     "en": "Expecting the /goal evaluator to run your tests.",
+     "vi": "Tưởng evaluator của /goal sẽ chạy test cho bạn."
+    },
+    {
+     "en": "Letting a routine post \"all fine\" every day until people mute the channel.",
+     "vi": "Để routine ngày nào cũng đăng \"mọi thứ ổn\" cho tới khi mọi người tắt thông báo channel."
+    },
+    {
+     "en": "Bypassing permissions to stop a scheduled job from hanging.",
+     "vi": "Bỏ qua kiểm tra quyền để job theo lịch khỏi bị treo."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Mechanism",
+      "vi": "Cơ chế"
+     },
+     {
+      "en": "What continues or starts it",
+      "vi": "Cái gì khởi động hoặc nối tiếp"
+     },
+     {
+      "en": "Who decides it is done",
+      "vi": "Ai quyết định đã xong"
+     },
+     {
+      "en": "Best for",
+      "vi": "Hợp nhất với"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "/goal",
+       "vi": "/goal"
+      },
+      {
+       "en": "The previous turn ends",
+       "vi": "Lượt trước kết thúc"
+      },
+      {
+       "en": "An evaluator reading the transcript",
+       "vi": "Evaluator đọc transcript"
+      },
+      {
+       "en": "Long task with a visible finish",
+       "vi": "Việc dài có đích nhìn thấy được"
+      }
+     ],
+     [
+      {
+       "en": "/loop",
+       "vi": "/loop"
+      },
+      {
+       "en": "An interval passes",
+       "vi": "Hết một khoảng thời gian"
+      },
+      {
+       "en": "You, by stopping it",
+       "vi": "Bạn, khi dừng nó"
+      },
+      {
+       "en": "Polling a build or deploy",
+       "vi": "Thăm dò build hay deploy"
+      }
+     ],
+     [
+      {
+       "en": "Stop hook",
+       "vi": "Hook Stop"
+      },
+      {
+       "en": "Claude tries to finish",
+       "vi": "Claude định kết thúc"
+      },
+      {
+       "en": "Your script",
+       "vi": "Script của bạn"
+      },
+      {
+       "en": "Completion that must be proven",
+       "vi": "Hoàn thành cần chứng minh"
+      }
+     ],
+     [
+      {
+       "en": "Cloud scheduled task",
+       "vi": "Cloud scheduled task"
+      },
+      {
+       "en": "Schedule, API call, GitHub event",
+       "vi": "Lịch, lời gọi API, sự kiện GitHub"
+      },
+      {
+       "en": "Each run ends by itself",
+       "vi": "Mỗi lượt tự kết thúc"
+      },
+      {
+       "en": "Repeat work without a machine",
+       "vi": "Việc lặp không cần máy"
+      }
+     ],
+     [
+      {
+       "en": "Claude Tag routine",
+       "vi": "Routine của Claude Tag"
+      },
+      {
+       "en": "Schedule in a channel",
+       "vi": "Lịch trong channel"
+      },
+      {
+       "en": "Channel members",
+       "vi": "Thành viên channel"
+      },
+      {
+       "en": "Team reports and monitoring",
+       "vi": "Báo cáo và giám sát của nhóm"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Untrusted repos and --bare",
+    "Who owns a routine"
+   ]
+  },
+  "d8s4": {
+   "theory": [
+    {
+     "term": {
+      "en": "Three ways to distribute skills",
+      "vi": "Ba cách phân phối skill"
+     },
+     "body": {
+      "en": "Choose by reach and by force:<ul><li><b>Repository</b> (<code>.claude/skills</code>): arrives with the clone and updates with each pull; best for know-how tied to that code.</li><li><b>Plugin</b> through a marketplace: reusable across repositories and versioned.</li><li><b>Managed settings</b>: placed on every machine and winning over personal or project skills of the same name; for standards that are mandatory.</li></ul>Copying folders between repositories is none of these, and the copies drift apart.",
+      "vi": "Chọn theo phạm vi và mức bắt buộc:<ul><li><b>Repository</b> (<code>.claude/skills</code>): đến cùng bản clone và cập nhật mỗi lần pull; hợp với kiến thức gắn với code đó.</li><li><b>Plugin</b> qua marketplace: dùng lại qua nhiều repository và có phiên bản.</li><li><b>Managed settings</b>: đặt trên mọi máy và thắng skill cá nhân hay dự án cùng tên; dành cho chuẩn bắt buộc.</li></ul>Sao chép thư mục giữa các repository không thuộc cách nào, và các bản sao sẽ lệch dần."
+     },
+     "lesson": "489376"
+    },
+    {
+     "term": {
+      "en": "An internal marketplace with an entry bar",
+      "vi": "Marketplace nội bộ có tiêu chuẩn đầu vào"
+     },
+     "body": {
+      "en": "Shared extensions run code with each developer's rights, so one careless hook can leak data everywhere at once. Keep sharing alive but route it through a company marketplace: every item has an owner, a version, evals and a review of what its hooks and servers contact. Then enforce the source in managed settings with <code>strictKnownMarketplaces</code>, otherwise people can install around the bar. Banning sharing pushes the same files into private messages, where no one sees them.",
+      "vi": "Extension dùng chung chạy code bằng quyền của từng developer, nên một hook cẩu thả có thể làm lộ dữ liệu ở mọi nơi cùng lúc. Hãy vẫn cho chia sẻ nhưng đi qua marketplace của công ty: mỗi mục có người phụ trách, phiên bản, eval và được xem xét hook cùng server của nó liên lạc với đâu. Rồi ép nguồn cài đặt trong managed settings bằng <code>strictKnownMarketplaces</code>, nếu không mọi người có thể cài vòng qua tiêu chuẩn. Cấm chia sẻ chỉ đẩy các file đó vào tin nhắn riêng, nơi không ai thấy."
+     },
+     "lesson": "489376"
+    },
+    {
+     "term": {
+      "en": "Evaluate a skill before others depend on it",
+      "vi": "Đánh giá skill trước khi người khác phụ thuộc"
+     },
+     "body": {
+      "en": "Authors know how to phrase the request, so a skill that works for them may fail for a colleague. Run realistic prompts twice, with the skill and without it, and compare: the skill earns its place only if it beats plain Claude on the cases that matter. Change one thing per round so you know what helped. State the cases it does not handle. Perfection is not required, but an untested skill should not reach a whole organization.",
+      "vi": "Tác giả biết cách đặt yêu cầu, nên skill chạy tốt với họ có thể thất bại với đồng nghiệp. Hãy chạy các prompt thực tế hai lần, có skill và không có skill, rồi so sánh: skill chỉ đáng giữ nếu hơn Claude thường ở những ca quan trọng. Mỗi vòng chỉ đổi một thứ để biết cái gì có ích. Nêu rõ những ca nó chưa xử lý. Không cần hoàn hảo, nhưng skill chưa thử thì không nên tới cả tổ chức."
+     },
+     "lesson": "489377"
+    },
+    {
+     "term": {
+      "en": "Make managed rules the only rules",
+      "vi": "Để managed rule là rule duy nhất"
+     },
+     "body": {
+      "en": "By default people can add their own allow rules, so a risky command may run without a prompt despite the central policy. With <code>allowManagedPermissionRulesOnly</code> set in managed settings, only the permission rules kept there count, and no personal or project file can widen them; other preferences remain personal. The consequence is that every rule the company relies on has to be written in the managed file. Extending a deny list instead means chasing new variants forever.",
+      "vi": "Mặc định mọi người có thể tự thêm allow rule, nên lệnh rủi ro vẫn chạy không cần hỏi bất chấp chính sách trung tâm. Khi đặt <code>allowManagedPermissionRulesOnly</code> trong managed settings, chỉ những permission rule nằm ở đó có hiệu lực, không file cá nhân hay dự án nào nới rộng được; các sở thích khác vẫn là của cá nhân. Hệ quả là mọi rule công ty dựa vào đều phải được viết trong file managed. Nới dài danh sách deny thay vào đó nghĩa là đuổi theo biến thể mới mãi mãi."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "A restriction must sit above the user",
+      "vi": "Hạn chế phải nằm trên tầm người dùng"
+     },
+     "body": {
+      "en": "A limit written in a project or personal file is a suggestion to the person it is supposed to limit, because that person can edit or extend it. Whatever has to hold for everyone, such as tool servers, marketplaces, bypass mode or a minimum version, is delivered through managed settings by device management or the admin console, where engineers cannot override it. A default only sets where people begin, and a usage report only tells you afterwards who ignored the rule.",
+      "vi": "Giới hạn viết trong file dự án hay cá nhân chỉ là gợi ý với chính người cần bị giới hạn, vì họ sửa hoặc nới thêm được. Những gì phải đúng với mọi người, như tool server, marketplace, bypass mode hay phiên bản tối thiểu, cần đưa qua managed settings bằng hệ thống quản lý thiết bị hoặc admin console, nơi kỹ sư không ghi đè được. Giá trị mặc định chỉ đặt điểm xuất phát, còn báo cáo sử dụng chỉ cho biết sau đó ai đã phớt lờ quy định."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "requiredMinimumVersion sets a floor",
+      "vi": "requiredMinimumVersion đặt mức sàn"
+     },
+     "body": {
+      "en": "Security controls are only as good as the build that enforces them, and an old installation may not enforce them at all. Set <code>requiredMinimumVersion</code> in managed settings and Claude Code will not start below that floor, so work happens only on a build the company has assessed. A request or an on-screen warning, even from a <code>SessionStart</code> hook, only informs: the session carries on.",
+      "vi": "Các biện pháp kiểm soát chỉ tốt ngang bản cài thực thi chúng, và một bản cũ có thể không thực thi gì cả. Hãy đặt <code>requiredMinimumVersion</code> trong managed settings, khi đó Claude Code không khởi động nếu thấp hơn mức sàn, nên công việc chỉ diễn ra trên bản mà công ty đã đánh giá. Lời nhắc hay cảnh báo trên màn hình, kể cả từ hook <code>SessionStart</code>, chỉ để thông báo: session vẫn cứ chạy."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "The plugin version drives updates",
+      "vi": "Phiên bản plugin điều khiển việc cập nhật"
+     },
+     "body": {
+      "en": "Treat a plugin like any other dependency: the version in <code>plugin.json</code> is what lets a team track and receive updates. Change a hook but leave the number alone, and the fix does not register as an update; installed copies have nothing newer to move to, and nobody can tell the two apart. Raise the version with every release, make that a step in the release process, and confirm that the update reached the machines, above all when the change is a security fix.",
+      "vi": "Hãy coi plugin như mọi dependency khác: version trong <code>plugin.json</code> là thứ giúp cả nhóm theo dõi và nhận bản cập nhật. Đổi một hook mà giữ nguyên con số thì bản sửa không được ghi nhận là bản cập nhật; các bản đã cài không có gì mới hơn để chuyển sang, và không ai phân biệt được hai bản. Hãy tăng version ở mỗi lần phát hành, biến nó thành một bước trong quy trình, và xác nhận bản cập nhật đã tới các máy, nhất là khi thay đổi là bản vá bảo mật."
+     },
+     "lesson": "489379"
+    },
+    {
+     "term": {
+      "en": "Match the sharing posture to your reviewers",
+      "vi": "Chọn mức chia sẻ theo lực lượng duyệt"
+     },
+     "body": {
+      "en": "Two settings express the policy: Skill sharing (directly between colleagues) and Publishing (to the organization library).<ul><li><b>Open build, reviewed spread</b>: sharing on, Publishing \"Requires review\". Needs people willing to vet.</li><li><b>Centralized</b>: sharing off, Publishing \"Off\"; only Owners upload. Needs a staffed team and accepts slower spread.</li><li><b>Fully open</b>: everything on, Publishing \"Open\". For small, high-trust groups.</li></ul>A regulated group may need a tighter rule than the rest.",
+      "vi": "Hai thiết lập thể hiện chính sách: Skill sharing (trực tiếp giữa đồng nghiệp) và Publishing (lên thư viện tổ chức).<ul><li><b>Xây tự do, lan truyền có duyệt</b>: bật sharing, Publishing \"Requires review\". Cần người sẵn lòng thẩm định.</li><li><b>Tập trung</b>: tắt sharing, Publishing \"Off\"; chỉ Owner tải lên. Cần đội chuyên trách và chấp nhận lan chậm hơn.</li><li><b>Mở hoàn toàn</b>: bật hết, Publishing \"Open\". Cho tổ chức nhỏ, tin cậy cao.</li></ul>Nhóm chịu quản lý chặt có thể cần quy tắc nghiêm hơn phần còn lại."
+     },
+     "lesson": "489404"
+    },
+    {
+     "term": {
+      "en": "\"Requires review\" covers every version",
+      "vi": "\"Requires review\" áp dụng cho mọi phiên bản"
+     },
+     "body": {
+      "en": "Approval is not granted once per skill. Each later version waits too, and members continue to receive the approved one in the meantime. Authors cannot approve their own submission, even if their role normally allows them to approve others. So an unchanged skill after an update, with no approve button for the author, is the control working. Ask an Owner, or another person who can manage libraries, and name at least two reviewers so that updates do not wait on one calendar.",
+      "vi": "Phê duyệt không phải cấp một lần cho mỗi skill. Mỗi phiên bản sau cũng phải chờ, và trong lúc đó thành viên vẫn nhận bản đã duyệt. Tác giả không thể tự duyệt bài của mình, dù role của họ bình thường được duyệt bài người khác. Vậy skill chưa đổi sau khi cập nhật, và tác giả không thấy nút duyệt, là kiểm soát đang hoạt động. Hãy nhờ Owner hoặc người khác có quyền quản lý thư viện, và chỉ định ít nhất hai reviewer để bản cập nhật không phải chờ lịch của một người."
+     },
+     "lesson": "489404"
+    },
+    {
+     "term": {
+      "en": "Target one group with a plugin",
+      "vi": "Nhắm đúng một nhóm bằng plugin"
+     },
+     "body": {
+      "en": "A skill that an Owner uploads for the organization appears in every member's list, already enabled, so it can trigger for people it was never written for. To reach a single department, put the skill in a plugin and assign the plugin to that department's group; only its members see it and they need to do nothing. Remove the organization-wide copy as well. Asking everyone else to switch it off, or narrowing its description, leaves it visible to all.",
+      "vi": "Skill do Owner tải lên cho tổ chức xuất hiện trong danh sách của mọi thành viên và đã bật sẵn, nên có thể kích hoạt với cả những người nó không viết cho. Để tới một phòng ban, hãy đặt skill vào plugin và gán plugin cho nhóm của phòng đó; chỉ thành viên nhóm thấy và họ không phải làm gì. Cũng cần gỡ bản cấp toàn tổ chức. Nhờ những người khác tự tắt, hay thu hẹp mô tả, vẫn để nó hiện với tất cả."
+     },
+     "lesson": "489404"
+    },
+    {
+     "term": {
+      "en": "A plugin works with access that exists",
+      "vi": "Plugin chỉ dùng quyền đã có"
+     },
+     "body": {
+      "en": "Installing a plugin grants nothing new. If its skills never appear, check that the organization has switched on both Skills and code execution, which skills depend on. If the skill runs but cannot reach a system, check whether the group's role includes that connector; other groups may have it while this one does not. Reinstalling or rewriting the plugin will not fix either case, because the missing piece lies in organization or role settings.",
+      "vi": "Cài plugin không cấp thêm quyền nào. Nếu skill trong đó không hề xuất hiện, hãy kiểm tra tổ chức đã bật cả Skills lẫn code execution, thứ mà skill phụ thuộc. Nếu skill chạy nhưng không tới được hệ thống, hãy xem role của nhóm có connector đó không; nhóm khác có thể có còn nhóm này thì không. Cài lại hay viết lại plugin không sửa được trường hợp nào, vì mảnh còn thiếu nằm ở thiết lập tổ chức hoặc role."
+     },
+     "lesson": "489404"
+    },
+    {
+     "term": {
+      "en": "Tightening does not clean up the past",
+      "vi": "Siết lại không dọn được quá khứ"
+     },
+     "body": {
+      "en": "Loosening a sharing setting takes nothing away from anyone, but tightening has uneven effects. A stricter Publishing value applies to new submissions and leaves everything already in the library, so an Owner has to review and remove old items. Turning off public projects reaches backwards: existing ones become private and remain so if you turn it on again. Announce such changes, since people may depend on what disappears.",
+      "vi": "Nới một thiết lập chia sẻ không lấy đi của ai thứ gì, còn siết lại có tác dụng không đồng đều. Giá trị Publishing chặt hơn chỉ áp cho bài gửi mới và để nguyên mọi thứ đã có trong thư viện, nên Owner phải rà và gỡ các mục cũ. Tắt public projects lại tác động ngược về trước: dự án công khai hiện có thành riêng tư và vẫn riêng tư nếu bạn bật lại. Hãy thông báo trước, vì có người đang dựa vào những gì sẽ biến mất."
+     },
+     "lesson": "489404"
+    },
+    {
+     "term": {
+      "en": "Regression-test shared configuration",
+      "vi": "Kiểm thử hồi quy cấu hình dùng chung"
+     },
+     "body": {
+      "en": "Instructions, skills and hooks steer every agent in the organization, so a small edit can lower quality for everyone. Build a suite from real past tasks, each with checks for an acceptable result, and run it in CI whenever that configuration changes and on a schedule. Hold back a change that reduces the pass rate until someone has reviewed it. Keep the checks out of reach of the run being graded, so that it cannot pass by editing them.",
+      "vi": "Chỉ dẫn, skill và hook lái mọi agent trong tổ chức, nên một chỉnh sửa nhỏ có thể làm giảm chất lượng của tất cả. Hãy dựng một bộ từ các việc thật đã làm, mỗi việc có check cho kết quả chấp nhận được, và chạy trong CI mỗi khi cấu hình thay đổi cũng như theo lịch. Giữ lại thay đổi làm giảm tỷ lệ pass cho đến khi có người xem xét. Đặt các check ngoài tầm với của lượt đang bị chấm, để nó không thể qua bằng cách sửa chúng."
+     },
+     "lesson": "489383"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Repo, plugin, managed settings",
+     "vi": "Repo, plugin, managed settings"
+    },
+    {
+     "en": "Internal marketplace + review bar",
+     "vi": "Marketplace nội bộ + tiêu chuẩn duyệt"
+    },
+    {
+     "en": "Managed permission rules only",
+     "vi": "Chỉ dùng managed permission rule"
+    },
+    {
+     "en": "Bump version every release",
+     "vi": "Tăng version mỗi lần phát hành"
+    },
+    {
+     "en": "Three sharing postures",
+     "vi": "Ba mức chia sẻ"
+    },
+    {
+     "en": "Authors can't approve themselves",
+     "vi": "Tác giả không tự duyệt"
+    },
+    {
+     "en": "Plugin + group = targeted skill",
+     "vi": "Plugin + nhóm = skill đúng người"
+    },
+    {
+     "en": "Plugins grant no connectors",
+     "vi": "Plugin không cấp connector"
+    },
+    {
+     "en": "Evals gate config changes",
+     "vi": "Eval chặn thay đổi cấu hình"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Trusting a restriction written in the project file: engineers can widen it in their own settings.",
+     "vi": "Tin vào giới hạn viết trong file dự án: kỹ sư nới được trong settings của chính họ."
+    },
+    {
+     "en": "Shipping a fixed hook under the old version number.",
+     "vi": "Phát hành hook đã sửa với số version cũ."
+    },
+    {
+     "en": "Uploading for the whole organization a skill that one team needs.",
+     "vi": "Tải lên cho cả tổ chức một skill mà chỉ một nhóm cần."
+    },
+    {
+     "en": "Reading a skill's presence in the library as proof of review when Publishing is \"Open\".",
+     "vi": "Coi việc skill có trong thư viện là đã duyệt khi Publishing đang \"Open\"."
+    },
+    {
+     "en": "Reinstalling a plugin when the group's role lacks the connector.",
+     "vi": "Cài lại plugin khi role của nhóm thiếu connector."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Posture",
+      "vi": "Mức"
+     },
+     {
+      "en": "Skill sharing",
+      "vi": "Skill sharing"
+     },
+     {
+      "en": "Publishing",
+      "vi": "Publishing"
+     },
+     {
+      "en": "Fits when",
+      "vi": "Hợp khi"
+     },
+     {
+      "en": "Cost",
+      "vi": "Đánh đổi"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Open build, reviewed spread",
+       "vi": "Xây tự do, lan truyền có duyệt"
+      },
+      {
+       "en": "On",
+       "vi": "Bật"
+      },
+      {
+       "en": "Requires review",
+       "vi": "Requires review"
+      },
+      {
+       "en": "Champions can vet submissions",
+       "vi": "Có người đủ sức thẩm định"
+      },
+      {
+       "en": "Reviewers' time",
+       "vi": "Thời gian của người duyệt"
+      }
+     ],
+     [
+      {
+       "en": "Centralized",
+       "vi": "Tập trung"
+      },
+      {
+       "en": "Off",
+       "vi": "Tắt"
+      },
+      {
+       "en": "Off; Owners upload",
+       "vi": "Off; Owner tải lên"
+      },
+      {
+       "en": "A staffed team builds everything",
+       "vi": "Có đội chuyên trách xây mọi thứ"
+      },
+      {
+       "en": "Slower spread",
+       "vi": "Lan chậm hơn"
+      }
+     ],
+     [
+      {
+       "en": "Fully open",
+       "vi": "Mở hoàn toàn"
+      },
+      {
+       "en": "On",
+       "vi": "Bật"
+      },
+      {
+       "en": "Open",
+       "vi": "Open"
+      },
+      {
+       "en": "Small, high-trust organization",
+       "vi": "Tổ chức nhỏ, tin cậy cao"
+      },
+      {
+       "en": "Unreviewed skills spread",
+       "vi": "Skill chưa duyệt lan ra"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  }
+ }
+}

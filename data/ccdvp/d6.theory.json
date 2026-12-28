@@ -1,0 +1,687 @@
+{
+ "tagline": {
+  "en": "Find the tokens and seconds you really spend, then turn the one dial that controls them.",
+  "vi": "Tìm ra token và giây bạn thực sự tiêu tốn, rồi vặn đúng núm điều khiển chúng."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>M.E.T.E.R.</b> — <b>M</b>easure each request, <b>E</b>xact prefix for the cache, <b>T</b>ools in parallel or in a script, <b>E</b>ffort one step at a time, <b>R</b>oute to the cheapest model that passes.",
+   "vi": "<b>M.E.T.E.R.</b> — <b>M</b>easure: đo từng request, <b>E</b>xact prefix: prefix khớp tuyệt đối cho cache, <b>T</b>ools chạy song song hoặc trong script, <b>E</b>ffort chỉnh từng bậc, <b>R</b>oute tới model rẻ nhất vẫn đạt."
+  },
+  "analogy": {
+   "en": "Picture a taxi whose meter counts everything in the boot on every trip. You unload what you no longer need (compaction, scripts that print only the answer), get a discount on the luggage that never changes (caching), and send three couriers at once instead of one after another (parallel tools). A limousine is fine for the hard journey, but not for posting a letter.",
+   "vi": "Hãy hình dung chiếc taxi có đồng hồ tính tiền mọi thứ trong cốp ở mỗi chuyến. Bạn dỡ bớt thứ không còn cần (compaction, script chỉ in câu trả lời), được giảm giá cho phần hành lý không bao giờ đổi (caching), và cử ba người giao hàng đi cùng lúc thay vì lần lượt (tool song song). Limousine hợp cho chặng đường khó, không phải để đi gửi một lá thư."
+  },
+  "goldenRules": [
+   {
+    "en": "Compare the first and a late request before choosing a cost fix.",
+    "vi": "So request đầu với một request muộn trước khi chọn cách giảm chi phí."
+   },
+   {
+    "en": "Stable content first, changing content after the cache mark.",
+    "vi": "Nội dung ổn định trước, nội dung hay đổi sau dấu cache."
+   },
+   {
+    "en": "Writes without reads mean the prefix changes; zeros in both mean nothing was cached.",
+    "vi": "Ghi mà không đọc là prefix bị đổi; cả hai bằng không là chẳng có gì được cache."
+   },
+   {
+    "en": "Pay for a longer cache lifetime only when real gaps exceed the default.",
+    "vi": "Chỉ trả cho thời hạn cache dài hơn khi khoảng nghỉ thật vượt mặc định."
+   },
+   {
+    "en": "Script the independent lookups; keep Claude in the loop when each result matters.",
+    "vi": "Dùng script cho tra cứu độc lập; giữ Claude trong vòng lặp khi từng kết quả đều quan trọng."
+   },
+   {
+    "en": "Reads in parallel, writes in order, every result back together with its own ID.",
+    "vi": "Đọc song song, ghi theo thứ tự, mọi kết quả trả về cùng lúc với đúng ID."
+   },
+   {
+    "en": "Did not try enough: effort. Not capable enough: model.",
+    "vi": "Chưa cố đủ: chỉnh effort. Chưa đủ khả năng: đổi model."
+   },
+   {
+    "en": "After any model change, start again from the default effort.",
+    "vi": "Sau mỗi lần đổi model, bắt đầu lại từ effort mặc định."
+   }
+  ]
+ },
+ "skills": {
+  "d6s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Fixed part and growing part",
+      "vi": "Phần cố định và phần phình ra"
+     },
+     "body": {
+      "en": "An agent resends its entire input on each request. That input has a <b>fixed part</b> (tool definitions, system prompt) and a <b>growing part</b> (earlier turns and tool results). The growing part is paid for again on every later request, so the cost of a long run rises much faster than the number of calls. Log the input tokens of each response and compare an early request with a late one: the part that dominates tells you which lever to use.",
+      "vi": "Agent gửi lại toàn bộ đầu vào ở mỗi request. Đầu vào đó có <b>phần cố định</b> (định nghĩa tool, system prompt) và <b>phần phình ra</b> (các lượt trước và kết quả tool). Phần phình ra bị trả tiền lại ở mọi request sau, nên chi phí của một lần chạy dài tăng nhanh hơn nhiều so với số lời gọi. Hãy ghi log token đầu vào của từng response và so request sớm với request muộn: phần nào chiếm chủ đạo sẽ chỉ ra đòn bẩy cần dùng."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Which lever for which part",
+      "vi": "Đòn bẩy nào cho phần nào"
+     },
+     "body": {
+      "en": "<b>Prompt caching</b> makes a repeated prefix cheap to read again; use it when the fixed part dominates. <b>Programmatic tool calling</b> keeps bulky results away from the model; use it when many independent lookups dominate. Caching is a one-line change, so try it first. The two can be combined, but neither repairs the other's problem: a small prompt followed by a mountain of results gains little from caching only the prompt.",
+      "vi": "<b>Prompt caching</b> làm cho prefix lặp lại được đọc với giá rẻ; dùng khi phần cố định chiếm chủ đạo. <b>Programmatic tool calling</b> giữ các kết quả cồng kềnh không đi vào model; dùng khi nhiều lượt tra cứu độc lập chiếm chủ đạo. Caching chỉ cần sửa một dòng nên thử trước. Có thể kết hợp cả hai, nhưng không cái nào chữa được bệnh của cái kia: prompt nhỏ theo sau là một núi kết quả thì chỉ cache prompt chẳng được bao nhiêu."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "A cache is an exact prefix",
+      "vi": "Cache là prefix khớp tuyệt đối"
+     },
+     "body": {
+      "en": "The cache matches the request from its first byte up to the marked point. One differing character early on makes everything after it new. So order the content from <b>stable to changeable</b> and put the clock, user name or request ID after the cached section, in the user message. The usual sign of a broken prefix is a large write on every request with no reads, which costs <i>more</i> than having no cache.",
+      "vi": "Cache so khớp request từ byte đầu tiên đến điểm được đánh dấu. Chỉ một ký tự khác ở phần đầu là mọi thứ phía sau thành mới. Vì vậy hãy xếp nội dung từ <b>ổn định đến hay thay đổi</b>, và đặt đồng hồ, tên người dùng hay ID request sau phần được cache, trong user message. Dấu hiệu quen thuộc của prefix bị vỡ là request nào cũng ghi nhiều mà không đọc được gì, và như thế còn <i>đắt hơn</i> không dùng cache."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Tool definitions must stay frozen",
+      "vi": "Định nghĩa tool phải đứng yên"
+     },
+     "body": {
+      "en": "Tool definitions sit at the very front of the prefix, so any change there discards the whole cache. Changes are often accidental: tools selected per message, a list in random order, or a schema whose keys are serialized differently each time. Send one <b>fixed list, in a fixed order, with deterministic serialization</b> for the whole session. If some tools matter only now and then, still send the complete list; each description can state when its tool applies.",
+      "vi": "Định nghĩa tool nằm ngay đầu prefix, nên bất kỳ thay đổi nào ở đó cũng bỏ đi toàn bộ cache. Thay đổi thường là vô tình: chọn tool theo từng message, danh sách có thứ tự ngẫu nhiên, hoặc schema có khóa được serialize khác nhau mỗi lần. Hãy gửi một <b>danh sách cố định, thứ tự cố định, serialize tất định</b> cho cả session. Nếu có tool chỉ thỉnh thoảng mới cần, vẫn gửi đủ danh sách và để từng description nói rõ khi nào tool đó áp dụng."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Put a breakpoint where sharing ends",
+      "vi": "Đặt breakpoint ở nơi hết dùng chung"
+     },
+     "body": {
+      "en": "A cache entry helps only requests that share everything before its mark. If each customer has a private prompt after a common tool list, one mark at the end creates a separate entry per customer, rarely reused. Add a mark on the <b>last tool definition</b> and all customers read the same entry.",
+      "vi": "Một mục cache chỉ giúp các request giống nhau toàn bộ phần phía trước điểm đánh dấu. Nếu mỗi khách hàng có prompt riêng nằm sau danh sách tool chung, một dấu duy nhất ở cuối sẽ tạo mỗi khách một mục riêng, hiếm khi dùng lại. Hãy thêm một dấu ở <b>định nghĩa tool cuối cùng</b> để mọi khách hàng đọc chung một mục."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Choose cache lifetime by the gap",
+      "vi": "Chọn thời hạn cache theo khoảng nghỉ"
+     },
+     "body": {
+      "en": "The default lifetime is five minutes, and <b>every use restarts the clock</b>. Steady traffic therefore keeps an entry alive at no extra write cost, and a longer lifetime would only raise the write price. The one-hour option writes at about double the normal input price, compared with a small surcharge for the default. It pays when people pause longer than five minutes but return within the hour. Look at the time between requests, not at the session length.",
+      "vi": "Thời hạn mặc định là năm phút, và <b>mỗi lần dùng sẽ tính lại từ đầu</b>. Vì vậy lưu lượng đều đặn giữ mục cache sống mà không tốn thêm phí ghi, và thời hạn dài hơn chỉ làm giá ghi tăng. Tùy chọn một giờ có giá ghi khoảng gấp đôi giá đầu vào thường, so với một khoản phụ thu nhỏ của mặc định. Nó đáng tiền khi người dùng ngừng hơn năm phút nhưng quay lại trong vòng một giờ. Hãy nhìn khoảng cách giữa các request, không phải độ dài phiên."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Too short to cache, no warning",
+      "vi": "Quá ngắn để cache, không cảnh báo"
+     },
+     "body": {
+      "en": "A prefix shorter than the minimum, which is on the order of a thousand tokens, is simply not cached. The request succeeds, nothing is stored and no error appears; both cache counters stay at zero. That differs from a broken prefix, where writes are high and reads are zero. When the shared part of a route is that small, caching has little to offer, so look for the saving elsewhere: output length, effort or a smaller model.",
+      "vi": "Prefix ngắn hơn mức tối thiểu, vào khoảng một nghìn token, đơn giản là không được cache. Request vẫn thành công, không gì được lưu và không có lỗi; cả hai bộ đếm cache đều bằng không. Điều này khác với prefix bị vỡ, khi lượng ghi cao còn lượng đọc bằng không. Khi phần dùng chung của một route nhỏ như vậy, cache chẳng giúp được bao nhiêu, nên hãy tìm khoản tiết kiệm ở chỗ khác: độ dài output, effort hoặc model nhỏ hơn."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Read the whole usage record",
+      "vi": "Đọc trọn bản ghi usage"
+     },
+     "body": {
+      "en": "With caching on, <code>input_tokens</code> shows only the uncached remainder. The true input is the sum of <b>three</b> fields: uncached, cache read and cache creation, each at its own price. Reading only the first makes a big request look tiny. Compare the fields to diagnose: many reads means the cache works; writes without reads means it never matches; zeros in both means nothing was cached.",
+      "vi": "Khi bật caching, <code>input_tokens</code> chỉ cho thấy phần còn lại không nằm trong cache. Đầu vào thật là tổng của <b>ba</b> trường: không cache, đọc cache và ghi cache, mỗi loại một giá. Chỉ đọc trường đầu sẽ khiến một request lớn trông bé xíu. So các trường để chẩn đoán: đọc nhiều là cache hoạt động; ghi mà không đọc là không bao giờ khớp; cả hai bằng không là chẳng có gì được cache."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Hidden thinking still costs",
+      "vi": "Thinking ẩn vẫn tốn tiền"
+     },
+     "body": {
+      "en": "Reasoning tokens are generated whether or not the text is shown; the display setting changes visibility, not work. So a forecast based on the length of visible answers is too low. Base output cost on the <b>output tokens reported by the API</b>. Then model input growth: thinking blocks and earlier turns kept in the history are part of the context, and are sent again as input on later turns.",
+      "vi": "Token suy luận được sinh ra dù văn bản có hiển thị hay không; thiết lập hiển thị chỉ đổi phần nhìn thấy, không đổi khối lượng làm việc. Vì vậy dự báo dựa trên độ dài câu trả lời nhìn thấy sẽ quá thấp. Hãy tính chi phí đầu ra theo <b>số token output mà API báo</b>. Sau đó mô hình hóa mức tăng của đầu vào: khối thinking và các lượt trước được giữ trong lịch sử là một phần của context, và lại được gửi đi như đầu vào ở các lượt sau."
+     },
+     "lesson": "489408"
+    },
+    {
+     "term": {
+      "en": "Programmatic tool calling: the idea",
+      "vi": "Programmatic tool calling: ý tưởng"
+     },
+     "body": {
+      "en": "Normally each tool result enters Claude's context and is resent from then on. This feature changes the route: Claude writes code that runs in a container, calls your tools and receives their results. <b>The printed output is all that Claude reads.</b> The number of tool calls may stay the same while the model requests and input tokens drop sharply. Your code still executes the tools; the results simply go to the script.",
+      "vi": "Bình thường mỗi kết quả tool đi vào context của Claude và từ đó bị gửi lại mãi. Với programmatic tool calling, Claude viết một script; script chạy trong container, gọi tool của bạn và nhận kết quả. <b>Chỉ những gì script in ra mới tới Claude.</b> Số lần gọi tool có thể không đổi trong khi số request tới model và token đầu vào giảm mạnh. Code của bạn vẫn là bên thực thi tool; chỉ là kết quả đi về script."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Four switches to turn it on",
+      "vi": "Bốn công tắc để bật tính năng"
+     },
+     "body": {
+      "en": "<ul><li>Add the <b>code execution tool</b> to the request, so there is somewhere to run.</li><li>Give each eligible tool an <code>allowed_callers</code> entry that names the code execution tool.</li><li>Return the <b>container ID</b> with the next request, so the script continues.</li><li>Describe the shape of each result.</li></ul>If Claude still calls a tool directly, one of the first two is usually missing. Check compatibility too: tools with <code>strict: true</code> are not supported, and <code>tool_choice</code> cannot force a call from inside the script.",
+      "vi": "<ul><li>Thêm <b>tool code execution</b> vào request để có nơi chạy.</li><li>Cho mỗi tool phù hợp một mục <code>allowed_callers</code> nêu tên tool code execution.</li><li>Gửi lại <b>container ID</b> ở request kế tiếp để script chạy tiếp.</li><li>Mô tả khuôn dạng của từng kết quả.</li></ul>Nếu Claude vẫn gọi tool trực tiếp, thường là thiếu một trong hai mục đầu. Kiểm tra cả tính tương thích: tool có <code>strict: true</code> không được hỗ trợ, và <code>tool_choice</code> không thể ép gọi tool từ bên trong script."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Describe the result, not only the call",
+      "vi": "Mô tả kết quả, không chỉ lời gọi"
+     },
+     "body": {
+      "en": "In direct tool use Claude reads a result and adapts. A script is written <b>before</b> any result is seen, so it must know the format, field names and types in advance. If they are missing from the tool's description, Claude guesses, the parser fails, and rewriting burns the savings. Say what comes back: JSON or text, each field, its type and unit.",
+      "vi": "Khi gọi tool trực tiếp, Claude đọc kết quả rồi thích nghi. Còn script được viết <b>trước khi</b> thấy bất kỳ kết quả nào, nên nó phải biết sẵn định dạng, tên trường và kiểu dữ liệu. Nếu mô tả tool không có, Claude phải đoán, bước parse hỏng, và việc viết lại đốt sạch phần tiết kiệm. Hãy nói rõ thứ trả về: JSON hay văn bản, từng trường, kiểu và đơn vị của nó."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Print the answer, not the data",
+      "vi": "In ra câu trả lời, không in dữ liệu"
+     },
+     "body": {
+      "en": "The saving comes from the difference between what the script reads and what it prints. A script that fetches a hundred records and prints them all has moved the data into context by another road. Let the code do the <b>filtering, counting and comparing</b>, and print only the matches or totals. If the task needs Claude's judgment on every record, the feature is a poor fit.",
+      "vi": "Phần tiết kiệm nằm ở chênh lệch giữa thứ script đọc và thứ nó in ra. Script lấy một trăm bản ghi rồi in hết là đưa dữ liệu vào context bằng một con đường khác. Hãy để code <b>lọc, đếm và so sánh</b>, rồi chỉ in các mục khớp hoặc tổng số. Nếu công việc cần Claude phán đoán trên từng bản ghi, tính năng này không hợp."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Independent lookups yes, chains no",
+      "vi": "Tra cứu độc lập thì hợp, chuỗi thì không"
+     },
+     "body": {
+      "en": "Programmatic calling shines when many calls are <b>known in advance and independent of one another</b>. The benefit is small when Claude must understand one result to choose the next step. It is also the bigger change, since it touches the loop and the tool definitions, so take the quick win first: marking the tool list for caching is one line. Then run a trial on a share of normal traffic, once with the feature and once without, and compare billed input tokens; container time is charged separately.",
+      "vi": "Gọi tool bằng chương trình tỏa sáng khi có nhiều lời gọi <b>biết trước và không phụ thuộc nhau</b>. Nó giúp rất ít khi Claude phải hiểu một kết quả mới chọn được bước kế. Đây cũng là thay đổi lớn hơn, vì chạm tới vòng lặp và định nghĩa tool, nên hãy lấy phần dễ trước: đánh dấu cache cho danh sách tool chỉ tốn một dòng. Sau đó thử tính năng này trên một phần lưu lượng thường ngày, có bật và không bật, rồi so token đầu vào bị tính tiền; thời gian container được tính riêng."
+     },
+     "lesson": "489409"
+    },
+    {
+     "term": {
+      "en": "Cheapest model you would ship",
+      "vi": "Model rẻ nhất mà bạn dám phát hành"
+     },
+     "body": {
+      "en": "Before writing production code, collect a few dozen real examples and define what a good output is. Run them on the smallest tier first and move up <b>only when quality falls short</b>. This settles both reflexes: \"always the best\" wastes money on easy work, and \"it is short, so use the smallest\" is a guess. Input length says nothing about difficulty. Repeat the test when models or tasks change.",
+      "vi": "Trước khi viết code production, hãy gom vài chục ví dụ thật và định nghĩa thế nào là output tốt. Chạy trên bậc nhỏ nhất trước và <b>chỉ đi lên khi chất lượng chưa đạt</b>. Cách này giải quyết cả hai phản xạ: “luôn dùng cái tốt nhất” phí tiền cho việc dễ, còn “nó ngắn nên dùng cái nhỏ nhất” chỉ là phỏng đoán. Độ dài đầu vào không nói lên độ khó. Hãy thử lại khi model hoặc công việc thay đổi."
+     },
+     "lesson": "489406"
+    },
+    {
+     "term": {
+      "en": "Route by class of work",
+      "vi": "Route theo loại công việc"
+     },
+     "body": {
+      "en": "One endpoint can serve several models. Classify each request, then send each class to the cheapest model that <b>passes that class's own eval</b>. Simple, frequent work moves down; rare, difficult work stays on the strong model. So give each class its own cases instead of one score for all traffic. Downgrading everything saves more on paper but fails the hard cases.",
+      "vi": "Một endpoint có thể phục vụ nhiều model. Hãy phân loại từng request, rồi gửi mỗi loại tới model rẻ nhất <b>qua được eval của chính loại đó</b>. Việc đơn giản, nhiều thì chuyển xuống; việc hiếm và khó thì ở lại model mạnh. Vì vậy hãy cho mỗi loại bộ ca riêng thay vì một điểm chung cho toàn bộ lưu lượng. Hạ cấp tất cả tiết kiệm hơn trên giấy nhưng hỏng ở những ca khó."
+     },
+     "lesson": "489406"
+    },
+    {
+     "term": {
+      "en": "Effort dial or model dial?",
+      "vi": "Vặn effort hay đổi model?"
+     },
+     "body": {
+      "en": "Effort sets how hard a model works; the model sets what it is capable of. Read failing cases and ask which was missing.<ul><li>It stopped early or skipped checks: raise <b>effort</b>.</li><li>The answer is right but overbuilt: lower <b>effort</b>, keep the model.</li><li>It had everything, reasoned wrongly, and more effort changes nothing: try a <b>stronger model</b>.</li></ul>Different groups of cases may need different dials. If the evidence never reached the model, fix the input. Compare options by the cost of a finished task.",
+      "vi": "Effort quyết định model làm chăm đến đâu; model quyết định nó có khả năng gì. Hãy đọc các ca hỏng và hỏi xem thiếu cái nào.<ul><li>Dừng sớm hoặc bỏ qua kiểm tra: tăng <b>effort</b>.</li><li>Kết quả đúng nhưng làm quá tay: giảm <b>effort</b>, giữ model.</li><li>Đủ mọi dữ kiện mà vẫn suy luận sai, tăng effort cũng không đổi: thử <b>model mạnh hơn</b>.</li></ul>Mỗi nhóm ca có thể cần một núm vặn khác. Nếu bằng chứng chưa từng tới được model, hãy sửa đầu vào. So các phương án theo chi phí cho mỗi việc hoàn thành."
+     },
+     "lesson": "489407"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Everything is resent every request",
+     "vi": "Request nào cũng gửi lại tất cả"
+    },
+    {
+     "en": "Stable first, changing last",
+     "vi": "Ổn định trước, hay đổi sau"
+    },
+    {
+     "en": "Freeze and sort tool definitions",
+     "vi": "Cố định, sắp xếp định nghĩa tool"
+    },
+    {
+     "en": "Mark where sharing ends",
+     "vi": "Đánh dấu nơi hết dùng chung"
+    },
+    {
+     "en": "Lifetime follows the gap",
+     "vi": "Thời hạn theo khoảng nghỉ"
+    },
+    {
+     "en": "Total input = three fields",
+     "vi": "Tổng đầu vào = ba trường"
+    },
+    {
+     "en": "Script prints only the answer",
+     "vi": "Script chỉ in câu trả lời"
+    },
+    {
+     "en": "Cheapest model that passes",
+     "vi": "Model rẻ nhất vẫn đạt"
+    },
+    {
+     "en": "Tried too little? Raise effort",
+     "vi": "Chưa cố đủ? Tăng effort"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Putting a timestamp at the top of a cached system prompt.",
+     "vi": "Đặt timestamp ở đầu system prompt được cache."
+    },
+    {
+     "en": "Paying for the one-hour lifetime when requests arrive every minute.",
+     "vi": "Trả tiền cho thời hạn một giờ khi request đến từng phút."
+    },
+    {
+     "en": "Reading <code>input_tokens</code> alone and declaring the request small.",
+     "vi": "Chỉ đọc <code>input_tokens</code> rồi kết luận request nhỏ."
+    },
+    {
+     "en": "Letting the script print every record it fetched.",
+     "vi": "Để script in ra mọi bản ghi nó lấy về."
+    },
+    {
+     "en": "Switching to a weaker model because a correct one works too hard.",
+     "vi": "Đổi sang model yếu hơn vì model làm đúng lại làm quá tay."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "What you see",
+      "vi": "Điều bạn thấy"
+     },
+     {
+      "en": "Likely cause",
+      "vi": "Nguyên nhân khả dĩ"
+     },
+     {
+      "en": "First move",
+      "vi": "Bước đầu tiên"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Cache writes high, reads zero",
+       "vi": "Ghi cache cao, đọc bằng không"
+      },
+      {
+       "en": "Prefix changes on each request",
+       "vi": "Prefix đổi ở mỗi request"
+      },
+      {
+       "en": "Move changing content after the mark",
+       "vi": "Chuyển phần hay đổi ra sau dấu"
+      }
+     ],
+     [
+      {
+       "en": "Both cache counters zero, no error",
+       "vi": "Cả hai bộ đếm bằng không, không lỗi"
+      },
+      {
+       "en": "Prefix below the minimum length",
+       "vi": "Prefix dưới độ dài tối thiểu"
+      },
+      {
+       "en": "Seek savings elsewhere",
+       "vi": "Tìm khoản tiết kiệm ở chỗ khác"
+      }
+     ],
+     [
+      {
+       "en": "Reads stop after long pauses",
+       "vi": "Hết đọc cache sau khi nghỉ lâu"
+      },
+      {
+       "en": "Default lifetime expired",
+       "vi": "Thời hạn mặc định đã hết"
+      },
+      {
+       "en": "One-hour lifetime",
+       "vi": "Thời hạn một giờ"
+      }
+     ],
+     [
+      {
+       "en": "First request small, late ones huge",
+       "vi": "Request đầu nhỏ, request muộn khổng lồ"
+      },
+      {
+       "en": "Accumulated tool results",
+       "vi": "Kết quả tool tích lũy"
+      },
+      {
+       "en": "Programmatic calling if independent",
+       "vi": "Gọi bằng chương trình nếu độc lập"
+      }
+     ],
+     [
+      {
+       "en": "Correct output, too much work",
+       "vi": "Output đúng, làm quá nhiều"
+      },
+      {
+       "en": "Effort too high",
+       "vi": "Effort quá cao"
+      },
+      {
+       "en": "Go down one level",
+       "vi": "Giảm một bậc"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Effort dial or model dial?"
+   ]
+  },
+  "d6s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Wait for the slowest, not the sum",
+      "vi": "Chờ cái chậm nhất, không chờ tổng"
+     },
+     "body": {
+      "en": "A single response from Claude may request several tools. Running them one by one makes the user wait for all the delays added together; running them concurrently costs only the longest. The model already does its half by default. <b>Your loop</b> must collect every <code>tool_use</code> block and start the independent ones together. The gain is largest for lookups that mostly wait on other systems.",
+      "vi": "Claude có thể yêu cầu nhiều tool trong một response. Chạy từng cái một khiến người dùng chờ tổng mọi độ trễ; chạy đồng thời chỉ tốn bằng cái lâu nhất. Model đã mặc định làm phần của nó. <b>Vòng lặp của bạn</b> phải gom mọi khối <code>tool_use</code> và khởi chạy cùng lúc những cái độc lập. Lợi nhất là với các lượt tra cứu chủ yếu ngồi chờ hệ thống khác."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "One message for all results",
+      "vi": "Một message cho mọi kết quả"
+     },
+     "body": {
+      "en": "Return exactly one result per call, all together in the <b>next user message</b>. If they are split across messages, the history looks like a series of single requests, and Claude gradually copies that pattern. If parallel calls become rarer during long sessions, inspect how results are returned before touching the prompt or the model.",
+      "vi": "Trả đúng một kết quả cho mỗi lời gọi, tất cả nằm chung trong <b>user message kế tiếp</b>. Tách chúng ra nhiều message sẽ làm lịch sử trông như một chuỗi yêu cầu đơn lẻ, và Claude dần bắt chước mẫu đó. Nếu các lời gọi song song thưa dần trong phiên dài, hãy xem cách trả kết quả trước khi đụng tới prompt hay model."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "Match results by ID, not order",
+      "vi": "Ghép kết quả theo ID, không theo thứ tự"
+     },
+     "body": {
+      "en": "Concurrent calls finish in an unpredictable order. Each result must carry the <code>tool_use_id</code> of the call that produced it. If code pairs the first result to arrive with the first call, the request is still valid, but the data belongs to something else and Claude reports it with confidence. Bind the ID when the call starts and carry it through to the result, so timing no longer matters.",
+      "vi": "Các lời gọi đồng thời xong theo thứ tự không đoán trước được. Mỗi kết quả phải mang <code>tool_use_id</code> của đúng lời gọi đã tạo ra nó. Nếu code ghép kết quả về đầu tiên với lời gọi đầu tiên, request vẫn hợp lệ, nhưng dữ liệu thuộc về thứ khác và Claude sẽ báo lại đầy tự tin. Hãy gắn ID ngay khi bắt đầu lời gọi và mang theo tới kết quả, khi đó thời điểm không còn quan trọng."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "A failed call is still a result",
+      "vi": "Lời gọi lỗi vẫn là một kết quả"
+     },
+     "body": {
+      "en": "When one of several calls fails, keep the successes. Return an ordinary result for the failed one with <code>is_error: true</code> and a message saying what happened and what to try. Claude can then answer with partial data, retry just that call, or tell the user. Discarding the batch and repeating the whole turn only adds waiting time.",
+      "vi": "Khi một trong nhiều lời gọi thất bại, hãy giữ các kết quả thành công. Trả cho lời gọi lỗi một kết quả bình thường kèm <code>is_error: true</code> và thông báo điều gì đã xảy ra, nên thử gì. Claude khi đó có thể trả lời với dữ liệu một phần, thử lại đúng lời gọi đó, hoặc báo cho người dùng. Bỏ cả lô và lặp lại nguyên lượt chỉ làm người dùng chờ lâu hơn."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "Reads together, writes in order",
+      "vi": "Đọc cùng lúc, ghi theo thứ tự"
+     },
+     "body": {
+      "en": "Concurrency is safe for calls that only read and do not need each other. Calls that change data, or rely on an earlier call having finished, should run <b>one after another in the required order</b>. A mixed batch can be split: start the reads together, then do the writes in sequence. If an earlier write fails, do not run the dependent one; return an error result for it so that Claude knows it was skipped.",
+      "vi": "Chạy đồng thời an toàn với các lời gọi chỉ đọc và không cần nhau. Lời gọi làm thay đổi dữ liệu, hoặc dựa vào việc lời gọi trước đã xong, nên chạy <b>lần lượt theo đúng thứ tự</b>. Lô hỗn hợp có thể tách ra: khởi chạy các lượt đọc cùng lúc, rồi ghi tuần tự. Nếu lượt ghi trước thất bại, đừng chạy lượt phụ thuộc; hãy trả một kết quả lỗi cho nó để Claude biết nó đã bị bỏ qua."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "Streaming changes the wait, not work",
+      "vi": "Streaming đổi cảm giác chờ, không đổi việc"
+     },
+     "body": {
+      "en": "Without streaming, your code gets nothing until the response is complete, so a long answer means a blank screen. With streaming, server-sent events deliver it piece by piece and the user reads while Claude writes. Quality and total work stay the same, which makes it the first remedy when output is good but people leave.",
+      "vi": "Không có streaming, code của bạn không nhận được gì cho tới khi response hoàn tất, nên câu trả lời dài đồng nghĩa màn hình trống. Có streaming, server-sent events đưa về từng phần và người dùng đọc trong khi Claude viết. Chất lượng và tổng khối lượng việc không đổi, nên đây là cách chữa đầu tiên khi output tốt mà người dùng bỏ đi."
+     },
+     "lesson": "489411"
+    },
+    {
+     "term": {
+      "en": "Name the tool while it loads",
+      "vi": "Báo tên tool ngay khi nó mở"
+     },
+     "body": {
+      "en": "In a streamed tool call the <b>tool's name arrives first</b>, in <code>content_block_start</code>; the input follows in fragments. Your interface can therefore show a plain-language status before the arguments are complete. Do not parse the fragments one at a time, since each is only a piece of JSON. At the end, the SDK's final-message helper returns the usual full response, so the rest of the tool loop does not change.",
+      "vi": "Trong một tool call được stream, <b>tên tool đến trước</b>, ở <code>content_block_start</code>; đầu vào theo sau thành từng mảnh. Nhờ vậy giao diện có thể hiện trạng thái bằng lời dễ hiểu trước khi đủ tham số. Đừng parse từng mảnh riêng lẻ, vì mỗi mảnh chỉ là một phần của JSON. Khi kết thúc, hàm lấy message cuối của SDK trả về response đầy đủ như thường, nên phần còn lại của vòng lặp tool không đổi."
+     },
+     "lesson": "489411"
+    },
+    {
+     "term": {
+      "en": "Carry less to stay fast",
+      "vi": "Mang ít hơn để giữ tốc độ"
+     },
+     "body": {
+      "en": "If a session slows down turn by turn while the service is healthy, look at what each request carries. Old file contents and logs are resent and processed again although nobody needs them. <b>Shrink the input</b>: summarize finished work with compaction, or start a new session for a new task. A faster model or more parallelism does not stop the growth.",
+      "vi": "Nếu một phiên chậm dần theo từng lượt trong khi dịch vụ vẫn khỏe, hãy xem mỗi request đang mang gì. Nội dung file cũ và log cũ bị gửi lại và xử lý lại dù không ai cần. Hãy <b>thu nhỏ đầu vào</b>: tóm tắt phần đã xong bằng compaction, hoặc mở session mới cho việc mới. Model nhanh hơn hay song song nhiều hơn không chặn được sự phình ra đó."
+     },
+     "lesson": "489375"
+    },
+    {
+     "term": {
+      "en": "A smaller model is a latency tool",
+      "vi": "Model nhỏ hơn cũng là công cụ giảm trễ"
+     },
+     "body": {
+      "en": "Smaller tiers answer faster as well as more cheaply. For a high-volume route with a strict time target, test a smaller model on real logged inputs. If the output is <b>still good enough to ship</b>, move the route. Keep the larger model for routes where the test shows a real loss.",
+      "vi": "Bậc model nhỏ hơn trả lời nhanh hơn chứ không chỉ rẻ hơn. Với một route lưu lượng lớn và mục tiêu thời gian chặt, hãy thử model nhỏ hơn trên đầu vào thật đã ghi log. Nếu output <b>vẫn đủ tốt để phát hành</b>, hãy chuyển route. Giữ model lớn cho những route mà phép thử cho thấy có mất mát thật."
+     },
+     "lesson": "489406"
+    },
+    {
+     "term": {
+      "en": "Think where trade-offs live",
+      "vi": "Chỉ thinking ở chỗ có đánh đổi"
+     },
+     "body": {
+      "en": "Reasoning before the answer adds delay and tokens, so ask whether it can change the outcome. It helps with <b>multi-step logic, debugging, and weighing options</b> where several factors pull in different directions. It adds little to sorting into fixed categories, copying out fields or filling templates. Judge by the kind of task, not by its importance: a vital but mechanical extraction still gains nothing from deliberation.",
+      "vi": "Suy luận trước khi trả lời làm tăng độ trễ và token, nên hãy hỏi nó có thể thay đổi kết quả không. Nó có ích với <b>logic nhiều bước, debug, và cân nhắc phương án</b> khi nhiều yếu tố kéo về các hướng khác nhau. Nó thêm rất ít cho việc xếp vào nhóm cố định, chép ra các trường hay điền mẫu. Hãy xét theo loại việc, không theo mức quan trọng: một lượt trích xuất trọng yếu nhưng máy móc vẫn không được lợi gì từ việc suy ngẫm."
+     },
+     "lesson": "489408"
+    },
+    {
+     "term": {
+      "en": "Step down one level at a time",
+      "vi": "Giảm từng bậc một"
+     },
+     "body": {
+      "en": "The default effort is tuned so that most tasks finish without waste; it is the starting point. For a familiar, simple task, go down <b>one</b> level, compare quality, and continue until you see a difference, then step back. Jumping to the bottom, or applying one job's result to jobs nobody examined, skips the evidence. Too little effort has its own cost: unfinished work that must be prompted again.",
+      "vi": "Effort mặc định được chỉnh để phần lớn công việc hoàn tất mà không lãng phí; đó là điểm xuất phát. Với một việc quen thuộc và đơn giản, hãy giảm <b>một</b> bậc, so chất lượng, và tiếp tục cho tới khi thấy khác biệt rồi lùi lại một bậc. Nhảy thẳng xuống đáy, hoặc áp kết quả của một việc cho những việc chưa ai xem xét, là bỏ qua bằng chứng. Effort quá thấp cũng có giá của nó: việc dang dở phải prompt lại."
+     },
+     "lesson": "489407"
+    },
+    {
+     "term": {
+      "en": "New model, reset the dial",
+      "vi": "Model mới thì chỉnh lại từ đầu"
+     },
+     "body": {
+      "en": "Level names are shared, but the same name means a different amount of work on another model, and <b>defaults are set per model</b>. Two consequences follow. After moving to a stronger model, return to its default instead of keeping the maximum. And if you never set effort, a new model may work at another level than the old one did. Start from the default, rerun your evals, and raise the level by one step only if hard cases stop too early.",
+      "vi": "Tên các bậc giống nhau, nhưng cùng một tên lại là lượng việc khác nhau trên model khác, và <b>mặc định được đặt riêng cho từng model</b>. Có hai hệ quả. Khi chuyển lên model mạnh hơn, hãy về lại mặc định của nó thay vì giữ mức tối đa. Và nếu bạn chưa từng đặt effort, model mới có thể làm việc ở mức khác với model cũ. Hãy bắt đầu từ mặc định, chạy lại eval, và chỉ tăng một bậc nếu các ca khó dừng quá sớm."
+     },
+     "lesson": "489407"
+    },
+    {
+     "term": {
+      "en": "Know how far a setting reaches",
+      "vi": "Biết thiết lập có tầm ảnh hưởng tới đâu"
+     },
+     "body": {
+      "en": "<ul><li><code>--effort</code> flag: this launch only.</li><li><code>/effort</code> with a level: this session <b>and later ones</b>.</li><li><code>/effort auto</code>: back to the model's default.</li><li>Frontmatter of a skill or subagent: only while that component runs.</li></ul>Unexplained high usage for days often traces back to a persisted level. If one component needs more care, raise it in that component's file, not for the whole session. The maximum level is session-only unless set by environment variable.",
+      "vi": "<ul><li>Flag <code>--effort</code>: chỉ lần khởi chạy này.</li><li><code>/effort</code> kèm một bậc: session này <b>và các session sau</b>.</li><li><code>/effort auto</code>: về mặc định của model.</li><li>Frontmatter của skill hoặc subagent: chỉ khi thành phần đó chạy.</li></ul>Mức dùng cao khó hiểu suốt nhiều ngày thường bắt nguồn từ một bậc đã được lưu lại. Nếu một thành phần cần kỹ hơn, hãy tăng trong file của nó, không phải cho cả session. Bậc max chỉ có hiệu lực trong session, trừ khi đặt qua biến môi trường."
+     },
+     "lesson": "489407"
+    },
+    {
+     "term": {
+      "en": "Run a fair effort comparison",
+      "vi": "So sánh effort cho công bằng"
+     },
+     "body": {
+      "en": "Levels can be compared only if nothing else differs. Use a <b>new session in an empty folder for each run</b>, with the identical prompt; otherwise later runs find and polish earlier files. <code>/usage</code> covers just the current session, so note its total before you exit. Compare the results as well as the tokens: a cheaper run that did less may be exactly right, or incomplete.",
+      "vi": "Chỉ so được các bậc khi mọi thứ khác giống nhau. Hãy dùng <b>session mới trong một thư mục trống cho mỗi lần chạy</b>, với prompt y hệt; nếu không, lần chạy sau sẽ tìm thấy và chỉ trau chuốt file của lần trước. <code>/usage</code> chỉ báo session hiện tại, nên hãy ghi lại tổng số trước khi thoát. So cả kết quả chứ không chỉ token: một lần chạy rẻ hơn vì làm ít hơn có thể là vừa đủ, cũng có thể là chưa xong."
+     },
+     "lesson": "489407"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Independent reads run together",
+     "vi": "Lượt đọc độc lập chạy cùng lúc"
+    },
+    {
+     "en": "All results, one user message",
+     "vi": "Mọi kết quả, một user message"
+    },
+    {
+     "en": "Pair by ID, never by order",
+     "vi": "Ghép theo ID, không theo thứ tự"
+    },
+    {
+     "en": "Errors return as results",
+     "vi": "Lỗi cũng trả về như kết quả"
+    },
+    {
+     "en": "Writes run in sequence",
+     "vi": "Lượt ghi chạy tuần tự"
+    },
+    {
+     "en": "Stream what people wait for",
+     "vi": "Stream thứ người dùng đang chờ"
+    },
+    {
+     "en": "Effort: default, then one step",
+     "vi": "Effort: mặc định, rồi từng bậc"
+    },
+    {
+     "en": "Reset effort with each model",
+     "vi": "Đổi model thì đặt lại effort"
+    },
+    {
+     "en": "Thinking only for trade-offs",
+     "vi": "Chỉ thinking khi có đánh đổi"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Retrying the whole turn because one parallel call failed.",
+     "vi": "Chạy lại cả lượt chỉ vì một lời gọi song song bị lỗi."
+    },
+    {
+     "en": "Assigning IDs to results in the order they arrive.",
+     "vi": "Gán ID cho kết quả theo thứ tự chúng về."
+    },
+    {
+     "en": "Expecting streaming to reduce tokens or total generation work.",
+     "vi": "Trông đợi streaming giảm token hay tổng khối lượng sinh."
+    },
+    {
+     "en": "Leaving effort at the maximum after moving to a stronger model.",
+     "vi": "Để effort ở mức tối đa sau khi chuyển sang model mạnh hơn."
+    },
+    {
+     "en": "Raising effort for the whole session because one subagent needs it.",
+     "vi": "Tăng effort cả session chỉ vì một subagent cần."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "You want effort to change for",
+      "vi": "Bạn muốn đổi effort cho"
+     },
+     {
+      "en": "Use",
+      "vi": "Dùng"
+     },
+     {
+      "en": "Lasts",
+      "vi": "Kéo dài"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "One run",
+       "vi": "Một lần chạy"
+      },
+      {
+       "en": "<code>--effort</code> flag",
+       "vi": "Flag <code>--effort</code>"
+      },
+      {
+       "en": "That session only",
+       "vi": "Chỉ session đó"
+      }
+     ],
+     [
+      {
+       "en": "Your daily work",
+       "vi": "Công việc hằng ngày"
+      },
+      {
+       "en": "<code>/effort</code> level or settings file",
+       "vi": "<code>/effort</code> kèm bậc hoặc file settings"
+      },
+      {
+       "en": "This and later sessions",
+       "vi": "Session này và các session sau"
+      }
+     ],
+     [
+      {
+       "en": "One skill or subagent",
+       "vi": "Một skill hoặc subagent"
+      },
+      {
+       "en": "Its frontmatter",
+       "vi": "Frontmatter của nó"
+      },
+      {
+       "en": "While it runs",
+       "vi": "Trong lúc nó chạy"
+      }
+     ],
+     [
+      {
+       "en": "Back to normal",
+       "vi": "Trở về bình thường"
+      },
+      {
+       "en": "<code>/effort auto</code>",
+       "vi": "<code>/effort auto</code>"
+      },
+      {
+       "en": "Until changed again",
+       "vi": "Cho tới khi đổi lại"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  }
+ }
+}

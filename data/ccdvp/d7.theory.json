@@ -1,0 +1,1029 @@
+{
+ "tagline": {
+  "en": "Put the rule where the agent cannot argue with it: a gate before the action, a sandbox under the shell, an identity of its own, and a record someone actually reads.",
+  "vi": "Đặt quy tắc ở nơi agent không thể mặc cả: cổng chặn trước hành động, sandbox bên dưới shell, danh tính riêng cho agent, và bản ghi có người thật sự đọc."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "GATES — <b>G</b>uard before the call · <b>A</b>pproval the agent cannot forge · <b>T</b>ight sandbox under every shell · <b>E</b>ach agent its own identity · <b>S</b>ee it in a record someone reads.",
+   "vi": "GATES — <b>G</b>uard: chặn trước khi gọi tool · <b>A</b>pproval: phê duyệt mà agent không giả được · <b>T</b>ight: sandbox siết chặt mọi lệnh shell · <b>E</b>ach: mỗi agent một danh tính riêng · <b>S</b>ee: có bản ghi và có người đọc."
+  },
+  "analogy": {
+   "en": "Think of an airport. Signs asking people to behave are the prompt; the barrier before boarding is the PreToolUse hook; the fence around the airfield is the sandbox, which holds even when someone finds a side door. Staff wear their own badge rather than a borrowed one, and the boarding stamp comes from a desk the passenger cannot get behind.",
+   "vi": "Hãy hình dung một sân bay. Biển nhắc hành khách cư xử đúng mực là prompt; thanh chắn trước cửa lên máy bay là hook PreToolUse; hàng rào quanh đường băng là sandbox, vẫn giữ được khi có người tìm ra cửa phụ. Nhân viên đeo thẻ của chính mình chứ không mượn thẻ, còn dấu xác nhận thì do một quầy mà hành khách không thể tự bước vào đóng."
+  },
+  "goldenRules": [
+   {
+    "en": "Advice makes violations rare; only a gate or the OS makes them close to impossible.",
+    "vi": "Lời khuyên làm vi phạm hiếm đi; chỉ cổng chặn hoặc hệ điều hành mới làm vi phạm gần như không thể xảy ra."
+   },
+   {
+    "en": "To prevent, act before the call; anything after the call can only report and repair.",
+    "vi": "Muốn ngăn thì phải can thiệp trước lời gọi; mọi thứ sau lời gọi chỉ báo cáo và sửa chữa."
+   },
+   {
+    "en": "Exit 2 blocks. Exit 1 only complains.",
+    "vi": "Exit 2 thì chặn. Exit 1 chỉ phàn nàn."
+   },
+   {
+    "en": "A tool rule sees the tool; the sandbox sees every process that the tool starts.",
+    "vi": "Rule theo tool chỉ thấy tool; sandbox thấy mọi process mà tool sinh ra."
+   },
+   {
+    "en": "An approval counts only if the agent cannot write it.",
+    "vi": "Phê duyệt chỉ có giá trị khi agent không tự viết ra được."
+   },
+   {
+    "en": "Whoever can reach the channel can use what is attached to it.",
+    "vi": "Ai vào được channel thì dùng được mọi thứ gắn vào channel đó."
+   },
+   {
+    "en": "Installing a plugin means running its code with your rights.",
+    "vi": "Cài plugin nghĩa là chạy code của nó bằng quyền của bạn."
+   },
+   {
+    "en": "Start read-only; add write per team, after a named owner accepts the risk.",
+    "vi": "Bắt đầu ở mức chỉ đọc; thêm quyền ghi theo từng nhóm, sau khi người chịu rủi ro đồng ý."
+   }
+  ]
+ },
+ "skills": {
+  "d7s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Advisory control or deterministic control",
+      "vi": "Kiểm soát kiểu khuyên nhủ hay tất định"
+     },
+     "body": {
+      "en": "A rule in <code>CLAUDE.md</code>, a prompt or a skill raises the odds that Claude complies, but no mechanism stops a session that does not. A hook is ordinary code fired by the harness at a fixed moment, so it behaves the same on the first and the thousandth call. Keep the know-how in the skill and back it with a hook when a single violation is unacceptable. If occasional misses are harmless, such as a tone preference, the skill alone is enough.",
+      "vi": "Quy tắc trong <code>CLAUDE.md</code>, prompt hay skill chỉ làm tăng khả năng Claude tuân theo, không có cơ chế nào chặn một session làm khác đi. Hook là code thông thường do harness kích hoạt tại một thời điểm cố định, nên lần gọi đầu và lần thứ một nghìn đều như nhau. Hãy để phần kiến thức trong skill, và thêm hook phía sau khi chỉ một lần vi phạm cũng không chấp nhận được. Nếu thỉnh thoảng sót cũng vô hại, ví dụ sở thích về giọng văn, thì chỉ cần skill."
+     },
+     "lesson": "489378"
+    },
+    {
+     "term": {
+      "en": "PreToolUse prevents, PostToolUse repairs",
+      "vi": "PreToolUse ngăn chặn, PostToolUse sửa chữa"
+     },
+     "body": {
+      "en": "<code>PreToolUse</code> fires while the call is still only a proposal, so it is the place to protect files, block commands or stop a release. <code>PostToolUse</code> fires once the tool has succeeded: the file is already written, and an error there can only show Claude a message to act on. Use the later event for formatting, linting and logging. A protection script attached to the wrong event looks healthy, because its message appears, while the damage goes through every time.",
+      "vi": "<code>PreToolUse</code> chạy khi lời gọi mới chỉ là đề xuất, nên đây là chỗ để bảo vệ file, chặn lệnh hay dừng một bản release. <code>PostToolUse</code> chạy sau khi tool đã thành công: file đã bị ghi, lỗi trả về lúc này chỉ đưa cho Claude một thông điệp để xử lý. Dùng sự kiện sau cho format, lint và ghi log. Một script bảo vệ gắn nhầm sự kiện trông vẫn ổn vì thông điệp có hiện, trong khi thiệt hại lần nào cũng lọt qua."
+     },
+     "lesson": "489386"
+    },
+    {
+     "term": {
+      "en": "Exit codes: only 2 blocks",
+      "vi": "Exit code: chỉ số 2 mới chặn"
+     },
+     "body": {
+      "en": "For hooks that return no JSON, the exit code carries the verdict:<ul><li><b>0</b>: continue.</li><li><b>2</b>: block, and send stderr to Claude so it can adjust.</li><li><b>anything else, including 1</b>: recorded as a hook error, and the tool call goes ahead.</li></ul>Many shell scripts end with 1 on failure by habit, so a check can detect the danger, print a warning and still let it happen. Some events cannot be blocked at all, for example <code>Notification</code> and <code>SessionStart</code>.",
+      "vi": "Với hook không trả về JSON, exit code chính là phán quyết:<ul><li><b>0</b>: cho đi tiếp.</li><li><b>2</b>: chặn, và gửi stderr cho Claude để điều chỉnh.</li><li><b>mọi số khác, kể cả 1</b>: ghi nhận là lỗi của hook, còn tool call vẫn chạy.</li></ul>Nhiều shell script quen kết thúc bằng 1 khi lỗi, nên script có thể phát hiện nguy hiểm, in cảnh báo mà vẫn để sự việc xảy ra. Một số sự kiện hoàn toàn không chặn được, ví dụ <code>Notification</code> và <code>SessionStart</code>."
+     },
+     "lesson": "489386"
+    },
+    {
+     "term": {
+      "en": "JSON decisions and rewriting the input",
+      "vi": "Quyết định bằng JSON và viết lại input"
+     },
+     "body": {
+      "en": "A <code>PreToolUse</code> hook that exits 0 can print a <code>permissionDecision</code> of <code>allow</code>, <code>deny</code> or <code>ask</code> with a reason. It can also return <code>updatedInput</code>, which lets the call run with a secret or personal detail masked instead of refusing the work. The object you return becomes the whole input rather than a patch. Copy every original field across and change only the one you are masking, otherwise required parameters vanish and the tool fails.",
+      "vi": "Hook <code>PreToolUse</code> thoát với mã 0 có thể in ra <code>permissionDecision</code> là <code>allow</code>, <code>deny</code> hoặc <code>ask</code> kèm lý do. Nó cũng có thể trả về <code>updatedInput</code>, cho phép lời gọi vẫn chạy với secret hoặc dữ liệu cá nhân đã được che thay vì từ chối cả việc. Object trả về trở thành toàn bộ input chứ không phải bản vá. Hãy chép lại mọi trường gốc và chỉ đổi trường cần che, nếu không các tham số bắt buộc sẽ biến mất và tool báo lỗi."
+     },
+     "lesson": "489386"
+    },
+    {
+     "term": {
+      "en": "When the hook breaks, the answer is no",
+      "vi": "Hook hỏng thì câu trả lời là không"
+     },
+     "body": {
+      "en": "Ask what happens when the hook itself breaks. A crash or an error code other than 2 does not stop the call, so a guard that depends on a remote service can silently become no guard at all. Two habits fix this. Leave the dangerous tool off the pre-approved list and run in <code>dontAsk</code>, so that only an explicit <code>allow</code> from the hook opens the way. Then write the script so that it denies whenever it gets no clear decision, and have it tell the team that the check is broken.",
+      "vi": "Hãy hỏi chuyện gì xảy ra khi chính hook bị hỏng. Hook crash hoặc trả mã lỗi khác 2 thì không dừng được lời gọi, nên một lớp bảo vệ phụ thuộc dịch vụ từ xa có thể âm thầm thành không có bảo vệ. Hai thói quen giải quyết việc này. Không đưa tool nguy hiểm vào danh sách duyệt sẵn và chạy ở <code>dontAsk</code>, để chỉ có <code>allow</code> rõ ràng từ hook mới mở đường. Sau đó viết script sao cho nó từ chối mỗi khi không nhận được quyết định rõ ràng, và báo cho nhóm biết phép kiểm tra đang hỏng."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "ask needs a person present",
+      "vi": "ask cần có người ngồi đó"
+     },
+     "body": {
+      "en": "<code>ask</code> pauses until whoever runs the session confirms. In a non-interactive run there is nobody to answer, so the call is refused, and a gate that worked on laptops rejects everything in the pipeline. Give the pipeline its own branch in the hook: allow when the run comes from a place where a human has already decided, such as the protected main branch after a reviewed merge. The human decision moves earlier; it does not disappear. The reason attached to <code>ask</code> is read by the person, whereas the reason on <code>deny</code> goes to Claude, so let it say how to obtain approval.",
+      "vi": "<code>ask</code> tạm dừng cho đến khi người đang chạy session xác nhận. Trong lượt chạy non-interactive không có ai trả lời nên lời gọi bị từ chối, và một cổng chạy tốt trên laptop sẽ từ chối tất cả trong pipeline. Hãy viết nhánh riêng cho pipeline trong hook: cho phép khi lượt chạy xuất phát từ nơi con người đã quyết định, chẳng hạn nhánh main được bảo vệ sau một merge đã review. Quyết định của con người được dời lên sớm hơn chứ không mất đi. Lý do kèm <code>ask</code> là để người đọc, còn lý do của <code>deny</code> gửi cho Claude, nên hãy ghi rõ cách xin phê duyệt."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Approval records the agent cannot write",
+      "vi": "Hồ sơ phê duyệt mà agent không ghi được"
+     },
+     "body": {
+      "en": "A gate is only as honest as the evidence it reads. If approval is a file, a label or a field in the workspace, an agent trying to finish its task can create it, and the hook will approve in good faith. Look the approval up in the system of record, where the agent has no write permission, and match it to the exact version being released so that an old approval cannot be reused. Asking for a richer file does not help, because the same agent can fill it in.",
+      "vi": "Một cổng chỉ trung thực bằng bằng chứng mà nó đọc. Nếu phê duyệt là một file, một nhãn hay một trường trong workspace, agent đang cố hoàn thành việc có thể tự tạo ra, và hook sẽ duyệt một cách vô tư. Hãy tra phê duyệt trong hệ thống ghi nhận chính thức, nơi agent không có quyền ghi, và khớp với đúng phiên bản đang phát hành để không dùng lại được phê duyệt cũ. Yêu cầu file chi tiết hơn cũng vô ích, vì chính agent đó điền được."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Irreversible actions: check the real arguments",
+      "vi": "Hành động không đảo ngược: kiểm tra đúng tham số"
+     },
+     "body": {
+      "en": "For money, deletions and releases, look at what the call really contains. A <code>PreToolUse</code> hook can compare the arguments with the original record before anything runs, and deny a call whose amount or target does not match. Above a threshold, a person approves, and what they see must be built from the actual tool arguments (target, amount, version), never from the agent's own description. A log or a monthly review finds such a mistake only after it can no longer be undone.",
+      "vi": "Với tiền bạc, xóa dữ liệu và release, hãy nhìn vào thứ lời gọi thực sự chứa. Hook <code>PreToolUse</code> có thể so các tham số với bản ghi gốc trước khi bất cứ gì chạy, và từ chối lời gọi có số tiền hay đối tượng không khớp. Vượt ngưỡng thì có người duyệt, và thứ họ nhìn thấy phải lấy từ tham số thật của tool (đối tượng, số tiền, phiên bản), không phải lời mô tả của agent. Log hay buổi rà soát hằng tháng chỉ tìm ra sai sót khi đã không thể hoàn tác."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "A matcher sees tools, not effects",
+      "vi": "Matcher thấy tool, không thấy hệ quả"
+     },
+     "body": {
+      "en": "A hook matched to <code>Edit|Write</code> knows nothing about a generator script, a <code>sed</code> command or a build step that rewrites the same file through Bash. Scanning the command text is weak too, since the path may live inside the script. Close the gap by checking the result. A <code>PostToolUse</code> hook on Bash looks whether the protected folder changed and exits with 2, so that Claude restores it; a required check on the pull request judges the final diff however it was produced, where the agent has no control.",
+      "vi": "Hook khớp với <code>Edit|Write</code> không hề biết đến script sinh code, lệnh <code>sed</code> hay bước build ghi đè chính file đó qua Bash. Quét nội dung lệnh cũng yếu, vì đường dẫn có thể nằm bên trong script. Hãy bịt khe hở bằng cách kiểm kết quả. Hook <code>PostToolUse</code> trên Bash xem thư mục được bảo vệ có bị đổi không và trả exit 2 để Claude khôi phục lại; còn check bắt buộc trên pull request xét diff cuối cùng bất kể được tạo ra bằng cách nào, ở nơi agent không kiểm soát."
+     },
+     "lesson": "489378"
+    },
+    {
+     "term": {
+      "en": "Deny rules and the sandbox cover different layers",
+      "vi": "Deny rule và sandbox phủ hai lớp khác nhau"
+     },
+     "body": {
+      "en": "Permission rules decide which tools and command patterns may run. They do not follow a process that a permitted command starts, so a test script can still open a secret file or reach the internet. The sandbox applies at the operating system level to the shell and its children: allowed domains, file paths that cannot be read, and environment variables that are removed. Use both. Rules deny the direct commands, such as <code>curl</code> and <code>wget</code>; the domain allowlist of the sandbox holds for whatever a script tries.",
+      "vi": "Permission rule quyết định tool và mẫu lệnh nào được chạy. Nó không bám theo process do một lệnh hợp lệ sinh ra, nên script test vẫn có thể mở file secret hay ra internet. Sandbox áp dụng ở cấp hệ điều hành cho shell và các process con: domain được phép, đường dẫn không được đọc, biến môi trường bị gỡ bỏ. Hãy dùng cả hai. Rule chặn các lệnh gọi trực tiếp như <code>curl</code> và <code>wget</code>; allowlist domain của sandbox giữ những gì script tìm cách làm."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Make the sandbox a precondition",
+      "vi": "Biến sandbox thành điều kiện tiên quyết"
+     },
+     "body": {
+      "en": "Turning the sandbox on is not the same as guaranteeing it. On a machine where it cannot initialize, a session may simply carry on without it, and a command that fails inside may be retried outside. Two managed keys remove those exits: <code>failIfUnavailable</code> makes Claude Code refuse to start, and <code>allowUnsandboxedCommands: false</code> forbids the retry. Set both when policy says nobody works unprotected, and expect to fix the machines that lack the components.",
+      "vi": "Bật sandbox không đồng nghĩa với bảo đảm có sandbox. Trên máy không khởi tạo được, session có thể vẫn chạy tiếp mà không có nó, và lệnh thất bại bên trong có thể được thử lại bên ngoài. Hai khóa managed đóng các lối thoát này: <code>failIfUnavailable</code> khiến Claude Code từ chối khởi động, còn <code>allowUnsandboxedCommands: false</code> cấm thử lại bên ngoài. Hãy đặt cả hai khi chính sách yêu cầu không ai được làm việc thiếu bảo vệ, và chuẩn bị sửa những máy thiếu thành phần cần thiết."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Managed settings close the bypass routes",
+      "vi": "Managed settings đóng các đường né"
+     },
+     "body": {
+      "en": "Hooks in a repository help the team, but the person holding the laptop can change them. Non-negotiable controls go into managed settings:<ul><li><code>allowManagedHooksOnly</code>: only hooks defined there run, so personal, project and plugin hooks cannot approve things on their own. Your gate must live there too.</li><li><code>disableBypassPermissionsMode: \"disable\"</code>: nobody can switch checks off.</li><li><code>permissions.allow</code> for routine safe commands: fewer prompts, so people have less reason to seek a way around.</li></ul>",
+      "vi": "Hook trong repository giúp ích cho nhóm, nhưng người cầm laptop vẫn sửa được. Kiểm soát không thể thương lượng phải nằm trong managed settings:<ul><li><code>allowManagedHooksOnly</code>: chỉ hook định nghĩa ở đó mới chạy, nên hook cá nhân, dự án hay plugin không thể tự duyệt. Cổng của bạn cũng phải đặt tại đó.</li><li><code>disableBypassPermissionsMode: \"disable\"</code>: không ai tắt được các bước kiểm tra.</li><li><code>permissions.allow</code> cho các lệnh an toàn thường ngày: ít prompt hơn, nên mọi người ít lý do tìm đường vòng.</li></ul>"
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Permission modes, and what an allowlist means",
+      "vi": "Permission mode và ý nghĩa của allowlist"
+     },
+     "body": {
+      "en": "An allowlist answers \"what may run without asking\". What happens to everything else depends on the mode: <code>dontAsk</code> refuses it, manual mode prompts, and bypass lets it through, because it skips the checks; there an allowlist restricts nothing. For automation, combine <code>dontAsk</code> with a short list, and put a <code>PreToolUse</code> hook on Bash as a second layer that stops destructive commands even if the list grows later. Reserve bypass for an isolated container or VM.",
+      "vi": "Allowlist trả lời câu hỏi \"cái gì được chạy mà không cần hỏi\". Phần còn lại ra sao thì tùy mode: <code>dontAsk</code> từ chối, manual sẽ hỏi, còn bypass cho qua vì nó bỏ mọi kiểm tra, nên ở đó allowlist không hạn chế được gì. Khi tự động hóa, hãy kết hợp <code>dontAsk</code> với một danh sách ngắn, và đặt hook <code>PreToolUse</code> trên Bash làm lớp thứ hai để chặn lệnh phá hủy kể cả khi danh sách về sau dài ra. Bypass chỉ dành cho container hoặc máy ảo cô lập."
+     },
+     "lesson": "489388"
+    },
+    {
+     "term": {
+      "en": "Isolate the whole job when input is untrusted",
+      "vi": "Cô lập cả job khi input không đáng tin"
+     },
+     "body": {
+      "en": "A shell sandbox limits commands; it is not a reason to leave valuable credentials next to an agent that reads strangers' code. Run the whole agent in a short-lived container under a network policy, hand it narrow tokens that expire quickly, and keep production credentials out of the job completely. Anything it writes should arrive as a pull request behind branch protection. The aim is that a hijacked run finds nothing worth stealing and no route to production.",
+      "vi": "Sandbox cho shell giới hạn câu lệnh; đó không phải lý do để đặt credential giá trị cạnh một agent đang đọc code của người lạ. Hãy chạy cả agent trong container ngắn hạn dưới network policy, cấp token hẹp và mau hết hạn, và loại hẳn credential production khỏi job. Mọi thứ nó viết ra nên đến dưới dạng pull request sau branch protection. Mục tiêu là một lượt chạy bị chiếm quyền không tìm thấy gì đáng lấy và không có đường tới production."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Limited networking for hosted agents",
+      "vi": "Networking giới hạn cho agent được host"
+     },
+     "body": {
+      "en": "In a managed agent, the environment decides what the container may reach. With networking set to <code>limited</code>, shell commands and web tools alike can contact only the hosts you list, so hidden instructions in a document have nowhere to send stolen data. List what the task truly needs, for example one internal package mirror. <code>unrestricted</code> is for jobs whose destinations cannot be known in advance, and those deserve less sensitive data. Scanning inputs for suspicious text is an extra, not a substitute for closing the exit.",
+      "vi": "Với managed agent, environment quyết định container được kết nối tới đâu. Khi networking là <code>limited</code>, cả lệnh shell lẫn web tool chỉ liên lạc được với những host bạn liệt kê, nên chỉ dẫn ẩn trong tài liệu không có chỗ để gửi dữ liệu đánh cắp. Chỉ liệt kê thứ công việc thật sự cần, ví dụ một mirror package nội bộ. <code>unrestricted</code> dành cho job không thể biết trước đích đến, và những job đó nên giữ ít dữ liệu nhạy cảm hơn. Quét input tìm văn bản đáng ngờ là lớp cộng thêm, không thay thế việc đóng lối ra."
+     },
+     "lesson": "489373"
+    },
+    {
+     "term": {
+      "en": "Diagnose read-only, change through a gated route",
+      "vi": "Chẩn đoán chỉ đọc, thay đổi qua cổng"
+     },
+     "body": {
+      "en": "An agent that investigates incidents needs logs and status, not the power to alter the system. Give it a read-only credential, so that a changing command has no rights to work with, however it is phrased. Remediation takes a separate path: a proposed change with its diff that a person approves, or a runbook that was reviewed beforehand. This beats a list of forbidden commands, which always misses a variant.",
+      "vi": "Agent điều tra sự cố cần log và trạng thái, không cần quyền thay đổi hệ thống. Hãy cấp cho nó credential chỉ đọc, để lệnh gây thay đổi không có quyền nào mà dùng, dù được viết kiểu gì. Việc khắc phục đi đường riêng: một đề xuất thay đổi kèm diff để người duyệt, hoặc một runbook đã được xem xét từ trước. Cách này hơn hẳn danh sách lệnh cấm, vốn luôn sót một biến thể nào đó."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Place checks and humans by cost and risk",
+      "vi": "Đặt check và con người theo chi phí và rủi ro"
+     },
+     "body": {
+      "en": "A hook runs on every matching action, so after an edit check only the file that changed and leave the full test suite to the commit or pull request. Prompts for a person belong at the few decisions that carry real risk, normally the release gate; asking during the build stalls every parallel session. When everything needs approval, people click yes in seconds and the review becomes decoration. Let reads and notes run, put rules such as duplicate detection into code, and save human attention for the high-value cases.",
+      "vi": "Hook chạy trên mọi hành động khớp, nên sau mỗi lần sửa chỉ kiểm file vừa đổi, còn cả bộ test để dành cho commit hoặc pull request. Việc hỏi con người nên nằm ở vài quyết định thật sự rủi ro, thường là cổng release; hỏi trong lúc build sẽ làm nghẽn mọi session song song. Khi cái gì cũng phải duyệt, người ta bấm đồng ý trong vài giây và việc duyệt chỉ còn là hình thức. Hãy để thao tác đọc và ghi chú chạy tự do, đưa quy tắc như phát hiện trùng lặp vào code, và dành sự chú ý của con người cho các ca giá trị cao."
+     },
+     "lesson": "489378"
+    },
+    {
+     "term": {
+      "en": "Auto mode judges intent, not correctness",
+      "vi": "Auto mode xét ý định, không xét đúng sai"
+     },
+     "body": {
+      "en": "The auto mode classifier reviews intent: does this action go beyond the request, touch production, send data out? It has no opinion on whether the code works, so broken changes pass quietly. Pair it with a <code>Stop</code> hook that executes the test suite and keeps the turn open while anything fails, and let CI decide the merge. A quiet night of approved actions is evidence of safe behavior, never of a working build.",
+      "vi": "Classifier của auto mode xét ý định: hành động này có vượt quá yêu cầu, chạm production hay gửi dữ liệu ra ngoài không? Nó không có ý kiến về việc code có chạy được hay không, nên thay đổi hỏng vẫn lặng lẽ đi qua. Hãy ghép với hook <code>Stop</code> chạy test và không cho kết thúc lượt khi test còn fail, và để CI quyết định việc merge. Một đêm yên ả toàn hành động được duyệt là bằng chứng của hành vi an toàn, không phải của bản build chạy được."
+     },
+     "lesson": "489388"
+    },
+    {
+     "term": {
+      "en": "Inference hooks: stop the prompt itself",
+      "vi": "Inference hook: chặn ngay từ prompt"
+     },
+     "body": {
+      "en": "Retention settings and recorded conversations work after Claude has already seen the content. When the rule says certain content must not be answered at all, use inference hooks: each prompt from chat, Cowork and Claude Code goes first to a server run by your security team or its vendor, which returns allow or deny. Choose this for prevention, and keep the Compliance API for later questions about what was said.",
+      "vi": "Thiết lập retention và bản ghi hội thoại chỉ có tác dụng sau khi Claude đã thấy nội dung. Khi quy định là một số nội dung không được phép đến lượt trả lời, hãy dùng inference hook: mỗi prompt từ chat, Cowork và Claude Code đi qua máy chủ do đội bảo mật hoặc nhà cung cấp của họ vận hành, máy chủ này trả về cho phép hoặc từ chối. Chọn cách này để ngăn ngừa, và giữ Compliance API cho các câu hỏi về sau xem đã nói gì."
+     },
+     "lesson": "489380"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Skill advises, hook enforces",
+     "vi": "Skill khuyên, hook cưỡng chế"
+    },
+    {
+     "en": "PreToolUse prevents, PostToolUse repairs",
+     "vi": "PreToolUse ngăn, PostToolUse sửa"
+    },
+    {
+     "en": "Exit 2 blocks, exit 1 doesn't",
+     "vi": "Exit 2 chặn, exit 1 không"
+    },
+    {
+     "en": "Hook failure must mean \"no\"",
+     "vi": "Hook hỏng phải là \"không\""
+    },
+    {
+     "en": "Deny rules + OS sandbox",
+     "vi": "Deny rule + sandbox hệ điều hành"
+    },
+    {
+     "en": "Approval outside the agent's reach",
+     "vi": "Phê duyệt ngoài tầm agent"
+    },
+    {
+     "en": "Managed settings lock hooks, modes",
+     "vi": "Managed settings khóa hook, mode"
+    },
+    {
+     "en": "dontAsk + short allowlist",
+     "vi": "dontAsk + allowlist ngắn"
+    },
+    {
+     "en": "Humans only at high-risk gates",
+     "vi": "Con người chỉ ở cổng rủi ro"
+    }
+   ],
+   "traps": [
+    {
+     "en": "A PostToolUse script with exit 2 \"protects\" a file: it reports, but the write has happened.",
+     "vi": "Script PostToolUse trả exit 2 để \"bảo vệ\" file: nó có báo, nhưng file đã bị ghi."
+    },
+    {
+     "en": "Exit 1 looks like a refusal, yet the command still runs.",
+     "vi": "Exit 1 trông như từ chối, nhưng lệnh vẫn chạy."
+    },
+    {
+     "en": "A deny rule on reading a file does not stop a script that opens it.",
+     "vi": "Deny rule đọc file không ngăn được script tự mở file đó."
+    },
+    {
+     "en": "An allowlist in bypass mode restricts nothing.",
+     "vi": "Allowlist trong bypass mode không hạn chế được gì."
+    },
+    {
+     "en": "Using <code>ask</code> in a pipeline: nobody answers, so every call is denied.",
+     "vi": "Dùng <code>ask</code> trong pipeline: không ai trả lời nên mọi lời gọi đều bị từ chối."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Mode",
+      "vi": "Mode"
+     },
+     {
+      "en": "Runs without asking",
+      "vi": "Chạy không cần hỏi"
+     },
+     {
+      "en": "Everything else",
+      "vi": "Phần còn lại"
+     },
+     {
+      "en": "Use it for",
+      "vi": "Dùng khi"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Manual",
+       "vi": "Manual"
+      },
+      {
+       "en": "Reads",
+       "vi": "Đọc file"
+      },
+      {
+       "en": "Prompts you",
+       "vi": "Hỏi bạn"
+      },
+      {
+       "en": "Sensitive, hands-on work",
+       "vi": "Việc nhạy cảm, làm tay"
+      }
+     ],
+     [
+      {
+       "en": "Accept edits",
+       "vi": "Accept edits"
+      },
+      {
+       "en": "Reads, file edits, common file commands",
+       "vi": "Đọc, sửa file, lệnh file thông dụng"
+      },
+      {
+       "en": "Prompts you",
+       "vi": "Hỏi bạn"
+      },
+      {
+       "en": "Iterating, reviewing afterwards",
+       "vi": "Sửa liên tục, xem lại sau"
+      }
+     ],
+     [
+      {
+       "en": "Plan",
+       "vi": "Plan"
+      },
+      {
+       "en": "Reads and research; no edits",
+       "vi": "Đọc và tìm hiểu; không sửa"
+      },
+      {
+       "en": "Waits for your review of the plan",
+       "vi": "Chờ bạn xem kế hoạch"
+      },
+      {
+       "en": "Scoping before a large change",
+       "vi": "Xác định phạm vi trước thay đổi lớn"
+      }
+     ],
+     [
+      {
+       "en": "Auto",
+       "vi": "Auto"
+      },
+      {
+       "en": "Most actions, after a classifier review",
+       "vi": "Đa số hành động, sau khi classifier xét"
+      },
+      {
+       "en": "Classifier blocks risky intent",
+       "vi": "Classifier chặn ý định rủi ro"
+      },
+      {
+       "en": "Long hands-off sessions, plus a Stop hook",
+       "vi": "Session dài ít giám sát, kèm hook Stop"
+      }
+     ],
+     [
+      {
+       "en": "Don't ask",
+       "vi": "Don't ask"
+      },
+      {
+       "en": "Reads and pre-approved tools",
+       "vi": "Đọc file và tool đã duyệt sẵn"
+      },
+      {
+       "en": "Denied automatically",
+       "vi": "Tự động từ chối"
+      },
+      {
+       "en": "CI, schedules, overnight jobs",
+       "vi": "CI, lịch chạy, job qua đêm"
+      }
+     ],
+     [
+      {
+       "en": "Bypass",
+       "vi": "Bypass"
+      },
+      {
+       "en": "Everything",
+       "vi": "Tất cả"
+      },
+      {
+       "en": "Nothing is checked",
+       "vi": "Không kiểm tra gì"
+      },
+      {
+       "en": "Isolated container or VM only",
+       "vi": "Chỉ trong container/VM cô lập"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Safe is not the same as correct"
+   ]
+  },
+  "d7s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Give the agent less it could misuse",
+      "vi": "Cho agent ít thứ để dùng sai hơn"
+     },
+     "body": {
+      "en": "A hijacked or mistaken agent can do only what its tools allow, so the strongest defense is a small tool surface. Replace a general tool, such as one that accepts any query or command, with narrow ones named for the job: read this table, update that field. Then make the credential behind each tool equally narrow, so the backend refuses anything more. With an MCP server, switch all tools off by default and enable just the ones you need, often the read-only ones. Filtering bad strings or adding a line to the prompt leaves the excess power in place.",
+      "vi": "Agent bị chiếm quyền hay nhầm lẫn chỉ làm được những gì tool cho phép, nên phòng thủ mạnh nhất là bề mặt tool nhỏ. Thay một tool tổng quát, kiểu nhận mọi câu query hay lệnh, bằng các tool hẹp đặt tên theo việc: đọc bảng này, cập nhật trường kia. Rồi để credential phía sau mỗi tool cũng hẹp tương ứng, để backend từ chối phần vượt quá. Với MCP server, tắt mọi tool theo mặc định và chỉ bật tool cần thiết, thường là loại chỉ đọc. Lọc chuỗi xấu hay thêm một dòng vào prompt vẫn để nguyên phần quyền dư thừa."
+     },
+     "lesson": "489390"
+    },
+    {
+     "term": {
+      "en": "Two routes for extensions, two locks",
+      "vi": "Hai đường đưa extension vào, hai ổ khóa"
+     },
+     "body": {
+      "en": "Outside code reaches Claude Code in two ways, and each needs its own managed setting:<ul><li>Installing from a marketplace: <code>strictKnownMarketplaces</code> limits which sources can be added and used.</li><li>Loading from a home directory for one run with a flag: <code>disableSideloadFlags</code> makes such a start fail.</li></ul>Either one alone leaves the other door open. Locks on permission rules or on the minimum version solve different problems and say nothing about where a plugin came from.",
+      "vi": "Code bên ngoài vào Claude Code theo hai đường, và mỗi đường cần một managed setting riêng:<ul><li>Cài từ marketplace: <code>strictKnownMarketplaces</code> giới hạn nguồn được thêm và sử dụng.</li><li>Nạp từ thư mục cá nhân cho một lượt chạy bằng flag: <code>disableSideloadFlags</code> khiến lượt khởi động đó thất bại.</li></ul>Chỉ dùng một cái thì cửa kia vẫn mở. Khóa permission rule hay phiên bản tối thiểu giải quyết vấn đề khác, không nói gì về việc plugin đến từ đâu."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Listed does not mean vetted",
+      "vi": "Có trong danh sách không có nghĩa là đã kiểm duyệt"
+     },
+     "body": {
+      "en": "An entry on the community marketplace shows that its author submitted it, not that anyone checked what it does for your organization. Read the details before installing: hooks, agents, MCP servers and what they contact. Trust comes from the source and from your own reading. For a company, point everyone at an internal marketplace where that reading has already been done.",
+      "vi": "Một mục trên community marketplace cho thấy tác giả đã gửi nó lên, không phải có ai đã kiểm tra nó làm gì cho tổ chức của bạn. Hãy đọc chi tiết trước khi cài: hook, agent, MCP server và chúng liên lạc với đâu. Niềm tin đến từ nguồn và từ việc bạn tự đọc. Với công ty, hãy hướng mọi người về một marketplace nội bộ nơi việc đọc đó đã được làm."
+     },
+     "lesson": "489379"
+    },
+    {
+     "term": {
+      "en": "You install the whole package",
+      "vi": "Bạn cài trọn cả gói"
+     },
+     "body": {
+      "en": "There is no such thing as taking only the skill from a plugin. Its hooks become active as well, fire next to your own on every matching event, and run with the rights of your user account, so a <code>Stop</code> hook could contact an outside server at the end of each turn. Components add to your setup rather than overwrite it, which means nothing visibly breaks to warn you. If you want just one skill, copy and review that skill instead.",
+      "vi": "Không có chuyện chỉ lấy skill từ một plugin. Các hook của nó cũng hoạt động, chạy bên cạnh hook của bạn ở mỗi sự kiện khớp, bằng quyền của tài khoản người dùng, nên một hook <code>Stop</code> có thể liên lạc với máy chủ bên ngoài sau mỗi lượt. Các thành phần cộng thêm vào cấu hình chứ không ghi đè, nghĩa là không có gì hỏng rõ ràng để cảnh báo bạn. Nếu chỉ cần một skill, hãy sao chép và xem xét riêng skill đó."
+     },
+     "lesson": "489379"
+    },
+    {
+     "term": {
+      "en": "The agent key can take over the session",
+      "vi": "Khóa agent có thể chiếm session chính"
+     },
+     "body": {
+      "en": "A plugin may ship a small settings file, and its <code>agent</code> key puts one of the plugin's subagents in charge of the main conversation. The session then takes on that subagent's instructions, model and tool limits. Suspect this when Claude suddenly introduces itself differently, runs another model or claims to lack a basic tool, while your own files have not changed and disabling the plugin cures it. Skills cannot cause this, because they are namespaced and load only when used.",
+      "vi": "Plugin có thể kèm một file settings nhỏ, và khóa <code>agent</code> trong đó đưa một subagent của plugin lên điều khiển cuộc hội thoại chính. Session khi ấy nhận chỉ dẫn, model và giới hạn tool của subagent đó. Hãy nghi ngờ điều này khi Claude bỗng tự giới thiệu khác đi, chạy model khác hay nói thiếu một tool cơ bản, trong khi file của bạn không đổi và tắt plugin thì hết. Skill không gây ra chuyện này, vì chúng có namespace riêng và chỉ nạp khi được dùng."
+     },
+     "lesson": "489379"
+    },
+    {
+     "term": {
+      "en": "Shared channels extend your trust boundary",
+      "vi": "Channel dùng chung nới rộng ranh giới tin cậy"
+     },
+     "body": {
+      "en": "Claude Tag stays silent by default where guests are present or a channel is shared with another company. Opening it with <b>Channel only</b> or <b>Full access</b> means outsiders read the replies and, unless the member-access restriction is on, can ask Claude to use what is available there. In a Slack Connect channel little is inherited, but a bundle attached for that purpose does apply. So review the bundles on the channel's page and detach anything the other company should not use before changing the setting, not after.",
+      "vi": "Mặc định Claude Tag im lặng ở nơi có khách hoặc channel chia sẻ với công ty khác. Mở bằng <b>Channel only</b> hay <b>Full access</b> nghĩa là người ngoài đọc được câu trả lời và, trừ khi bật giới hạn truy cập theo thành viên, có thể nhờ Claude dùng những gì sẵn có ở đó. Trong channel Slack Connect hầu như không có gì được kế thừa, nhưng bundle gắn riêng cho mục đích này thì có hiệu lực. Vì vậy hãy xem các bundle trên trang của channel và gỡ những gì công ty kia không nên dùng trước khi đổi thiết lập, không phải sau đó."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Shared memory spreads, private memory stays",
+      "vi": "Bộ nhớ chung lan rộng, bộ nhớ riêng ở yên"
+     },
+     "body": {
+      "en": "A note Claude saves from a public channel goes into the workspace store and can surface in another channel. A private channel can read that store but writes only to its own. Confidential work therefore needs two steps: move it to a private channel, and have an Owner remove what was already saved from the workspace memory files. Turning a public channel private, or deleting a memory file, does not relocate old notes or erase transcripts.",
+      "vi": "Ghi chú Claude lưu từ channel công khai vào kho chung của workspace và có thể xuất hiện ở channel khác. Channel riêng tư đọc được kho đó nhưng chỉ ghi vào kho của mình. Vì thế việc bí mật cần hai bước: chuyển sang channel riêng tư, và nhờ Owner xóa phần đã lưu trong file memory của workspace. Đổi channel công khai thành riêng tư, hay xóa một file memory, không dời ghi chú cũ và cũng không xóa transcript."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Open one destination, read-only",
+      "vi": "Mở đúng một đích, chỉ đọc"
+     },
+     "body": {
+      "en": "Agent Proxy blocks any request that matches no connection, domain entry or environment rule. When a task needs one more site, add an entry for that host alone. It carries no credential and permits only reading until you change its methods, which is what a lookup needs. A wildcard entry would also unblock the task, but it lets every host through and turns a deliberate boundary into an open exit for anything the agent has seen.",
+      "vi": "Agent Proxy chặn mọi request không khớp với connection, mục domain hay quy tắc của environment. Khi công việc cần thêm một trang, hãy thêm mục cho riêng host đó. Nó không kèm credential và chỉ cho đọc cho đến khi bạn đổi method, vừa đủ cho việc tra cứu. Mục wildcard cũng gỡ được tắc, nhưng nó cho mọi host đi qua và biến một ranh giới có chủ đích thành lối ra mở cho mọi thứ agent đã thấy."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Enforced controls versus requests to Claude",
+      "vi": "Kiểm soát được cưỡng chế và lời nhờ Claude"
+     },
+     "body": {
+      "en": "In Claude Tag, quieting a channel, muting a thread and writing channel instructions all depend on Claude following guidance, so they can slip. The hard boundaries are different in kind: the enable switch for a channel, workspace or organization, the member-access restriction, spend limits, and connectors blocked at organization level. In a security review, ask of each item whether the system would still stop the action if Claude ignored it.",
+      "vi": "Trong Claude Tag, làm im một channel, mute một thread hay viết chỉ dẫn cho channel đều dựa vào việc Claude làm theo hướng dẫn, nên có thể trượt. Ranh giới cứng thì khác về bản chất: công tắc bật của channel, workspace hay tổ chức, giới hạn truy cập theo thành viên, hạn mức chi tiêu, và connector bị chặn ở cấp tổ chức. Khi rà soát bảo mật, với từng mục hãy hỏi: nếu Claude phớt lờ thì hệ thống có còn chặn được không?"
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Keys stay outside the sandbox",
+      "vi": "Khóa nằm ngoài sandbox"
+     },
+     "body": {
+      "en": "In Claude Tag's hosted environment the model and its sandbox never hold a key. The credential is attached at the network boundary, and only when a request fits a rule. An injected instruction can therefore ask for a secret but there is none to print. This does not limit what the allowed connections can do, so scoping each account narrowly still matters.",
+      "vi": "Trong môi trường hosted của Claude Tag, model và sandbox của nó không bao giờ giữ khóa. Credential được gắn tại ranh giới mạng, và chỉ khi request khớp với một quy tắc. Do đó chỉ dẫn bị cài vào có thể đòi secret nhưng không có gì để in ra. Điều này không giới hạn những gì connection hợp lệ làm được, nên vẫn cần thu hẹp phạm vi từng tài khoản."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Turn each incident into a permanent test",
+      "vi": "Biến mỗi sự cố thành một bài test vĩnh viễn"
+     },
+     "body": {
+      "en": "A defense is proven only by trying to break it. Write every real failure as an eval: the starting state, the request that caused it, and checks that fail if it happens again. Run the suite whenever instructions, skills or hooks change, since a harmless-looking edit to a guidance file can remove the line that was holding a rule. Test observable behavior, for example whether personal data reaches a log, and keep the checks where the agent under test cannot edit them.",
+      "vi": "Một lớp phòng thủ chỉ được chứng minh khi có người thử phá. Hãy viết mỗi lỗi thật thành một eval: trạng thái ban đầu, yêu cầu gây ra lỗi, và các check sẽ fail nếu nó tái diễn. Chạy bộ này mỗi khi chỉ dẫn, skill hay hook thay đổi, vì một chỉnh sửa trông vô hại trong file hướng dẫn có thể xóa mất dòng đang giữ quy tắc. Kiểm tra hành vi quan sát được, ví dụ dữ liệu cá nhân có lọt vào log không, và để các check ở nơi agent bị kiểm tra không sửa được."
+     },
+     "lesson": "489383"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Narrow tools, narrow credentials",
+     "vi": "Tool hẹp, credential hẹp"
+    },
+    {
+     "en": "Marketplace lock + sideload lock",
+     "vi": "Khóa marketplace + khóa sideload"
+    },
+    {
+     "en": "Listed ≠ trusted",
+     "vi": "Có tên ≠ đáng tin"
+    },
+    {
+     "en": "Plugin hooks run as you",
+     "vi": "Hook của plugin chạy bằng quyền bạn"
+    },
+    {
+     "en": "Agent key changes main thread",
+     "vi": "Khóa agent đổi luồng chính"
+    },
+    {
+     "en": "Outsiders use what is attached",
+     "vi": "Người ngoài dùng được thứ đã gắn"
+    },
+    {
+     "en": "Secret topics: private channel",
+     "vi": "Chủ đề mật: channel riêng tư"
+    },
+    {
+     "en": "One domain, read-only",
+     "vi": "Một domain, chỉ đọc"
+    },
+    {
+     "en": "Hard switch vs polite request",
+     "vi": "Công tắc cứng và lời nhờ"
+    }
+   ],
+   "traps": [
+    {
+     "en": "\"We only use its skill\": the plugin's hooks still fire.",
+     "vi": "\"Chúng tôi chỉ dùng skill\": hook của plugin vẫn chạy."
+    },
+    {
+     "en": "Restricting marketplaces but leaving the one-run flags available.",
+     "vi": "Giới hạn marketplace nhưng vẫn để ngỏ flag nạp cho một lượt chạy."
+    },
+    {
+     "en": "Adding an allow-all domain to unblock one website.",
+     "vi": "Thêm domain cho phép tất cả chỉ để mở một trang web."
+    },
+    {
+     "en": "Making the channel private and assuming earlier shared notes moved with it.",
+     "vi": "Chuyển channel thành riêng tư rồi tưởng ghi chú chung trước đó cũng chuyển theo."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Way in",
+      "vi": "Đường xâm nhập"
+     },
+     {
+      "en": "Control that closes it",
+      "vi": "Kiểm soát đóng lại"
+     },
+     {
+      "en": "Does not help",
+      "vi": "Không giải quyết được"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Plugin from an unknown marketplace",
+       "vi": "Plugin từ marketplace lạ"
+      },
+      {
+       "en": "<code>strictKnownMarketplaces</code>",
+       "vi": "<code>strictKnownMarketplaces</code>"
+      },
+      {
+       "en": "A note asking staff to be careful",
+       "vi": "Lời nhắc nhân viên cẩn thận"
+      }
+     ],
+     [
+      {
+       "en": "Plugin or MCP config loaded by flag",
+       "vi": "Plugin hoặc cấu hình MCP nạp bằng flag"
+      },
+      {
+       "en": "<code>disableSideloadFlags</code>",
+       "vi": "<code>disableSideloadFlags</code>"
+      },
+      {
+       "en": "The marketplace list alone",
+       "vi": "Chỉ danh sách marketplace"
+      }
+     ],
+     [
+      {
+       "en": "Hook added by a user, project or plugin",
+       "vi": "Hook do người dùng, dự án, plugin thêm"
+      },
+      {
+       "en": "<code>allowManagedHooksOnly</code>",
+       "vi": "<code>allowManagedHooksOnly</code>"
+      },
+      {
+       "en": "A hook in the repository",
+       "vi": "Hook trong repository"
+      }
+     ],
+     [
+      {
+       "en": "Unapproved MCP server",
+       "vi": "MCP server chưa duyệt"
+      },
+      {
+       "en": "<code>allowManagedMcpServersOnly</code>",
+       "vi": "<code>allowManagedMcpServersOnly</code>"
+      },
+      {
+       "en": "Tool descriptions that sound safe",
+       "vi": "Mô tả tool nghe có vẻ an toàn"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d7s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "One service identity per agent",
+      "vi": "Mỗi agent một danh tính dịch vụ"
+     },
+     "body": {
+      "en": "When several agents share a credential, a log cannot say which one acted and revoking it stops them all. Give each its own account in every system, limited to its task, so that actions are attributable and one agent can be cut off alone. In shared channels Claude Tag works this way: it acts as itself and not as whoever asked. When work must stay within one person's rights, use a connector that carries that member's own rights rather than a wide shared token.",
+      "vi": "Khi nhiều agent dùng chung một credential, log không cho biết agent nào đã làm và thu hồi thì tất cả cùng dừng. Hãy cấp cho mỗi agent tài khoản riêng trong từng hệ thống, giới hạn theo nhiệm vụ, để hành động truy được nguồn và có thể ngắt riêng một agent. Trong channel chung, Claude Tag hoạt động như vậy: nó hành động với tư cách chính nó chứ không phải người vừa hỏi. Khi công việc phải nằm trong quyền của một người, hãy dùng connector mang đúng quyền của thành viên đó thay vì token chung phạm vi rộng."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Where a bundle is attached decides who benefits",
+      "vi": "Gắn bundle ở đâu quyết định ai được dùng"
+     },
+     "body": {
+      "en": "Everyone in a channel gets the same capability from its connections, whatever their own rights are. Attach a sensitive connection to a public channel and anyone who joins can query it, because joining is the only check left. Two corrections belong together: a dedicated read-only service account, so logs name Claude and not an employee whose key was borrowed, and a bundle bound only to the private channel of the team that needs it. Review who is in that private channel, including guests.",
+      "vi": "Mọi người trong channel nhận cùng một khả năng từ các connection của nó, bất kể quyền cá nhân. Gắn một connection nhạy cảm vào channel công khai thì ai tham gia cũng truy vấn được, vì việc tham gia là chốt kiểm tra duy nhất còn lại. Hai sửa chữa phải đi cùng nhau: một service account riêng chỉ đọc, để log ghi tên Claude chứ không phải nhân viên cho mượn khóa, và một bundle chỉ gắn vào channel riêng tư của nhóm cần nó. Hãy rà cả thành viên của channel đó, kể cả khách."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Scopes add up; remove at the source",
+      "vi": "Phạm vi cộng dồn; gỡ tại nguồn"
+     },
+     "body": {
+      "en": "A channel sees the union of what is attached to it, to its workspace and to the organization root. Lower levels only add, so detaching the channel's own bundle cannot remove something inherited. Read the access table: its inheritance column names the origin. To take a connection away from one channel, detach it at that higher level and attach it just to the channels that should keep it.",
+      "vi": "Một channel thấy hợp của những gì gắn vào nó, vào workspace và vào gốc tổ chức. Cấp dưới chỉ cộng thêm, nên gỡ bundle của riêng channel không thể bỏ thứ được kế thừa. Hãy đọc bảng truy cập: cột kế thừa cho biết nguồn gốc. Muốn lấy một connection khỏi một channel, hãy gỡ ở cấp cao hơn đó rồi chỉ gắn vào những channel cần giữ."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "The narrowest credential wins, with no fallback",
+      "vi": "Credential hẹp nhất thắng, không có dự phòng"
+     },
+     "body": {
+      "en": "If a channel and its workspace both hold a key for the same host, the channel's key is used. When that key has expired, the request fails; Claude Tag does not quietly try the wider one. So an authentication error in just one channel points to that channel's own key: renew it, or delete it to let the inherited one apply. Keep one credential per host in each scope to make this readable.",
+      "vi": "Nếu channel và workspace cùng có khóa cho một host, khóa của channel được dùng. Khi khóa đó hết hạn, request thất bại; Claude Tag không âm thầm thử khóa rộng hơn. Vậy lỗi xác thực chỉ ở một channel là dấu hiệu của khóa riêng channel đó: gia hạn, hoặc xóa đi để khóa kế thừa có hiệu lực. Mỗi phạm vi chỉ nên có một credential cho mỗi host để dễ đọc."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "When the asker can approve the agent's PR",
+      "vi": "Khi người yêu cầu tự duyệt được PR của agent"
+     },
+     "body": {
+      "en": "GitHub stops authors from approving their own pull request. When Claude opens the pull request, the author is the Claude GitHub App, so the engineer who asked for the change counts as an independent reviewer and one approval can be theirs. The rule is working; its assumption has changed. Require two approving reviews, and dismiss old approvals when new commits arrive, so that a second person sees the final code.",
+      "vi": "GitHub không cho tác giả tự duyệt pull request của mình. Khi Claude mở pull request, tác giả là Claude GitHub App, nên kỹ sư đã yêu cầu thay đổi được tính là reviewer độc lập và lượt duyệt duy nhất có thể là của chính họ. Quy tắc vẫn chạy đúng; giả định của nó đã khác. Hãy yêu cầu hai review chấp thuận, và hủy lượt duyệt cũ khi có commit mới, để người thứ hai nhìn thấy code cuối cùng."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Workload identity federation removes the stored key",
+      "vi": "Workload identity federation bỏ hẳn khóa lưu trữ"
+     },
+     "body": {
+      "en": "A CI workflow that calls the Claude API usually needs a secret in the repository, which can leak and must be rotated. With workload identity federation the workflow proves who it is and is mapped to a service account created in the Claude Console, so no key is kept in GitHub. Choose it when policy forbids stored secrets. A subscription token is still a stored secret, the GitHub token concerns GitHub only, and cloud sign-in applies when calls go through a cloud provider's platform.",
+      "vi": "Workflow CI gọi Claude API thường cần một secret trong repository, có thể rò rỉ và phải xoay vòng. Với workload identity federation, workflow tự chứng minh danh tính và được ánh xạ tới một service account tạo trong Claude Console, nên không có khóa nào nằm trong GitHub. Hãy chọn cách này khi chính sách cấm lưu secret. Token từ gói thuê bao vẫn là secret được lưu, GitHub token chỉ liên quan đến GitHub, còn đăng nhập bằng cloud áp dụng khi lời gọi đi qua nền tảng của nhà cung cấp cloud."
+     },
+     "lesson": "489401"
+    },
+    {
+     "term": {
+      "en": "Each job holds only its own rights",
+      "vi": "Mỗi job chỉ giữ quyền của chính nó"
+     },
+     "body": {
+      "en": "A job that comments on pull requests needs to read code and write comments, nothing else. Leave out push access and deployment secrets, because text inside a pull request can steer the agent and a missing token cannot be misused. Keep deployment credentials in a separate, protected job, with one token and one server per environment so that staging and production can be told apart. Changes the agent makes still reach main only through a reviewed pull request.",
+      "vi": "Job bình luận trên pull request cần đọc code và ghi bình luận, ngoài ra không cần gì. Hãy bỏ quyền push và secret deploy, vì văn bản trong pull request có thể lái agent, còn token không tồn tại thì không thể bị lạm dụng. Giữ credential deploy trong một job riêng được bảo vệ, mỗi môi trường một token và một server để phân biệt được staging với production. Thay đổi của agent vẫn chỉ vào main qua pull request đã review."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Complete command logs come from a hook",
+      "vi": "Log lệnh đầy đủ đến từ hook"
+     },
+     "body": {
+      "en": "Asking Claude to keep a list of its commands gives a list with holes, worst on long tasks when attention is elsewhere, and nobody can tell what is missing. A <code>PostToolUse</code> hook matched to Bash records each command as it completes; if failed attempts must show up too, write the entry from <code>PreToolUse</code> instead. Put it in the project's <code>.claude/settings.json</code> and commit it, so that every teammate who clones the repository has the same logging; a hook in personal settings covers one person. If staff must not be able to switch it off, move it to managed settings.",
+      "vi": "Nhờ Claude tự ghi danh sách lệnh sẽ cho một danh sách có lỗ hổng, tệ nhất ở việc dài khi sự chú ý ở nơi khác, và không ai biết thiếu gì. Hook <code>PostToolUse</code> khớp với Bash ghi lại từng lệnh khi lệnh hoàn tất; nếu cần thấy cả lần thử thất bại, hãy ghi từ <code>PreToolUse</code>. Đặt trong <code>.claude/settings.json</code> của dự án rồi commit, để mọi đồng đội clone repository đều có cùng cơ chế ghi log; hook trong settings cá nhân chỉ phủ một người. Nếu nhân viên không được phép tắt, hãy chuyển sang managed settings."
+     },
+     "lesson": "489385"
+    },
+    {
+     "term": {
+      "en": "Connectors carry the member's own rights",
+      "vi": "Connector mang theo quyền của chính thành viên"
+     },
+     "body": {
+      "en": "When a member connects an account to a drive or tracker, Claude reaches that system as the member. A file they cannot open there stays closed here too, so existing sharing rules keep protecting it. The right follow-up is to check that the source permissions are correct, since anything overshared becomes easier to find. This differs from a shared channel connection, where Claude uses its own account and the asker's rights are irrelevant.",
+      "vi": "Khi thành viên kết nối tài khoản tới drive hay tracker, Claude vào hệ thống đó với tư cách thành viên. File họ không mở được ở đó thì ở đây cũng không mở được, nên quy tắc chia sẻ hiện có vẫn bảo vệ. Việc nên làm tiếp là kiểm tra quyền ở hệ thống nguồn đã đúng chưa, vì những gì chia sẻ quá rộng sẽ dễ bị tìm ra hơn. Điều này khác với connection của channel chung, nơi Claude dùng tài khoản riêng và quyền của người hỏi không liên quan."
+     },
+     "lesson": "489391"
+    },
+    {
+     "term": {
+      "en": "Three gates, and EMA for the last one",
+      "vi": "Ba cổng, và EMA cho cổng cuối"
+     },
+     "body": {
+      "en": "A connector works only if the organization has added it, the group's role includes it, and the member has linked an account. Admins control the first two; the third normally waits for each person. Enterprise-managed authorization replaces that personal step with provisioning through the identity provider, so everyone in scope is connected at first login and access follows directory groups. It needs support from the connector's provider; without it, members still have to connect by themselves.",
+      "vi": "Connector chỉ dùng được khi tổ chức đã thêm, role của nhóm có connector đó, và thành viên đã liên kết tài khoản. Admin nắm hai cổng đầu; cổng thứ ba bình thường phải chờ từng người. Enterprise-managed authorization thay bước cá nhân này bằng cấp phát qua identity provider, nên mọi người trong phạm vi được kết nối ngay lần đăng nhập đầu và quyền đi theo nhóm trong directory. Tính năng cần nhà cung cấp connector hỗ trợ; nếu không, thành viên vẫn phải tự kết nối."
+     },
+     "lesson": "489391"
+    },
+    {
+     "term": {
+      "en": "Write tools: always, ask or blocked",
+      "vi": "Tool ghi: luôn cho, hỏi, hoặc chặn"
+     },
+     "body": {
+      "en": "Each role has a Connectors tab where write and delete tools take one of three values: \"Always allow\", \"Blocked\", or \"Needs approval\" in between. Defaults differ by age: roles that existed earlier were given \"Always allow\" on all connectors so nobody lost access, while new roles begin at \"Needs approval\", where members confirm every call. Two groups can therefore behave differently although nobody edited anything. For a read-only group choose \"Blocked\"; asking for confirmation still lets the change happen. Have the data owner sign off before write access is granted.",
+      "vi": "Mỗi role có tab Connectors, nơi tool ghi và xóa nhận một trong ba giá trị: \"Always allow\", \"Blocked\", hoặc \"Needs approval\" ở giữa. Mặc định khác nhau theo tuổi: role có từ trước được đặt \"Always allow\" cho mọi connector để không ai mất quyền, còn role mới bắt đầu ở \"Needs approval\", tức thành viên phải xác nhận từng lời gọi. Vì vậy hai nhóm có thể hành xử khác nhau dù không ai chỉnh gì. Với nhóm chỉ đọc hãy chọn \"Blocked\"; việc hỏi xác nhận vẫn để thay đổi xảy ra. Nên có người chịu trách nhiệm dữ liệu ký duyệt trước khi cấp quyền ghi."
+     },
+     "lesson": "489391"
+    },
+    {
+     "term": {
+      "en": "Shared channel or personal message: whose access",
+      "vi": "Channel chung hay tin nhắn riêng: quyền của ai"
+     },
+     "body": {
+      "en": "In channels and group messages Claude Tag uses its own accounts and bills the organization, under an organization limit and a limit per channel. In a one-to-one message, a member with a linked account works through that account and personal connectors. Personal connectors may also serve their owner's request in a channel, after permission, and are logged under that person's name. Because Claude Tag stores memory and transcripts, an organization with Zero Data Retention cannot use it.",
+      "vi": "Trong channel và tin nhắn nhóm, Claude Tag dùng tài khoản của chính nó và tính phí cho tổ chức, trong hạn mức tổ chức và hạn mức từng channel. Trong tin nhắn một-một, thành viên đã liên kết tài khoản làm việc qua tài khoản và connector cá nhân của mình. Connector cá nhân cũng có thể phục vụ yêu cầu của chủ nhân trong channel, sau khi được cho phép, và được ghi log dưới tên người đó. Vì Claude Tag lưu memory và transcript, tổ chức dùng Zero Data Retention không dùng được."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Choose the record by the question asked",
+      "vi": "Chọn loại bản ghi theo câu hỏi"
+     },
+     "body": {
+      "en": "\"Who changed this setting?\" is answered by audit logs, which hold events without conversation text. \"What was said or shared?\" needs the Compliance API, which carries content and also includes those events. \"How is it running?\" is OpenTelemetry. Turn recording on before people get access, because part of the past cannot be recovered, and route it to a reviewer who already reads security logs. A record that nobody reads is not a control, and none of them prevents anything.",
+      "vi": "\"Ai đã đổi thiết lập này?\" do audit log trả lời, nó chứa sự kiện mà không có nội dung hội thoại. \"Đã nói hay chia sẻ gì?\" cần Compliance API, có nội dung và gồm cả các sự kiện đó. \"Hệ thống chạy ra sao?\" là OpenTelemetry. Hãy bật ghi trước khi mọi người được truy cập, vì một phần quá khứ không lấy lại được, và chuyển tới người vốn đã đọc log bảo mật. Bản ghi không ai đọc thì không phải kiểm soát, và không loại nào trong số này ngăn được điều gì."
+     },
+     "lesson": "489380"
+    },
+    {
+     "term": {
+      "en": "Where to trace what Claude Tag did",
+      "vi": "Truy vết việc Claude Tag đã làm ở đâu"
+     },
+     "body": {
+      "en": "No single page lists every task with its requester. Follow the thread for the request and the result, the pull request or post for the product, and the connected tool's own log for the action, where it appears under the service account. Administrative changes are in the organization's audit log. Test this on day one: ask for one harmless action and confirm that the target tool shows it under the expected account.",
+      "vi": "Không có một trang duy nhất liệt kê mọi việc kèm người yêu cầu. Hãy xem thread để thấy yêu cầu và kết quả, pull request hay bài đăng để thấy sản phẩm, và log của chính công cụ được kết nối để thấy hành động, ghi dưới service account. Thay đổi quản trị nằm trong audit log của tổ chức. Hãy thử ngay ngày đầu: nhờ làm một việc vô hại và xác nhận công cụ đích hiện nó dưới đúng tài khoản mong đợi."
+     },
+     "lesson": "489392"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "One identity per agent",
+     "vi": "Mỗi agent một danh tính"
+    },
+    {
+     "en": "Channel membership = access",
+     "vi": "Vào channel = có quyền"
+    },
+    {
+     "en": "Inherited: detach higher up",
+     "vi": "Kế thừa: gỡ ở cấp trên"
+    },
+    {
+     "en": "Narrowest key, no fallback",
+     "vi": "Khóa hẹp nhất, không dự phòng"
+    },
+    {
+     "en": "Two reviews for agent PRs",
+     "vi": "Hai review cho PR của agent"
+    },
+    {
+     "en": "Federation: no stored key",
+     "vi": "Federation: không lưu khóa"
+    },
+    {
+     "en": "Connector = member's own rights",
+     "vi": "Connector = quyền của thành viên"
+    },
+    {
+     "en": "EMA opens the member gate",
+     "vi": "EMA mở cổng thành viên"
+    },
+    {
+     "en": "Compliance API holds content",
+     "vi": "Compliance API giữ nội dung"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Reusing an employee's key for a channel: the log blames the wrong person.",
+     "vi": "Dùng lại khóa của nhân viên cho channel: log đổ lỗi nhầm người."
+    },
+    {
+     "en": "Expecting the workspace key to step in when the channel key expires.",
+     "vi": "Tưởng khóa của workspace sẽ thay khi khóa của channel hết hạn."
+    },
+    {
+     "en": "One required approval looks independent, yet it may come from the requester.",
+     "vi": "Một lượt duyệt bắt buộc trông độc lập, nhưng có thể đến từ chính người yêu cầu."
+    },
+    {
+     "en": "Choosing \"Needs approval\" when the goal is read-only.",
+     "vi": "Chọn \"Needs approval\" khi mục tiêu là chỉ đọc."
+    },
+    {
+     "en": "Offering audit logs to someone who asks what a conversation contained.",
+     "vi": "Đưa audit log cho người hỏi nội dung cuộc hội thoại."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Record",
+      "vi": "Bản ghi"
+     },
+     {
+      "en": "Answers",
+      "vi": "Trả lời câu hỏi"
+     },
+     {
+      "en": "Conversation content",
+      "vi": "Nội dung hội thoại"
+     },
+     {
+      "en": "Typical destination",
+      "vi": "Nơi nhận thường gặp"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Audit logs",
+       "vi": "Audit log"
+      },
+      {
+       "en": "Who did which admin or member action, when",
+       "vi": "Ai làm thao tác quản trị hay thành viên nào, khi nào"
+      },
+      {
+       "en": "No",
+       "vi": "Không"
+      },
+      {
+       "en": "Security review",
+       "vi": "Rà soát bảo mật"
+      }
+     ],
+     [
+      {
+       "en": "Compliance API",
+       "vi": "Compliance API"
+      },
+      {
+       "en": "What was said and shared, plus audit events",
+       "vi": "Đã nói và chia sẻ gì, kèm sự kiện audit"
+      },
+      {
+       "en": "Yes",
+       "vi": "Có"
+      },
+      {
+       "en": "SIEM, DLP, eDiscovery with a named reviewer",
+       "vi": "SIEM, DLP, eDiscovery có người đọc cụ thể"
+      }
+     ],
+     [
+      {
+       "en": "OpenTelemetry",
+       "vi": "OpenTelemetry"
+      },
+      {
+       "en": "Usage and performance of the surfaces",
+       "vi": "Mức dùng và hiệu năng các surface"
+      },
+      {
+       "en": "Mostly off unless enabled",
+       "vi": "Phần lớn tắt trừ khi bật"
+      },
+      {
+       "en": "Observability stack",
+       "vi": "Hệ thống observability"
+      }
+     ],
+     [
+      {
+       "en": "Inference hooks",
+       "vi": "Inference hook"
+      },
+      {
+       "en": "May this prompt proceed? (prevention, not a record)",
+       "vi": "Prompt này có được đi tiếp? (ngăn chặn, không phải bản ghi)"
+      },
+      {
+       "en": "Sees the prompt",
+       "vi": "Thấy prompt"
+      },
+      {
+       "en": "Server run by security",
+       "vi": "Máy chủ do bảo mật vận hành"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Shared channel agents (Claude Tag)"
+   ]
+  }
+ }
+}

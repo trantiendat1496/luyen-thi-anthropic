@@ -21,7 +21,7 @@ def qnum(q):
 
 def build_cert(cert):
   global problems
-  problems, domains = [], []
+  problems, domains, cards = [], [], []
   base = os.path.join(HERE, 'data', cert['id'])
   for path in sorted(glob.glob(os.path.join(base, 'd[0-9].json'))):
       try:
@@ -31,6 +31,8 @@ def build_cert(cert):
           continue
       did = d.get('id')
       for extra in sorted(glob.glob(os.path.join(base, f'{did}.*.json'))):
+          if extra.endswith('.theory.json'):
+              continue
           try:
               x = json.load(open(extra, encoding='utf-8'))
               d.setdefault('questions', []).extend(x.get('questions', []))
@@ -39,6 +41,20 @@ def build_cert(cert):
           except Exception as e:
               problems.append(f'{os.path.basename(extra)}: JSON error {e}')
       d['questions'] = sorted(d.get('questions', []), key=qnum)
+      tp = os.path.join(base, f'{did}.theory.json')   # course-based study material; the older material moves to "extended"
+      if os.path.exists(tp):
+          t = json.load(open(tp, encoding='utf-8'))
+          d['extRules'] = d.get('hook', {}).get('goldenRules', [])
+          d['tagline'], d['hook'] = t['tagline'], t['hook']
+          for s in d.get('skills', []):
+              n = t['skills'][s['id']]
+              old = {c['term']['en'] for c in s.get('theory', [])}
+              for z in n.get('superseded', []):
+                  if z not in old:
+                      problems.append(f"{s['id']}: superseded card not found: {z}")
+              s['ext'] = {'theory': [c for c in s.get('theory', []) if c['term']['en'] not in n.get('superseded', [])], 'traps': s.get('traps', []), 'compare': s.get('compare')}
+              s['theory'], s['mindmap'], s['traps'], s['compare'] = n['theory'], n['mindmap'], n['traps'], n.get('compare')
+              cards.extend((s['id'], c) for c in n['theory'])
       for k in ('title', 'tagline'):
           bil(d.get(k), f'{did}.{k}')
       h = d.get('hook', {})
@@ -107,6 +123,9 @@ def build_cert(cert):
               q['lesson'] = les['map'][q['id']]
           if q.get('lesson') and q['lesson'] not in les.get('lessons', {}):
               problems.append(f"{q['id']}: unknown lesson {q['lesson']}")
+  for sid, c in cards:
+      if c.get('lesson') not in les.get('lessons', {}):
+          problems.append(f"{sid} card '{c['term']['en']}': unknown lesson {c.get('lesson')}")
   fp = os.path.join(base, 'forms.json')   # hand-balanced fixed forms (lists of question ids), written by make_forms.py
   forms = json.load(open(fp, encoding='utf-8')) if os.path.exists(fp) else []
   byid = {q['id']: q for d in domains for q in d.get('questions', [])}

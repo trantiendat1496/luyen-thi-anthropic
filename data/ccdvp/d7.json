@@ -803,33 +803,33 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "An SRE team protects production hosts with a Claude Code <code>PreToolUse</code> hook that sends each Bash command to an internal policy service and returns <code>deny</code> for destructive commands. During a 40-minute outage of the policy service, the audit log shows several <code>rm -rf</code> and <code>kubectl delete</code> commands ran with no policy decision recorded. Hook logs show every call timed out. What is the most appropriate fix?",
-    "vi": "Một đội SRE bảo vệ host production bằng hook <code>PreToolUse</code> của Claude Code: hook gửi từng lệnh Bash tới một policy service nội bộ và trả <code>deny</code> với lệnh phá hủy. Trong 40 phút policy service bị sập, audit log cho thấy nhiều lệnh <code>rm -rf</code> và <code>kubectl delete</code> đã chạy mà không có quyết định chính sách nào được ghi lại. Log của hook cho thấy mọi lần gọi đều timeout. Cách sửa phù hợp nhất là gì?"
+    "en": "An SRE team protects production hosts with a Claude Code <code>PreToolUse</code> hook that sends each Bash command to an internal policy service and returns <code>deny</code> for destructive commands. To keep work moving, the script exits with code 0 when the service does not answer. During a 40-minute outage of the service, several <code>rm -rf</code> commands ran with no policy decision recorded. What is the most appropriate fix?",
+    "vi": "Một đội SRE bảo vệ host production bằng hook <code>PreToolUse</code> của Claude Code: hook gửi từng lệnh Bash tới một policy service nội bộ và trả <code>deny</code> với lệnh phá hủy. Để công việc không bị gián đoạn, script thoát với mã 0 khi service không trả lời. Trong 40 phút service bị sập, nhiều lệnh <code>rm -rf</code> đã chạy mà không có quyết định chính sách nào được ghi lại. Cách sửa phù hợp nhất là gì?"
    },
    "options": [
     {
-     "en": "Increase the hook timeout from the default to several minutes so the remote policy service has more time to respond during degraded periods.",
-     "vi": "Tăng timeout của hook từ mặc định lên vài phút để policy service từ xa có thêm thời gian phản hồi khi bị suy giảm."
+     "en": "Let the script wait several minutes for an answer, so that the policy service has more time to respond when it is under load.",
+     "vi": "Cho script chờ câu trả lời thêm vài phút, để policy service có thêm thời gian phản hồi khi đang quá tải."
     },
     {
-     "en": "Add a system-prompt rule telling Claude to refuse destructive commands whenever the policy service health check reports it is down.",
-     "vi": "Thêm quy tắc vào system prompt bảo Claude từ chối lệnh phá hủy mỗi khi health check báo policy service bị sập."
+     "en": "Add a rule to <code>CLAUDE.md</code> that tells Claude to avoid destructive commands whenever the policy service is reported to be down.",
+     "vi": "Thêm quy tắc vào <code>CLAUDE.md</code> bảo Claude tránh lệnh phá hủy mỗi khi có thông báo policy service bị sập."
     },
     {
      "en": "Add a PostToolUse hook that detects destructive commands after they run and triggers an automatic rollback.",
      "vi": "Thêm hook PostToolUse phát hiện lệnh phá hủy sau khi chạy và kích hoạt rollback tự động."
     },
     {
-     "en": "Make the hook fail closed (block on timeout or error), keep a local deny list for known-destructive patterns, and alert on hook failures.",
-     "vi": "Cho hook fail closed (timeout hoặc lỗi thì chặn), giữ deny list cục bộ cho các pattern phá hủy đã biết, và cảnh báo khi hook lỗi."
+     "en": "Have the script deny any command for which it gets no decision, and alert the team when the service does not answer.",
+     "vi": "Cho script từ chối mọi lệnh không nhận được quyết định, và cảnh báo cho đội khi service không trả lời."
     }
    ],
    "answer": [
     3
    ],
    "explanation": {
-    "en": "<b>D</b> is correct: by default a timed-out or failing hook does not block — the call continues through the normal permission flow — so a remote dependency turned the guardrail into fail-open. Security gates should block on failure (Claude Code supports an <code>onFailure</code> block setting), with local deterministic rules as a fallback and alerts so outages are visible. <b>A</b> only delays the failure; a long outage still fails open. <b>B</b> relies on the model, which is probabilistic and is exactly what the hook exists to backstop. <b>C</b> detects after the fact; many destructive actions (deleted volumes, dropped data) cannot be rolled back.",
-    "vi": "<b>D</b> đúng: mặc định hook bị timeout hoặc lỗi sẽ không chặn — call đi tiếp theo luồng permission thường — nên một phụ thuộc từ xa đã biến guardrail thành fail-open. Cổng bảo mật phải chặn khi lỗi (Claude Code hỗ trợ thiết lập chặn qua <code>onFailure</code>), có rule tất định cục bộ làm dự phòng và cảnh báo để sự cố được nhìn thấy. <b>A</b> chỉ trì hoãn lỗi; sự cố kéo dài vẫn fail open. <b>B</b> dựa vào model, vốn mang tính xác suất và chính là thứ hook được dựng lên để chặn hậu. <b>C</b> phát hiện sau sự việc; nhiều hành động phá hủy (xóa volume, mất dữ liệu) không rollback được."
+    "en": "<b>D</b> is correct: a safety gate should fail closed. If the decision cannot be obtained, the answer has to be no, and the alert makes the outage visible, so that work resumes once the service is back. Here exit code 0 meant \"proceed normally\", which turned an outage into an open door. <b>A</b> only delays the same result, because the script still lets commands through at the end of the wait. <b>B</b> relies on an instruction that Claude usually follows, and the hook exists because \"usually\" is not enough. <b>C</b> acts after the command has run, when deleted files may be gone for good.",
+    "vi": "<b>D</b> đúng: cổng an toàn phải fail closed. Khi không lấy được quyết định thì câu trả lời phải là không, còn cảnh báo khiến sự cố được nhìn thấy, để công việc tiếp tục khi service hoạt động lại. Ở đây mã thoát 0 nghĩa là \"cứ tiếp tục bình thường\", biến một sự cố thành cánh cửa mở. <b>A</b> chỉ trì hoãn cùng một kết quả, vì hết thời gian chờ script vẫn cho lệnh đi qua. <b>B</b> dựa vào chỉ dẫn mà Claude thường làm theo, trong khi hook tồn tại vì \"thường\" là chưa đủ. <b>C</b> hành động sau khi lệnh đã chạy, lúc file bị xóa có thể đã mất hẳn."
    }
   },
   {
@@ -844,8 +844,8 @@
    },
    "options": [
     {
-     "en": "Enforce in the refund service, independent of the model, that the amount cannot exceed the captured order value and the destination is the original method.",
-     "vi": "Cưỡng chế trong refund service, độc lập với model, rằng số tiền không vượt giá trị đơn đã thu và đích là phương thức thanh toán ban đầu."
+     "en": "Add a hook that checks each call against the order record before it runs, and denies a wrong amount or destination.",
+     "vi": "Thêm hook đối chiếu từng lời gọi với hồ sơ đơn hàng trước khi nó chạy, và từ chối nếu sai số tiền hoặc sai đích."
     },
     {
      "en": "Enable extended thinking with a high effort level and instruct the model to re-verify the amount and destination against the order record before every refund call.",
@@ -860,8 +860,8 @@
      "vi": "Bắt buộc phê duyệt của con người khi vượt ngưỡng giá trị, hiển thị đúng order ID, số tiền và đích lấy từ tham số tool."
     },
     {
-     "en": "Route all dispute handling to the most capable model tier, which red-team benchmarks show is much harder to persuade with manipulative customer messages.",
-     "vi": "Chuyển toàn bộ việc xử lý khiếu nại sang tầng model mạnh nhất, vốn theo benchmark red-team khó bị thuyết phục bởi tin nhắn thao túng hơn nhiều."
+     "en": "Route all dispute handling to the most capable model tier, on the grounds that it is harder to persuade with manipulative customer messages.",
+     "vi": "Chuyển toàn bộ việc xử lý khiếu nại sang tầng model mạnh nhất, với lý do nó khó bị thuyết phục bởi tin nhắn thao túng hơn."
     }
    ],
    "answer": [
@@ -869,8 +869,8 @@
     3
    ],
    "explanation": {
-    "en": "<b>A</b> and <b>D</b> are correct. Refunds are irreversible, so enforcement must be deterministic and outside the model: invariant checks in the service make the bad refund impossible regardless of what the model is told, and a threshold-based human gate on the exact arguments covers legitimate-looking but unusual cases. <b>B</b> and <b>E</b> keep the decision inside the model; better reasoning lowers but does not remove the chance an injection succeeds. <b>C</b> detects after the money has left, which does not prevent the loss.",
-    "vi": "<b>A</b> và <b>D</b> đúng. Hoàn tiền là không đảo ngược, nên cưỡng chế phải tất định và nằm ngoài model: kiểm tra bất biến trong service khiến khoản hoàn sai trở nên bất khả thi bất kể model bị bảo gì, và cổng phê duyệt theo ngưỡng trên đúng tham số xử lý các trường hợp trông hợp lệ nhưng bất thường. <b>B</b> và <b>E</b> vẫn để quyết định trong model; suy luận tốt hơn giảm nhưng không loại bỏ khả năng injection thành công. <b>C</b> phát hiện sau khi tiền đã đi, không ngăn được thiệt hại."
+    "en": "<b>A</b> and <b>D</b> are correct. Refunds cannot be undone, so the control must be deterministic and sit outside the model. A hook that runs before the tool stops a wrong amount or destination, whatever the message told Claude, and a human gate on the exact arguments covers large refunds that look legitimate. <b>B</b> and <b>E</b> leave the decision inside the model; more effort or a stronger model lowers the risk but guarantees nothing. <b>C</b> detects the refund after the money has left, which does not prevent the loss.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Tiền hoàn không thu hồi được, nên biện pháp kiểm soát phải tất định và nằm ngoài model. Hook chạy trước tool chặn số tiền hay đích sai, bất kể tin nhắn đã bảo Claude điều gì, còn cổng phê duyệt của con người trên đúng tham số xử lý các khoản hoàn lớn trông có vẻ hợp lệ. <b>B</b> và <b>E</b> vẫn để quyết định trong model; thêm effort hay model mạnh hơn làm giảm rủi ro nhưng không bảo đảm gì. <b>C</b> phát hiện sau khi tiền đã đi, không ngăn được thiệt hại."
    }
   },
   {
@@ -952,29 +952,29 @@
    "select": 2,
    "difficulty": 3,
    "stem": {
-    "en": "A logistics company runs a nightly Agent SDK job to clean stale records. To \"allow only read tools\", engineers set <code>allowed_tools=[\"Read\", \"Grep\"]</code> with <code>permission_mode=\"bypassPermissions\"</code>, plus a <code>canUseTool</code> callback that rejects destructive commands. Last night the agent ran a Bash command that deleted a shared export directory, and the callback never fired. Which TWO changes correctly enforce the intended policy? (Choose TWO.)",
-    "vi": "Một công ty logistics chạy job Agent SDK hằng đêm để dọn bản ghi cũ. Để “chỉ cho phép tool đọc”, kỹ sư đặt <code>allowed_tools=[\"Read\", \"Grep\"]</code> với <code>permission_mode=\"bypassPermissions\"</code>, kèm callback <code>canUseTool</code> từ chối lệnh phá hủy. Đêm qua agent chạy một lệnh Bash xóa thư mục export dùng chung, và callback không hề được gọi. HAI thay đổi nào cưỡng chế đúng chính sách mong muốn? (Chọn HAI.)"
+    "en": "A logistics company runs a nightly Agent SDK job that should only read records and report stale ones. Engineers put Read and Grep in <code>allowedTools</code> and, so that nothing would stop to ask, set the permission mode to bypass permissions. Last night the agent ran a Bash command that deleted a shared export directory. The team also wants destructive commands to stay blocked if someone adds Bash to the list later. Which TWO changes enforce the intended policy? (Choose TWO.)",
+    "vi": "Một công ty logistics chạy job Agent SDK hằng đêm, vốn chỉ nên đọc bản ghi và báo cáo bản ghi cũ. Kỹ sư đưa Read và Grep vào <code>allowedTools</code> và, để không gì phải dừng lại hỏi, đặt permission mode là bypass permissions. Đêm qua agent chạy một lệnh Bash xóa thư mục export dùng chung. Đội cũng muốn lệnh phá hủy vẫn bị chặn nếu sau này có người thêm Bash vào danh sách. HAI thay đổi nào cưỡng chế đúng chính sách mong muốn? (Chọn HAI.)"
    },
    "options": [
     {
-     "en": "Keep bypassPermissions but add a strongly worded system-prompt rule forbidding deletes.",
-     "vi": "Giữ bypassPermissions nhưng thêm quy tắc system prompt lời lẽ mạnh mẽ cấm xóa."
+     "en": "Keep the bypass mode, but add a strongly worded rule to the system prompt that forbids deleting anything.",
+     "vi": "Giữ chế độ bypass, nhưng thêm vào system prompt một quy tắc lời lẽ mạnh mẽ cấm xóa bất cứ thứ gì."
     },
     {
-     "en": "Switch to <code>dontAsk</code> so calls not pre-approved by <code>allowed_tools</code> are denied instead of auto-approved.",
-     "vi": "Chuyển sang <code>dontAsk</code> để call không được <code>allowed_tools</code> duyệt trước bị từ chối thay vì tự duyệt."
+     "en": "Switch to <code>dontAsk</code> mode, so that a call which is not pre-approved is denied instead of run.",
+     "vi": "Chuyển sang chế độ <code>dontAsk</code>, để lời gọi không được duyệt trước bị từ chối thay vì được chạy."
     },
     {
-     "en": "Keep bypassPermissions and move the destructive-command checks into the <code>canUseTool</code> callback with stricter patterns so it inspects every call.",
-     "vi": "Giữ bypassPermissions và chuyển logic kiểm tra lệnh phá hủy vào callback <code>canUseTool</code> với pattern chặt hơn để nó soát mọi call."
+     "en": "Keep the bypass mode, and add a <code>PostToolUse</code> hook that reports every destructive command to the on-call engineer.",
+     "vi": "Giữ chế độ bypass, và thêm hook <code>PostToolUse</code> báo mọi lệnh phá hủy cho kỹ sư on-call."
     },
     {
-     "en": "Add Bash and Write to <code>allowed_tools</code> with narrow path patterns so the model stops searching for alternative ways to finish the cleanup.",
-     "vi": "Thêm Bash và Write vào <code>allowed_tools</code> với pattern đường dẫn hẹp để model thôi tìm cách khác để hoàn thành việc dọn dẹp."
+     "en": "Switch to accept edits mode, so that the agent can work on files without prompts while its other actions are left to its own judgment.",
+     "vi": "Chuyển sang chế độ accept edits, để agent làm việc với file mà không bị hỏi, còn các hành động khác do nó tự phán đoán."
     },
     {
-     "en": "Add <code>disallowed_tools</code> entries and a <code>PreToolUse</code> hook denying destructive Bash; both apply before the mode check.",
-     "vi": "Thêm mục <code>disallowed_tools</code> và hook <code>PreToolUse</code> từ chối Bash phá hủy; cả hai được áp dụng trước bước kiểm tra mode."
+     "en": "Add a <code>PreToolUse</code> hook on Bash that denies destructive commands before they run.",
+     "vi": "Thêm hook <code>PreToolUse</code> cho Bash, từ chối lệnh phá hủy trước khi chúng chạy."
     }
    ],
    "answer": [
@@ -982,8 +982,8 @@
     4
    ],
    "explanation": {
-    "en": "<b>B</b> and <b>E</b> are correct. <code>allowed_tools</code> pre-approves listed tools; it does not restrict others, and bypassPermissions approves unlisted tools too, so the <code>canUseTool</code> callback is never reached for most calls. <code>dontAsk</code> turns anything not pre-approved into a denial, and deny rules and hooks are evaluated before the mode, so they block even in bypass mode. <b>A</b> relies on the model. <b>C</b> cannot work: auto-approved calls skip the callback. <b>D</b> widens access, the opposite of the intended policy.",
-    "vi": "<b>B</b> và <b>E</b> đúng. <code>allowed_tools</code> duyệt trước các tool được liệt kê; nó không hạn chế tool khác, và bypassPermissions cũng tự duyệt tool không được liệt kê, nên callback <code>canUseTool</code> không được gọi với phần lớn call. <code>dontAsk</code> biến mọi thứ không được duyệt trước thành từ chối, còn deny rule và hook được xét trước bước mode nên chặn được cả trong bypass. <b>A</b> dựa vào model. <b>C</b> không thể hoạt động: call đã tự duyệt sẽ bỏ qua callback. <b>D</b> mở rộng quyền, ngược với chính sách mong muốn."
+    "en": "<b>B</b> and <b>E</b> are correct. A pre-approved list says what may run without asking. Bypass mode skips all checks, so tools that are not on the list ran as well. In <code>dontAsk</code> mode, anything that would need approval is denied, so Read and Grep work and Bash does not (B). The hook is a second, deterministic layer that still blocks destructive commands if the list grows (E). <b>A</b> is a request, not a guarantee. <b>C</b> reports the damage after the command has run. <b>D</b> widens what runs without asking to file edits and common file commands, which a read-only job does not need.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Danh sách duyệt trước cho biết thứ gì được chạy mà không cần hỏi. Chế độ bypass bỏ qua mọi kiểm tra, nên tool không có trong danh sách cũng chạy. Ở chế độ <code>dontAsk</code>, mọi thứ cần phê duyệt đều bị từ chối, nên Read và Grep hoạt động còn Bash thì không (B). Hook là lớp thứ hai, tất định, vẫn chặn lệnh phá hủy nếu danh sách được mở rộng (E). <b>A</b> là lời yêu cầu, không phải bảo đảm. <b>C</b> báo thiệt hại sau khi lệnh đã chạy. <b>D</b> mở rộng những gì chạy không cần hỏi sang việc sửa file và các lệnh file thông dụng, thứ mà job chỉ đọc không cần."
    }
   },
   {
@@ -1111,8 +1111,8 @@
    },
    "options": [
     {
-     "en": "Treat it as Excessive Agency (LLM06): expose only a product-table read tool and a narrow update-description tool backed by a least-privilege role.",
-     "vi": "Coi đây là Excessive Agency (LLM06): chỉ mở tool đọc bảng sản phẩm và tool hẹp cập nhật mô tả, dựa trên role quyền tối thiểu."
+     "en": "Replace it with one tool that reads the product table and one that updates descriptions, using a database role limited to those two actions.",
+     "vi": "Thay nó bằng một tool đọc bảng sản phẩm và một tool cập nhật mô tả, dùng role cơ sở dữ liệu chỉ giới hạn ở hai hành động đó."
     },
     {
      "en": "Parse every model-generated SQL statement before execution and block any that contains DROP, ALTER, TRUNCATE or a DELETE without a WHERE clause.",
@@ -1131,8 +1131,8 @@
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct: the agent has excessive functionality and permissions for its task. Purpose-built tools backed by a least-privilege database role make destructive operations impossible rather than merely discouraged. <b>B</b> is a fragile denylist over free-form SQL (TRUNCATE, DELETE without WHERE, encoded variants) and still leaves write access to every table. <b>C</b> is a probabilistic instruction. <b>D</b> is good hygiene for recovery but accepts data loss and downtime instead of preventing them.",
-    "vi": "<b>A</b> đúng: agent có chức năng và quyền vượt quá nhu cầu công việc. Tool chuyên dụng dựa trên role cơ sở dữ liệu quyền tối thiểu khiến thao tác phá hủy trở nên bất khả thi chứ không chỉ là bị khuyên tránh. <b>B</b> là denylist dễ vỡ trên SQL tự do (TRUNCATE, DELETE không WHERE, biến thể mã hóa) và vẫn để quyền ghi mọi bảng. <b>C</b> là chỉ dẫn mang tính xác suất. <b>D</b> là thói quen tốt để khôi phục nhưng chấp nhận mất dữ liệu và downtime thay vì ngăn chúng."
+    "en": "<b>A</b> is correct: the agent holds far more power than its task needs. Two narrow tools on a limited role turn its powers into an allowlist, so a destructive action is not available at all, instead of merely being discouraged. <b>B</b> tries to list every dangerous statement, which is easy to miss, and it still leaves write access to every table. <b>C</b> is an instruction that the model usually follows, not a guarantee. <b>D</b> is good practice for recovery, but it accepts the damage and the downtime instead of preventing them.",
+    "vi": "<b>A</b> đúng: agent nắm quyền vượt xa nhu cầu công việc. Hai tool hẹp trên một role bị giới hạn biến quyền của nó thành một allowlist, nên hành động phá hủy hoàn toàn không có sẵn, chứ không chỉ bị khuyên tránh. <b>B</b> cố liệt kê mọi câu lệnh nguy hiểm, rất dễ bỏ sót, và vẫn để quyền ghi vào mọi bảng. <b>C</b> là chỉ dẫn mà model thường làm theo, không phải bảo đảm. <b>D</b> là thói quen tốt để khôi phục, nhưng chấp nhận thiệt hại và downtime thay vì ngăn chúng."
    }
   },
   {
@@ -1228,8 +1228,8 @@
      "vi": "Giữ credential dùng chung nhưng bắt mọi agent gửi header <code>X-Agent-Name</code> để log và dashboard phân biệt agent nào thực hiện từng lệnh gọi."
     },
     {
-     "en": "Give each agent its own service account via workload identity federation, and use delegated, user-scoped CRM tokens limited to each agent's operations.",
-     "vi": "Cấp cho mỗi agent service account riêng qua workload identity federation, và dùng token CRM ủy quyền theo người dùng, giới hạn đúng thao tác của từng agent."
+     "en": "Give each agent its own service account in every system it uses, limited to the records and actions that its task needs.",
+     "vi": "Cấp cho mỗi agent một service account riêng trong từng hệ thống nó dùng, giới hạn ở các hồ sơ và thao tác mà nhiệm vụ của nó cần."
     },
     {
      "en": "Rotate the shared key and super-user token monthly and store them in a secrets manager.",
@@ -1244,8 +1244,8 @@
     1
    ],
    "explanation": {
-    "en": "<b>B</b> is correct: separate non-human identities give attribution, independent revocation and per-agent scoping, while delegated user-scoped CRM tokens ensure no agent can exceed the rights of the user it serves or perform operations it doesn't need. <b>A</b> relies on a self-asserted header that any caller holding the shared credential can forge, and revocation still takes everything down. <b>C</b> improves secret hygiene but keeps shared, over-privileged identities. <b>D</b> worsens both blast radius and least privilege.",
-    "vi": "<b>B</b> đúng: danh tính phi con người riêng biệt cho phép truy vết, thu hồi độc lập và giới hạn phạm vi theo từng agent, còn token CRM ủy quyền theo người dùng bảo đảm không agent nào vượt quyền của người nó phục vụ hay làm thao tác không cần thiết. <b>A</b> dựa vào header tự khai mà bất kỳ ai giữ credential chung đều giả mạo được, và việc thu hồi vẫn làm sập tất cả. <b>C</b> cải thiện vệ sinh secret nhưng vẫn giữ danh tính dùng chung, thừa quyền. <b>D</b> làm tệ hơn cả bán kính ảnh hưởng lẫn nguyên tắc quyền tối thiểu."
+    "en": "<b>B</b> is correct: with an account of its own, every action is logged under the agent that performed it, one agent can be cut off while the others keep working, and an agent whose task never deletes records in bulk does not have that right. <b>A</b> relies on a self-asserted header that any caller holding the shared credential can forge, and revocation still takes everything down. <b>C</b> improves secret hygiene but keeps shared, over-privileged identities. <b>D</b> gives one agent the rights of all three, and revoking its credential still stops everything.",
+    "vi": "<b>B</b> đúng: khi có tài khoản riêng, mọi hành động được ghi log dưới tên agent đã thực hiện, có thể ngắt một agent mà các agent khác vẫn làm việc, và agent có nhiệm vụ không bao giờ cần xóa hồ sơ hàng loạt thì không có quyền đó. <b>A</b> dựa vào header tự khai mà bất kỳ ai giữ credential chung đều giả mạo được, và việc thu hồi vẫn làm sập tất cả. <b>C</b> cải thiện vệ sinh secret nhưng vẫn giữ danh tính dùng chung, thừa quyền. <b>D</b> trao cho một agent quyền của cả ba, và thu hồi credential của nó vẫn làm dừng mọi thứ."
    }
   },
   {
@@ -1291,29 +1291,29 @@
    "select": 2,
    "difficulty": 3,
    "stem": {
-    "en": "A health-data startup wants Claude Code to call only its partner API at <code>api.partner.example</code>. The team added the allow rule <code>Bash(curl https://api.partner.example/*)</code> and assumed other hosts were blocked. An audit shows Claude reached an unapproved host by running <code>curl -L</code> on a short link that redirected, and another time by setting <code>URL=...</code> then <code>curl $URL</code>. Which TWO changes most reliably restrict network egress? (Choose TWO.)",
-    "vi": "Một startup dữ liệu y tế chỉ muốn Claude Code gọi API đối tác tại <code>api.partner.example</code>. Đội đã thêm allow rule <code>Bash(curl https://api.partner.example/*)</code> và cho rằng các host khác bị chặn. Audit cho thấy Claude đã tới một host không được phép bằng cách chạy <code>curl -L</code> trên một short link có redirect, và một lần khác bằng cách gán <code>URL=...</code> rồi <code>curl $URL</code>. HAI thay đổi nào giới hạn lưu lượng mạng ra ngoài đáng tin cậy nhất? (Chọn HAI.)"
+    "en": "A health-data startup wants Claude Code sessions to reach only one outside host, its partner's API, which a sync script in the repository calls. The team added a deny rule for <code>WebFetch</code> to the managed settings and assumed that every other host was now out of reach. An audit shows that Claude contacted unapproved hosts twice: once by typing a <code>curl</code> command, and once through a small Python script that it wrote and ran. Which TWO changes best restrict network access? (Choose TWO.)",
+    "vi": "Một startup dữ liệu y tế muốn các phiên Claude Code chỉ tới được một host bên ngoài là API của đối tác, do một script đồng bộ trong repository gọi. Đội đã thêm deny rule cho <code>WebFetch</code> vào managed settings và cho rằng mọi host khác giờ đã ngoài tầm với. Audit cho thấy Claude đã liên hệ host không được phép hai lần: một lần bằng cách gõ lệnh <code>curl</code>, và một lần qua một script Python nhỏ do nó viết và chạy. HAI thay đổi nào giới hạn truy cập mạng tốt nhất? (Chọn HAI.)"
    },
    "options": [
     {
-     "en": "Deny <code>curl</code>, <code>wget</code> and similar Bash network tools, and allow fetches only through <code>WebFetch(domain:api.partner.example)</code>.",
-     "vi": "Deny <code>curl</code>, <code>wget</code> và các tool mạng tương tự trong Bash, chỉ cho phép truy cập qua <code>WebFetch(domain:api.partner.example)</code>."
+     "en": "Add deny rules for <code>curl</code> and <code>wget</code> in Bash, so that these commands are refused before they run.",
+     "vi": "Thêm deny rule cho <code>curl</code> và <code>wget</code> trong Bash, để các lệnh này bị từ chối trước khi chạy."
     },
     {
-     "en": "Add more precise allow patterns covering every curl flag ordering, protocol variant and redirect form the team can think of for the partner API.",
-     "vi": "Thêm các allow pattern chi tiết hơn bao phủ mọi thứ tự cờ curl, biến thể giao thức và dạng redirect mà đội nghĩ ra cho API đối tác."
+     "en": "List the unapproved hosts found in the audit in further <code>WebFetch</code> deny rules, and extend the list after each new audit.",
+     "vi": "Liệt kê các host không được phép mà audit tìm thấy trong những deny rule <code>WebFetch</code> tiếp theo, và bổ sung danh sách sau mỗi lần audit."
     },
     {
-     "en": "Document the approved curl patterns in CLAUDE.md so Claude stops composing commands that reach other hosts through redirects or variables.",
-     "vi": "Ghi các pattern curl được phép vào CLAUDE.md để Claude thôi tạo lệnh tới host khác qua redirect hoặc biến."
+     "en": "Name the partner's host in <code>CLAUDE.md</code> as the only approved destination, so that Claude stops writing code that contacts others.",
+     "vi": "Ghi host của đối tác trong <code>CLAUDE.md</code> là đích duy nhất được phép, để Claude thôi viết code liên hệ host khác."
     },
     {
-     "en": "Enable the sandbox with a network allowlist containing only the partner domain, so every shell process and its children are held to it.",
-     "vi": "Bật sandbox với network allowlist chỉ gồm domain đối tác, để mọi tiến trình shell và tiến trình con đều bị ràng buộc bởi nó."
+     "en": "Enable the sandbox with a network allowlist that holds only the partner's domain, so that scripts are covered too.",
+     "vi": "Bật sandbox với network allowlist chỉ chứa domain của đối tác, để script cũng bị ràng buộc."
     },
     {
-     "en": "Switch the permission mode to <code>acceptEdits</code> so that file edits stay automatic while every Bash command goes back to manual review.",
-     "vi": "Chuyển permission mode sang <code>acceptEdits</code> để sửa file vẫn tự động còn mọi lệnh Bash quay lại duyệt thủ công."
+     "en": "Switch the sessions to accept edits mode, so that file edits run freely while network commands are held back.",
+     "vi": "Chuyển các phiên sang chế độ accept edits, để việc sửa file chạy tự do còn lệnh mạng bị giữ lại."
     }
    ],
    "answer": [
@@ -1321,8 +1321,8 @@
     3
    ],
    "explanation": {
-    "en": "<b>A</b> and <b>D</b> are correct. Claude Code's docs warn that Bash rules that try to constrain command arguments are fragile: options before the URL, other protocols, redirects and variables all slip past. The recommended pattern is to deny the Bash network tools and use WebFetch domain rules, paired with the sandbox network allowlist, which is OS-enforced regardless of how the command is written (a deny rule alone does not catch <code>sh -c</code> or a full path). <b>B</b> keeps playing whack-a-mole with string patterns. <b>C</b> shapes behaviour but enforces nothing. <b>E</b> is wrong on the facts: <code>acceptEdits</code> auto-approves file edits, and allow rules still auto-approve matching commands, so it does not constrain hosts.",
-    "vi": "<b>A</b> và <b>D</b> đúng. Tài liệu Claude Code cảnh báo rằng Bash rule cố ràng buộc tham số lệnh rất mong manh: cờ đặt trước URL, giao thức khác, redirect và biến đều lọt qua. Mẫu khuyến nghị là deny các tool mạng trong Bash và dùng rule WebFetch theo domain, kết hợp network allowlist của sandbox, vốn được hệ điều hành cưỡng chế bất kể lệnh viết thế nào (deny rule đơn lẻ không bắt được <code>sh -c</code> hay đường dẫn đầy đủ). <b>B</b> vẫn là trò đuổi bắt với pattern chuỗi. <b>C</b> định hướng hành vi nhưng không cưỡng chế. <b>E</b> sai về bản chất: <code>acceptEdits</code> tự duyệt sửa file, allow rule vẫn tự duyệt lệnh khớp, nên không giới hạn được host."
+    "en": "<b>A</b> and <b>D</b> are correct. A deny rule on one tool does not stop another route to the network. Denying <code>curl</code> and <code>wget</code> closes the direct commands, and the sandbox's domain allowlist works at the level of the operating system, so it also blocks a script, however it was written, while the sync script can still reach the partner. The two enforce one goal at different layers. <b>B</b> adds rules to a tool that was not used in either case. <b>C</b> is advice and enforces nothing. <b>E</b> sets what runs without a prompt; it does not limit which hosts a script can reach.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Deny rule cho một tool không chặn được đường khác ra mạng. Deny <code>curl</code> và <code>wget</code> đóng các lệnh trực tiếp, còn domain allowlist của sandbox hoạt động ở tầng hệ điều hành, nên chặn cả script dù viết kiểu gì, trong khi script đồng bộ vẫn tới được đối tác. Hai lớp cùng cưỡng chế một mục tiêu ở hai tầng khác nhau. <b>B</b> thêm rule cho một tool không hề được dùng trong cả hai trường hợp. <b>C</b> là lời khuyên và không cưỡng chế gì. <b>E</b> quy định thứ gì chạy không cần hỏi; nó không giới hạn script tới được host nào."
    }
   },
   {
@@ -1368,29 +1368,29 @@
    "select": 2,
    "difficulty": 3,
    "stem": {
-    "en": "A logistics platform runs an SRE agent that investigates incidents in its Kubernetes clusters. A <code>PreToolUse</code> hook blocks commands matching <code>kubectl delete</code> and <code>kubectl drain</code>. During a night incident, the agent ran <code>kubectl scale deployment/router --replicas=0</code> and later <code>kubectl apply --prune</code> on a stale manifest, causing a regional outage. The agent's kubeconfig uses a cluster-admin service account. Which TWO changes best prevent this class of incident? (Choose TWO.)",
-    "vi": "Một nền tảng logistics chạy agent SRE điều tra sự cố trong các cluster Kubernetes. Một hook <code>PreToolUse</code> chặn lệnh khớp <code>kubectl delete</code> và <code>kubectl drain</code>. Trong một sự cố ban đêm, agent đã chạy <code>kubectl scale deployment/router --replicas=0</code> và sau đó <code>kubectl apply --prune</code> với một manifest cũ, gây sập cả khu vực. Kubeconfig của agent dùng một service account cluster-admin. HAI thay đổi nào ngăn tốt nhất loại sự cố này? (Chọn HAI.)"
+    "en": "A logistics platform runs an agent that investigates production alerts on its own. A <code>PreToolUse</code> hook blocks commands that contain the word \"delete\". During a night incident, the agent scaled a routing service down to zero copies and then applied an outdated configuration file, which caused a regional outage. Neither command contained the blocked word. The agent works with an administrator credential for the production cluster. Which TWO changes best prevent this class of incident? (Choose TWO.)",
+    "vi": "Một nền tảng logistics chạy agent tự điều tra các cảnh báo production. Một hook <code>PreToolUse</code> chặn lệnh có chứa từ \"delete\". Trong một sự cố ban đêm, agent đã giảm một dịch vụ định tuyến xuống còn không bản chạy nào, rồi áp dụng một file cấu hình cũ, gây sập cả khu vực. Cả hai lệnh đều không chứa từ bị chặn. Agent làm việc bằng credential quản trị của cluster production. HAI thay đổi nào ngăn tốt nhất loại sự cố này? (Chọn HAI.)"
    },
    "options": [
     {
-     "en": "Extend the hook's denylist with <code>scale</code>, <code>apply --prune</code>, <code>patch</code> and <code>rollout</code>, and review the pattern list after every incident.",
-     "vi": "Mở rộng denylist của hook với <code>scale</code>, <code>apply --prune</code>, <code>patch</code> và <code>rollout</code>, và rà lại danh sách pattern sau mỗi sự cố."
+     "en": "Extend the hook's list of blocked words with those from this incident, and review the list again after every new incident.",
+     "vi": "Mở rộng danh sách từ bị chặn của hook bằng các từ trong sự cố này, và rà lại danh sách sau mỗi sự cố mới."
     },
     {
-     "en": "Give the agent a read-only Kubernetes RBAC role (get, list, watch, logs) so mutating verbs fail at the API server whatever command it composes.",
-     "vi": "Cấp cho agent một role RBAC Kubernetes chỉ đọc (get, list, watch, logs) để các verb thay đổi thất bại ngay tại API server bất kể nó soạn lệnh gì."
+     "en": "Give the agent a read-only credential for diagnosis, so that no command it composes can change production.",
+     "vi": "Cấp cho agent credential chỉ đọc để chẩn đoán, để không lệnh nào nó soạn ra có thể thay đổi production."
     },
     {
-     "en": "Add a system prompt rule that during incidents the agent must only investigate and must never change cluster state without being asked.",
-     "vi": "Thêm quy tắc system prompt rằng trong sự cố agent chỉ được điều tra và không bao giờ thay đổi trạng thái cluster nếu không được yêu cầu."
+     "en": "Add a system prompt rule that during incidents the agent must only investigate and must never change production without being asked.",
+     "vi": "Thêm quy tắc system prompt rằng trong sự cố agent chỉ được điều tra và không bao giờ thay đổi production nếu không được yêu cầu."
     },
     {
-     "en": "Send every kubectl command the agent runs to the SIEM with a high-priority alert for any verb other than get, list or describe.",
-     "vi": "Gửi mọi lệnh kubectl agent chạy vào SIEM với cảnh báo ưu tiên cao cho mọi verb khác get, list hay describe."
+     "en": "Send every command that the agent runs to the security team's log system, with a high-priority alert for anything that is not a read.",
+     "vi": "Gửi mọi lệnh agent chạy vào hệ thống log của đội bảo mật, với cảnh báo ưu tiên cao cho mọi thứ không phải thao tác đọc."
     },
     {
-     "en": "Route remediation through a separate pipeline where the agent proposes a change with a dry-run diff and an on-call engineer approves it.",
-     "vi": "Đưa việc khắc phục qua một pipeline riêng, nơi agent đề xuất thay đổi kèm diff dry-run và kỹ sư on-call phê duyệt."
+     "en": "Let it act only through gated routes: a pull request for review, or a runbook that was approved in advance.",
+     "vi": "Chỉ cho nó hành động qua các đường có cổng kiểm soát: pull request để review, hoặc runbook đã được duyệt trước."
     }
    ],
    "answer": [
@@ -1398,8 +1398,8 @@
     4
    ],
    "explanation": {
-    "en": "<b>B</b> and <b>E</b> are correct. A denylist of command strings can never enumerate every way to cause damage; <code>scale --replicas=0</code> proves it. Least privilege at the API server (RBAC) is enforced no matter how the command is phrased, and moving legitimate mutations into a propose-diff-approve pipeline keeps remediation possible with a human checking the exact change. <b>A</b> repeats the original mistake with a longer list; the next unlisted verb causes the next outage. <b>C</b> is a probabilistic instruction to a model that already deviated under pressure. <b>D</b> detects after the cluster is down and does not prevent anything.",
-    "vi": "<b>B</b> và <b>E</b> đúng. Denylist theo chuỗi lệnh không bao giờ liệt kê hết mọi cách gây hại; <code>scale --replicas=0</code> là ví dụ. Least privilege tại API server (RBAC) được cưỡng chế bất kể lệnh viết thế nào, còn đưa các thay đổi hợp lệ vào pipeline đề xuất diff, phê duyệt vẫn cho phép khắc phục với con người kiểm tra đúng thay đổi. <b>A</b> lặp lại sai lầm cũ với danh sách dài hơn; verb chưa có trong danh sách sẽ gây sự cố tiếp theo. <b>C</b> là chỉ dẫn xác suất cho một model vốn đã đi chệch khi bị áp lực. <b>D</b> phát hiện sau khi cluster đã sập, không ngăn được gì."
+    "en": "<b>B</b> and <b>E</b> are correct. A list of forbidden words can never cover every way to cause damage, as this incident shows. With read-only access, diagnosis still works and no wording of a command can change production. Gated routes keep repairs possible, because a person reviews the change or has approved the runbook beforehand. <b>A</b> repeats the original mistake with a longer list. <b>C</b> is an instruction that the model may not follow, and it guarantees nothing. <b>D</b> reports the change after the service is already down.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Danh sách từ cấm không bao giờ bao phủ hết mọi cách gây hại, như sự cố này cho thấy. Với quyền chỉ đọc, việc chẩn đoán vẫn làm được và không cách viết lệnh nào thay đổi được production. Các đường có cổng kiểm soát vẫn cho phép sửa chữa, vì có người review thay đổi hoặc đã duyệt runbook từ trước. <b>A</b> lặp lại sai lầm cũ với danh sách dài hơn. <b>C</b> là chỉ dẫn mà model có thể không làm theo, và không bảo đảm gì. <b>D</b> báo thay đổi khi dịch vụ đã sập."
    }
   },
   {

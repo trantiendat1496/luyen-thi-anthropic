@@ -1,0 +1,735 @@
+{
+ "tagline": {
+  "en": "Find the layer that broke, contain it through a gate, and leave behind a check so it cannot return unnoticed.",
+  "vi": "Tìm đúng lớp bị hỏng, khoanh vùng qua một cổng kiểm soát, rồi để lại một phép kiểm tra để lỗi không thể âm thầm quay lại."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "Every alert deserves <b>CARE</b>: <b>C</b>hange (what changed just before?), <b>A</b>pproval (a person opens the gate for a rollback), <b>R</b>ecovery (the metric confirms it, not the command), <b>E</b>val (the incident stays in the suite for good).",
+   "vi": "Cảnh báo nào cũng cần <b>CARE</b>: <b>C</b>hange (ngay trước đó có gì thay đổi?), <b>A</b>pproval (con người mở cổng cho rollback), <b>R</b>ecovery (metric xác nhận đã hồi phục, không phải câu lệnh), <b>E</b>val (sự cố ở lại vĩnh viễn trong bộ eval)."
+  },
+  "analogy": {
+   "en": "Think of a building's fire service. The night guard may walk every floor and read every sensor, but only the duty officer shuts down the building, using a drill everyone has practiced. Afterwards nobody asks who smelled the smoke late; they fix the missing detector and add the case to the next drill.",
+   "vi": "Hãy hình dung đội cứu hỏa của một tòa nhà. Bảo vệ đêm được đi mọi tầng và đọc mọi cảm biến, nhưng chỉ trưởng ca mới được ngắt toàn bộ tòa nhà, theo một quy trình ai cũng đã diễn tập. Sau đó không ai truy xem người nào ngửi thấy khói muộn; họ lắp thêm đầu báo còn thiếu và đưa tình huống đó vào buổi diễn tập sau."
+  },
+  "goldenRules": [
+   {
+    "en": "Compare what each layer received with what it passed on; the first mismatch is the fault.",
+    "vi": "So sánh thứ mỗi lớp nhận vào với thứ nó chuyển đi; chỗ lệch đầu tiên chính là lỗi."
+   },
+   {
+    "en": "Silence, an empty result or an idle session is a question to answer, never proof of health.",
+    "vi": "Im lặng, kết quả rỗng hay session idle là câu hỏi phải trả lời, không phải bằng chứng mọi thứ ổn."
+   },
+   {
+    "en": "Reading evidence is free; changing production waits for a named person or a pre-approved runbook.",
+    "vi": "Đọc bằng chứng thì tự do; thay đổi production phải chờ người có tên hoặc runbook đã duyệt trước."
+   },
+   {
+    "en": "Go back to the last good version first, then investigate the bad one in peace.",
+    "vi": "Quay về phiên bản tốt gần nhất trước, rồi mới bình tĩnh điều tra bản lỗi."
+   },
+   {
+    "en": "An incident ends when the metric is back at baseline, not when the rollback command returns.",
+    "vi": "Sự cố kết thúc khi metric về lại mức nền, không phải khi lệnh rollback chạy xong."
+   },
+   {
+    "en": "In a postmortem, unsupported time is marked unknown and untested causes are marked hypotheses.",
+    "vi": "Trong postmortem, khoảng thời gian không có bằng chứng ghi là chưa rõ, nguyên nhân chưa kiểm chứng ghi là giả thuyết."
+   },
+   {
+    "en": "An action item needs an owner, a date and a mechanism; 'be careful' has none of them.",
+    "vi": "Action item cần người phụ trách, thời hạn và một cơ chế; 'hãy cẩn thận' không có cái nào."
+   },
+   {
+    "en": "Claude drafts, a person sends: anything a customer reads passes human eyes first.",
+    "vi": "Claude soạn, con người gửi: mọi thứ khách hàng đọc đều phải qua mắt người trước."
+   }
+  ]
+ },
+ "skills": {
+  "d4s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Locate the boundary that broke",
+      "vi": "Tìm ranh giới bị hỏng"
+     },
+     "body": {
+      "en": "A tool-using app has separate parts: Claude asks for a call, your code runs it, the result travels back, and your interface shows the answer. Diagnose by comparing what went into each part with what came out. If the same prompt works when sent directly to the model, suspect the code around it: parsing, stored history, permissions or configuration. A stricter prompt or a bigger model cannot repair a fault that sits outside the model.",
+      "vi": "Một ứng dụng dùng tool gồm nhiều phần tách biệt: Claude yêu cầu lệnh gọi, code của bạn thực thi, kết quả quay về, rồi giao diện hiển thị câu trả lời. Hãy chẩn đoán bằng cách so sánh đầu vào và đầu ra của từng phần. Nếu cùng prompt đó gửi thẳng cho model vẫn chạy tốt, hãy nghi ngờ phần code bao quanh: parse, lịch sử lưu trữ, quyền hoặc cấu hình. Prompt chặt hơn hay model lớn hơn không sửa được lỗi nằm ngoài model."
+     },
+     "lesson": "489371"
+    },
+    {
+     "term": {
+      "en": "Pick content blocks by type, not position",
+      "vi": "Chọn content block theo type, không theo vị trí"
+     },
+     "body": {
+      "en": "A response is a list of blocks. With thinking active, reasoning blocks can come ahead of tool calls and text, and the thinking text may be hidden, so code that prints the first item can show nothing even though the call succeeded. Filter for <code>type == \"text\"</code> and join all matches. Because a change of model or thinking setting can alter the order, add a small test of the response shape to the checks you run before such a change.",
+      "vi": "Một response là danh sách các block. Khi thinking bật, block suy luận có thể đứng trước tool call và text, và nội dung thinking có thể bị ẩn, nên code chỉ in phần tử đầu tiên có thể hiện ra khoảng trống dù lệnh gọi thành công. Hãy lọc <code>type == \"text\"</code> rồi ghép mọi block khớp lại. Vì đổi model hoặc đổi thiết lập thinking có thể làm thay đổi thứ tự, hãy thêm một test nhỏ về hình dạng response vào các bước kiểm tra trước khi đổi."
+     },
+     "lesson": "489408"
+    },
+    {
+     "term": {
+      "en": "Several tool calls, one intact turn",
+      "vi": "Nhiều tool call, một lượt nguyên vẹn"
+     },
+     "body": {
+      "en": "One assistant turn may contain several <code>tool_use</code> blocks. The loop must run all of them, append the assistant turn exactly as received, and return every matching <code>tool_result</code> together in the next user message. <ul><li>Blocks kept but unanswered: the API rejects the request.</li><li>Blocks deleted from history: Claude no longer sees that it asked, so it may request the same work again.</li><li>Results split over several messages: Claude tends to make fewer parallel calls.</li></ul>To find this fault, diff the raw response against the stored history.",
+      "vi": "Một lượt assistant có thể chứa nhiều block <code>tool_use</code>. Vòng lặp phải chạy hết, lưu lượt assistant đúng nguyên trạng, và trả mọi <code>tool_result</code> tương ứng cùng nhau trong user message kế tiếp. <ul><li>Giữ block mà không trả kết quả: API từ chối request.</li><li>Xóa block khỏi lịch sử: Claude không còn thấy mình đã gọi, nên có thể yêu cầu lại đúng việc đó.</li><li>Chia kết quả ra nhiều message: Claude có xu hướng ít gọi song song hơn.</li></ul>Để tìm lỗi này, hãy diff response gốc với lịch sử đã lưu."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "A failed tool must say it failed",
+      "vi": "Tool hỏng phải nói rõ là hỏng"
+     },
+     "body": {
+      "en": "If a wrapper turns an outage into normal-looking data, Claude has every reason to treat it as a fact and pass it on. Return the failure as a <code>tool_result</code> with <code>is_error: true</code> and a message that names the problem and suggests the next thing to try. Claude can then try another route or tell the user honestly. Telling Claude to keep quiet about errors only hides the symptom.",
+      "vi": "Nếu lớp bọc biến một lần sập dịch vụ thành dữ liệu trông bình thường, Claude hoàn toàn có lý khi coi đó là sự thật và chuyển tiếp. Hãy trả lỗi dưới dạng <code>tool_result</code> có <code>is_error: true</code> kèm thông điệp nói rõ hỏng gì và nên thử gì tiếp theo. Khi đó Claude có thể đi đường khác hoặc nói thật với người dùng. Dặn Claude đừng nhắc tới lỗi chỉ là che triệu chứng."
+     },
+     "lesson": "489410"
+    },
+    {
+     "term": {
+      "en": "Constraints vanish at the hand-off",
+      "vi": "Ràng buộc rơi mất lúc bàn giao"
+     },
+     "body": {
+      "en": "A subagent starts from its own system prompt and the task text that the parent composes. It cannot honor a user requirement that the parent left out, so a perfect trace can still give a wrong outcome. Read the brief before you blame the worker. Then make the hand-off explicit: name the constraints as fields the parent must fill in, use the subagent's description to demand them, and check the returned result against them before acting on it. Copying the whole conversation instead throws away the benefit of a clean context.",
+      "vi": "Subagent bắt đầu từ system prompt riêng và bản mô tả nhiệm vụ do agent cha viết. Nó không thể tuân theo yêu cầu mà agent cha bỏ sót, nên trace hoàn hảo vẫn có thể cho kết quả sai. Hãy đọc bản giao việc trước khi đổ lỗi cho worker. Sau đó làm cho việc bàn giao tường minh: nêu ràng buộc thành các trường agent cha phải điền, dùng description của subagent để đòi hỏi chúng, và đối chiếu kết quả trả về với chúng trước khi hành động. Chép nguyên cả hội thoại thì mất luôn lợi ích của context sạch."
+     },
+     "lesson": "489369"
+    },
+    {
+     "term": {
+      "en": "Dependent steps belong in one thread",
+      "vi": "Các bước phụ thuộc nhau nên ở chung một luồng"
+     },
+     "body": {
+      "en": "A subagent hands back a compressed summary, and anything it judged minor is gone. That is fine for independent research where only the answer matters. It hurts a chain in which each step builds on the discoveries of the one before, such as reproducing, explaining and repairing a defect. Ask whether the intermediate work matters: if so, keep it in the main thread. An expert persona in the subagent prompt does not bring lost details back.",
+      "vi": "Subagent chỉ trả lại một bản tóm tắt nén, và những gì nó cho là nhỏ nhặt thì mất. Điều đó ổn với việc tra cứu độc lập, khi bạn chỉ cần câu trả lời. Nó gây hại cho chuỗi mà mỗi bước dựa vào phát hiện của bước trước, như tái hiện, giải thích rồi sửa một lỗi. Hãy tự hỏi công đoạn trung gian có quan trọng không: nếu có, giữ nó ở luồng chính. Gán vai chuyên gia trong prompt của subagent không mang chi tiết đã mất trở lại."
+     },
+     "lesson": "489370"
+    },
+    {
+     "term": {
+      "en": "How a hook really says no",
+      "vi": "Hook nói 'không' đúng cách"
+     },
+     "body": {
+      "en": "A hook that finds the right command can still fail to stop it. A <code>PreToolUse</code> hook blocks in two ways: exit 0 with JSON whose <code>permissionDecision</code> is <code>deny</code>, or exit 2 with the reason on standard error. Plain text on standard output with exit 0 is ignored on this event, and exit 1 only logs a non-blocking error. <code>PostToolUse</code> is too late to prevent anything, since the call has already run; it can only give feedback.",
+      "vi": "Hook tìm đúng lệnh nguy hiểm vẫn có thể không chặn được. Hook <code>PreToolUse</code> chặn theo hai cách: exit 0 kèm JSON có <code>permissionDecision</code> là <code>deny</code>, hoặc exit 2 với lý do ở standard error. Chữ thường trên standard output kèm exit 0 bị bỏ qua ở event này, còn exit 1 chỉ ghi lại một lỗi không chặn. <code>PostToolUse</code> thì quá muộn để ngăn, vì lệnh đã chạy; nó chỉ có thể phản hồi."
+     },
+     "lesson": "489386"
+    },
+    {
+     "term": {
+      "en": "A hook on the wrong moment",
+      "vi": "Hook gắn sai thời điểm"
+     },
+     "body": {
+      "en": "When a hook misbehaves, read its log: extra runs or missing runs both point to the event it is registered on. <ul><li><code>SessionStart</code> also fires after compaction. Limit one-time setup to the <code>startup</code> source, and use the <code>compact</code> matcher only to put context back.</li><li><code>Stop</code> covers the main agent only. Delegated work ends with <code>SubagentStop</code>, so register the same check there.</li></ul>",
+      "vi": "Khi hook chạy sai, hãy đọc log của nó: chạy thừa hay chạy thiếu đều chỉ về event mà nó được đăng ký. <ul><li><code>SessionStart</code> cũng kích hoạt sau khi compact. Hãy giới hạn việc chuẩn bị một lần vào nguồn <code>startup</code>, và chỉ dùng matcher <code>compact</code> để nạp lại context.</li><li><code>Stop</code> chỉ bao phủ agent chính. Việc được giao kết thúc bằng <code>SubagentStop</code>, nên hãy đăng ký cùng phép kiểm tra ở đó.</li></ul>"
+     },
+     "lesson": "489386"
+    },
+    {
+     "term": {
+      "en": "A denial should point to the exit",
+      "vi": "Lời từ chối phải chỉ lối ra"
+     },
+     "body": {
+      "en": "The reason attached to a <code>deny</code> goes to Claude, while the reason on an <code>ask</code> goes to the person at the keyboard. A bare refusal leaves Claude to guess, retry or invent an explanation. State which approval is missing and how to obtain it, and Claude can pass that route on. Do not switch to <code>ask</code> when the approver is someone other than the session's user, because that lets the wrong person say yes.",
+      "vi": "Lý do đi kèm <code>deny</code> được gửi cho Claude, còn lý do của <code>ask</code> hiện cho người đang ngồi máy. Từ chối cụt lủn khiến Claude phải đoán, thử lại hoặc bịa lời giải thích. Hãy nói rõ còn thiếu phê duyệt nào và xin ở đâu, Claude sẽ chuyển lại đúng đường đi đó. Đừng đổi sang <code>ask</code> khi người duyệt không phải là người đang chạy session, vì như thế người không có thẩm quyền lại được bấm đồng ý."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Works in my shell, not for Claude",
+      "vi": "Shell của tôi chạy được, Claude thì không"
+     },
+     "body": {
+      "en": "The sandbox can remove listed secrets from the environment of the commands Claude runs, while your own terminal still has them. An authentication failure that appears only on Claude's side is therefore often the control doing its job. Look at the <code>credentials</code> block of the settings before you rotate a token or blame the network. Move the step that needs the secret to a place meant to hold it, such as the pipeline, and leave the rule in force.",
+      "vi": "Sandbox có thể gỡ những bí mật đã liệt kê khỏi môi trường của các lệnh Claude chạy, trong khi terminal của bạn vẫn còn. Vì vậy lỗi xác thực chỉ xuất hiện phía Claude thường là do biện pháp kiểm soát đang làm đúng việc. Hãy xem khối <code>credentials</code> trong settings trước khi đổi token hay đổ lỗi cho mạng. Chuyển bước cần bí mật sang nơi được phép giữ nó, chẳng hạn pipeline, và giữ nguyên quy tắc."
+     },
+     "lesson": "489387"
+    },
+    {
+     "term": {
+      "en": "Idle does not mean finished",
+      "vi": "Idle không có nghĩa là xong"
+     },
+     "body": {
+      "en": "A managed agent session goes idle whenever it waits for input. Read <code>stop_reason.type</code> before you count the job as complete: <code>end_turn</code> says that the turn is over, while <code>requires_action</code> says that some tool call is still waiting for a reply, typically a custom tool that runs on your back end. Send that result back and the session continues. The same habit applies to any response: publish or store it only after the stop reason says it is complete.",
+      "vi": "Session của managed agent chuyển sang idle mỗi khi nó chờ đầu vào. Hãy đọc <code>stop_reason.type</code> trước khi coi việc đã xong: <code>end_turn</code> nghĩa là lượt đã kết thúc, còn <code>requires_action</code> nghĩa là một tool call đang chờ trả lời, thường là custom tool chạy ở back end của bạn. Gửi kết quả đó về thì session chạy tiếp. Thói quen này đúng với mọi response: chỉ xuất bản hay lưu khi stop reason cho biết nó đã hoàn chỉnh."
+     },
+     "lesson": "489373"
+    },
+    {
+     "term": {
+      "en": "Three connector gates, three symptoms",
+      "vi": "Ba cổng connector, ba triệu chứng"
+     },
+     "body": {
+      "en": "Who is affected tells you which gate is closed. <ul><li><b>Organization</b>: nobody can see the connector.</li><li><b>Role</b>: one group cannot see it, others can.</li><li><b>Member</b>: a person sees it but cannot use it, because their own account is not connected.</li></ul>Several gates can be closed for different people at once, so explain each person separately. If the connector works but one file is missing, that is the source system's own permission, which the connector inherits.",
+      "vi": "Ai bị ảnh hưởng sẽ cho biết cổng nào đang đóng. <ul><li><b>Tổ chức</b>: không ai thấy connector.</li><li><b>Role</b>: một nhóm không thấy, nhóm khác vẫn thấy.</li><li><b>Thành viên</b>: người đó thấy nhưng không dùng được, vì chưa kết nối tài khoản của mình.</li></ul>Nhiều cổng có thể cùng đóng với những người khác nhau, nên hãy giải thích riêng từng người. Nếu connector chạy mà thiếu một tệp, đó là quyền của hệ thống nguồn, được connector kế thừa."
+     },
+     "lesson": "489391"
+    },
+    {
+     "term": {
+      "en": "Why a direct message gets no reply",
+      "vi": "Vì sao tin nhắn riêng không được trả lời"
+     },
+     "body": {
+      "en": "For Claude Tag to answer a one-to-one message, several conditions must hold together: direct messages are allowed, the person has a connected account or is still within the limited period that the organization pays for, the member-access restriction includes them, and on Enterprise Grid their <b>home workspace</b> is paired. The restriction covers channels and direct messages alike, so switching it on cuts off people without an account from that day. A person who never got a reply and one who suddenly stopped getting them probably fail different conditions.",
+      "vi": "Để Claude Tag trả lời tin nhắn một-một, nhiều điều kiện phải đúng cùng lúc: tin nhắn riêng được bật, người đó đã kết nối tài khoản hoặc còn trong thời gian giới hạn do tổ chức chi trả, giới hạn truy cập thành viên có bao gồm họ, và trên Enterprise Grid thì <b>workspace gốc</b> của họ đã được ghép nối. Giới hạn này áp dụng cho cả channel lẫn tin nhắn riêng, nên bật lên là người không có tài khoản bị ngắt từ ngày đó. Người chưa từng nhận được trả lời và người đột nhiên mất trả lời nhiều khả năng vướng hai điều kiện khác nhau."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "A channel that went quiet",
+      "vi": "Channel bỗng im lặng"
+     },
+     "body": {
+      "en": "Match the kind of silence to its cause. <ul><li>A pile of unread messages makes Claude Tag stop reading a channel without any notice; a mention wakes it up.</li><li>A reached spend limit produces a visible refusal, also to mentions.</li><li>Muting, or a thumbs-down on a reply, silences one thread only.</li><li><b>Respond automatically</b> switched off leaves mentions working.</li></ul>In a busy channel, tell Claude which posts to look at. For monitoring, never read silence as good news.",
+      "vi": "Hãy ghép kiểu im lặng với nguyên nhân. <ul><li>Tin nhắn dồn đống khiến Claude Tag ngừng đọc channel mà không báo; một lần mention sẽ đánh thức nó.</li><li>Chạm giới hạn chi tiêu thì có lời từ chối nhìn thấy được, kể cả khi mention.</li><li>Mute hoặc thả ngón cái chỉ xuống vào một câu trả lời chỉ làm im một thread.</li><li>Tắt <b>Respond automatically</b> thì mention vẫn hoạt động.</li></ul>Với channel đông tin, hãy dặn Claude cần xem loại bài nào. Khi dùng để giám sát, đừng bao giờ coi im lặng là tin tốt."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Channel instructions outrank memory",
+      "vi": "Channel instructions thắng memory"
+     },
+     "body": {
+      "en": "If Claude accepts a correction and later falls back to the old habit, look for a conflicting rule in a stronger place. Channel instructions are loaded in every session of that channel and win over anything saved in memory, so the fix is to edit the instructions on the Configure page. After the edit, test in a <b>new</b> thread: a running thread keeps the instructions it began with, although newly added connections do reach it.",
+      "vi": "Nếu Claude nhận lời sửa rồi sau đó lại quay về thói quen cũ, hãy tìm một quy tắc mâu thuẫn ở nơi mạnh hơn. Channel instructions được nạp trong mọi session của channel đó và thắng mọi thứ lưu trong memory, nên cách sửa là chỉnh instructions trên trang Configure. Sau khi sửa, hãy thử trong một thread <b>mới</b>: thread đang chạy vẫn giữ instructions lúc nó bắt đầu, dù connection mới thêm thì vẫn dùng được."
+     },
+     "lesson": "489392"
+    },
+    {
+     "term": {
+      "en": "Same request, different channel, different power",
+      "vi": "Cùng yêu cầu, khác channel, khác quyền"
+     },
+     "body": {
+      "en": "What Claude Tag can do in a tool depends on the connection and permissions an admin attached to that channel. If it carries out an approved step in one channel but only writes out the command in another, it understood you both times; compare the two deploy connections, not the wording. Read the channel's access table for the resolved list. When two scopes hold a credential for the same host, the narrowest one is used, and a rejected one is not replaced by a broader one.",
+      "vi": "Claude Tag làm được gì trong một tool phụ thuộc vào connection và quyền mà admin gắn cho channel đó. Nếu nó thực hiện bước đã duyệt ở channel này nhưng ở channel kia chỉ viết ra câu lệnh, thì cả hai lần nó đều hiểu bạn; hãy so sánh hai connection deploy chứ đừng so câu chữ. Đọc bảng truy cập của channel để biết danh sách cuối cùng. Khi hai scope cùng giữ credential cho một host, credential ở scope hẹp nhất được dùng, và nếu nó bị từ chối thì không có chuyện lùi về cái rộng hơn."
+     },
+     "lesson": "489394"
+    },
+    {
+     "term": {
+      "en": "Empty results without an error",
+      "vi": "Kết quả rỗng mà không báo lỗi"
+     },
+     "body": {
+      "en": "Missing records with no failure usually mean the request was valid but its reach was too small. A Compliance API key gets its scope at creation: one made by an Owner covers only that Owner's organization, while a Primary Owner can make one for every organization under the parent. Rule out two other causes by their pattern: recording that was switched on late leaves a gap before that date, and a retention window removes old content but not recent content. A key's scope is replaced by issuing a new key, not by retrying.",
+      "vi": "Thiếu bản ghi mà không có lỗi thường nghĩa là request hợp lệ nhưng phạm vi quá hẹp. Key của Compliance API được định phạm vi lúc tạo: key do Owner tạo chỉ bao phủ tổ chức của Owner đó, còn Primary Owner có thể tạo key cho mọi tổ chức dưới tổ chức mẹ. Hãy loại trừ hai nguyên nhân khác qua dạng thiếu: bật ghi nhận muộn thì trống khoảng trước ngày bật, còn cửa sổ retention thì xóa nội dung cũ chứ không xóa nội dung mới. Muốn đổi phạm vi thì phải tạo key mới, không phải thử lại."
+     },
+     "lesson": "489380"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Compare input and output per layer",
+     "vi": "So đầu vào, đầu ra từng lớp"
+    },
+    {
+     "en": "Blocks: filter by type",
+     "vi": "Block: lọc theo type"
+    },
+    {
+     "en": "Tool turns intact, errors flagged",
+     "vi": "Giữ nguyên lượt tool, gắn cờ lỗi"
+    },
+    {
+     "en": "Subagent hand-offs lose detail",
+     "vi": "Bàn giao subagent làm rơi chi tiết"
+    },
+    {
+     "en": "Hooks: event, exit code, JSON",
+     "vi": "Hook: event, exit code, JSON"
+    },
+    {
+     "en": "Idle: read the stop reason",
+     "vi": "Idle: đọc stop reason"
+    },
+    {
+     "en": "Connector gates: org, role, member",
+     "vi": "Cổng connector: tổ chức, role, thành viên"
+    },
+    {
+     "en": "Claude Tag: scope, silence, priority",
+     "vi": "Claude Tag: scope, im lặng, ưu tiên"
+    },
+    {
+     "en": "Empty data: check key scope",
+     "vi": "Dữ liệu rỗng: xem phạm vi key"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Answering a parsing or hand-off fault with a stronger prompt or a larger model.",
+     "vi": "Chữa lỗi parse hay lỗi bàn giao bằng prompt gắt hơn hoặc model lớn hơn."
+    },
+    {
+     "en": "Believing that a hook which prints DENY, or exits with 1, has blocked something.",
+     "vi": "Tin rằng hook in chữ DENY hoặc exit 1 là đã chặn được."
+    },
+    {
+     "en": "Weakening a sandbox or gate because it did exactly what it was set up to do.",
+     "vi": "Nới lỏng sandbox hay cổng duyệt chỉ vì nó làm đúng việc được cấu hình."
+    },
+    {
+     "en": "Looking for one cause when two people or groups show two different symptoms.",
+     "vi": "Cố tìm một nguyên nhân khi hai người hay hai nhóm có hai triệu chứng khác nhau."
+    },
+    {
+     "en": "Adding one more memory note when a standing instruction contradicts it.",
+     "vi": "Lưu thêm một ghi nhớ trong khi instructions cố định đang nói ngược lại."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Symptom",
+      "vi": "Triệu chứng"
+     },
+     {
+      "en": "Likely cause",
+      "vi": "Nguyên nhân có khả năng"
+     },
+     {
+      "en": "Check first",
+      "vi": "Kiểm tra trước"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Blank screen, successful API call",
+       "vi": "Màn hình trống, API vẫn thành công"
+      },
+      {
+       "en": "Code reads the first block only",
+       "vi": "Code chỉ đọc block đầu tiên"
+      },
+      {
+       "en": "Block types in the raw response",
+       "vi": "Type của các block trong response gốc"
+      }
+     ],
+     [
+      {
+       "en": "Claude repeats tool requests",
+       "vi": "Claude yêu cầu lại tool"
+      },
+      {
+       "en": "Calls dropped from history",
+       "vi": "Tool call bị xóa khỏi lịch sử"
+      },
+      {
+       "en": "Raw turn against stored turn",
+       "vi": "Lượt gốc so với lượt đã lưu"
+      }
+     ],
+     [
+      {
+       "en": "Correct subagent, wrong outcome",
+       "vi": "Subagent làm đúng, kết quả sai"
+      },
+      {
+       "en": "Constraint missing in the brief",
+       "vi": "Bản giao việc thiếu ràng buộc"
+      },
+      {
+       "en": "The task text it received",
+       "vi": "Nội dung nhiệm vụ nó nhận được"
+      }
+     ],
+     [
+      {
+       "en": "Hook matched, command still ran",
+       "vi": "Hook khớp nhưng lệnh vẫn chạy"
+      },
+      {
+       "en": "Wrong exit code or plain text",
+       "vi": "Sai exit code hoặc chỉ in chữ thường"
+      },
+      {
+       "en": "JSON decision or exit 2",
+       "vi": "Quyết định JSON hoặc exit 2"
+      }
+     ],
+     [
+      {
+       "en": "Session idle, output missing",
+       "vi": "Session idle, thiếu kết quả"
+      },
+      {
+       "en": "Custom tool awaits an answer",
+       "vi": "Custom tool đang chờ trả lời"
+      },
+      {
+       "en": "stop_reason.type",
+       "vi": "stop_reason.type"
+      }
+     ],
+     [
+      {
+       "en": "Data for one organization only",
+       "vi": "Chỉ có dữ liệu một tổ chức"
+      },
+      {
+       "en": "Key scope too narrow",
+       "vi": "Phạm vi key quá hẹp"
+      },
+      {
+       "en": "Who created the key",
+       "vi": "Ai đã tạo key"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Silently dropped parallel tool calls"
+   ]
+  },
+  "d4s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "First: is it real, and what changed?",
+      "vi": "Trước hết: có thật không, và cái gì đã đổi?"
+     },
+     "body": {
+      "en": "Triage starts with two questions, not with a fix. Set aside warnings that also appear on healthy days, because they cannot explain today. Then list recent changes of every kind (code, prompt, data, settings) and keep only those that came <b>before</b> the symptom and touch what the failing cases have in common. A change close in time is a strong lead and not yet proof, so say what evidence would rule it out.",
+      "vi": "Triage bắt đầu bằng hai câu hỏi, không phải bằng một bản sửa. Hãy gạt sang bên những cảnh báo ngày bình thường cũng có, vì chúng không giải thích được hôm nay. Sau đó liệt kê mọi thay đổi gần đây (code, prompt, dữ liệu, cấu hình) và chỉ giữ những thay đổi xảy ra <b>trước</b> triệu chứng và chạm đúng điểm chung của các ca lỗi. Thay đổi sát thời điểm là manh mối mạnh nhưng chưa phải bằng chứng, nên hãy nêu luôn dữ kiện nào có thể bác bỏ nó."
+     },
+     "lesson": "489394"
+    },
+    {
+     "term": {
+      "en": "Contain first, explain afterwards",
+      "vi": "Khoanh vùng trước, giải thích sau"
+     },
+     "body": {
+      "en": "While people are affected, return to a known good state before you search for the full cause. That works when the suspect part is versioned: restore only the piece the evidence points to, whether a release, a prompt version or the previous version of a data collection, and leave unrelated changes alone. Traces and logs stay available, so the diagnosis can continue offline. Bad answers count as an incident even when every request succeeds. Editing live settings by hand adds a second untested change on top of the first.",
+      "vi": "Khi người dùng đang bị ảnh hưởng, hãy quay về trạng thái đã biết là tốt trước khi truy hết nguyên nhân. Cách này hiệu quả khi phần bị nghi ngờ có phiên bản: chỉ khôi phục đúng phần mà bằng chứng chỉ tới, dù là bản phát hành, phiên bản prompt hay phiên bản trước của một bộ dữ liệu, và để yên các thay đổi không liên quan. Trace và log vẫn còn, nên việc chẩn đoán tiếp tục offline. Câu trả lời kém cũng là sự cố, kể cả khi mọi request đều thành công. Sửa tay trực tiếp trên hệ thống đang chạy là chồng thêm một thay đổi chưa kiểm thử."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Read freely, change through a gate",
+      "vi": "Đọc tự do, thay đổi phải qua cổng"
+     },
+     "body": {
+      "en": "An on-call agent is most useful when investigation is open and action is gated. <ul><li><b>Investigate</b> without asking: metrics, logs, deploy history.</li><li><b>Propose</b>: suspected change, timestamps, links and the step it recommends.</li><li><b>Wait</b> for the on-call engineer before a rollback, above all if the rollback itself disrupts users.</li><li><b>Follow up</b> with the lasting repair as a draft pull request.</li></ul>The exception is a runbook that was approved in advance for a defined condition: that approval has already been given.",
+      "vi": "Agent trực sự cố hữu ích nhất khi việc điều tra thì mở còn hành động thì qua cổng. <ul><li><b>Điều tra</b> không cần hỏi: metric, log, lịch sử deploy.</li><li><b>Đề xuất</b>: thay đổi bị nghi ngờ, mốc thời gian, liên kết và bước nên làm.</li><li><b>Chờ</b> kỹ sư trực đồng ý rồi mới rollback, nhất là khi chính rollback gây gián đoạn.</li><li><b>Tiếp nối</b> bằng bản sửa lâu dài dưới dạng draft pull request.</li></ul>Ngoại lệ là runbook đã được duyệt trước cho một điều kiện xác định: phê duyệt đó đã có sẵn."
+     },
+     "lesson": "489394"
+    },
+    {
+     "term": {
+      "en": "An approval is a check, not a click",
+      "vi": "Phê duyệt là kiểm tra, không phải bấm nút"
+     },
+     "body": {
+      "en": "Before you approve a proposed rollback, open the evidence it links to and confirm that the deploy came earlier than the first bad reading. If it came later, the theory is wrong, however tidy the write-up. After the rollback, wait for the metric to return to normal and have that stated in the thread. A command that finished without an error shows that something ran, not that users are fine again. Permanent code changes can wait for normal review.",
+      "vi": "Trước khi duyệt một đề xuất rollback, hãy mở bằng chứng nó dẫn tới và xác nhận lần deploy xảy ra sớm hơn số đo xấu đầu tiên. Nếu muộn hơn thì giả thuyết sai, dù bài viết có gọn gàng đến đâu. Sau rollback, hãy đợi metric về bình thường và ghi điều đó vào thread. Lệnh chạy xong không lỗi chỉ cho thấy có thứ gì đó đã chạy, không cho thấy người dùng đã ổn. Thay đổi code lâu dài có thể chờ quy trình review bình thường."
+     },
+     "lesson": "489394"
+    },
+    {
+     "term": {
+      "en": "What a standing on-call request must contain",
+      "vi": "Yêu cầu trực cố định cần có gì"
+     },
+     "body": {
+      "en": "Claude saves one message for the channel and then works from it on every alert, so gaps in that message repeat themselves. Spell out four things: who gets mentioned when something breaks, that a person must approve a rollback, where the runbook and owner list are, and which posts to ignore in a noisy feed. Claude mentions nobody unless told to, and it cannot follow a procedure it has never been shown. For slow problems that page no one, add a routine that compares the dashboard with its previous state.",
+      "vi": "Claude lưu một tin nhắn cho channel rồi dựa vào đó cho mọi cảnh báo, nên thiếu sót trong tin nhắn ấy sẽ lặp lại mãi. Hãy nêu rõ bốn điều: khi có sự cố thì mention ai, rollback phải có người duyệt, runbook và danh sách người phụ trách nằm ở đâu, và bài nào trong luồng nhiều nhiễu thì bỏ qua. Claude không mention ai nếu không được dặn, và không thể theo một quy trình nó chưa từng được thấy. Với vấn đề diễn tiến chậm không báo ai, hãy thêm một routine so sánh dashboard với trạng thái lần trước."
+     },
+     "lesson": "489394"
+    },
+    {
+     "term": {
+      "en": "Rollback is the best-rehearsed path",
+      "vi": "Rollback là con đường được diễn tập nhiều nhất"
+     },
+     "body": {
+      "en": "Under pressure, nobody should discover that a recovery procedure refers to things that no longer exist. Shrink rollback to a single command and run it regularly in staging, so that rot shows up on a quiet day. A proven command can also be offered to an agent as a tool, scoped per environment. Rewriting the document, or giving more people broad access, does not show that the path still works.",
+      "vi": "Giữa lúc áp lực, không ai nên phát hiện ra rằng quy trình khôi phục nhắc tới những thứ không còn tồn tại. Hãy thu gọn rollback thành một lệnh duy nhất và chạy nó đều đặn ở staging, để chỗ mục nát lộ ra vào một ngày yên ả. Lệnh đã được chứng minh còn có thể giao cho agent dưới dạng tool, giới hạn theo từng môi trường. Viết lại tài liệu, hay cấp quyền rộng cho nhiều người hơn, không chứng minh được con đường ấy vẫn chạy."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "A near miss is a free lesson",
+      "vi": "Suýt xảy ra sự cố là bài học miễn phí"
+     },
+     "body": {
+      "en": "If one last safeguard stopped a harmful action, the other layers were already missing. Review it blamelessly, as you would an incident, and close the gap in depth: short-lived tokens limited to what the job needs, branch protection so that agent work always arrives as a pull request, a hook that rejects destructive commands, and an eval that recreates the situation. A sentence in the prompt is only advice; these controls hold even when the agent is wrong.",
+      "vi": "Nếu chỉ một lớp bảo vệ cuối cùng chặn được hành động gây hại, nghĩa là các lớp khác vốn đã thiếu. Hãy review không đổ lỗi như với một sự cố thật và bịt lỗ hổng theo nhiều lớp: token ngắn hạn chỉ đủ cho công việc, branch protection để việc của agent luôn đến dưới dạng pull request, hook từ chối lệnh phá hủy, và một eval tái hiện tình huống. Một câu trong prompt chỉ là lời khuyên; các biện pháp này vẫn đứng vững cả khi agent sai."
+     },
+     "lesson": "489367"
+    },
+    {
+     "term": {
+      "en": "Escalations: match, rank, then page",
+      "vi": "Escalation: khớp, xếp hạng, rồi mới gọi"
+     },
+     "body": {
+      "en": "Good automatic triage does three things for each report. It looks for an existing ticket and links to it, so many reports of the same fault end up in a single issue. It assigns a severity and an owning team. It mentions a person only for a <b>new</b> problem of the top severity (P1). When someone corrects a severity in the thread, the correction must be stored in channel memory, or the same misjudgment returns tomorrow. A blunt cap on pages is no substitute: duplicates can use it up before the call that matters.",
+      "vi": "Triage tự động tốt làm ba việc với mỗi báo cáo. Nó tìm ticket đã có và liên kết vào, để nhiều báo cáo về cùng một lỗi gom về một ticket. Nó gán mức nghiêm trọng và nhóm phụ trách. Nó chỉ mention người khi có vấn đề <b>mới</b> ở mức cao nhất (P1). Khi ai đó sửa mức nghiêm trọng trong thread, lần sửa đó phải được lưu vào memory của channel, nếu không mai lại đánh giá sai y hệt. Đặt trần cứng cho số lần gọi không thay thế được: bản trùng có thể dùng hết trước cuộc gọi quan trọng."
+     },
+     "lesson": "489395"
+    },
+    {
+     "term": {
+      "en": "Claude drafts, a person sends",
+      "vi": "Claude soạn, con người gửi"
+     },
+     "body": {
+      "en": "Writing a first reply is where the time is saved; sending it is the step nobody can take back. Keep the two apart: the draft waits in the thread, an agent opens the matched ticket, reads the text and sends it from the support tool. Dropping the drafts gives up a real gain, and a rule against one kind of mistake leaves every other mistake unread. This matters most in an outage, when facts change by the minute.",
+      "vi": "Viết câu trả lời đầu tiên là chỗ tiết kiệm thời gian; gửi đi là bước không ai rút lại được. Hãy tách hai việc: bản nháp chờ trong thread, nhân viên mở ticket đã khớp, đọc nội dung rồi gửi từ công cụ hỗ trợ. Bỏ hẳn bản nháp là vứt đi một lợi ích thật, còn đặt quy tắc cấm một loại lỗi thì mọi lỗi khác vẫn lọt đi không ai đọc. Điều này quan trọng nhất khi đang sập hệ thống, lúc thông tin đổi từng phút."
+     },
+     "lesson": "489395"
+    },
+    {
+     "term": {
+      "en": "Control bands decide how far Claude goes",
+      "vi": "Control band quyết định Claude đi xa tới đâu"
+     },
+     "body": {
+      "en": "A plain, tested script compares a metric with its rolling mean and standard deviation; no model takes part in detection. The size of the deviation sets the response: a small one is logged, a medium one starts a read-only diagnosis, and a large one lets Claude act through a gated route only, such as a pull request or a pre-approved rollback. Drift rules catch a slow shift that never makes a spike. Even wide bands trip by chance now and then, which is why the strongest tier is still gated.",
+      "vi": "Một script đơn giản, có test, so sánh metric với trung bình trượt và độ lệch chuẩn; việc phát hiện không có model tham gia. Độ lệch lớn hay nhỏ quyết định phản ứng: lệch nhỏ thì ghi log, lệch vừa thì khởi động chẩn đoán chỉ đọc, lệch lớn thì Claude được hành động nhưng chỉ qua đường có cổng như pull request hoặc rollback đã duyệt trước. Quy tắc drift bắt được sự dịch chuyển chậm không tạo thành đỉnh nhọn. Band rộng đến mấy đôi khi vẫn bị chạm do ngẫu nhiên, nên tầng mạnh nhất vẫn phải qua cổng."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Dismissals are data for tuning",
+      "vi": "Lượt bỏ qua là dữ liệu để tinh chỉnh"
+     },
+     "body": {
+      "en": "When a finding is dismissed, record why. A pattern in the reasons shows which band is noisy and under which condition, and only that band needs changing. Loosening everything trades noise for missed incidents. The detection script is ordinary code, so the change goes through version control and its unit tests. An ignored alert channel is a problem in its own right, since people stop looking before the real one arrives.",
+      "vi": "Khi bỏ qua một phát hiện, hãy ghi lại lý do. Quy luật trong các lý do cho thấy band nào gây nhiễu và trong điều kiện nào, và chỉ band đó cần chỉnh. Nới lỏng tất cả là đổi nhiễu lấy sự cố bị bỏ sót. Script phát hiện là code thông thường, nên thay đổi phải đi qua quản lý phiên bản và unit test của nó. Kênh cảnh báo bị phớt lờ tự nó đã là vấn đề, vì mọi người ngừng nhìn trước khi cảnh báo thật xuất hiện."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Build the timeline from sources",
+      "vi": "Dựng timeline từ nguồn"
+     },
+     "body": {
+      "en": "Ask for a timestamped reconstruction, not a summary: a summary smooths over gaps, and a model will happily fill them. Every entry should link to a message, log line or deploy record, and a stretch without evidence should be shown as unknown. Also ask Claude to flag whatever it is unsure of, so the reviewer knows where to look first. A general disclaimer at the end does not help, because readers still take an invented event as fact.",
+      "vi": "Hãy yêu cầu dựng lại diễn biến có mốc thời gian, đừng yêu cầu tóm tắt: bản tóm tắt làm mờ các khoảng trống, và model sẵn sàng tự lấp vào. Mỗi mục phải dẫn tới một tin nhắn, dòng log hay bản ghi deploy, còn đoạn không có bằng chứng thì ghi là chưa rõ. Cũng hãy bảo Claude đánh dấu chỗ nó không chắc, để người review biết nhìn vào đâu trước. Một câu miễn trừ chung ở cuối không giúp được gì, vì người đọc vẫn tin sự kiện bịa là thật."
+     },
+     "lesson": "489396"
+    },
+    {
+     "term": {
+      "en": "Cause, contributing factors, no scapegoat",
+      "vi": "Nguyên nhân, yếu tố góp phần, không ai chịu tội"
+     },
+     "body": {
+      "en": "The <b>cause</b> set the failure off; <b>contributing factors</b> let it spread or last, such as a missing alert or a slow handover. Keep them apart, because each leads to a different action, and call an untested causal claim a hypothesis. Describe what the system did and not who slipped. When a harmful change reached everyone, the useful questions are why no test covered it, why nothing stopped it before release and why it took so long to notice.",
+      "vi": "<b>Nguyên nhân</b> làm sự cố bùng lên; <b>yếu tố góp phần</b> khiến nó lan rộng hay kéo dài, như thiếu cảnh báo hoặc bàn giao chậm. Hãy tách riêng, vì mỗi loại dẫn tới hành động khác nhau, và gọi khẳng định nhân quả chưa kiểm chứng là giả thuyết. Mô tả hệ thống đã làm gì chứ không phải ai sơ suất. Khi một thay đổi có hại đến được mọi người dùng, câu hỏi hữu ích là vì sao không có test nào bao phủ, vì sao không gì chặn nó trước khi phát hành và vì sao mãi mới phát hiện."
+     },
+     "lesson": "489396"
+    },
+    {
+     "term": {
+      "en": "Action items that change the system",
+      "vi": "Action item làm thay đổi hệ thống"
+     },
+     "body": {
+      "en": "Test each item with four questions: who owns it, by when, how will we know it is done, and would it work on a day when everyone is tired? Items that pass add a mechanism: a check that blocks unfinished output, an eval case in the release gate, a hook that enforces the approval. Reminders, training and 'review more carefully' fail the last question, because they depend on memory.",
+      "vi": "Thử từng mục bằng bốn câu hỏi: ai phụ trách, hạn khi nào, làm sao biết đã xong, và nó có còn hiệu quả vào ngày mọi người đều mệt không? Mục đạt yêu cầu sẽ thêm một cơ chế: phép kiểm tra chặn đầu ra chưa hoàn chỉnh, ca eval trong cổng phát hành, hook bắt buộc phải có phê duyệt. Nhắc nhở, đào tạo và 'review kỹ hơn' trượt câu cuối, vì chúng dựa vào trí nhớ."
+     },
+     "lesson": "489396"
+    },
+    {
+     "term": {
+      "en": "Two readers, two documents, one evidence base",
+      "vi": "Hai người đọc, hai tài liệu, một nguồn bằng chứng"
+     },
+     "body": {
+      "en": "Name the audience before you draft. Customers need the impact, its duration and what has been done; engineers need suspect deploys, internal names and open theories. Ask for a customer document plus an <b>internal annex</b> in the same run, so nothing technical is lost and nothing internal leaks. The figures must agree in both. You need not wait for the final cause before telling customers what they experienced.",
+      "vi": "Hãy nêu rõ người đọc trước khi soạn. Khách hàng cần biết ảnh hưởng, thời gian kéo dài và những gì đã làm; kỹ sư cần các bản deploy bị nghi, tên nội bộ và giả thuyết còn mở. Hãy yêu cầu một tài liệu cho khách hàng kèm <b>phụ lục nội bộ</b> trong cùng một lần chạy, để không mất chi tiết kỹ thuật và không lộ thông tin nội bộ. Số liệu ở hai bên phải khớp nhau. Không cần đợi nguyên nhân cuối cùng mới cho khách hàng biết họ đã gặp phải gì."
+     },
+     "lesson": "489397"
+    },
+    {
+     "term": {
+      "en": "Bound the sources, count the impact",
+      "vi": "Giới hạn nguồn, đếm mức ảnh hưởng"
+     },
+     "body": {
+      "en": "Vague drafts come from loose input. Restrict tickets to the impact window and deploys to the day before it, and the list of suspects becomes short and relevant. Then demand numbers: how many customers, for how long. Those figures are what the service-credit discussion runs on, while 'some users' settles nothing. Direct customer quotes are worth asking for as well, since leaders pay attention to them.",
+      "vi": "Bản nháp mơ hồ bắt nguồn từ đầu vào lỏng lẻo. Hãy giới hạn ticket trong khung thời gian bị ảnh hưởng và deploy trong một ngày trước đó, danh sách nghi vấn sẽ ngắn và sát hơn. Sau đó đòi con số: bao nhiêu khách hàng, trong bao lâu. Cuộc trao đổi về bồi hoàn dịch vụ dựa trên những con số ấy, còn 'một số người dùng' chẳng giải quyết được gì. Cũng nên xin trích lời khách hàng, vì lãnh đạo chú ý tới chúng."
+     },
+     "lesson": "489397"
+    },
+    {
+     "term": {
+      "en": "Every incident leaves an eval behind",
+      "vi": "Mỗi sự cố để lại một eval"
+     },
+     "body": {
+      "en": "The team that owned the incident writes a case that recreates it, including the conditions under which it happened. Prove the case by running it twice, because it must <b>fail</b> on the old version and <b>pass</b> on the fix. If the original data is private, let people who know the pattern write invented examples of it. Add the case to the suite that gates releases and leave it there. An example in the prompt alone is advice and guarantees nothing.",
+      "vi": "Nhóm phụ trách sự cố viết một ca tái hiện nó, kể cả điều kiện khi nó xảy ra. Hãy chứng minh ca đó bằng cách chạy hai lần, vì nó phải <b>trượt</b> trên bản cũ và <b>đạt</b> trên bản sửa. Nếu dữ liệu gốc là riêng tư, để những người hiểu rõ dạng lỗi viết ví dụ hư cấu. Đưa ca đó vào bộ eval chặn phát hành và giữ nó ở đó. Chỉ thêm ví dụ vào prompt thì vẫn là lời khuyên, không bảo đảm gì."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "A lessons file closes the loop",
+      "vi": "File bài học khép kín vòng lặp"
+     },
+     "body": {
+      "en": "Solving the same problem twice from zero means that the learning loop is open. Write each cause and its fix to a version-controlled file and tell every new investigation to read it first. Then people and Claude recognize a known pattern at once, and a fresh session needs nobody's memory. Old chat threads fail here: nobody loads them, and nobody reviews them. A lesson does not replace the repair, so the underlying cause still needs its own fix.",
+      "vi": "Giải cùng một vấn đề hai lần từ con số không nghĩa là vòng học hỏi còn hở. Hãy ghi từng nguyên nhân và cách sửa vào một file có quản lý phiên bản, rồi dặn mọi cuộc điều tra mới đọc nó trước. Khi đó cả người lẫn Claude nhận ra ngay dạng lỗi quen, và một session mới không cần trí nhớ của ai. Thread chat cũ không làm được việc này: không ai nạp chúng vào và không ai review. Bài học không thay cho bản sửa, nên nguyên nhân gốc vẫn cần được xử lý riêng."
+     },
+     "lesson": "489381"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Triage: real alert, recent change",
+     "vi": "Triage: cảnh báo thật, thay đổi gần"
+    },
+    {
+     "en": "Restore the last good version",
+     "vi": "Khôi phục phiên bản tốt gần nhất"
+    },
+    {
+     "en": "Human gate before rollback",
+     "vi": "Người duyệt trước khi rollback"
+    },
+    {
+     "en": "Confirm recovery on the metric",
+     "vi": "Xác nhận hồi phục trên metric"
+    },
+    {
+     "en": "Bands: log, diagnose, act",
+     "vi": "Band: ghi log, chẩn đoán, hành động"
+    },
+    {
+     "en": "Page a person for new P1s",
+     "vi": "Chỉ gọi người khi có P1 mới"
+    },
+    {
+     "en": "Sourced, blameless postmortem",
+     "vi": "Postmortem có nguồn, không đổ lỗi"
+    },
+    {
+     "en": "Customer version plus internal annex",
+     "vi": "Bản khách hàng kèm phụ lục nội bộ"
+    },
+    {
+     "en": "Learn: eval plus lessons file",
+     "vi": "Học: eval và file bài học"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Approving a rollback because the write-up sounds right, without checking the times.",
+     "vi": "Duyệt rollback vì bài viết nghe hợp lý mà không kiểm tra mốc thời gian."
+    },
+    {
+     "en": "Editing the live prompt during an incident although a good version is one switch away.",
+     "vi": "Sửa prompt đang chạy giữa sự cố dù chỉ cần một thao tác là về bản tốt."
+    },
+    {
+     "en": "Skipping the review because nobody was harmed this time.",
+     "vi": "Bỏ qua buổi review vì lần này chưa ai bị thiệt hại."
+    },
+    {
+     "en": "Widening every alert band to silence one noisy source.",
+     "vi": "Nới mọi band cảnh báo chỉ để dập một nguồn gây nhiễu."
+    },
+    {
+     "en": "Listing a missing alert as the root cause when it only delayed detection.",
+     "vi": "Ghi thiếu cảnh báo là nguyên nhân gốc trong khi nó chỉ làm phát hiện chậm."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Deviation",
+      "vi": "Độ lệch"
+     },
+     {
+      "en": "What Claude may do",
+      "vi": "Claude được làm gì"
+     },
+     {
+      "en": "Role of people",
+      "vi": "Vai trò con người"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Small (1 sigma)",
+       "vi": "Nhỏ (1 sigma)"
+      },
+      {
+       "en": "Nothing; the script logs it",
+       "vi": "Không gì cả; script ghi log"
+      },
+      {
+       "en": "None",
+       "vi": "Không cần"
+      }
+     ],
+     [
+      {
+       "en": "Medium (2 sigma) or slow drift",
+       "vi": "Vừa (2 sigma) hoặc drift chậm"
+      },
+      {
+       "en": "Diagnose with read-only tools",
+       "vi": "Chẩn đoán bằng tool chỉ đọc"
+      },
+      {
+       "en": "Triage the written finding",
+       "vi": "Phân loại phát hiện đã ghi"
+      }
+     ],
+     [
+      {
+       "en": "Large (3 sigma)",
+       "vi": "Lớn (3 sigma)"
+      },
+      {
+       "en": "Open a pull request or start a pre-approved runbook",
+       "vi": "Mở pull request hoặc chạy runbook đã duyệt trước"
+      },
+      {
+       "en": "Review the change; approved the runbook beforehand",
+       "vi": "Review thay đổi; đã duyệt runbook từ trước"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Blameless postmortem",
+    "The on-call agent's authority ladder",
+    "One evidence base, two postmortem versions"
+   ]
+  }
+ }
+}

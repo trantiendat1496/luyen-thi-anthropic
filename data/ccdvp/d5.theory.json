@@ -1,0 +1,922 @@
+{
+ "tagline": {
+  "en": "A score earns trust only when the tasks are real, the grader is out of reach and the result can stop a release.",
+  "vi": "Điểm số chỉ đáng tin khi bài kiểm tra là việc thật, người chấm nằm ngoài tầm với và kết quả có quyền chặn phát hành."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "Trust a score only if it is <b>REAL</b>: <b>R</b>eal tasks from your own work, <b>E</b>xaminer kept apart from the author, <b>A</b>ctions checked instead of claims, <b>L</b>ive suite that grows with every incident.",
+   "vi": "Chỉ tin điểm số khi nó <b>REAL</b>: <b>R</b>eal tasks – việc thật của chính bạn, <b>E</b>xaminer – người chấm tách khỏi người làm, <b>A</b>ctions – kiểm tra hành động chứ không tin lời kể, <b>L</b>ive suite – bộ eval sống, lớn thêm sau mỗi sự cố."
+  },
+  "analogy": {
+   "en": "Think of a driving test. The candidate does not write the test, the examiner sits in the car and watches the driving instead of reading a report about it, and the route uses real streets. When a new kind of accident shows up in the statistics, the route gets a new junction.",
+   "vi": "Hãy hình dung kỳ thi lái xe. Thí sinh không tự ra đề, giám khảo ngồi trong xe nhìn cách lái chứ không đọc bản tự thuật, và lộ trình là đường phố thật. Khi thống kê xuất hiện một kiểu tai nạn mới, lộ trình thi có thêm một ngã rẽ."
+  },
+  "goldenRules": [
+   {
+    "en": "Configuration is code: every change to CLAUDE.md, a skill or a hook runs the suite before merge.",
+    "vi": "Cấu hình cũng là code: mọi thay đổi ở CLAUDE.md, skill hay hook đều chạy bộ eval trước khi merge."
+   },
+   {
+    "en": "Grade the end state, never the agent's own report.",
+    "vi": "Chấm trạng thái cuối cùng, đừng chấm lời tự báo cáo của agent."
+   },
+   {
+    "en": "Whoever is being measured must not be able to touch the ruler.",
+    "vi": "Người bị đo không được phép chạm vào cây thước."
+   },
+   {
+    "en": "Change one thing, rerun the same cases, then decide.",
+    "vi": "Đổi một thứ, chạy lại đúng các ca cũ, rồi mới quyết định."
+   },
+   {
+    "en": "No baseline, no claim: compare with and without before you say it helps.",
+    "vi": "Không có baseline thì không kết luận: so có và không có rồi mới nói là hữu ích."
+   },
+   {
+    "en": "A red gate means fix the change, not the test.",
+    "vi": "Cổng đỏ nghĩa là sửa thay đổi, không phải sửa bài kiểm tra."
+   },
+   {
+    "en": "Wrong tool chosen: fix the description or merge overlapping tools. Wrong value passed: fix the parameter and its examples.",
+    "vi": "Chọn sai tool: sửa description hoặc gộp các tool chồng nhau. Truyền sai giá trị: sửa tham số và ví dụ của nó."
+   },
+   {
+    "en": "Leading numbers give early hope; lagging numbers say whether users noticed.",
+    "vi": "Chỉ số sớm cho hy vọng; chỉ số trễ cho biết người dùng có thấy khác không."
+   }
+  ]
+ },
+ "skills": {
+  "d5s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Agent configuration needs regression tests",
+      "vi": "Cấu hình agent cũng cần regression test"
+     },
+     "body": {
+      "en": "CLAUDE.md, skills and hooks steer the agent, so an edit there can break behavior just as a code edit can. Let any pull request that edits them start the suite: each change is then judged alone, by its author, before anyone else works with it. Keep a scheduled run as well to catch everything else. A nightly run on its own reports late and mixes several changes, so the team argues about whose edit did the damage.",
+      "vi": "CLAUDE.md, skill và hook điều khiển agent, nên sửa ở đó có thể làm hỏng hành vi y như sửa code. Hãy cho bộ eval chạy trên mọi pull request chạm tới chúng: mỗi thay đổi được đánh giá riêng, bởi chính tác giả, trước khi người khác phải dùng. Vẫn giữ một lần chạy theo lịch để bắt những thứ còn lại. Nếu chỉ chạy ban đêm thì kết quả đến muộn và trộn lẫn nhiều thay đổi, khiến cả nhóm tranh cãi xem lỗi do ai."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Build the suite from accepted work",
+      "vi": "Dựng bộ eval từ việc đã được chấp nhận"
+     },
+     "body": {
+      "en": "Start with a few dozen tasks your team really finished lately, each with the outcome that was accepted. Write a task as a prompt plus explicit checks that a machine can decide: tests pass, lint is clean, unrelated behavior is unchanged, a policy holds. Public puzzles do not represent your repository, and a colleague's impression cannot run in CI. The number matters less than the match with daily work.",
+      "vi": "Hãy bắt đầu với vài chục việc nhóm bạn thực sự làm xong gần đây, mỗi việc kèm kết quả đã được chấp nhận. Viết mỗi việc thành một prompt cộng các phép kiểm tra tường minh mà máy quyết định được: test đạt, lint sạch, hành vi không liên quan giữ nguyên, chính sách được tuân thủ. Câu đố công khai không đại diện cho repo của bạn, còn cảm nhận của đồng nghiệp thì không chạy được trong CI. Số lượng không quan trọng bằng độ sát với công việc hằng ngày."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Old code, new configuration",
+      "vi": "Code cũ, cấu hình mới"
+     },
+     "body": {
+      "en": "To replay a finished task, start from the last commit that precedes the original change; otherwise the solution is already there. That old commit also carries its old CLAUDE.md and <code>.claude</code> folder, so copy in the versions from the branch under test before the run. If you forget, every pull request scores the same as the last one. Reading a transcript to see which instructions the agent quotes is a quick way to confirm what was really tested.",
+      "vi": "Để làm lại một việc đã xong, hãy checkout commit ngay trước thay đổi gốc; nếu không thì lời giải đã nằm sẵn ở đó. Commit cũ ấy cũng mang theo CLAUDE.md và thư mục <code>.claude</code> cũ, nên phải chép bản của nhánh đang kiểm tra vào trước khi chạy. Quên bước này thì pull request nào cũng ra điểm như cái trước. Đọc transcript xem agent trích hướng dẫn nào là cách nhanh để xác nhận thứ thật sự được kiểm tra."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "A score that never moves is suspicious",
+      "vi": "Điểm không bao giờ nhúc nhích là đáng ngờ"
+     },
+     "body": {
+      "en": "The <code>--bare</code> flag starts faster because it skips CLAUDE.md, skills and hooks. Useful elsewhere, it is fatal when those files are what you want to test: every version runs as the same unconfigured agent. If a drastic edit leaves the results flat, question the setup before you celebrate stability or add tasks. Remove the flag and confirm in each run that the configuration was loaded.",
+      "vi": "Cờ <code>--bare</code> khởi động nhanh hơn vì bỏ qua CLAUDE.md, skill và hook. Hữu ích ở chỗ khác, nhưng tai hại khi chính các file đó là thứ cần kiểm tra: phiên bản nào cũng chạy như cùng một agent không cấu hình. Nếu một chỉnh sửa rất lớn mà kết quả vẫn phẳng, hãy nghi ngờ cách thiết lập trước khi mừng vì ổn định hay thêm bài. Bỏ cờ đó và xác nhận trong từng lần chạy rằng cấu hình đã được nạp."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Keep the ruler out of reach",
+      "vi": "Đặt cây thước ngoài tầm với"
+     },
+     "body": {
+      "en": "An agent under pressure to pass can loosen an assertion or rewrite a build file. Remove the checks from its checkout and grade with a copy made beforehand. Add a scope rule: the case lists the folders a run may touch, and any other changed file fails it. Asking the agent not to cheat leaves the score dependent on its goodwill, and a higher threshold on a corrupted measure is still corrupted.",
+      "vi": "Agent bị ép phải đạt có thể nới một assertion hoặc viết lại file build. Hãy gỡ các phép kiểm tra khỏi checkout của nó và chấm bằng bản sao tạo từ trước. Thêm quy tắc phạm vi: mỗi ca liệt kê những thư mục được phép chạm, file nào khác bị đổi là trượt. Dặn agent đừng gian lận thì điểm số vẫn phụ thuộc vào thiện chí của nó, còn nâng ngưỡng trên một thước đo đã hỏng thì vẫn là hỏng."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Grade the outcome, not the story",
+      "vi": "Chấm kết quả, không chấm câu chuyện"
+     },
+     "body": {
+      "en": "A fluent final message is not evidence that anything happened. Run the task in a sandbox and inspect the state it leaves behind with code: does the record exist, does the calculation give the right figures, did a forbidden call appear along the way? When the agent writes code or a query, judge what it does and not how it reads: run it on fixed test data and let a script compare the figures with answers that a person has verified.",
+      "vi": "Lời kết trôi chảy không phải bằng chứng là đã có gì xảy ra. Hãy chạy nhiệm vụ trong sandbox rồi dùng code kiểm tra trạng thái nó để lại: bản ghi có tồn tại không, phép tính có ra đúng số không, dọc đường có lệnh gọi bị cấm nào không? Khi agent viết code hay truy vấn, hãy xét nó làm ra gì chứ không xét câu chữ: chạy trên dữ liệu kiểm thử cố định rồi để script so các con số với đáp án đã có người xác minh."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Test behavior, not wording",
+      "vi": "Kiểm tra hành vi, không kiểm tra câu chữ"
+     },
+     "body": {
+      "en": "Searching the source for an expected line fails in both directions: it rejects a correct solution written another way and accepts dead code that merely contains the text. Call the finished code with an invented input instead and look at what it does. The check then stays valid whatever names or structure Claude chooses. A text search is fine only when the text itself is the requirement, such as a constant that must keep a certain value.",
+      "vi": "Dò trong mã nguồn một dòng mong đợi sẽ sai theo cả hai chiều: từ chối lời giải đúng nhưng viết kiểu khác, và chấp nhận đoạn code chết chỉ tình cờ chứa dòng chữ đó. Thay vào đó, hãy gọi phần code hoàn chỉnh với một đầu vào hư cấu và xem nó làm gì. Khi ấy phép kiểm tra vẫn đúng dù Claude đặt tên hay tổ chức thế nào. Tìm theo chữ chỉ ổn khi chính dòng chữ là yêu cầu, như một hằng số phải giữ một giá trị nhất định."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "A check proves only what it tests",
+      "vi": "Phép kiểm tra chỉ chứng minh điều nó kiểm tra"
+     },
+     "body": {
+      "en": "Read a passing check literally. One that looks for a complete record in the output says nothing about a single sensitive field on its own; that needs a check per field. When a problem slips past a green result, ask first what the check searches for, then widen it. Running the same check more often only repeats the blind spot. Two overlapping controls help, since each may miss what the other sees.",
+      "vi": "Hãy hiểu một phép kiểm tra đạt theo đúng nghĩa đen. Phép kiểm tra tìm cả bản ghi trong đầu ra không nói gì về một trường nhạy cảm đứng riêng; muốn biết thì cần kiểm tra từng trường. Khi lỗi lọt qua một kết quả xanh, trước hết hãy hỏi phép kiểm tra đang tìm gì, rồi mở rộng nó. Chạy lại nhiều lần chỉ lặp lại điểm mù. Hai lớp kiểm soát chồng nhau có ích, vì lớp này có thể thấy thứ lớp kia bỏ sót."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "A crashed run must count as failed",
+      "vi": "Lần chạy bị sập phải tính là trượt"
+     },
+     "body": {
+      "en": "An untouched checkout already has passing tests and clean lint, so a run that died before its first edit can look perfect. Have the checker read the run's result first: an error flag, an empty file or unreadable output is an immediate failure, and only then do the other checks count. Fixing the one cause of today's crash is not enough, because the next kind of crash would again be reported as success.",
+      "vi": "Một checkout chưa ai động vào vốn đã có test đạt và lint sạch, nên lần chạy chết trước khi sửa gì có thể trông hoàn hảo. Hãy để bộ chấm đọc kết quả của lần chạy trước tiên: có cờ lỗi, file rỗng hoặc đầu ra không đọc được là trượt ngay, sau đó các phép kiểm tra khác mới có giá trị. Chỉ sửa nguyên nhân sập hôm nay là chưa đủ, vì kiểu sập tiếp theo lại sẽ được báo là thành công."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "A gate needs the power to stop",
+      "vi": "Cổng phải có quyền chặn"
+     },
+     "body": {
+      "en": "A result that only appears as a comment can be ignored by anyone in a hurry. Make the pass-rate threshold a required merge check and let the team that owns the configuration approve the change. When a sensible-looking rule turns a long-passing case red, the suite has found a side effect: hold the merge, refine the rule so it allows the legitimate case, and rerun. Deleting the case or arguing that the rule is good in general keeps the regression and hides the proof.",
+      "vi": "Kết quả chỉ hiện dưới dạng bình luận thì ai vội cũng có thể bỏ qua. Hãy biến ngưỡng tỉ lệ đạt thành phép kiểm tra bắt buộc khi merge và để nhóm sở hữu cấu hình duyệt thay đổi. Khi một quy tắc trông hợp lý làm đỏ một ca vốn đạt từ lâu, bộ eval đã tìm ra tác dụng phụ: giữ merge lại, chỉnh quy tắc để nó cho phép trường hợp chính đáng, rồi chạy lại. Xóa ca đó, hoặc lập luận rằng quy tắc nhìn chung là tốt, chỉ giữ lại regression và giấu mất bằng chứng."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Keep the suite alive",
+      "vi": "Giữ bộ eval luôn sống"
+     },
+     "body": {
+      "en": "Cases that every version passes no longer tell good from better. If users report failures that the suite never shows, the suite has fallen behind real use: turn those production failures into new, harder cases. Keep the old ones as regression tests, because they still catch a step backwards. Raising the threshold on a test that lacks the failing situation changes nothing.",
+      "vi": "Những ca mà phiên bản nào cũng đạt không còn phân biệt được tốt với tốt hơn. Nếu người dùng báo những lỗi mà bộ eval không hề cho thấy, bộ eval đã tụt lại sau thực tế: hãy biến các lỗi production đó thành ca mới, khó hơn. Giữ các ca cũ làm regression test, vì chúng vẫn bắt được những bước thụt lùi. Nâng ngưỡng của một bài thi không hề có tình huống gây lỗi thì chẳng thay đổi gì."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Turn an incident into a replay",
+      "vi": "Biến sự cố thành một lần diễn lại"
+     },
+     "body": {
+      "en": "An incident eval gives the agent the <b>original request</b>, worded as it came, on the code as it stood before the harmful change. One check targets the exact damage and fails if it reappears; the general checks stay alongside. Do not add a hint about the trap, since real requests carry none, and do not grade the agent's assurance that it was careful. The case then stays in the suite, where it also tests future models and configurations.",
+      "vi": "Eval cho sự cố giao cho agent <b>yêu cầu gốc</b>, đúng nguyên văn, trên code ở trạng thái trước thay đổi gây hại. Một phép kiểm tra nhắm đúng thiệt hại đó và trượt nếu nó tái diễn; các phép kiểm tra chung vẫn đi kèm. Đừng gợi ý về cái bẫy, vì yêu cầu thật không hề có gợi ý, và đừng chấm lời cam đoan rằng agent đã cẩn thận. Sau đó ca này ở lại trong bộ eval, để thử cả model và cấu hình tương lai."
+     },
+     "lesson": "489381"
+    },
+    {
+     "term": {
+      "en": "Criteria a gate can apply",
+      "vi": "Tiêu chí mà cổng áp dụng được"
+     },
+     "body": {
+      "en": "A target is ready for a gate when a script can decide it without a discussion. State three things: which test set is used, what is counted, and the share that must be reached; for a safety rule, state that not one exception is allowed. Words such as 'good', 'safe' or 'no major problems' restart the debate at every release.",
+      "vi": "Một mục tiêu sẵn sàng cho cổng khi script quyết định được mà không cần bàn cãi. Hãy nêu ba điều: dùng bộ kiểm thử nào, đếm cái gì và phải đạt tỉ lệ bao nhiêu; với quy tắc an toàn thì nêu rõ không cho phép một ngoại lệ nào. Những từ như 'tốt', 'an toàn' hay 'không có vấn đề lớn' sẽ khơi lại tranh luận ở mỗi lần phát hành."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Change one thing at a time",
+      "vi": "Mỗi lần chỉ đổi một thứ"
+     },
+     "body": {
+      "en": "If several edits ship together, the score belongs to the bundle: one may help, another may hurt, and you cannot tell what to keep or roll back. Run each edit as its own variant against the same cases and the same baseline. The same applies to a model swap made together with prompt or tool changes. When it is already too late, separate the changes now and measure them one by one instead of reverting on a hunch.",
+      "vi": "Nếu nhiều chỉnh sửa đi cùng nhau, điểm số thuộc về cả gói: cái này có thể giúp, cái kia có thể hại, và bạn không biết giữ hay rollback cái nào. Hãy chạy mỗi chỉnh sửa thành một biến thể riêng trên cùng bộ ca và cùng baseline. Điều này cũng đúng khi đổi model cùng lúc với đổi prompt hay tool. Nếu đã lỡ gộp, hãy tách ra và đo từng cái ngay bây giờ thay vì hoàn tác theo cảm tính."
+     },
+     "lesson": "489377"
+    },
+    {
+     "term": {
+      "en": "Compare with and without the skill",
+      "vi": "So sánh có skill và không có skill"
+     },
+     "body": {
+      "en": "A high score with a skill loaded may simply show what Claude can do unaided. Repeat those prompts in <b>fresh sessions</b> without it and read the difference; that gap is what the skill earns in return for its upkeep. Fresh sessions matter because leftovers from writing the skill can cover up gaps in its instructions. If both sides score alike, the skill adds little, however good the output looks.",
+      "vi": "Điểm cao khi có skill có thể chỉ cho thấy Claude tự làm cũng được. Hãy chạy cùng các prompt đó trong <b>session mới</b> không có skill rồi đọc phần chênh lệch; khoảng cách ấy mới là thứ skill mang lại để bù công bảo trì. Session mới quan trọng vì phần sót lại từ lúc viết skill có thể che lấp lỗ hổng trong hướng dẫn. Nếu hai bên ngang điểm, skill chẳng thêm được bao nhiêu, dù đầu ra trông đẹp đến đâu."
+     },
+     "lesson": "489377"
+    },
+    {
+     "term": {
+      "en": "Test as a stranger would ask",
+      "vi": "Thử như một người lạ sẽ hỏi"
+     },
+     "body": {
+      "en": "An author knows which words and files make a skill work and avoids its weak spots without noticing. Before you share it, use requests in your colleagues' own style: short, badly phrased, with the attachments they usually send. Add at least one realistic request just beyond the skill's scope and see whether it fails gracefully. Repeating your own favorite prompt ten times shows only that your prompt works.",
+      "vi": "Tác giả biết rõ từ ngữ và file nào làm skill chạy tốt, nên vô thức tránh các điểm yếu của nó. Trước khi chia sẻ, hãy thử bằng yêu cầu theo đúng kiểu của đồng nghiệp: ngắn, diễn đạt vụng, kèm loại tệp họ hay gửi. Thêm ít nhất một yêu cầu có thật nằm ngay ngoài phạm vi của skill và xem nó xử lý có ổn thỏa không. Lặp lại prompt ưa thích của bạn mười lần chỉ chứng minh prompt đó chạy được."
+     },
+     "lesson": "489377"
+    },
+    {
+     "term": {
+      "en": "Ready means better plus honest",
+      "vi": "Sẵn sàng là tốt hơn và nói thật"
+     },
+     "body": {
+      "en": "Perfection is not the bar for release. A skill may ship when the cases that matter clearly beat the baseline and the cases it cannot handle are <b>named</b> for its users. Waiting for a rare case to be solved withholds a proven gain; publishing in silence leads people to trust it exactly where it fails. Name the limit, ship, then work on that case next.",
+      "vi": "Hoàn hảo không phải ngưỡng để phát hành. Skill có thể ra mắt khi các ca quan trọng vượt rõ baseline và những ca nó chưa xử lý được đã được <b>nêu tên</b> cho người dùng. Chờ giải xong một ca hiếm là giữ lại lợi ích đã được chứng minh; phát hành mà im lặng thì người ta sẽ tin nó đúng ở chỗ nó kém. Hãy nêu giới hạn, phát hành, rồi xử lý ca đó tiếp theo."
+     },
+     "lesson": "489377"
+    },
+    {
+     "term": {
+      "en": "Claude sees the definition, not the code",
+      "vi": "Claude thấy definition, không thấy code"
+     },
+     "body": {
+      "en": "Of your tool, Claude reads the name, description, input schema and examples, plus the results you return. Comments, docstrings and logic in the function never reach it, so guidance written there cannot change its behavior, and an unchanged score is what you should expect. Move the guidance into the description, which carries the most weight: what the tool does, when to use it and when not, what the parameters mean and what it does not return.",
+      "vi": "Với tool của bạn, Claude đọc tên, description, input schema và ví dụ, cộng với kết quả bạn trả về. Comment, docstring và logic trong hàm không bao giờ tới được nó, nên hướng dẫn viết ở đó không thể đổi hành vi, và điểm số đứng yên là điều phải lường trước. Hãy chuyển hướng dẫn vào description, phần có sức nặng nhất: tool làm gì, khi nào dùng và khi nào không, tham số nghĩa là gì, và nó không trả về thứ gì."
+     },
+     "lesson": "489384"
+    },
+    {
+     "term": {
+      "en": "Overlapping tools: merge. Different jobs: describe.",
+      "vi": "Tool chồng nhau thì gộp, khác việc thì mô tả"
+     },
+     "body": {
+      "en": "When Claude calls the wrong tool with valid arguments, the problem is selection. If several tools do nearly the same job, combine them into one with a parameter for what to return, because no wording makes near-twins easy to tell apart. If the tools read different systems, keep both and write the border into <b>each</b> description: what comes back, in which cases it applies, and what should go to its neighbor instead. Touch only the tools at fault, then rerun the evals.",
+      "vi": "Khi Claude gọi sai tool mà đối số vẫn hợp lệ, vấn đề nằm ở khâu chọn. Nếu nhiều tool làm gần như cùng một việc, hãy gộp thành một với tham số cho biết cần trả về gì, vì không câu chữ nào giúp phân biệt các tool gần như sinh đôi. Nếu các tool đọc hệ thống khác nhau, giữ cả hai và ghi ranh giới vào <b>từng</b> description: trả về gì, dùng khi nào, câu hỏi nào thuộc tool kia. Chỉ động vào tool có lỗi, rồi chạy lại bộ eval."
+     },
+     "lesson": "489384"
+    },
+    {
+     "term": {
+      "en": "Bad values: fix the parameter, add examples",
+      "vi": "Giá trị sai: sửa tham số, thêm ví dụ"
+     },
+     "body": {
+      "en": "If the right tool gets a value in the wrong form, leave the general description alone. State the expected format where that <b>one parameter</b> is described, then supply <code>input_examples</code> with correct values. Each example has to satisfy the input schema, since the API answers an invalid one with a 400 error for the whole request. So when calls start failing right after someone added examples, compare the types: a word where the schema wants a number is enough.",
+      "vi": "Nếu đúng tool nhưng nhận giá trị sai dạng, hãy để yên description chung. Ghi định dạng mong đợi vào description của <b>chính tham số đó</b> và thêm <code>input_examples</code> với giá trị đúng. Mỗi ví dụ phải thỏa input schema, vì API trả lỗi 400 cho cả request nếu có ví dụ không hợp lệ. Vậy nên khi các lệnh gọi bắt đầu hỏng ngay sau khi ai đó thêm ví dụ, hãy so kiểu dữ liệu: một chữ ở chỗ schema cần số là đủ gây lỗi."
+     },
+     "lesson": "489384"
+    },
+    {
+     "term": {
+      "en": "Score the behavior you changed",
+      "vi": "Chấm đúng hành vi bạn đã thay đổi"
+     },
+     "body": {
+      "en": "New tool definitions aim at better calls, and a final-answer score can hide that: Claude may reach the right answer after detours. Label every question with the calls it should need, run the old and new sets on the same model, and count whether exactly those calls are made. Extra or wrong calls then cost points. Asking more questions, or asking Claude to rate itself, does not supply the missing reference.",
+      "vi": "Definition mới của tool nhằm có lệnh gọi tốt hơn, mà điểm theo câu trả lời cuối có thể che mất điều đó: Claude vẫn có thể ra đáp án đúng sau nhiều đường vòng. Hãy gắn nhãn cho mỗi câu hỏi những lệnh gọi cần có, chạy bộ cũ và bộ mới trên cùng model, rồi đếm xem có đúng các lệnh đó không. Lệnh thừa hay sai sẽ mất điểm. Hỏi nhiều câu hơn, hoặc để Claude tự chấm, không bù được chuẩn đối chiếu còn thiếu."
+     },
+     "lesson": "489384"
+    },
+    {
+     "term": {
+      "en": "Give the agent eyes for visual work",
+      "vi": "Cho agent đôi mắt khi làm giao diện"
+     },
+     "body": {
+      "en": "An agent can only correct what it can perceive. Unit tests say nothing about overlap or spacing, so for interface work provide a browser or screenshot tool and the target design, and ask for a loop: build, capture, compare, adjust. A few rounds usually bring clear improvement before a designer needs to look. Longer written instructions do not help an agent that never sees its own result.",
+      "vi": "Agent chỉ sửa được thứ nó nhận biết được. Unit test không nói gì về chồng lấn hay khoảng cách, nên với phần giao diện hãy cấp một công cụ trình duyệt hoặc chụp màn hình cùng bản thiết kế đích, và yêu cầu vòng lặp: dựng, chụp, so sánh, chỉnh. Vài vòng thường đã cải thiện rõ trước khi nhà thiết kế phải xem. Hướng dẫn dài hơn không giúp được agent chưa từng nhìn thấy kết quả của mình."
+     },
+     "lesson": "489399"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Suite runs on config changes",
+     "vi": "Chạy eval khi cấu hình đổi"
+    },
+    {
+     "en": "Real tasks plus explicit checks",
+     "vi": "Việc thật kèm kiểm tra tường minh"
+    },
+    {
+     "en": "Old commit, branch configuration",
+     "vi": "Commit cũ, cấu hình của nhánh"
+    },
+    {
+     "en": "Graders outside the agent's reach",
+     "vi": "Bộ chấm ngoài tầm với agent"
+    },
+    {
+     "en": "Outcome and behavior, not text",
+     "vi": "Kết quả và hành vi, không câu chữ"
+    },
+    {
+     "en": "Required merge check, owner approves",
+     "vi": "Kiểm tra bắt buộc, chủ sở hữu duyệt"
+    },
+    {
+     "en": "Baseline, one change at a time",
+     "vi": "Có baseline, mỗi lần một thay đổi"
+    },
+    {
+     "en": "Tool definitions: select versus format",
+     "vi": "Definition tool: lỗi chọn, lỗi định dạng"
+    },
+    {
+     "en": "Incidents become permanent cases",
+     "vi": "Sự cố thành ca vĩnh viễn"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Reading flat scores after a huge edit as stability instead of a broken setup.",
+     "vi": "Coi điểm phẳng sau một chỉnh sửa lớn là ổn định thay vì thiết lập hỏng."
+    },
+    {
+     "en": "Letting a run that never started pass because untouched code is clean.",
+     "vi": "Để lần chạy chưa hề bắt đầu được tính đạt vì code nguyên trạng vốn sạch."
+    },
+    {
+     "en": "Removing the failing case so that a sensible-sounding rule can merge.",
+     "vi": "Bỏ ca bị trượt để một quy tắc nghe hợp lý được merge."
+    },
+    {
+     "en": "Crediting a skill for quality that Claude shows without it.",
+     "vi": "Ghi công cho skill về chất lượng mà Claude không cần skill vẫn đạt."
+    },
+    {
+     "en": "Writing tool guidance in code comments, where Claude never reads it.",
+     "vi": "Viết hướng dẫn tool trong comment code, nơi Claude không bao giờ đọc."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "What goes wrong",
+      "vi": "Lỗi gặp phải"
+     },
+     {
+      "en": "Part at fault",
+      "vi": "Phần có lỗi"
+     },
+     {
+      "en": "Targeted fix",
+      "vi": "Cách sửa đúng chỗ"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Wrong tool, tools do the same job",
+       "vi": "Sai tool, các tool làm cùng việc"
+      },
+      {
+       "en": "Tool set",
+       "vi": "Bộ tool"
+      },
+      {
+       "en": "Merge into one with a parameter",
+       "vi": "Gộp thành một tool có tham số"
+      }
+     ],
+     [
+      {
+       "en": "Wrong tool, tools do different jobs",
+       "vi": "Sai tool, các tool làm việc khác nhau"
+      },
+      {
+       "en": "Descriptions",
+       "vi": "Description"
+      },
+      {
+       "en": "State the border in each description",
+       "vi": "Ghi ranh giới vào từng description"
+      }
+     ],
+     [
+      {
+       "en": "Right tool, wrong value format",
+       "vi": "Đúng tool, sai định dạng giá trị"
+      },
+      {
+       "en": "Parameter and examples",
+       "vi": "Tham số và ví dụ"
+      },
+      {
+       "en": "Describe the format, add valid examples",
+       "vi": "Mô tả định dạng, thêm ví dụ hợp lệ"
+      }
+     ],
+     [
+      {
+       "en": "400 error after adding examples",
+       "vi": "Lỗi 400 sau khi thêm ví dụ"
+      },
+      {
+       "en": "Example breaks the schema",
+       "vi": "Ví dụ trái với schema"
+      },
+      {
+       "en": "Correct the example or the schema",
+       "vi": "Sửa ví dụ hoặc schema"
+      }
+     ],
+     [
+      {
+       "en": "Guidance added, no effect at all",
+       "vi": "Thêm hướng dẫn mà không tác dụng"
+      },
+      {
+       "en": "Text sits in the function code",
+       "vi": "Chữ nằm trong code của hàm"
+      },
+      {
+       "en": "Move it to the description",
+       "vi": "Chuyển vào description"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Evals for agent configuration"
+   ]
+  },
+  "d5s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "The grader needs its own context",
+      "vi": "Người chấm cần context riêng"
+     },
+     "body": {
+      "en": "An agent that reviews its own output carries along the assumptions that produced it and tends to agree with itself, even with a clear checklist. Give the judging to a separate grader with a <b>context window of its own</b>, which sees only the result and the criteria. Its feedback goes back to the agent, which repairs and resubmits until the criteria are met. This raises quality without a person on every item; people still own the criteria.",
+      "vi": "Agent tự xem lại đầu ra của mình mang theo chính những giả định đã tạo ra nó và thường tự đồng ý, kể cả khi checklist rất rõ. Một grader tách biệt trong <b>context window riêng</b> chỉ thấy kết quả và tiêu chí. Phản hồi của nó quay về agent, agent sửa và nộp lại cho tới khi đạt tiêu chí. Cách này nâng chất lượng mà không cần người xem từng mục; con người vẫn làm chủ bộ tiêu chí."
+     },
+     "lesson": "489372"
+    },
+    {
+     "term": {
+      "en": "The rubric is the definition of done",
+      "vi": "Rubric chính là định nghĩa 'xong'"
+     },
+     "body": {
+      "en": "The agent stops when the rubric is satisfied, so a requirement nobody wrote down is neither graded nor mentioned in feedback. If people keep rejecting work that the grader passed, sort their reasons: when one reason dominates and is missing from the rubric, add it as a criterion. The grader is not at fault for applying the list it was given. A stronger model or more rounds only satisfies the same incomplete list again.",
+      "vi": "Agent dừng khi rubric được thỏa mãn, nên yêu cầu không ai viết ra thì không được chấm và cũng không xuất hiện trong phản hồi. Nếu con người cứ từ chối thứ mà grader cho qua, hãy phân loại lý do: khi một lý do nổi trội mà rubric chưa có, thêm nó thành tiêu chí. Grader không có lỗi khi áp dụng đúng danh sách được giao. Model mạnh hơn hay thêm nhiều vòng chỉ thỏa mãn lại cùng danh sách còn thiếu đó."
+     },
+     "lesson": "489372"
+    },
+    {
+     "term": {
+      "en": "Write criteria a grader can decide",
+      "vi": "Viết tiêu chí mà grader quyết định được"
+     },
+     "body": {
+      "en": "Good criteria describe observable facts about the result: a minimum score from a tool, an element that must be absent, a property every item must have. Each one can be answered yes or no and turned into a concrete correction. 'High quality' leaves the grader to invent a standard and the agent to guess what to change. Where a tool can measure a criterion, let the tool measure it.",
+      "vi": "Tiêu chí tốt mô tả điều quan sát được ở kết quả: điểm tối thiểu từ một công cụ, một thành phần không được có, một thuộc tính mọi mục phải có. Mỗi tiêu chí trả lời được có hay không và biến thành một yêu cầu sửa cụ thể. 'Chất lượng cao' buộc grader tự nghĩ ra chuẩn, còn agent phải đoán cần đổi gì. Chỗ nào công cụ đo được thì để công cụ đo."
+     },
+     "lesson": "489372"
+    },
+    {
+     "term": {
+      "en": "Feedback loop versus verifier subagent",
+      "vi": "Feedback loop khác verifier subagent"
+     },
+     "body": {
+      "en": "The <b>feedback loop</b> runs all through the task: the session runs tests or a build, reads the result and corrects itself as often as needed. The <b>verifier subagent</b> comes once, near the end, and judges with a fresh context that never saw the reasoning behind the work. Use the loop for speed and the verifier for independence. Neither replaces the code owner, who still judges intent and risk.",
+      "vi": "<b>Feedback loop</b> chạy suốt nhiệm vụ: session chạy test hoặc build, đọc kết quả và tự sửa bao nhiêu lần cũng được. <b>Verifier subagent</b> xuất hiện một lần, gần cuối, và phán xét bằng context mới chưa từng thấy lập luận phía sau. Dùng vòng lặp để nhanh, dùng verifier để độc lập. Cả hai không thay thế code owner, người vẫn đánh giá ý định và rủi ro."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Brief the verifier beyond the change",
+      "vi": "Giao verifier xem rộng hơn phần thay đổi"
+     },
+     "body": {
+      "en": "A verifier checks what its brief names. If damage keeps showing up next to the changed feature, widen the brief to the nearest related flows and ask for a report on each of them. Testing the entire product after every task costs too much, and testing only the change misses side effects. Keep the role narrow in another way: it runs the app, says what it did and saw, and <b>repairs nothing</b>, so that checking and changing stay separate.",
+      "vi": "Verifier chỉ kiểm tra những gì bản giao việc nêu ra. Nếu hỏng hóc cứ xuất hiện ngay cạnh tính năng vừa đổi, hãy mở rộng bản giao việc sang các luồng liên quan gần nhất và yêu cầu báo cáo từng luồng. Thử toàn bộ sản phẩm sau mỗi việc thì quá tốn, còn chỉ thử phần thay đổi thì bỏ sót tác dụng phụ. Vai trò này nên hẹp theo một nghĩa khác: chạy ứng dụng, kể đã làm và thấy gì, và <b>không sửa gì cả</b>, để việc kiểm tra tách khỏi việc thay đổi."
+     },
+     "lesson": "489398"
+    },
+    {
+     "term": {
+      "en": "Evidence comes from the toolchain",
+      "vi": "Bằng chứng phải đến từ toolchain"
+     },
+     "body": {
+      "en": "'All tests pass' is a claim. Evidence is what the tool itself printed: the literal test output, the build log, a screenshot comparison. Have Claude paste it, and keep it in two places an auditor can open later: the session transcript and the pull request's check run. A neater report template, a confidence score or a list of planned tests is still the agent talking about its own work. Where the run must never be skipped, enforce it with a hook.",
+      "vi": "'Mọi test đều đạt' là một lời khẳng định. Bằng chứng là thứ công cụ tự in ra: đầu ra test nguyên văn, log build, ảnh chụp so sánh. Hãy yêu cầu Claude dán vào, và giữ ở hai nơi kiểm toán viên mở lại được sau này: transcript của session và check run của pull request. Mẫu báo cáo gọn hơn, điểm tự tin hay danh sách test dự định vẫn chỉ là agent nói về việc của mình. Nơi nào không được phép bỏ qua lần chạy, hãy ép bằng hook."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Show what healthy output looks like",
+      "vi": "Cho thấy đầu ra khỏe mạnh trông ra sao"
+     },
+     "body": {
+      "en": "A command can run without errors and still check nothing, for example when a filter selects no tests. Claude recognizes this only if it has something to compare with. In CLAUDE.md, put a sample of a good result next to each command, including the count you expect. One line per command is enough, and it beats a general appeal to look carefully, which never says what to look for.",
+      "vi": "Một lệnh có thể chạy không lỗi mà vẫn chẳng kiểm tra gì, ví dụ khi bộ lọc không chọn test nào. Claude chỉ nhận ra điều đó khi có thứ để đối chiếu. Trong CLAUDE.md, hãy đặt mẫu kết quả tốt cạnh từng lệnh, kèm con số mong đợi. Mỗi lệnh một dòng là đủ, và hiệu quả hơn lời nhắc chung chung hãy xem kỹ mà không nói cần xem gì."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Severity labels need a written meaning",
+      "vi": "Nhãn mức độ cần định nghĩa bằng văn bản"
+     },
+     "body": {
+      "en": "A reviewer without a definition labels by feel, and soon every remark is Important and nobody reads the label. In <code>REVIEW.md</code>, define the top level by its <b>consequences</b>: broken behavior, exposed data, a policy breach. Everything else, such as naming and style, is a nit. Do this before you let severity decide anything, because gating merges on an unreliable label only adds friction.",
+      "vi": "Người review không có định nghĩa sẽ gắn nhãn theo cảm giác, và chẳng bao lâu nhận xét nào cũng là Important, không ai còn để ý nhãn nữa. Trong <code>REVIEW.md</code>, hãy định nghĩa mức cao nhất theo <b>hậu quả</b>: hành vi bị hỏng, dữ liệu bị lộ, vi phạm chính sách. Còn lại, như đặt tên và phong cách, là nit. Làm việc này trước khi để mức độ quyết định bất cứ điều gì, vì chặn merge theo một nhãn không đáng tin chỉ thêm phiền."
+     },
+     "lesson": "489400"
+    },
+    {
+     "term": {
+      "en": "No findings may mean no review",
+      "vi": "Không có nhận xét có thể là chưa ai review"
+     },
+     "body": {
+      "en": "The managed review runs when its settings say so: once at opening, on every push, or only on request. With the first setting, commits added later are never examined, yet the pull request looks clean. Before you read silence as approval, check that the review covered the latest commit. If code keeps arriving after opening, choose the option that runs on every push. The service never approves anything in any case.",
+      "vi": "Dịch vụ review được quản lý chạy theo thiết lập: một lần khi mở, mỗi lần push, hoặc chỉ khi được yêu cầu. Với lựa chọn đầu, các commit thêm sau không bao giờ được xem, vậy mà pull request vẫn trông sạch. Trước khi coi im lặng là đồng ý, hãy kiểm tra lần review đã bao phủ commit mới nhất chưa. Nếu code vẫn được đẩy lên sau khi mở, hãy chọn chạy ở mỗi lần push. Dù thế nào, dịch vụ này cũng không bao giờ phê duyệt."
+     },
+     "lesson": "489401"
+    },
+    {
+     "term": {
+      "en": "Reviews should teach the next review",
+      "vi": "Review lần này dạy cho review lần sau"
+     },
+     "body": {
+      "en": "Review reads CLAUDE.md, so that file is where a lesson takes effect. When the same mistake is flagged a <b>second</b> time, write the correction there within the same review. Treat a remark that the file no longer matches the code as work to finish, because outdated guidance misleads every later session. Lessons kept in a chat or a private note reach neither the agent nor the reviewer.",
+      "vi": "Quá trình review có đọc CLAUDE.md, nên bài học phát huy tác dụng ở chính file đó. Khi cùng một lỗi bị nhắc lần <b>thứ hai</b>, hãy ghi cách sửa vào đó ngay trong lần review ấy. Coi nhận xét rằng file không còn khớp với code là việc phải làm cho xong, vì hướng dẫn lỗi thời sẽ dẫn sai mọi session sau. Bài học nằm trong chat hay ghi chú riêng không đến được với agent lẫn người review."
+     },
+     "lesson": "489400"
+    },
+    {
+     "term": {
+      "en": "Findings inform, people approve",
+      "vi": "Nhận xét để tham khảo, con người phê duyệt"
+     },
+     "body": {
+      "en": "Automated review ranks problems; it does not decide. Approval stays with a code owner through branch protection, and the agent that wrote a change has no way to approve it. A platform team may read the severity counts from the check run and build its own gate, but that is a deliberate choice that needs trustworthy labels first. Reviewers then spend their attention on whether the change fits the plan and whether its risk is acceptable.",
+      "vi": "Review tự động xếp hạng vấn đề chứ không quyết định. Quyền duyệt vẫn thuộc code owner qua branch protection, và agent viết ra thay đổi không có cách nào tự duyệt. Nhóm platform có thể đọc số lượng theo mức độ từ check run để dựng cổng riêng, nhưng đó là lựa chọn có chủ đích và cần nhãn đáng tin trước. Người review khi ấy tập trung xem thay đổi có đúng kế hoạch không và rủi ro có chấp nhận được không."
+     },
+     "lesson": "489400"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Separate grader, fresh context",
+     "vi": "Grader riêng, context mới"
+    },
+    {
+     "en": "Rubric equals definition of done",
+     "vi": "Rubric là định nghĩa xong"
+    },
+    {
+     "en": "Observable yes-or-no criteria",
+     "vi": "Tiêu chí quan sát được, có/không"
+    },
+    {
+     "en": "Verifier covers neighboring flows",
+     "vi": "Verifier xem cả luồng lân cận"
+    },
+    {
+     "en": "Literal tool output as evidence",
+     "vi": "Đầu ra nguyên văn làm bằng chứng"
+    },
+    {
+     "en": "Important defined by consequences",
+     "vi": "Important định nghĩa theo hậu quả"
+    },
+    {
+     "en": "Review the latest commit",
+     "vi": "Review tới commit mới nhất"
+    },
+    {
+     "en": "Repeated mistakes into CLAUDE.md",
+     "vi": "Lỗi lặp lại đưa vào CLAUDE.md"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Asking the author agent to check itself again and calling that a second opinion.",
+     "vi": "Bảo chính agent tác giả kiểm tra lại rồi gọi đó là ý kiến thứ hai."
+    },
+    {
+     "en": "Blaming the grader when the rubric never mentioned the requirement.",
+     "vi": "Đổ lỗi cho grader khi rubric chưa hề nhắc tới yêu cầu đó."
+    },
+    {
+     "en": "Accepting a tidy summary where the raw output should be.",
+     "vi": "Chấp nhận bản tóm tắt gọn gàng ở chỗ đáng lẽ là đầu ra gốc."
+    },
+    {
+     "en": "Letting the verifier repair what it finds, so nobody checks the repair.",
+     "vi": "Để verifier tự sửa thứ nó tìm ra, thành ra không ai kiểm tra bản sửa."
+    },
+    {
+     "en": "Taking a quiet pull request as proof that the newest commit was reviewed.",
+     "vi": "Coi pull request im ắng là bằng chứng commit mới nhất đã được review."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Check",
+      "vi": "Hình thức kiểm tra"
+     },
+     {
+      "en": "When it runs",
+      "vi": "Chạy khi nào"
+     },
+     {
+      "en": "What it gives you",
+      "vi": "Mang lại gì"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Feedback loop",
+       "vi": "Feedback loop"
+      },
+      {
+       "en": "Throughout the task",
+       "vi": "Suốt nhiệm vụ"
+      },
+      {
+       "en": "Fast self-correction from tests or screenshots",
+       "vi": "Tự sửa nhanh nhờ test hoặc ảnh chụp"
+      }
+     ],
+     [
+      {
+       "en": "Verifier subagent",
+       "vi": "Verifier subagent"
+      },
+      {
+       "en": "When the session thinks it is done",
+       "vi": "Khi session cho rằng đã xong"
+      },
+      {
+       "en": "A fresh verdict and a report, no repairs",
+       "vi": "Phán xét mới và báo cáo, không sửa"
+      }
+     ],
+     [
+      {
+       "en": "Outcome grader with rubric",
+       "vi": "Grader theo rubric"
+      },
+      {
+       "en": "After each submission of a managed agent",
+       "vi": "Sau mỗi lần managed agent nộp bài"
+      },
+      {
+       "en": "Feedback per criterion until all are met",
+       "vi": "Phản hồi theo tiêu chí tới khi đạt hết"
+      }
+     ],
+     [
+      {
+       "en": "Code Review",
+       "vi": "Code Review"
+      },
+      {
+       "en": "At opening, on push or on request",
+       "vi": "Khi mở, khi push hoặc khi yêu cầu"
+      },
+      {
+       "en": "Ranked findings; a person approves",
+       "vi": "Nhận xét xếp hạng; con người duyệt"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d5s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "Leading and lagging indicators",
+      "vi": "Chỉ số sớm và chỉ số trễ"
+     },
+     "body": {
+      "en": "A <b>leading</b> indicator moves first and shows that a practice is being applied, such as first-pass CI success on agent changes. A <b>lagging</b> indicator shows whether it paid off, such as review time or the share of changes that fail in production. If only the first improves, do not announce success and do not scrap the practice: ask what the automated checks still fail to cover. Report both, taken from systems that already record them.",
+      "vi": "Chỉ số <b>sớm</b> (leading) nhúc nhích trước và cho thấy cách làm đang được áp dụng, như tỉ lệ thay đổi của agent qua CI ngay lần đầu. Chỉ số <b>trễ</b> (lagging) cho thấy nó có đem lại kết quả không, như thời gian review hay tỉ lệ thay đổi gây lỗi ở production. Nếu chỉ cái đầu cải thiện, đừng vội tuyên bố thành công và cũng đừng bỏ cách làm: hãy hỏi các phép kiểm tra tự động còn bỏ sót gì. Báo cáo cả hai, lấy từ những hệ thống vốn đã ghi lại chúng."
+     },
+     "lesson": "489399"
+    },
+    {
+     "term": {
+      "en": "Measure whether the eval gate protects users",
+      "vi": "Đo xem cổng eval có bảo vệ người dùng không"
+     },
+     "body": {
+      "en": "Two numbers describe the health of an eval program. The early one is how long an incident takes to become a permanent case, because until then the same failure can pass. The late one compares regressions stopped in CI with those first noticed in production. The size of the suite, its running cost or the team's opinion of it can all look fine while the failures that matter go straight through.",
+      "vi": "Hai con số mô tả sức khỏe của một chương trình eval. Con số sớm là mất bao lâu để một sự cố trở thành ca vĩnh viễn, vì trước lúc đó cùng lỗi ấy vẫn có thể lọt. Con số trễ so sánh số regression bị chặn ở CI với số chỉ được phát hiện ở production. Quy mô bộ eval, chi phí chạy hay ý kiến của nhóm đều có thể trông đẹp trong khi những lỗi quan trọng vẫn đi thẳng qua."
+     },
+     "lesson": "489383"
+    },
+    {
+     "term": {
+      "en": "Trigger rate is not quality",
+      "vi": "Tỉ lệ kích hoạt không phải là chất lượng"
+     },
+     "body": {
+      "en": "A skill can disappoint in two ways: it does not load when it should, or it loads and works badly. One overall result cannot tell them apart. Look through a sample of real requests: did the skill load where it <b>should</b> have? Then judge quality only where it ran. Good output with rare use means that the fault lies in the frontmatter <b>description</b>, which decides when the skill loads. Poor output with normal use points to the body.",
+      "vi": "Skill có thể gây thất vọng theo hai cách: không được nạp khi cần, hoặc được nạp mà làm kém. Một kết quả chung không phân biệt được. Hãy xem một số request thật: skill có được nạp ở những chỗ <b>đáng lẽ</b> phải nạp không? Sau đó chỉ đánh giá chất lượng ở nơi nó đã chạy. Đầu ra tốt mà hiếm khi được dùng nghĩa là lỗi ở <b>description</b> trong frontmatter, thứ quyết định khi nào skill được nạp. Đầu ra kém dù dùng bình thường thì lỗi ở phần thân."
+     },
+     "lesson": "489378"
+    },
+    {
+     "term": {
+      "en": "Test triggers with everyday wording",
+      "vi": "Thử kích hoạt bằng lời lẽ hằng ngày"
+     },
+     "body": {
+      "en": "Offline prompts often name the topic outright, so they prove little about real use, where people describe a task and never mention the policy behind it. Ask for the same job in many phrasings taken from staff messages and confirm each time that the skill loads. Rewrite the description in the words people use and name the situations it covers. Also say what it is not for, so that a wider description does not load it everywhere.",
+      "vi": "Prompt offline thường nêu thẳng chủ đề, nên nói lên rất ít về thực tế, nơi người ta mô tả công việc mà không nhắc tới chính sách phía sau. Hãy yêu cầu cùng một việc theo nhiều cách nói lấy từ tin nhắn của nhân viên và xác nhận lần nào skill cũng được nạp. Viết lại description bằng từ ngữ mọi người hay dùng và nêu các tình huống nó áp dụng. Nêu cả những việc skill không dành cho, để description rộng hơn không khiến nó được nạp ở khắp nơi."
+     },
+     "lesson": "489378"
+    },
+    {
+     "term": {
+      "en": "Findings that refuse to fall",
+      "vi": "Nhận xét mãi không giảm"
+     },
+     "body": {
+      "en": "Once a skill applies a policy while code is written, review comments citing that policy should drop toward zero. If they stay flat, check two causes. The skill may not be <b>triggering</b> for the ordinary requests that need it. Or its text has <b>drifted</b>, because the policy was revised and the skill was not. Let the policy owner sign off skill changes, and time how long an approved revision takes to reach the skill. A rule that must never be broken also needs a hook, since a skill only advises.",
+      "vi": "Khi skill đã áp dụng chính sách ngay lúc viết code, các nhận xét review viện dẫn chính sách đó phải giảm dần về không. Nếu vẫn đứng yên, hãy kiểm tra hai nguyên nhân. Skill có thể không <b>kích hoạt</b> với những yêu cầu bình thường cần tới nó. Hoặc nội dung đã <b>lệch</b>, vì chính sách được sửa còn skill thì không. Hãy để người sở hữu chính sách duyệt thay đổi của skill, và đo xem một bản sửa đã duyệt mất bao lâu mới vào skill. Quy tắc không bao giờ được vi phạm còn cần thêm hook, vì skill chỉ là lời khuyên."
+     },
+     "lesson": "489378"
+    },
+    {
+     "term": {
+      "en": "Feedback that Claude can act on",
+      "vi": "Phản hồi mà Claude làm theo được"
+     },
+     "body": {
+      "en": "Reviewer comments become the next version of a skill, so each one should name <b>what</b> is off and <b>what to do instead</b>: a missing element and its place, or an unwanted tone and the wanted one. A star rating, 'not quite right' or 'the other one is better' records a feeling and gives nothing to change. Note what worked as well, so the next revision keeps it.",
+      "vi": "Nhận xét của người review sẽ thành phiên bản kế tiếp của skill, nên mỗi nhận xét cần nói <b>cái gì</b> chưa ổn và <b>nên làm thế nào</b>: thiếu thành phần gì và đặt ở đâu, hoặc giọng điệu nào không muốn và giọng nào mong muốn. Chấm sao, 'chưa đúng lắm' hay 'bản kia hay hơn' chỉ ghi lại cảm giác và không cho biết phải sửa gì. Hãy ghi cả điểm làm tốt để lần sửa sau giữ lại."
+     },
+     "lesson": "489377"
+    },
+    {
+     "term": {
+      "en": "Tune the reviewer every month",
+      "vi": "Tinh chỉnh reviewer hằng tháng"
+     },
+     "body": {
+      "en": "An automated reviewer that nobody rates cannot learn which remarks are useful. Once a month, rate its findings, then act on the ratings in <code>REVIEW.md</code>: cap the number of nits per review, and leave out machine-generated files and whatever CI checks anyway. Do not measure the reviewer by how many comments it writes, since volume is what makes people stop reading. The real outcome is the share of defects caught before merge against those that escape.",
+      "vi": "Reviewer tự động mà không ai chấm điểm thì không biết nhận xét nào hữu ích. Mỗi tháng một lần, hãy đánh giá các nhận xét của nó rồi xử lý ngay trong <code>REVIEW.md</code>: đặt trần số nit mỗi lần review, và loại trừ các đường dẫn được sinh tự động cùng mọi thứ CI đã kiểm soát. Đừng đo reviewer bằng số bình luận nó viết, vì chính số lượng khiến mọi người thôi đọc. Kết quả thật là tỉ lệ lỗi bị bắt trước khi merge so với số lọt ra ngoài."
+     },
+     "lesson": "489400"
+    },
+    {
+     "term": {
+      "en": "Feed production back into the suite",
+      "vi": "Đưa production trở lại bộ eval"
+     },
+     "body": {
+      "en": "Offline cases describe the past; live use keeps moving. When scores and user experience disagree, trust the users and find out what the suite is missing. Take failures seen in monitoring, reviews and incidents and turn them into new cases, because old ones lose their power to separate versions as models improve. Record every run, so you can see a slow trend and not only the latest result.",
+      "vi": "Ca offline mô tả quá khứ, còn cách dùng thật thì luôn thay đổi. Khi điểm số và trải nghiệm người dùng mâu thuẫn, hãy tin người dùng và tìm xem bộ eval còn thiếu gì. Lấy lỗi thấy được từ giám sát, review và sự cố để tạo ca mới, vì ca cũ mất dần khả năng phân biệt các phiên bản khi model tốt lên. Ghi lại mọi lần chạy để thấy được xu hướng chậm, không chỉ kết quả mới nhất."
+     },
+     "lesson": "489383"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Leading signal, lagging outcome",
+     "vi": "Tín hiệu sớm, kết quả trễ"
+    },
+    {
+     "en": "Caught in CI versus production",
+     "vi": "Bắt ở CI so với production"
+    },
+    {
+     "en": "Incident-to-eval time",
+     "vi": "Thời gian từ sự cố đến eval"
+    },
+    {
+     "en": "Trigger rate apart from quality",
+     "vi": "Tách tỉ lệ kích hoạt khỏi chất lượng"
+    },
+    {
+     "en": "Flat findings: trigger or drift",
+     "vi": "Nhận xét đứng yên: kích hoạt hay lệch"
+    },
+    {
+     "en": "Specific, actionable feedback",
+     "vi": "Phản hồi cụ thể, làm theo được"
+    },
+    {
+     "en": "Monthly reviewer tuning",
+     "vi": "Tinh chỉnh reviewer hằng tháng"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Announcing better quality because one early number rose.",
+     "vi": "Tuyên bố chất lượng tăng chỉ vì một con số sớm đi lên."
+    },
+    {
+     "en": "Rewriting the body of a skill that works well but rarely loads.",
+     "vi": "Viết lại phần thân của skill vốn làm tốt nhưng hiếm khi được nạp."
+    },
+    {
+     "en": "Hiding the review comments instead of asking why the policy is still broken.",
+     "vi": "Giấu nhận xét review thay vì hỏi vì sao chính sách vẫn bị vi phạm."
+    },
+    {
+     "en": "Judging an eval program by the size of its suite.",
+     "vi": "Đánh giá chương trình eval bằng quy mô bộ eval."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Practice",
+      "vi": "Cách làm"
+     },
+     {
+      "en": "Leading indicator",
+      "vi": "Chỉ số sớm"
+     },
+     {
+      "en": "Lagging indicator",
+      "vi": "Chỉ số trễ"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Evals in CI",
+       "vi": "Eval trong CI"
+      },
+      {
+       "en": "Pass rate; time from incident to eval",
+       "vi": "Tỉ lệ đạt; thời gian từ sự cố đến eval"
+      },
+      {
+       "en": "Regressions found in CI against production",
+       "vi": "Regression bắt ở CI so với production"
+      }
+     ],
+     [
+      {
+       "en": "Self-checking sessions",
+       "vi": "Session tự kiểm tra"
+      },
+      {
+       "en": "First-pass CI success",
+       "vi": "Qua CI ngay lần đầu"
+      },
+      {
+       "en": "Review time, change failure rate",
+       "vi": "Thời gian review, tỉ lệ thay đổi gây lỗi"
+      }
+     ],
+     [
+      {
+       "en": "Policy skill",
+       "vi": "Skill cho chính sách"
+      },
+      {
+       "en": "Time from policy change to updated skill",
+       "vi": "Thời gian từ đổi chính sách đến cập nhật skill"
+      },
+      {
+       "en": "Review findings citing the policy",
+       "vi": "Nhận xét review viện dẫn chính sách"
+      }
+     ],
+     [
+      {
+       "en": "Automated review",
+       "vi": "Review tự động"
+      },
+      {
+       "en": "Time to first review",
+       "vi": "Thời gian tới lần review đầu"
+      },
+      {
+       "en": "Defects caught before merge against escaped",
+       "vi": "Lỗi bắt trước merge so với lỗi lọt"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Trigger rate and quality are two metrics"
+   ]
+  }
+ }
+}
