@@ -32,7 +32,7 @@ cnt = [collections.Counter() for _ in range(N)]
 for i, f in form.items():
     _, l, s, m = Q[i]
     cnt[f][l] += 1; cnt[f][s] += 1; cnt[f]['m'] += m
-W = lambda k: 1 if k[0].isdigit() else 3 if k[0] == 'd' else 2
+W = lambda k: 1 if k[0].isdigit() or k.startswith('eg-') else 3 if k[0] == 'd' else 2
 def local(i, f):  # clash count
     return sum(form[j] == f for j in rel[i])
 def move(i, a, b):

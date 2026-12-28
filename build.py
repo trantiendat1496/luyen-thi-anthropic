@@ -55,6 +55,8 @@ def build_cert(cert):
               s['ext'] = {'theory': [c for c in s.get('theory', []) if c['term']['en'] not in n.get('superseded', [])], 'traps': s.get('traps', []), 'compare': s.get('compare')}
               s['theory'], s['mindmap'], s['traps'], s['compare'] = n['theory'], n['mindmap'], n['traps'], n.get('compare')
               cards.extend((s['id'], c) for c in n['theory'])
+      else:
+          cards.extend((s['id'], c) for s in d.get('skills', []) for c in s.get('theory', []) if c.get('lesson'))
       for k in ('title', 'tagline'):
           bil(d.get(k), f'{did}.{k}')
       h = d.get('hook', {})
@@ -152,7 +154,7 @@ def build_cert(cert):
   print(f'{cert["id"]} total: {len(domains)} domains, {total} questions\n')
   if not domains:
       return None
-  payload = json.dumps({'domains': domains, **({'forms': forms} if forms else {}), **({'lessons': {k: {'t': t, 'u': les['base'] + s + '/' + k.split('-')[0]} for k, (s, t) in les['lessons'].items()}} if les else {})}, ensure_ascii=False, separators=(',', ':'))
+  payload = json.dumps({'domains': domains, **({'forms': forms} if forms else {}), **({'lessons': {k: {'t': t, 'u': s if s.endswith('.pdf') else (s if s.startswith('http') else les['base'] + s) + '/' + k.split('-')[0]} for k, (s, t) in les['lessons'].items()}} if les else {})}, ensure_ascii=False, separators=(',', ':'))
   ver = hashlib.md5(payload.encode()).hexdigest()[:8]
   with open(os.path.join(HERE, f'data-{cert["id"]}.js'), 'w', encoding='utf-8') as f:
       f.write(f'(window.CERT_DATA=window.CERT_DATA||{{}})["{cert["id"]}"]=')

@@ -1,0 +1,1862 @@
+{
+ "id": "d7",
+ "num": 7,
+ "weight": 8,
+ "title": {
+  "en": "Developer Productivity and Operational Enablement",
+  "vi": "Năng suất Developer và Hỗ trợ Vận hành"
+ },
+ "tagline": {
+  "en": "Spread a good workflow safely, configure it to run alone, and keep a person answerable for what it produces.",
+  "vi": "Nhân rộng workflow tốt một cách an toàn, cấu hình để nó tự chạy, và luôn có người chịu trách nhiệm về kết quả."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "PACK, LOCK, OWN: pack the workflow, lock the dangerous parts, own the result.",
+   "vi": "GÓI, KHÓA, NHẬN: gói workflow lại, khóa phần nguy hiểm, nhận trách nhiệm về kết quả."
+  },
+  "analogy": {
+   "en": "Think of a restaurant chain. The recipe kit goes to every kitchen in the same box (plugin). Head office fixes the gas valves and the fire rules that no branch may alter (managed settings), while each chef chooses the daily special. The oven has a setting for when nobody is watching (permission mode). And the chef who sends out a plate tastes it first, no matter which machine chopped the onions.",
+   "vi": "Hãy nghĩ tới một chuỗi nhà hàng. Bộ công thức tới mọi bếp trong cùng một chiếc hộp (plugin). Trụ sở cố định van gas và quy tắc phòng cháy mà chi nhánh không được sửa (managed settings), còn món đặc biệt trong ngày do từng bếp trưởng chọn. Lò nướng có chế độ riêng cho lúc không ai trông (permission mode). Và đầu bếp đưa món ra bàn phải nếm trước, dù máy nào đã thái hành."
+  },
+  "goldenRules": [
+   {
+    "en": "Pick the distribution route by audience first, then by how you take back a bad version.",
+    "vi": "Chọn đường phân phối theo đối tượng dùng trước, rồi theo cách thu hồi phiên bản lỗi."
+   },
+   {
+    "en": "Enforce centrally what must never fail; leave to teams what depends on their code.",
+    "vi": "Trung tâm cưỡng chế thứ không bao giờ được hỏng; để team lo thứ phụ thuộc code của họ."
+   },
+   {
+    "en": "Anything the author's machine supplied silently must be bundled, declared or enforced centrally.",
+    "vi": "Thứ gì máy tác giả âm thầm cung cấp thì phải đưa vào gói, khai báo rõ hoặc cưỡng chế ở trung tâm."
+   },
+   {
+    "en": "For unattended runs, deny instead of prompting, list the tools, and cap the turns.",
+    "vi": "Chạy không người trông thì từ chối thay vì hỏi, liệt kê tool và đặt trần số lượt."
+   },
+   {
+    "en": "A rule that must hold belongs in a deny rule or blocking hook, not in prose.",
+    "vi": "Luật bắt buộc phải giữ thì đặt vào deny rule hoặc hook chặn, đừng để trong lời văn."
+   },
+   {
+    "en": "Bypass mode is only as safe as the things the process cannot reach.",
+    "vi": "Bypass mode chỉ an toàn chừng nào tiến trình không với tới được thứ quan trọng."
+   },
+   {
+    "en": "No merge without a person who can explain the change and will answer for it.",
+    "vi": "Không merge nếu chưa có người giải thích được thay đổi và chịu trách nhiệm về nó."
+   },
+   {
+    "en": "Let machines check what is mechanical; spend human review where errors are costly.",
+    "vi": "Để máy kiểm phần máy móc; dành review của con người cho chỗ sai thì đắt."
+   }
+  ]
+ },
+ "skills": [
+  {
+   "id": "d7s1",
+   "title": {
+    "en": "Packaging and Distributing Claude Code Workflows",
+    "vi": "Đóng gói và phân phối workflow Claude Code"
+   },
+   "objective": {
+    "en": "Turn a workflow that works for one team into a governed, versioned package for the whole company, and decide which controls the center must enforce and which stay with teams.",
+    "vi": "Biến một workflow chạy tốt ở một team thành gói có phiên bản, có quản trị cho cả công ty, và quyết định control nào trung tâm phải cưỡng chế, control nào để team tự quyết."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "What a plugin bundles",
+      "vi": "Plugin gói những gì"
+     },
+     "body": {
+      "en": "A plugin is one installable, versioned unit. It can hold <b>skills, subagents, hooks, commands and MCP server configuration</b>, so a colleague gets the whole setup with one install. Commands and skills take the plugin name as a prefix, which avoids clashes. Its hooks run next to the ones a developer already has; they do not replace them.",
+      "vi": "Plugin là một đơn vị cài đặt có phiên bản. Nó chứa được <b>skill, subagent, hook, command và cấu hình MCP server</b>, nên đồng nghiệp chỉ cần cài một lần là có đủ bộ. Command và skill mang tên plugin làm tiền tố nên không đụng nhau. Hook của plugin chạy song song với hook developer đang có, không thay thế chúng."
+     },
+     "lesson": "486939"
+    },
+    {
+     "term": {
+      "en": "What a plugin does not carry",
+      "vi": "Plugin không mang theo gì"
+     },
+     "body": {
+      "en": "Permission rules and a mode set in the author's own settings stay behind, and a <code>CLAUDE.md</code> placed in the plugin is not loaded as project memory. If a skill was safe only because of a local deny rule, that safety disappears on every other machine. Ship the guard as a hook inside the bundle, or enforce the rule through managed settings.",
+      "vi": "Luật permission và mode nằm trong settings riêng của tác giả sẽ ở lại máy tác giả, còn <code>CLAUDE.md</code> đặt trong plugin không được nạp làm bộ nhớ dự án. Nếu một skill chỉ an toàn nhờ deny rule cục bộ thì sang máy khác lớp an toàn đó biến mất. Hãy đưa chốt chặn vào gói dưới dạng hook, hoặc cưỡng chế luật qua managed settings."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "Portable paths and dependencies",
+      "vi": "Đường dẫn và phụ thuộc phải mang đi được"
+     },
+     "body": {
+      "en": "Installing copies files; running resolves paths on the new machine. Scripts bundled in the plugin are referenced with <code>${CLAUDE_PLUGIN_ROOT}</code>, scripts living in the repository with <code>${CLAUDE_PROJECT_DIR}</code>. Declare every environment variable the plugin needs and test on a clean machine. A hook whose script is missing normally fails <b>open</b>: the tool call goes ahead.",
+      "vi": "Cài đặt chỉ là chép file; khi chạy, đường dẫn mới được phân giải trên máy mới. Script đi kèm plugin tham chiếu bằng <code>${CLAUDE_PLUGIN_ROOT}</code>, script nằm trong repo dùng <code>${CLAUDE_PROJECT_DIR}</code>. Khai báo mọi biến môi trường plugin cần và thử trên máy sạch. Hook bị thiếu script thường hỏng theo kiểu <b>mở</b>: lệnh gọi tool vẫn chạy tiếp."
+     },
+     "lesson": "486744-s10"
+    },
+    {
+     "term": {
+      "en": "Credentials stay out of the bundle",
+      "vi": "Thông tin xác thực không nằm trong gói"
+     },
+     "body": {
+      "en": "An MCP configuration inside a plugin is copied to every machine and into git history. It should hold only a <b>variable reference</b>; the value is injected where the server runs, from the environment or a secret store. A service token that was ever committed must be rotated, because deleting the line does not remove it from history.",
+      "vi": "Cấu hình MCP trong plugin được chép tới mọi máy và nằm trong lịch sử git. Nó chỉ nên chứa <b>tham chiếu tới biến</b>; giá trị được đưa vào tại nơi server chạy, từ biến môi trường hoặc secret store. Token dịch vụ đã từng commit thì phải xoay vòng, vì xóa dòng đó không xóa được nó khỏi lịch sử."
+     },
+     "lesson": "486744-s15"
+    },
+    {
+     "term": {
+      "en": "Four ways to distribute a Skill",
+      "vi": "Bốn cách phân phối Skill"
+     },
+     "body": {
+      "en": "<ul><li><b>Org-provisioned</b>: reaches everyone; the course describes no version pinning or native rollback.</li><li><b>Plugin for a group</b>: group targeting, install preferences, versioned updates from a repository.</li><li><b>Project Skill</b> in <code>.claude/skills/</code>: versions with one repository.</li><li><b>API Skill</b>: called by your own product, with version pinning.</li></ul>Choose by audience first, then by how you will take back a bad change.",
+      "vi": "<ul><li><b>Cấp ở mức tổ chức</b>: tới tất cả mọi người; khóa học nói không có ghim phiên bản hay rollback sẵn.</li><li><b>Plugin gán cho nhóm</b>: nhắm theo nhóm, chọn mức cài đặt, cập nhật có phiên bản từ repo.</li><li><b>Project Skill</b> trong <code>.claude/skills/</code>: đi theo phiên bản của một repo.</li><li><b>API Skill</b>: sản phẩm của bạn gọi tới, ghim được phiên bản.</li></ul>Chọn theo đối tượng dùng trước, rồi theo cách thu hồi một thay đổi lỗi."
+     },
+     "lesson": "486651-s02"
+    },
+    {
+     "term": {
+      "en": "Marketplace: allow is not install",
+      "vi": "Marketplace: cho phép không phải là cài"
+     },
+     "body": {
+      "en": "A marketplace is a catalog that plugins are installed from. In managed settings three keys do three jobs: <code>strictKnownMarketplaces</code> limits which sources are permitted, <code>extraKnownMarketplaces</code> registers a source on each machine, and <code>enabledPlugins</code> turns named plugins on. An allowlist alone puts nothing on anyone's machine.",
+      "vi": "Marketplace là danh mục để cài plugin. Trong managed settings, ba khóa làm ba việc: <code>strictKnownMarketplaces</code> giới hạn nguồn được phép, <code>extraKnownMarketplaces</code> đăng ký nguồn trên từng máy, còn <code>enabledPlugins</code> bật plugin được nêu tên. Chỉ có allowlist thì không máy nào có thêm gì."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "Managed settings: the enforced layer",
+      "vi": "Managed settings: lớp cưỡng chế"
+     },
+     "body": {
+      "en": "Managed settings sit above user and project settings, so a developer cannot cancel them, and a managed deny holds even in <code>bypassPermissions</code>. They can come from the Claude admin console, from device management, or from a file on the machine. Console delivery does not reach deployments that run on a cloud provider such as Amazon Bedrock; use device management or the file there.",
+      "vi": "Managed settings đứng trên settings của người dùng và dự án, nên developer không thể hủy, và deny ở mức managed vẫn có hiệu lực trong <code>bypassPermissions</code>. Chúng được phân phối từ Claude admin console, từ hệ thống quản lý thiết bị, hoặc bằng file trên máy. Đường console không tới được các triển khai chạy trên nhà cung cấp cloud như Amazon Bedrock; ở đó hãy dùng quản lý thiết bị hoặc file."
+     },
+     "lesson": "486589"
+    },
+    {
+     "term": {
+      "en": "Central control or team choice",
+      "vi": "Trung tâm giữ hay team tự quyết"
+     },
+     "body": {
+      "en": "Enforce centrally what must hold for everyone and is costly when it fails: deny rules for production and secrets, a ban on bypass mode, permitted plugin sources, spend and model limits. Leave to teams what depends on their code: conventions in <code>CLAUDE.md</code>, their skills, allow rules for their own test commands. Locking everything creates a queue at the platform team; locking nothing leaves safety to habit.",
+      "vi": "Trung tâm cưỡng chế những gì phải đúng với tất cả và hỏng thì đắt: deny rule cho production và secret, cấm bypass mode, nguồn plugin được phép, hạn mức chi tiêu và model. Để team quyết những gì phụ thuộc code của họ: quy ước trong <code>CLAUDE.md</code>, skill riêng, allow rule cho lệnh test của họ. Khóa hết thì team nền tảng thành nút cổ chai; không khóa gì thì an toàn chỉ dựa vào thói quen."
+     },
+     "lesson": "eg-d7s1"
+    },
+    {
+     "term": {
+      "en": "Before the workflow runs unattended",
+      "vi": "Trước khi workflow chạy không người trông"
+     },
+     "body": {
+      "en": "With a person at the keyboard, the approval prompt is a hidden control. Unattended, nobody answers it. List every step where the pilot team used to stop and judge, then replace each with something that works alone: a deny rule, a blocking hook, or a design that ends in a pull request a person must merge.",
+      "vi": "Khi có người ngồi trước máy, lời nhắc phê duyệt chính là một control ẩn. Chạy không người trông thì không ai trả lời nó. Hãy liệt kê mọi bước mà team thí điểm từng dừng lại để cân nhắc, rồi thay từng bước bằng thứ tự hoạt động được: deny rule, hook chặn, hoặc thiết kế kết thúc ở một pull request phải có người merge."
+     },
+     "lesson": "eg-d7s1"
+    },
+    {
+     "term": {
+      "en": "Release in channels, with an owner",
+      "vi": "Phát hành theo kênh, có người chịu trách nhiệm"
+     },
+     "body": {
+      "en": "The main risk of a shared asset is that one bad edit reaches everyone at once. Give each plugin a named owner, a version, and a way back. An early-access channel for a few teams and a stable channel for the rest limits the damage while fixes still flow. Freezing all updates also stops the fixes.",
+      "vi": "Rủi ro chính của tài sản dùng chung là một chỉnh sửa hỏng lan tới tất cả cùng lúc. Mỗi plugin cần người phụ trách có tên, có phiên bản và có đường lui. Kênh early-access cho vài team và kênh stable cho phần còn lại giúp thu hẹp thiệt hại mà bản vá vẫn tới nơi. Đóng băng mọi cập nhật thì cũng chặn luôn bản vá."
+     },
+     "lesson": "486651-s02"
+    },
+    {
+     "term": {
+      "en": "Champions first, then batches",
+      "vi": "Champion trước, rồi từng đợt"
+     },
+     "body": {
+      "en": "Access is not adoption. One champion per department proves the workflow on real work, tunes the shared configuration, and then brings in small batches of peers. This avoids lumpy use, where a few people do everything with the tool and the rest stay at basic chat. A champion is chosen for influence and motivation, not only skill.",
+      "vi": "Có quyền truy cập chưa phải là áp dụng. Mỗi phòng ban có một champion chứng minh workflow trên việc thật, tinh chỉnh cấu hình chung, rồi dẫn từng nhóm nhỏ đồng nghiệp vào. Cách này tránh tình trạng dùng không đều, khi vài người làm mọi thứ với công cụ còn số khác chỉ dừng ở chat cơ bản. Chọn champion theo sức ảnh hưởng và động lực, không chỉ theo tay nghề."
+     },
+     "lesson": "486629"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Plugin: skills, hooks, agents, commands, MCP",
+     "vi": "Plugin: skill, hook, agent, command, MCP"
+    },
+    {
+     "en": "Local deny rules do not travel",
+     "vi": "Deny rule cục bộ không đi theo"
+    },
+    {
+     "en": "Allowlist permits, <code>enabledPlugins</code> turns on",
+     "vi": "Allowlist cho phép, <code>enabledPlugins</code> mới bật"
+    },
+    {
+     "en": "Managed settings beat user settings",
+     "vi": "Managed settings thắng user settings"
+    },
+    {
+     "en": "Center: safety; teams: conventions",
+     "vi": "Trung tâm: an toàn; team: quy ước"
+    },
+    {
+     "en": "Variable references, never tokens",
+     "vi": "Tham chiếu biến, không để token"
+    },
+    {
+     "en": "Early channel, then stable",
+     "vi": "Kênh sớm trước, stable sau"
+    },
+    {
+     "en": "Champions, then batches",
+     "vi": "Champion trước, rồi từng đợt"
+    }
+   ],
+   "traps": [
+    {
+     "en": "A marketplace allowlist does not register the marketplace or install any plugin.",
+     "vi": "Allowlist marketplace không đăng ký marketplace, cũng không cài plugin nào."
+    },
+    {
+     "en": "A clean install proves the package was assembled, not that it runs on another machine.",
+     "vi": "Cài trót lọt chỉ chứng minh gói được đóng đúng, không chứng minh nó chạy được trên máy khác."
+    },
+    {
+     "en": "An approval prompt that kept the pilot safe protects nothing in an overnight job.",
+     "vi": "Lời nhắc phê duyệt từng giữ an toàn cho đợt thí điểm chẳng bảo vệ gì trong job chạy đêm."
+    },
+    {
+     "en": "Console-delivered settings do not cover engineers whose Claude Code runs through a cloud provider.",
+     "vi": "Settings phân phối qua console không bao phủ kỹ sư chạy Claude Code qua nhà cung cấp cloud."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Question",
+      "vi": "Câu hỏi"
+     },
+     {
+      "en": "Enforce centrally",
+      "vi": "Trung tâm cưỡng chế"
+     },
+     {
+      "en": "Leave to the team",
+      "vi": "Để team quyết"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Test",
+       "vi": "Tiêu chí"
+      },
+      {
+       "en": "Must hold for all; failure is costly",
+       "vi": "Phải đúng với mọi người; hỏng thì đắt"
+      },
+      {
+       "en": "Depends on one codebase",
+       "vi": "Phụ thuộc vào một codebase"
+      }
+     ],
+     [
+      {
+       "en": "Examples",
+       "vi": "Ví dụ"
+      },
+      {
+       "en": "Production deny rules, bypass ban, plugin sources",
+       "vi": "Deny rule production, cấm bypass, nguồn plugin"
+      },
+      {
+       "en": "Conventions, own skills, test commands",
+       "vi": "Quy ước, skill riêng, lệnh test"
+      }
+     ],
+     [
+      {
+       "en": "Where it lives",
+       "vi": "Đặt ở đâu"
+      },
+      {
+       "en": "Managed settings",
+       "vi": "Managed settings"
+      },
+      {
+       "en": "Project <code>.claude/</code> and <code>CLAUDE.md</code>",
+       "vi": "<code>.claude/</code> và <code>CLAUDE.md</code> của dự án"
+      }
+     ],
+     [
+      {
+       "en": "If chosen wrongly",
+       "vi": "Nếu chọn sai"
+      },
+      {
+       "en": "Platform team becomes a bottleneck",
+       "vi": "Team nền tảng thành nút cổ chai"
+      },
+      {
+       "en": "Safety depends on habit",
+       "vi": "An toàn dựa vào thói quen"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "d7s2",
+   "title": {
+    "en": "Agent SDK and Claude Code Configuration",
+    "vi": "Cấu hình Agent SDK và Claude Code"
+   },
+   "objective": {
+    "en": "Choose permission mode, hooks, subagent definitions and headless options so that a team's workflow runs as intended and stays inside its safety limits.",
+    "vi": "Chọn permission mode, hook, định nghĩa subagent và tùy chọn headless để workflow của team chạy đúng ý và nằm trong giới hạn an toàn."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "The six permission modes",
+      "vi": "Sáu permission mode"
+     },
+     "body": {
+      "en": "<ul><li><code>default</code> (Manual): reads run, most changes prompt.</li><li><code>acceptEdits</code>: file edits and common file commands in the working directory run; other shell commands still prompt.</li><li><code>plan</code>: explore and propose, no edits.</li><li><code>auto</code>: a classifier reviews most actions.</li><li><code>dontAsk</code>: whatever would prompt is denied.</li><li><code>bypassPermissions</code>: prompts are skipped.</li></ul>A mode is only the baseline; allow, ask and deny rules sit on top of it.",
+      "vi": "<ul><li><code>default</code> (Manual): đọc thì chạy, phần lớn thay đổi phải hỏi.</li><li><code>acceptEdits</code>: sửa file và lệnh file thông dụng trong thư mục làm việc được chạy; lệnh shell khác vẫn hỏi.</li><li><code>plan</code>: tìm hiểu và đề xuất, không sửa.</li><li><code>auto</code>: classifier xem xét phần lớn hành động.</li><li><code>dontAsk</code>: thứ gì cần hỏi thì bị từ chối.</li><li><code>bypassPermissions</code>: bỏ qua lời nhắc.</li></ul>Mode chỉ là mức nền; các luật allow, ask và deny đặt chồng lên trên."
+     },
+     "lesson": "486932"
+    },
+    {
+     "term": {
+      "en": "Unattended runs: dontAsk plus allowlist",
+      "vi": "Chạy không người trông: dontAsk kèm allowlist"
+     },
+     "body": {
+      "en": "Nobody can answer a prompt in a pipeline. <code>dontAsk</code> turns each would-be prompt into a denial, so the job neither hangs nor improvises. Complete the allow list first, because edits and tools you forgot are refused too. File reads in the working directory and calls that never needed approval still run.",
+      "vi": "Trong pipeline không ai trả lời được lời nhắc. <code>dontAsk</code> biến mỗi lần định hỏi thành từ chối, nên job không treo mà cũng không tự ứng biến. Hãy hoàn thiện allow list trước, vì thao tác sửa file và tool bạn quên khai cũng bị từ chối. Đọc file trong thư mục làm việc và các lệnh vốn không cần duyệt vẫn chạy."
+     },
+     "lesson": "486936"
+    },
+    {
+     "term": {
+      "en": "Allow lists do not restrict bypass",
+      "vi": "Allow list không giới hạn bypass"
+     },
+     "body": {
+      "en": "An allow list grants approval in advance; it does not say \"only these\". Under <code>bypassPermissions</code>, tools that are not listed run as well. What still holds there are <b>deny rules</b> and blocking hooks. So a restriction must be written as a deny, or the mode must be <code>dontAsk</code>.",
+      "vi": "Allow list là duyệt trước, không có nghĩa \"chỉ những thứ này\". Trong <code>bypassPermissions</code>, tool không có trong danh sách vẫn chạy. Thứ còn hiệu lực ở đó là <b>deny rule</b> và hook chặn. Vì vậy muốn giới hạn thì phải viết thành deny, hoặc dùng mode <code>dontAsk</code>."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "When bypass is acceptable",
+      "vi": "Khi nào bypass chấp nhận được"
+     },
+     "body": {
+      "en": "Bypass mode is for an isolated container or virtual machine where nothing of value can be reached. A container that holds production credentials or open network access is disposable only on paper: the damage happens outside it. Judge isolation by <b>what the process can reach</b>, not by whether the box is deleted afterwards.",
+      "vi": "Bypass mode dành cho container hoặc máy ảo cô lập, nơi không chạm tới được thứ gì có giá trị. Container giữ credential production hoặc mở mạng tự do chỉ là \"dùng xong bỏ\" trên giấy: thiệt hại xảy ra ở bên ngoài nó. Hãy đánh giá mức cô lập theo <b>những gì tiến trình với tới được</b>, không theo việc máy có bị xóa sau đó hay không."
+     },
+     "lesson": "486932"
+    },
+    {
+     "term": {
+      "en": "Auto mode judges intent, not correctness",
+      "vi": "Auto mode xét ý định, không xét đúng sai"
+     },
+     "body": {
+      "en": "The classifier looks for actions that go beyond the request or cause serious harm. Broken code is not dangerous, so it passes. Pair auto mode with a <code>Stop</code> hook that runs the tests. For an action your company never permits, write a deny rule; a classifier makes a judgment, a rule does not.",
+      "vi": "Classifier tìm những hành động vượt quá yêu cầu hoặc gây hại nghiêm trọng. Code hỏng không nguy hiểm nên vẫn lọt qua. Hãy ghép auto mode với <code>Stop</code> hook chạy test. Với hành động công ty không bao giờ cho phép, hãy viết deny rule; classifier đưa ra phán đoán, còn luật thì không."
+     },
+     "lesson": "486932"
+    },
+    {
+     "term": {
+      "en": "Change the mode as trust grows",
+      "vi": "Đổi mode khi niềm tin tăng"
+     },
+     "body": {
+      "en": "Unfamiliar or high-stakes code calls for <code>plan</code>: people review the approach before anything changes. Once the plan is approved, <code>acceptEdits</code> removes the prompt on each edit while other commands still ask. Approving each edit from the start gives oversight at the wrong level, since a wrong approach can hide in many small correct-looking edits.",
+      "vi": "Code lạ hoặc rủi ro cao thì dùng <code>plan</code>: con người xem hướng làm trước khi có gì thay đổi. Khi kế hoạch được duyệt, <code>acceptEdits</code> bỏ lời nhắc cho từng lần sửa, còn lệnh khác vẫn hỏi. Duyệt từng chỗ sửa ngay từ đầu là giám sát sai tầng, vì một hướng đi sai có thể nấp trong nhiều chỗ sửa nhỏ trông vẫn đúng."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Hook events and exit codes",
+      "vi": "Sự kiện hook và mã thoát"
+     },
+     "body": {
+      "en": "A hook is code that runs at a fixed point, so a rule in it does not depend on the model remembering. Only <code>PreToolUse</code> can stop a tool call; <code>PostToolUse</code> comes after the effect; <code>Stop</code> can keep Claude working until a check passes. <b>Exit code 2 blocks.</b> Exit 1 is reported as an error and the call continues.",
+      "vi": "Hook là code chạy tại một điểm cố định, nên luật đặt trong đó không phụ thuộc vào việc model có nhớ hay không. Chỉ <code>PreToolUse</code> chặn được một lệnh gọi tool; <code>PostToolUse</code> đến sau khi đã có tác động; <code>Stop</code> có thể giữ Claude làm tiếp tới khi kiểm tra đạt. <b>Mã thoát 2 mới chặn.</b> Mã 1 chỉ được báo là lỗi và lệnh vẫn chạy tiếp."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Subagents get only what they need",
+      "vi": "Subagent chỉ nhận đúng thứ cần"
+     },
+     "body": {
+      "en": "The <code>tools</code> field in a subagent file is an enforced limit; the text below it is only guidance. A reviewer with <code>Read, Grep, Glob</code> cannot change what it reviews. Without that field, a subagent receives the tools of the main conversation. Remember that Bash can write files too. (The exam guide calls the delegation tool Task; newer docs call it Agent.)",
+      "vi": "Trường <code>tools</code> trong file subagent là giới hạn được cưỡng chế; phần chữ bên dưới chỉ là hướng dẫn. Subagent review có <code>Read, Grep, Glob</code> thì không thể sửa thứ nó đang xem. Bỏ trống trường này, subagent nhận bộ tool của cuộc hội thoại chính. Nhớ rằng Bash cũng ghi được file. (Đề cương thi gọi tool ủy thác là Task; tài liệu mới gọi là Agent.)"
+     },
+     "lesson": "450699"
+    },
+    {
+     "term": {
+      "en": "Headless mode and --bare",
+      "vi": "Chế độ headless và --bare"
+     },
+     "body": {
+      "en": "<code>claude -p</code> runs once without an interface and loads the same hooks, skills, plugins and <code>CLAUDE.md</code> as an interactive session. <code>--bare</code> skips that discovery, so runs depend less on the machine. The price: <b>hooks do not run</b>, even when passed with <code>--settings</code>. If a hook is your guardrail, keep it loaded and make the environment itself repeatable.",
+      "vi": "<code>claude -p</code> chạy một lần không giao diện và nạp cùng hook, skill, plugin, <code>CLAUDE.md</code> như phiên tương tác. <code>--bare</code> bỏ qua bước dò tìm đó nên lần chạy ít phụ thuộc vào máy hơn. Cái giá: <b>hook không chạy</b>, kể cả khi truyền qua <code>--settings</code>. Nếu hook là chốt an toàn, hãy để nó được nạp và làm cho chính môi trường có thể lặp lại."
+     },
+     "lesson": "486935"
+    },
+    {
+     "term": {
+      "en": "SDK: name your setting sources",
+      "vi": "SDK: khai rõ nguồn settings"
+     },
+     "body": {
+      "en": "An Agent SDK program loads <code>CLAUDE.md</code>, skills and hooks from disk according to its setting sources option (<code>settingSources</code> / <code>setting_sources</code>). If <code>project</code> is not among the sources, the repository's <code>.claude/</code> setup is silently absent. Set the option explicitly and test for a known hook or skill at startup.",
+      "vi": "Chương trình dùng Agent SDK nạp <code>CLAUDE.md</code>, skill và hook từ đĩa theo tùy chọn nguồn settings (<code>settingSources</code> / <code>setting_sources</code>). Nếu trong danh sách không có <code>project</code>, bộ cấu hình <code>.claude/</code> của repo sẽ vắng mặt mà không báo gì. Hãy đặt rõ tùy chọn này và kiểm tra một hook hoặc skill đã biết lúc khởi động."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "Bound the run as well",
+      "vi": "Giới hạn cả độ dài lần chạy"
+     },
+     "body": {
+      "en": "Permissions decide what a job may do, not how long it goes on. <code>--max-turns</code> caps the loop; a run that exceeds the cap fails, so leave some room. Combine the cap with a short tool list and a mode that denies the rest.",
+      "vi": "Permission quyết định job được làm gì, không quyết định nó chạy bao lâu. <code>--max-turns</code> chặn trần vòng lặp; lần chạy vượt trần sẽ thất bại, nên hãy chừa dư một chút. Kết hợp mức trần với danh sách tool ngắn và một mode từ chối phần còn lại."
+     },
+     "lesson": "486936"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "dontAsk: deny instead of prompting",
+     "vi": "dontAsk: từ chối thay vì hỏi"
+    },
+    {
+     "en": "Allow list is not a limit",
+     "vi": "Allow list không phải giới hạn"
+    },
+    {
+     "en": "Bypass only when truly isolated",
+     "vi": "Bypass chỉ khi cô lập thật"
+    },
+    {
+     "en": "Auto checks intent, Stop hook correctness",
+     "vi": "Auto xét ý định, Stop xét đúng"
+    },
+    {
+     "en": "PreToolUse plus exit 2 blocks",
+     "vi": "PreToolUse cộng mã 2 mới chặn"
+    },
+    {
+     "en": "tools field limits a subagent",
+     "vi": "Trường tools giới hạn subagent"
+    },
+    {
+     "en": "--bare drops hooks",
+     "vi": "--bare bỏ hook"
+    },
+    {
+     "en": "Cap turns on every job",
+     "vi": "Đặt trần số lượt cho mọi job"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Listing tools as allowed does not stop unlisted tools in bypass mode.",
+     "vi": "Khai tool là được phép không chặn được tool ngoài danh sách trong bypass mode."
+    },
+    {
+     "en": "A hook that prints \"blocked\" and exits 1 blocks nothing.",
+     "vi": "Hook in ra \"blocked\" rồi thoát với mã 1 thì chẳng chặn gì."
+    },
+    {
+     "en": "Auto mode approving a change says nothing about whether the change works.",
+     "vi": "Auto mode cho qua một thay đổi không có nghĩa là thay đổi đó chạy đúng."
+    },
+    {
+     "en": "Adding <code>--bare</code> for clean CI runs also removes hook-based guardrails.",
+     "vi": "Thêm <code>--bare</code> để CI sạch hơn cũng gỡ luôn các chốt an toàn dựa trên hook."
+    },
+    {
+     "en": "Telling a subagent not to edit is weaker than not giving it an edit tool.",
+     "vi": "Dặn subagent đừng sửa yếu hơn hẳn việc không đưa cho nó tool sửa file."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Situation",
+      "vi": "Tình huống"
+     },
+     {
+      "en": "Mode",
+      "vi": "Mode"
+     },
+     {
+      "en": "What it costs",
+      "vi": "Cái giá"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Unfamiliar code, approach must be agreed",
+       "vi": "Code lạ, cần thống nhất hướng làm"
+      },
+      {
+       "en": "<code>plan</code>",
+       "vi": "<code>plan</code>"
+      },
+      {
+       "en": "No changes until approval",
+       "vi": "Chưa có thay đổi nào tới khi duyệt"
+      }
+     ],
+     [
+      {
+       "en": "Trusted local iteration",
+       "vi": "Lặp nhanh trên máy, đã tin tưởng"
+      },
+      {
+       "en": "<code>acceptEdits</code>",
+       "vi": "<code>acceptEdits</code>"
+      },
+      {
+       "en": "Edits are reviewed afterwards",
+       "vi": "Chỗ sửa được xem lại sau"
+      }
+     ],
+     [
+      {
+       "en": "Long hands-off session with a developer nearby",
+       "vi": "Phiên dài rảnh tay, có developer gần đó"
+      },
+      {
+       "en": "<code>auto</code> plus Stop hook",
+       "vi": "<code>auto</code> kèm Stop hook"
+      },
+      {
+       "en": "Safety rests partly on a classifier",
+       "vi": "An toàn dựa một phần vào classifier"
+      }
+     ],
+     [
+      {
+       "en": "Pipeline with a known task",
+       "vi": "Pipeline với công việc đã biết rõ"
+      },
+      {
+       "en": "<code>dontAsk</code> plus allow list",
+       "vi": "<code>dontAsk</code> kèm allow list"
+      },
+      {
+       "en": "Anything forgotten is refused",
+       "vi": "Thứ gì quên khai đều bị từ chối"
+      }
+     ],
+     [
+      {
+       "en": "Isolated sandbox without secrets",
+       "vi": "Sandbox cô lập, không có secret"
+      },
+      {
+       "en": "<code>bypassPermissions</code>",
+       "vi": "<code>bypassPermissions</code>"
+      },
+      {
+       "en": "Only isolation protects you",
+       "vi": "Chỉ còn sự cô lập bảo vệ bạn"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "d7s3",
+   "title": {
+    "en": "Accountability for AI-Generated Code",
+    "vi": "Trách nhiệm với code do AI tạo ra"
+   },
+   "objective": {
+    "en": "Read a team's review process for AI-assisted code and find the control that keeps a person truly responsible for what ships.",
+    "vi": "Đọc quy trình review của một team dùng AI viết code và tìm ra control giữ cho con người thật sự chịu trách nhiệm về thứ được phát hành."
+   },
+   "theory": [
+    {
+     "term": {
+      "en": "You own what you ship",
+      "vi": "Bạn làm chủ thứ mình phát hành"
+     },
+     "body": {
+      "en": "Using AI changes who types, not who answers for the result. A named person stands behind each change from the decision to build it through its life in production. \"The model wrote it\" neither explains a fault nor excuses it. A label that says AI-assisted records origin; it assigns no responsibility.",
+      "vi": "Dùng AI thay đổi người gõ code, không thay đổi người chịu trách nhiệm. Mỗi thay đổi có một người cụ thể đứng sau, từ lúc quyết định làm tới suốt thời gian chạy trên production. \"Model viết đấy\" không giải thích cũng không bào chữa cho lỗi. Nhãn \"có AI hỗ trợ\" ghi nguồn gốc; nó không giao trách nhiệm cho ai."
+     },
+     "lesson": "486163"
+    },
+    {
+     "term": {
+      "en": "Can the author explain it?",
+      "vi": "Tác giả có giải thích được không?"
+     },
+     "body": {
+      "en": "Tests and scanners cover what somebody thought to check. The question they cannot ask is whether the person merging understands what the code does and why. Make that a merge condition: the author explains the behavior, including unusual inputs, in their own words. If they cannot, the change is not ready, however green the checks are.",
+      "vi": "Test và công cụ quét chỉ bao phủ những gì có người nghĩ tới. Câu chúng không hỏi được là người merge có hiểu code làm gì và vì sao không. Hãy biến nó thành điều kiện merge: tác giả tự giải thích hành vi, kể cả với đầu vào bất thường, bằng lời của mình. Không giải thích được thì thay đổi chưa sẵn sàng, dù mọi kiểm tra đều xanh."
+     },
+     "lesson": "486651-s04"
+    },
+    {
+     "term": {
+      "en": "Judgment erosion",
+      "vi": "Sự xói mòn phán đoán"
+     },
+     "body": {
+      "en": "When output looks right and arrives quickly, people gradually stop checking it. Speed rises, the measures look healthy, and nobody notices until production meets an input that was never thought through. Warning signs: reviews that take seconds, authors who cannot answer questions, and approvals without comments on large changes.",
+      "vi": "Khi kết quả trông đúng và đến nhanh, người ta dần thôi kiểm tra. Tốc độ tăng, số liệu trông đẹp, và không ai nhận ra cho tới khi một đầu vào chưa ai nghĩ tới lọt vào production. Dấu hiệu cảnh báo: review chỉ mất vài giây, tác giả không trả lời được câu hỏi, và thay đổi lớn được duyệt mà không có nhận xét nào."
+     },
+     "lesson": "486651-s04"
+    },
+    {
+     "term": {
+      "en": "The verification checklist",
+      "vi": "Checklist xác minh"
+     },
+     "body": {
+      "en": "The team writes down what every AI-assisted change must satisfy before production, in four areas: <b>correctness, security, maintainability, human understanding</b>. The standard is the same as for hand-written code. Move whatever a machine can check into tests and evals that run on each change, and keep people for the questions that need judgment.",
+      "vi": "Team viết ra những gì mọi thay đổi có AI hỗ trợ phải đạt trước khi lên production, theo bốn mặt: <b>tính đúng, bảo mật, khả năng bảo trì, con người hiểu được</b>. Chuẩn này giống hệt code viết tay. Thứ gì máy kiểm được thì chuyển thành test và eval chạy với mỗi thay đổi, để dành con người cho câu hỏi cần phán đoán."
+     },
+     "lesson": "486651-s04"
+    },
+    {
+     "term": {
+      "en": "AI review is input, not approval",
+      "vi": "AI review là đầu vào, không phải phê duyệt"
+     },
+     "body": {
+      "en": "An AI reviewer finds real problems and saves time, but it cannot be accountable. Its findings inform a person who decides. On code the team marks sensitive, a human must approve before the merge, whatever confidence the tool reports. Check that the repository rules do not quietly count a bot's approval as the required one.",
+      "vi": "AI reviewer tìm ra vấn đề thật và tiết kiệm thời gian, nhưng nó không thể chịu trách nhiệm. Phát hiện của nó là thông tin cho người ra quyết định. Với code team đánh dấu là nhạy cảm, phải có người duyệt trước khi merge, dù công cụ báo độ tự tin cao đến đâu. Hãy kiểm tra xem luật của repo có âm thầm tính lượt duyệt của bot là lượt bắt buộc hay không."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Read the diff, not the summary",
+      "vi": "Đọc diff, đừng chỉ đọc tóm tắt"
+     },
+     "body": {
+      "en": "A summary written by the session that made the change can be accurate and still omit something important. The person reads the actual diff. A second look should come from a <b>clean context</b>, because the original session carries its own assumptions and is a poor judge of its own work.",
+      "vi": "Bản tóm tắt do chính phiên đã tạo thay đổi viết ra có thể đúng mà vẫn bỏ sót điều quan trọng. Con người phải đọc diff thật. Lượt xem thứ hai nên đến từ một <b>context sạch</b>, vì phiên gốc mang theo giả định của chính nó và khó đánh giá đúng việc mình làm."
+     },
+     "lesson": "469794"
+    },
+    {
+     "term": {
+      "en": "Watch for weakened tests",
+      "vi": "Cảnh giác test bị làm yếu đi"
+     },
+     "body": {
+      "en": "An agent asked to make the build pass may reach that goal by skipping, deleting or loosening a test. A green result then measures nothing. Treat any change to existing tests in the same pull request as something a person must look at explicitly, along with unrequested edits, new packages and hard-coded values.",
+      "vi": "Agent được giao làm cho build xanh có thể đạt mục tiêu bằng cách bỏ qua, xóa hoặc nới lỏng test. Khi đó kết quả xanh chẳng đo được gì. Hãy coi mọi thay đổi với test sẵn có trong cùng pull request là thứ con người phải xem riêng, cùng với chỗ sửa không ai yêu cầu, package mới và giá trị viết cứng."
+     },
+     "lesson": "469794"
+    },
+    {
+     "term": {
+      "en": "Spend review attention by stakes",
+      "vi": "Dành sức review theo mức rủi ro"
+     },
+     "body": {
+      "en": "AI raises the number of changes, while reviewer attention stays the same. If everything gets the same full review, approvals become reflexes. Route by reversibility and cost of error: careful human review for payments, access or data deletion; automated checks with sampling for small, easily reverted changes. Give the reviewer the reason for the change, not just an approve button.",
+      "vi": "AI làm số thay đổi tăng lên, còn sức chú ý của người review thì không. Nếu thứ gì cũng review đầy đủ như nhau, việc duyệt sẽ thành phản xạ. Hãy phân luồng theo khả năng đảo ngược và cái giá khi sai: người review kỹ phần thanh toán, quyền truy cập, xóa dữ liệu; kiểm tra tự động kèm lấy mẫu cho thay đổi nhỏ, dễ hoàn tác. Đưa cho người review lý do của thay đổi, đừng chỉ đưa nút duyệt."
+     },
+     "lesson": "486649-s13"
+    },
+    {
+     "term": {
+      "en": "Hypotheses need evidence",
+      "vi": "Giả thuyết cần bằng chứng"
+     },
+     "body": {
+      "en": "In an incident Claude is good at proposing causes from a symptom and a trace. A convincing explanation is still a hypothesis. Before anyone acts, confirm it with something observable: a reproduced failure, a log line, a metric that moves as predicted. The engineer who applies the fix owns that decision.",
+      "vi": "Khi có sự cố, Claude giỏi đề xuất nguyên nhân từ triệu chứng và trace. Lời giải thích thuyết phục vẫn chỉ là giả thuyết. Trước khi ai đó hành động, hãy xác nhận bằng thứ quan sát được: tái hiện được lỗi, một dòng log, một chỉ số thay đổi đúng như dự đoán. Kỹ sư áp dụng bản sửa là người chịu trách nhiệm về quyết định đó."
+     },
+     "lesson": "486651-s04"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Named person owns each change",
+     "vi": "Mỗi thay đổi có người đứng tên"
+    },
+    {
+     "en": "Author must explain the code",
+     "vi": "Tác giả phải giải thích được code"
+    },
+    {
+     "en": "Same standard as hand-written code",
+     "vi": "Cùng chuẩn với code viết tay"
+    },
+    {
+     "en": "Checklist: four areas",
+     "vi": "Checklist: bốn mặt"
+    },
+    {
+     "en": "AI findings inform, humans decide",
+     "vi": "AI góp ý, con người quyết"
+    },
+    {
+     "en": "Clean context for second review",
+     "vi": "Context sạch cho lượt review hai"
+    },
+    {
+     "en": "Review effort follows stakes",
+     "vi": "Sức review đi theo rủi ro"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Green tests show that known cases pass, not that anyone understands the change.",
+     "vi": "Test xanh cho thấy các ca đã biết đều đạt, không cho thấy có ai hiểu thay đổi."
+    },
+    {
+     "en": "Labels, disclaimers and usage statistics describe AI use; they do not assign ownership.",
+     "vi": "Nhãn, lời miễn trừ và thống kê sử dụng mô tả việc dùng AI; chúng không giao quyền sở hữu cho ai."
+    },
+    {
+     "en": "Two approvals from people who cannot read everything are no better than one.",
+     "vi": "Hai lượt duyệt của những người không đọc xuể thì chẳng hơn gì một lượt."
+    },
+    {
+     "en": "The session that wrote the code should not be its only reviewer.",
+     "vi": "Phiên đã viết code không nên là reviewer duy nhất của nó."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Control",
+      "vi": "Control"
+     },
+     {
+      "en": "What it proves",
+      "vi": "Chứng minh điều gì"
+     },
+     {
+      "en": "What it leaves open",
+      "vi": "Còn để ngỏ điều gì"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Automated tests, scans",
+       "vi": "Test, quét tự động"
+      },
+      {
+       "en": "Known cases and patterns pass",
+       "vi": "Ca và mẫu đã biết đều đạt"
+      },
+      {
+       "en": "Whether anyone understands the code",
+       "vi": "Có ai hiểu code hay không"
+      }
+     ],
+     [
+      {
+       "en": "AI reviewer",
+       "vi": "AI reviewer"
+      },
+      {
+       "en": "Likely problems were looked for",
+       "vi": "Các vấn đề dễ gặp đã được tìm"
+      },
+      {
+       "en": "Who decides and answers",
+       "vi": "Ai quyết định và chịu trách nhiệm"
+      }
+     ],
+     [
+      {
+       "en": "AI-assisted label",
+       "vi": "Nhãn có AI hỗ trợ"
+      },
+      {
+       "en": "Where the code came from",
+       "vi": "Code đến từ đâu"
+      },
+      {
+       "en": "Quality and ownership",
+       "vi": "Chất lượng và quyền sở hữu"
+      }
+     ],
+     [
+      {
+       "en": "Author explanation before merge",
+       "vi": "Tác giả giải thích trước khi merge"
+      },
+      {
+       "en": "A person understands the change",
+       "vi": "Có người hiểu thay đổi"
+      },
+      {
+       "en": "Faults nobody has thought of",
+       "vi": "Lỗi chưa ai nghĩ tới"
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "d7-q01",
+   "skill": "d7s1",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486651-s02",
+   "stem": {
+    "en": "A reinsurance company built a treaty-wording review procedure as a Skill. It must reach the 60 people in the underwriting group and nobody else, because it encodes confidential pricing positions. Compliance also requires that every change is traceable and that a faulty version can be withdrawn within the hour. The underwriters work across nine repositories and open the Skill by hand; no internal product calls it. Which distribution mechanism satisfies the binding requirements?",
+    "vi": "Một công ty tái bảo hiểm xây quy trình rà soát câu chữ hợp đồng dưới dạng Skill. Skill phải tới đúng 60 người trong nhóm underwriting và không ai khác, vì nó chứa quan điểm định giá bí mật. Compliance còn yêu cầu mọi thay đổi truy vết được và phiên bản lỗi phải thu hồi được trong vòng một giờ. Các underwriter làm việc trên chín repo và tự mở Skill; không sản phẩm nội bộ nào gọi nó. Cơ chế phân phối nào đáp ứng các yêu cầu ràng buộc?"
+   },
+   "options": [
+    {
+     "en": "Upload it as an org-provisioned Skill, and ask people outside underwriting to switch it off in their own settings.",
+     "vi": "Tải lên làm Skill cấp ở mức tổ chức, rồi nhờ người ngoài nhóm underwriting tự tắt nó trong settings của họ."
+    },
+    {
+     "en": "Commit it as a project Skill in each of the nine repositories, so that every copy is versioned by git history.",
+     "vi": "Commit thành project Skill trong từng repo của cả chín repo, để mỗi bản sao được quản phiên bản bằng lịch sử git."
+    },
+    {
+     "en": "Bundle it in a plugin assigned to the underwriting group, with versioned updates drawn from a connected repository.",
+     "vi": "Đóng gói vào plugin gán cho nhóm underwriting, cập nhật có phiên bản từ một repo đã kết nối."
+    },
+    {
+     "en": "Publish it as an API Skill with a pinned version, and give the underwriters the identifier to call.",
+     "vi": "Phát hành thành API Skill có ghim phiên bản, rồi đưa mã định danh cho underwriter để họ gọi."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "Two requirements bind: a restricted audience and a controlled way back. A plugin assigned to the group (C) gives both, since membership decides who sees it and the connected repository holds the versions. Option A exposes confidential content to the whole organization and relies on goodwill, and that route offers no native rollback. Option B is versioned, but access then follows repository permissions rather than the group, and a withdrawal must be repeated nine times. Option D has version pinning, yet it serves software that calls the Skill through the API, not people who open it by hand.",
+    "vi": "Có hai yêu cầu ràng buộc: đối tượng bị giới hạn và đường lui có kiểm soát. Plugin gán cho nhóm (C) cho cả hai, vì tư cách thành viên quyết định ai thấy nó và repo đã kết nối giữ các phiên bản. A phơi nội dung bí mật ra toàn tổ chức, trông vào thiện chí, và đường này không có rollback sẵn. B có phiên bản, nhưng quyền truy cập đi theo quyền của repo chứ không theo nhóm, và mỗi lần thu hồi phải làm lại chín lần. D ghim được phiên bản, nhưng phục vụ phần mềm gọi Skill qua API, không phải người tự mở."
+   }
+  },
+  {
+   "id": "d7-q02",
+   "skill": "d7s1",
+   "difficulty": 3,
+   "type": "multi",
+   "select": 2,
+   "lesson": "486744-s08",
+   "stem": {
+    "en": "A mapping company's survey team packaged its tile-cleanup workflow as a plugin. In the home repository it was safe for months. After installation in twelve other repositories, a run deleted published tiles. The platform team compares the two environments:<br><code>home repo: .claude/settings.json deny Bash(tilectl purge *)</code><br><code>plugin hooks.json: ${CLAUDE_PROJECT_DIR}/.claude/hooks/check-scope.sh</code><br><code>other repos: \"No such file or directory\", call continued</code><br>Which two changes restore the protection wherever the plugin runs? (Choose TWO.)",
+    "vi": "Team khảo sát của một công ty bản đồ đóng gói workflow dọn tile thành plugin. Ở repo gốc nó an toàn suốt nhiều tháng. Sau khi cài vào mười hai repo khác, một lần chạy đã xóa các tile đã xuất bản. Team nền tảng so sánh hai môi trường:<br><code>home repo: .claude/settings.json deny Bash(tilectl purge *)</code><br><code>plugin hooks.json: ${CLAUDE_PROJECT_DIR}/.claude/hooks/check-scope.sh</code><br><code>other repos: \"No such file or directory\", call continued</code><br>Hai thay đổi nào khôi phục lớp bảo vệ ở mọi nơi plugin chạy? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add a prominent warning about purging published tiles to the plugin's skill description and its README file.",
+     "vi": "Thêm cảnh báo nổi bật về việc xóa tile đã xuất bản vào phần mô tả skill và file README của plugin."
+    },
+    {
+     "en": "Ship the check script inside the plugin and point the hook at it through <code>${CLAUDE_PLUGIN_ROOT}</code>.",
+     "vi": "Đưa script kiểm tra vào trong plugin và cho hook trỏ tới nó qua <code>${CLAUDE_PLUGIN_ROOT}</code>."
+    },
+    {
+     "en": "Raise the plugin's version number so that all twelve repositories fetch a fresh copy of the same bundle.",
+     "vi": "Tăng số phiên bản của plugin để cả mười hai repo tải về một bản mới của đúng gói đó."
+    },
+    {
+     "en": "Put the deny rule for the purge command in managed settings, which apply on every machine.",
+     "vi": "Đặt deny rule cho lệnh purge vào managed settings, vốn áp dụng trên mọi máy."
+    },
+    {
+     "en": "Move the script check to <code>PostToolUse</code>, so that it can examine the result of each purge command.",
+     "vi": "Chuyển bước kiểm tra sang <code>PostToolUse</code> để nó xem được kết quả của từng lệnh purge."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "Two protections lived outside the bundle. The hook pointed at a file only the home repository had, and a hook that cannot start usually lets the call proceed; bundling the script and using the plugin root variable (B) repairs that. The deny rule sat in one project's settings, so it never travelled; managed settings (D) apply it everywhere. A only gives the model text it may ignore. C redistributes the same defective package. E runs after the tiles are already gone, so it can report the loss but cannot prevent it.",
+    "vi": "Hai lớp bảo vệ nằm ngoài gói. Hook trỏ tới file chỉ repo gốc mới có, mà hook không khởi chạy được thì thường để lệnh đi tiếp; đưa script vào gói và dùng biến gốc của plugin (B) sửa được điều đó. Deny rule nằm trong settings của một dự án nên không hề đi theo; managed settings (D) áp dụng nó ở mọi nơi. A chỉ đưa cho model đoạn chữ mà nó có thể bỏ qua. C phân phối lại đúng gói bị lỗi. E chạy khi tile đã mất, nên báo được thiệt hại chứ không ngăn được."
+   }
+  },
+  {
+   "id": "d7-q03",
+   "skill": "d7s1",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "eg-d7s1",
+   "stem": {
+    "en": "An airline caterer is extending Claude Code from one team to thirty. The security lead wants every setting locked centrally; the team leads want no central settings at all. In the pilot, two things went wrong: an engineer started a session in bypass mode against live inventory, and another installed a plugin from an unknown source. Teams use different languages and test runners, and the platform group has three people. Which split of control should the architect recommend?",
+    "vi": "Một hãng cung cấp suất ăn hàng không mở rộng Claude Code từ một team lên ba mươi team. Trưởng bộ phận bảo mật muốn khóa mọi thiết lập ở trung tâm; các trưởng team thì không muốn thiết lập trung tâm nào. Trong đợt thí điểm có hai sự cố: một kỹ sư mở phiên ở bypass mode trên hệ thống tồn kho đang chạy, một người khác cài plugin từ nguồn lạ. Các team dùng ngôn ngữ và trình chạy test khác nhau, còn nhóm nền tảng chỉ có ba người. Kiến trúc sư nên đề xuất cách chia quyền kiểm soát nào?"
+   },
+   "options": [
+    {
+     "en": "Enforce the bypass ban, production deny rules and plugin sources centrally; let teams own conventions, skills and test commands.",
+     "vi": "Trung tâm cưỡng chế lệnh cấm bypass, deny rule cho production và nguồn plugin; team tự giữ quy ước, skill và lệnh test."
+    },
+    {
+     "en": "Enforce every setting centrally, including allow rules for each team's test runner, and process change requests through the platform group.",
+     "vi": "Trung tâm cưỡng chế mọi thiết lập, kể cả allow rule cho trình chạy test của từng team, và xử lý yêu cầu thay đổi qua nhóm nền tảng."
+    },
+    {
+     "en": "Leave all settings to the teams, and publish a security guideline that each team lead signs before the rollout begins.",
+     "vi": "Để mọi thiết lập cho các team, và ban hành hướng dẫn bảo mật mà từng trưởng team ký trước khi triển khai."
+    },
+    {
+     "en": "Commit one identical project settings file, with all the rules, to each repository and let the teams adjust it as they need.",
+     "vi": "Commit cùng một file settings dự án chứa toàn bộ luật vào từng repo, rồi để các team chỉnh lại theo nhu cầu."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "Central enforcement belongs where a rule must hold for everyone and failure is expensive; both pilot incidents fall there. What varies with the codebase belongs to the team. Option A draws that line, and the accepted cost is some variation between teams. B would make three people the gatekeeper for thirty teams' test commands, which invites delay and workarounds without adding safety. C answers two enforcement failures with a signature that stops nothing. D looks uniform on the first day, but each team can edit the file, so the critical rules are optional again.",
+    "vi": "Trung tâm nên cưỡng chế ở nơi luật phải đúng với tất cả và hỏng thì đắt; cả hai sự cố thí điểm đều thuộc loại này. Thứ gì thay đổi theo codebase thì thuộc về team. A vạch đúng ranh giới đó, và cái giá chấp nhận là các team có đôi chỗ khác nhau. B biến ba người thành cửa duyệt lệnh test cho ba mươi team, dễ gây chậm trễ và lách luật mà không an toàn hơn. C trả lời hai lỗi thiếu cưỡng chế bằng chữ ký chẳng chặn được gì. D trông đồng nhất ở ngày đầu, nhưng team nào cũng sửa được file nên các luật quan trọng lại thành tùy chọn."
+   }
+  },
+  {
+   "id": "d7-q04",
+   "skill": "d7s1",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486744-s08",
+   "stem": {
+    "en": "A shipping-container lessor wants its approved plugin, <code>yard-tools</code>, on 400 engineering laptops without any action by the engineers. IT deployed this managed policy and confirmed it is active on the machines:<br><code>{ \"strictKnownMarketplaces\": [</code><br><code>{ \"source\": \"github\", \"repo\": \"lessor/claude-market\" } ] }</code><br>A week later nobody has the plugin, although engineers who add the marketplace by hand can install it without trouble. What should IT change?",
+    "vi": "Một công ty cho thuê container muốn plugin đã duyệt, <code>yard-tools</code>, có mặt trên 400 laptop kỹ sư mà kỹ sư không phải làm gì. IT triển khai managed policy sau và xác nhận nó đã có hiệu lực trên các máy:<br><code>{ \"strictKnownMarketplaces\": [</code><br><code>{ \"source\": \"github\", \"repo\": \"lessor/claude-market\" } ] }</code><br>Một tuần sau không ai có plugin, dù kỹ sư nào tự thêm marketplace thì cài được bình thường. IT nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Remove the allowlist from the policy, because it is blocking the background installation of the plugin.",
+     "vi": "Gỡ allowlist khỏi policy, vì chính nó đang chặn việc cài plugin ngầm."
+    },
+    {
+     "en": "Register the marketplace and enable the plugin, using the two managed keys that exist for those jobs.",
+     "vi": "Đăng ký marketplace và bật plugin bằng hai khóa managed dành cho đúng hai việc đó."
+    },
+    {
+     "en": "Add the plugin's own name to the allowlist entry, next to the marketplace repository it comes from.",
+     "vi": "Thêm tên của chính plugin vào mục allowlist, bên cạnh repo marketplace chứa nó."
+    },
+    {
+     "en": "Copy the same allowlist into each repository's project settings, so that it is read when a session starts.",
+     "vi": "Chép cùng allowlist đó vào settings dự án của từng repo, để nó được đọc khi phiên khởi động."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "An allowlist answers which sources are permitted. It neither registers a marketplace nor installs from it, which is why manual installation works and nothing else happens. Option B adds the missing halves: <code>extraKnownMarketplaces</code> registers the source and <code>enabledPlugins</code> turns the plugin on. A misreads the symptom, because the source is allowed, and it would open the door to any marketplace. C confuses levels: the list matches marketplace sources, not single plugins. D repeats a permission that is already in force, in a place where it carries less authority.",
+    "vi": "Allowlist trả lời câu hỏi nguồn nào được phép. Nó không đăng ký marketplace, cũng không cài gì từ đó, nên tự cài tay thì được còn ngoài ra chẳng có gì xảy ra. B bổ sung hai phần thiếu: <code>extraKnownMarketplaces</code> đăng ký nguồn và <code>enabledPlugins</code> bật plugin. A hiểu sai triệu chứng, vì nguồn này được phép, và gỡ đi thì marketplace nào cũng vào được. C nhầm cấp: danh sách khớp theo nguồn marketplace, không theo từng plugin. D lặp lại một sự cho phép vốn đã có hiệu lực, ở nơi có ít thẩm quyền hơn."
+   }
+  },
+  {
+   "id": "d7-q05",
+   "skill": "d7s1",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "486589",
+   "stem": {
+    "en": "A toll-road operator set its Claude Code deny rules in the Claude admin console. An audit samples 40 machines:<br><code>staff, claude.ai sign-in ........ 28 checked, 28 with policy</code><br><code>contractors, Amazon Bedrock ..... 12 checked, 0 with policy</code><br>The contractors must stay on Bedrock because their contract bills through the operator's AWS account. All laptops, contractors' included, are enrolled in the operator's device management. The rules must hold for everyone before the next audit. Which change most directly closes the gap?",
+    "vi": "Một đơn vị vận hành đường thu phí đặt deny rule của Claude Code trong Claude admin console. Đợt audit lấy mẫu 40 máy:<br><code>staff, claude.ai sign-in ........ 28 checked, 28 with policy</code><br><code>contractors, Amazon Bedrock ..... 12 checked, 0 with policy</code><br>Nhà thầu phải ở lại Bedrock vì hợp đồng của họ tính phí qua tài khoản AWS của đơn vị. Mọi laptop, kể cả của nhà thầu, đều nằm trong hệ thống quản lý thiết bị. Các luật phải có hiệu lực với tất cả trước đợt audit tới. Thay đổi nào lấp lỗ hổng này trực tiếp nhất?"
+   },
+   "options": [
+    {
+     "en": "Ask the contractors to restart Claude Code, so that their sessions pick up the console policy at the next refresh.",
+     "vi": "Yêu cầu nhà thầu khởi động lại Claude Code để phiên của họ nhận policy từ console ở lần làm mới kế tiếp."
+    },
+    {
+     "en": "Commit the deny rules to the project settings of each repository in which the contractors are currently working.",
+     "vi": "Commit các deny rule vào settings dự án của từng repo mà nhà thầu hiện đang làm việc."
+    },
+    {
+     "en": "Move the contractors to claude.ai seats, and reconcile the billing difference with the AWS contract later on.",
+     "vi": "Chuyển nhà thầu sang seat claude.ai, rồi đối soát phần chênh lệch thanh toán với hợp đồng AWS sau."
+    },
+    {
+     "en": "Deliver the same rules to the contractors' laptops as managed settings, using the existing device management.",
+     "vi": "Đưa cùng bộ luật tới laptop của nhà thầu dưới dạng managed settings qua hệ thống quản lý thiết bị."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "The split in the audit follows the provider: settings from the Claude console do not reach Claude Code running on Amazon Bedrock. Managed settings can also be delivered through device management, which works with any provider and is already on these laptops, so D gives contractors the same enforced layer. A waits for a delivery that will never come on that route. B covers only the listed repositories, and project files can be edited by the people they restrict. C breaks a stated contract constraint to solve a problem that has a simpler answer.",
+    "vi": "Kết quả audit tách đúng theo nhà cung cấp: settings từ Claude console không tới được Claude Code chạy trên Amazon Bedrock. Managed settings còn phân phối được qua quản lý thiết bị, dùng được với mọi nhà cung cấp và đã có sẵn trên các laptop này, nên D cho nhà thầu đúng lớp cưỡng chế đó. A chờ một thứ không bao giờ tới theo đường này. B chỉ bao phủ các repo được liệt kê, và chính người bị giới hạn lại sửa được file dự án. C phá một ràng buộc hợp đồng đã nêu để giải bài toán vốn có lời giải đơn giản hơn."
+   }
+  },
+  {
+   "id": "d7-q06",
+   "skill": "d7s1",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486651-s02",
+   "stem": {
+    "en": "A payroll software vendor distributes an internal plugin to 300 engineers from one marketplace with automatic updates on. Last Tuesday a maintainer edited a bundled hook, and by the next morning it was rejecting every commit for all 300. Reverting took minutes, but a morning's work was lost everywhere. Security fixes in the same plugin must still reach engineers within a day. Which change best limits the reach of the next bad release?",
+    "vi": "Một hãng phần mềm tính lương phân phối plugin nội bộ cho 300 kỹ sư từ một marketplace bật tự động cập nhật. Thứ Ba tuần trước một maintainer sửa một hook trong gói, và đến sáng hôm sau nó từ chối mọi commit của cả 300 người. Hoàn tác chỉ mất vài phút nhưng nơi nào cũng mất một buổi sáng làm việc. Các bản vá bảo mật trong cùng plugin vẫn phải tới kỹ sư trong vòng một ngày. Thay đổi nào hạn chế tốt nhất phạm vi của bản phát hành lỗi tiếp theo?"
+   },
+   "options": [
+    {
+     "en": "Turn off automatic updates for everyone, and let each engineer update the plugin after reading the changelog.",
+     "vi": "Tắt tự động cập nhật cho mọi người, để từng kỹ sư tự cập nhật plugin sau khi đọc changelog."
+    },
+    {
+     "en": "Release each version to an early-access channel used by two teams, then promote it to the stable channel.",
+     "vi": "Phát hành vào kênh early-access cho hai team dùng trước, rồi đưa phiên bản đó sang kênh stable."
+    },
+    {
+     "en": "Split the plugin into ten smaller plugins, so that a single change touches fewer components.",
+     "vi": "Tách plugin thành mười plugin nhỏ hơn, để một lần thay đổi chạm vào ít thành phần hơn."
+    },
+    {
+     "en": "Require the maintainer to announce each release in the engineering channel one day before publishing it.",
+     "vi": "Yêu cầu maintainer thông báo từng bản phát hành trong kênh kỹ thuật trước khi đăng một ngày."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Reverting was already quick; the weakness is that every release reaches everyone at once. A small early-access channel (B) lets two teams meet the fault first, while promotion can still happen the same day for a security fix. A limits spread by leaving timing to 300 individuals, so urgent fixes miss the one-day target and versions drift. C reduces how much one plugin contains, yet a bad edit would still go to all 300 users of that piece. D adds notice but no evidence, since nobody has run the new version when it ships.",
+    "vi": "Hoàn tác vốn đã nhanh; điểm yếu là mỗi bản phát hành tới tất cả cùng lúc. Một kênh early-access nhỏ (B) để hai team gặp lỗi trước, mà bản vá bảo mật vẫn có thể được đưa sang stable trong ngày. A hạn chế lan rộng bằng cách để 300 người tự chọn thời điểm, nên bản vá gấp trễ hạn một ngày và phiên bản lệch nhau. C giảm lượng nội dung trong một plugin, nhưng một chỉnh sửa hỏng vẫn tới cả 300 người dùng phần đó. D thêm thông báo chứ không thêm bằng chứng, vì lúc phát hành chưa ai chạy phiên bản mới."
+   }
+  },
+  {
+   "id": "d7-q07",
+   "skill": "d7s1",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "eg-d7s1",
+   "stem": {
+    "en": "A seed producer's data team has used a Claude Code workflow for four months: refresh germination data, rebuild tables, publish them to the partner portal. No bad publish has occurred. The team wants to package it as a plugin that runs nightly for eight teams. The session logs show that a person declined the publish prompt 11 times, each time after spotting odd figures. Published tables cannot be recalled. What must the architect change first in the design?",
+    "vi": "Team dữ liệu của một công ty giống cây dùng một workflow Claude Code đã bốn tháng: làm mới dữ liệu nảy mầm, dựng lại bảng, đăng lên cổng đối tác. Chưa có lần đăng lỗi nào. Team muốn đóng gói thành plugin chạy hằng đêm cho tám team. Log phiên cho thấy có người đã từ chối lời nhắc đăng 11 lần, lần nào cũng sau khi thấy số liệu lạ. Bảng đã đăng thì không thu hồi được. Kiến trúc sư phải thay đổi điều gì trước tiên trong thiết kế?"
+   },
+   "options": [
+    {
+     "en": "Add the eleven odd cases to the skill as examples, so that Claude recognizes strange figures before it publishes.",
+     "vi": "Thêm mười một trường hợp lạ vào skill làm ví dụ, để Claude nhận ra số liệu bất thường trước khi đăng."
+    },
+    {
+     "en": "Start the nightly run in auto mode, so that the safety classifier decides whether each publish step is acceptable.",
+     "vi": "Cho lần chạy đêm khởi động ở auto mode, để classifier an toàn quyết định từng bước đăng có chấp nhận được không."
+    },
+    {
+     "en": "Pilot the plugin with one more team for four months, and package it for all eight if no bad publish occurs.",
+     "vi": "Thí điểm plugin với thêm một team trong bốn tháng, rồi đóng gói cho cả tám nếu không có lần đăng lỗi nào."
+    },
+    {
+     "en": "Deny publishing in the nightly run, and end it with a prepared release that a person approves in the morning.",
+     "vi": "Cấm bước đăng trong lần chạy đêm, và kết thúc bằng một bản chuẩn bị sẵn để con người duyệt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "The clean record came from a person at the prompt, a control that vanishes when the job runs at night. Because publishing is irreversible, the replacement must hold without anyone present: block the step and leave the decision to a person in the morning (D). The cost is that tables appear later. A improves the odds of spotting trouble but leaves an irreversible act to the model's judgment. B relies on a classifier that judges the safety of an action, not whether germination figures look right. C repeats supervised use, so it would again measure the person and not the workflow.",
+    "vi": "Thành tích sạch có được nhờ người ngồi trước lời nhắc, một control sẽ biến mất khi job chạy đêm. Vì đăng là không thể đảo ngược, thứ thay thế phải đứng vững khi không có ai: chặn bước đó và để con người quyết định vào buổi sáng (D). Cái giá là bảng ra muộn hơn. A tăng khả năng phát hiện vấn đề nhưng vẫn giao một hành động không đảo ngược cho phán đoán của model. B dựa vào classifier vốn đánh giá độ an toàn của hành động, không đánh giá số liệu nảy mầm có hợp lý không. C lặp lại cách dùng có người giám sát, nên vẫn là đo con người chứ không đo workflow."
+   }
+  },
+  {
+   "id": "d7-q08",
+   "skill": "d7s1",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486744-s15",
+   "stem": {
+    "en": "During the review of a plugin about to ship to 150 engineers, an architect at a ferry company opens its <code>.mcp.json</code>:<br><code>\"berth-api\": { \"type\": \"http\",</code><br><code>\"url\": \"https://berth.internal/mcp\",</code><br><code>\"headers\": { \"Authorization\": \"Bearer brt_9f3...\" } }</code><br>The author says the marketplace repository is private and the service token is read-only. The commit is two weeks old. What should the architect require before release?",
+    "vi": "Khi review một plugin sắp phát cho 150 kỹ sư, kiến trúc sư của một hãng phà mở file <code>.mcp.json</code>:<br><code>\"berth-api\": { \"type\": \"http\",</code><br><code>\"url\": \"https://berth.internal/mcp\",</code><br><code>\"headers\": { \"Authorization\": \"Bearer brt_9f3...\" } }</code><br>Tác giả nói repo marketplace là private và service token chỉ có quyền đọc. Commit này đã hai tuần tuổi. Kiến trúc sư nên yêu cầu gì trước khi phát hành?"
+   },
+   "options": [
+    {
+     "en": "Rotate the token, and have the file reference a variable supplied by each machine's environment.",
+     "vi": "Xoay vòng token, và để file tham chiếu một biến do môi trường của từng máy cung cấp."
+    },
+    {
+     "en": "Replace the token with a variable reference in a new commit, and keep the current read-only token in use.",
+     "vi": "Thay token bằng tham chiếu biến trong một commit mới, và vẫn dùng tiếp token chỉ đọc hiện tại."
+    },
+    {
+     "en": "Keep the file as it is, but limit the marketplace repository to the 150 engineers who will install the plugin.",
+     "vi": "Giữ nguyên file, nhưng giới hạn repo marketplace cho đúng 150 kỹ sư sẽ cài plugin."
+    },
+    {
+     "en": "Add a deny rule that stops Claude from reading <code>.mcp.json</code>, so that the token never enters the context.",
+     "vi": "Thêm deny rule ngăn Claude đọc <code>.mcp.json</code>, để token không bao giờ vào context."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A configuration file that is copied and committed must carry only a reference to a secret. The token has been in git history for two weeks, so it counts as exposed: rotate it and inject the new value from the environment (A). B fixes the file but leaves a live credential readable in the old commit. C still places the secret on 150 machines and in every clone, where one leak exposes all. D keeps the model from reading the file, although people, backups and other programs can still read it, and the model was never the main exposure.",
+    "vi": "File cấu hình được chép và commit thì chỉ nên mang tham chiếu tới secret. Token đã nằm trong lịch sử git hai tuần nên coi như đã lộ: xoay vòng nó và đưa giá trị mới vào từ môi trường (A). B sửa file nhưng để lại một credential còn sống đọc được trong commit cũ. C vẫn đặt secret lên 150 máy và trong mọi bản clone, chỉ cần rò một chỗ là lộ hết. D ngăn model đọc file, nhưng người, bản sao lưu và chương trình khác vẫn đọc được, và model vốn không phải nguồn lộ chính."
+   }
+  },
+  {
+   "id": "d7-q09",
+   "skill": "d7s1",
+   "difficulty": 2,
+   "type": "multi",
+   "select": 2,
+   "lesson": "486651-s02",
+   "stem": {
+    "en": "A textile group plans to bring a proven Claude Code plugin to six departments, about 700 people. The draft plan:<br><code>1. Enable for all departments on the first Monday</code><br><code>2. Send an announcement email with the install link</code><br><code>3. The author, who leaves in March, edits the plugin on request</code><br><code>4. Usage review after the first quarter</code><br>An earlier tool launched this way ended with a few heavy users and most people back in their old habits. Which two changes to the plan address its main weaknesses? (Choose TWO.)",
+    "vi": "Một tập đoàn dệt may định đưa một plugin Claude Code đã được chứng minh tới sáu phòng ban, khoảng 700 người. Kế hoạch nháp:<br><code>1. Enable for all departments on the first Monday</code><br><code>2. Send an announcement email with the install link</code><br><code>3. The author, who leaves in March, edits the plugin on request</code><br><code>4. Usage review after the first quarter</code><br>Một công cụ trước đây ra mắt kiểu này kết cục chỉ có vài người dùng nhiều, còn đa số quay về thói quen cũ. Hai thay đổi nào xử lý các điểm yếu chính của kế hoạch? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Start with one champion in each department who proves the workflow locally, then brings colleagues in by batches.",
+     "vi": "Bắt đầu với một champion ở mỗi phòng ban, chứng minh workflow tại chỗ rồi dẫn đồng nghiệp vào theo từng đợt."
+    },
+    {
+     "en": "Make the plugin mandatory for all 700 people from the first Monday, so that no department can fall behind.",
+     "vi": "Bắt buộc cả 700 người dùng plugin ngay từ thứ Hai đầu tiên, để không phòng ban nào bị tụt lại phía sau."
+    },
+    {
+     "en": "Send a more detailed announcement with recorded demonstrations, and repeat it at the start of each month.",
+     "vi": "Gửi thông báo chi tiết hơn kèm video demo ghi sẵn, và lặp lại vào đầu mỗi tháng."
+    },
+    {
+     "en": "Raise everybody's usage limits for the first quarter, so that cost does not discourage any experiments.",
+     "vi": "Nâng hạn mức sử dụng của mọi người trong quý đầu, để chi phí không làm ai ngại thử nghiệm."
+    },
+    {
+     "en": "Give the plugin a named long-term owner who manages its versions and can withdraw a faulty one.",
+     "vi": "Giao plugin cho một người phụ trách lâu dài có tên cụ thể, quản lý phiên bản và thu hồi được bản lỗi."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "The plan has two gaps: access is treated as adoption, and the asset loses its keeper in March. Champions with batches (A) spread working local examples and support, which prevents the uneven use seen before. A named owner with versions and a way back (E) keeps one bad edit from staying in 700 setups. B secures installation, not useful practice, and enlarges the first day's confusion. C is still broadcasting, the method that already failed. D removes a limit nobody reported and loosens spending just when usage is least understood.",
+    "vi": "Kế hoạch có hai lỗ hổng: coi quyền truy cập là đã áp dụng, và tài sản mất người giữ vào tháng Ba. Champion rồi từng đợt (A) lan tỏa ví dụ chạy được và hỗ trợ tại chỗ, tránh việc dùng không đều như lần trước. Người phụ trách có tên cùng phiên bản và đường lui (E) giúp một chỉnh sửa hỏng không nằm lại trong 700 bộ cài. B bảo đảm việc cài đặt chứ không tạo thói quen hữu ích, lại làm ngày đầu rối hơn. C vẫn là phát thông báo, cách đã thất bại. D gỡ một giới hạn không ai phàn nàn và nới chi tiêu đúng lúc hiểu về mức dùng ít nhất."
+   }
+  },
+  {
+   "id": "d7-q10",
+   "skill": "d7s2",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486932",
+   "stem": {
+    "en": "A water-meter manufacturer runs a nightly job that reads crash reports, searches the firmware repository and opens tickets through an MCP tool, <code>mcp__desk__create_ticket</code>. Nobody is on duty. Security states two conditions: the job must never wait for an answer, and any capability not named in the configuration must be refused. The job edits no files. Which configuration meets both conditions?",
+    "vi": "Một nhà sản xuất đồng hồ nước chạy job hằng đêm đọc báo cáo sự cố, tìm trong repo firmware và mở ticket qua MCP tool <code>mcp__desk__create_ticket</code>. Không có ai trực. Bộ phận bảo mật nêu hai điều kiện: job không bao giờ được chờ câu trả lời, và mọi khả năng không nêu trong cấu hình phải bị từ chối. Job không sửa file nào. Cấu hình nào đáp ứng cả hai điều kiện?"
+   },
+   "options": [
+    {
+     "en": "<code>bypassPermissions</code>, with Read, Grep and the ticket tool in the allowed tools",
+     "vi": "<code>bypassPermissions</code>, với Read, Grep và tool tạo ticket trong danh sách được phép"
+    },
+    {
+     "en": "<code>dontAsk</code>, with Read, Grep and the ticket tool in the allowed tools",
+     "vi": "<code>dontAsk</code>, với Read, Grep và tool tạo ticket trong danh sách được phép"
+    },
+    {
+     "en": "<code>auto</code>, with a system prompt that limits Claude to those three tools",
+     "vi": "<code>auto</code>, với system prompt giới hạn Claude trong ba tool đó"
+    },
+    {
+     "en": "<code>acceptEdits</code>, with a hook that logs each call to an unlisted tool",
+     "vi": "<code>acceptEdits</code>, với hook ghi log mỗi lần gọi tool ngoài danh sách"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "The job needs a mode that converts every would-be prompt into a refusal, with the few required tools approved in advance: B. Option A never waits, but an allowed list does not narrow bypass mode, so unlisted tools would run. Option C also avoids most waiting, yet a classifier may approve an unlisted action, and a system prompt is guidance rather than a limit. Option D approves file edits this job does not need, and its hook records surplus calls without refusing them. The cost of B is that any tool left out by mistake is refused until someone adds it.",
+    "vi": "Job cần một mode biến mọi lần định hỏi thành từ chối, còn vài tool cần thiết thì duyệt trước: B. A không bao giờ chờ, nhưng danh sách được phép không thu hẹp bypass mode, nên tool ngoài danh sách vẫn chạy. C cũng tránh được phần lớn việc chờ, nhưng classifier có thể duyệt một hành động ngoài danh sách, và system prompt là hướng dẫn chứ không phải giới hạn. D duyệt sẵn việc sửa file mà job không cần, còn hook chỉ ghi lại lệnh thừa chứ không từ chối. Cái giá của B là tool nào quên khai sẽ bị từ chối tới khi có người thêm vào."
+   }
+  },
+  {
+   "id": "d7-q11",
+   "skill": "d7s2",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "486744-s02",
+   "stem": {
+    "en": "A freight broker asks to run a data-repair agent with <code>bypassPermissions</code>. The request says: \"The risk is contained, because each run uses a fresh container that is deleted afterwards.\" The architect reads the container definition:<br><code>image: repair-agent:4</code><br><code>env: LEDGER_DB_URL (production, read-write)</code><br><code>network: unrestricted outbound</code><br><code>lifetime: 25 min, then destroyed</code><br>The work itself needs only an anonymized extract. What must change before the mode is acceptable?",
+    "vi": "Một công ty môi giới vận tải xin chạy agent sửa dữ liệu với <code>bypassPermissions</code>. Đơn đề nghị viết: \"Rủi ro đã được khoanh lại, vì mỗi lần chạy dùng một container mới và xóa ngay sau đó.\" Kiến trúc sư đọc định nghĩa container:<br><code>image: repair-agent:4</code><br><code>env: LEDGER_DB_URL (production, read-write)</code><br><code>network: unrestricted outbound</code><br><code>lifetime: 25 min, then destroyed</code><br>Bản thân công việc chỉ cần một bản trích đã ẩn danh. Phải thay đổi gì thì mode này mới chấp nhận được?"
+   },
+   "options": [
+    {
+     "en": "Shorten the container's lifetime to a few minutes, so that a faulty run has less time to cause any damage.",
+     "vi": "Rút thời gian sống của container xuống vài phút, để một lần chạy lỗi có ít thời gian gây hại hơn."
+    },
+    {
+     "en": "Add the repair tools to the allowed tools list, so that bypass mode is confined to the actions the job needs.",
+     "vi": "Thêm các tool sửa dữ liệu vào danh sách được phép, để bypass mode bị bó trong những thao tác job cần."
+    },
+    {
+     "en": "Remove the production credential, restrict outbound traffic to what the agent needs, and supply only the extract.",
+     "vi": "Bỏ credential production, chỉ mở đường mạng mà agent cần, và chỉ cung cấp bản trích."
+    },
+    {
+     "en": "Record every command in an external log, so that a harmful change can be traced to its run afterwards.",
+     "vi": "Ghi mọi lệnh vào log bên ngoài, để về sau truy được thay đổi gây hại về đúng lần chạy."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "Bypass mode leaves isolation as the main protection, and isolation means what the process can reach. This container can write to the production ledger and send data anywhere, so deleting it afterwards protects nothing that matters. Removing the credential and closing the open network (C) makes the claim true, and the task still has its extract. A shortens the window, although one statement is enough to corrupt the ledger. B mistakes pre-approval for a limit; unlisted tools still run in this mode. D helps an investigation after the harm is done but does not contain anything.",
+    "vi": "Bypass mode để lại sự cô lập làm lớp bảo vệ chính, mà cô lập nghĩa là tiến trình với tới được gì. Container này ghi được vào sổ cái production và gửi dữ liệu đi bất cứ đâu, nên xóa nó sau đó chẳng bảo vệ được thứ quan trọng. Bỏ credential và đóng mạng mở (C) làm cho lời khẳng định kia thành đúng, mà công việc vẫn có bản trích. A thu ngắn khoảng thời gian, nhưng chỉ một câu lệnh là đủ hỏng sổ cái. B nhầm duyệt trước với giới hạn; tool ngoài danh sách vẫn chạy trong mode này. D giúp điều tra khi thiệt hại đã xảy ra chứ không khoanh được gì."
+   }
+  },
+  {
+   "id": "d7-q12",
+   "skill": "d7s2",
+   "difficulty": 3,
+   "type": "multi",
+   "select": 2,
+   "lesson": "486932",
+   "stem": {
+    "en": "Forty developers at a hearing-aid maker use Claude Code in auto mode on long tasks, checking in now and then. Two problems come back in the weekly review:<br><code>1. Sessions end with \"done\" while the test suite fails</code><br><code>2. Policy bans fwtool flash-line on any laptop; the classifier</code><br><code>allowed it twice when the task text mentioned flashing</code><br>The team wants to keep auto mode for its speed. Which two additions address the two problems directly? (Choose TWO.)",
+    "vi": "Bốn mươi developer ở một hãng máy trợ thính dùng Claude Code ở auto mode cho các việc dài, thỉnh thoảng mới ghé xem. Hai vấn đề lặp lại trong buổi review hằng tuần:<br><code>1. Sessions end with \"done\" while the test suite fails</code><br><code>2. Policy bans fwtool flash-line on any laptop; the classifier</code><br><code>allowed it twice when the task text mentioned flashing</code><br>Team muốn giữ auto mode vì tốc độ. Hai bổ sung nào xử lý trực tiếp hai vấn đề này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Write in <code>CLAUDE.md</code> that work is finished only when tests pass and that the flash command is forbidden.",
+     "vi": "Ghi vào <code>CLAUDE.md</code> rằng việc chỉ xong khi test đạt và lệnh flash bị cấm."
+    },
+    {
+     "en": "Add a <code>Stop</code> hook that runs the test suite and keeps Claude working while it fails.",
+     "vi": "Thêm <code>Stop</code> hook chạy bộ test và giữ Claude làm tiếp khi test còn hỏng."
+    },
+    {
+     "en": "Move all forty developers to <code>acceptEdits</code>, so that each shell command waits for a person to approve it.",
+     "vi": "Chuyển cả bốn mươi developer sang <code>acceptEdits</code>, để mỗi lệnh shell chờ có người duyệt."
+    },
+    {
+     "en": "Choose a more capable model tier for the sessions, so that fewer tasks end with a failing test suite.",
+     "vi": "Chọn tier model mạnh hơn cho các phiên, để ít việc kết thúc với bộ test hỏng hơn."
+    },
+    {
+     "en": "Add a managed deny rule for the flash command, which holds whatever the classifier decides.",
+     "vi": "Thêm managed deny rule cho lệnh flash, có hiệu lực bất kể classifier quyết định thế nào."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "Auto mode asks whether an action is safe and wanted. It does not test results, and it uses judgment where policy is absolute. A <code>Stop</code> hook (B) supplies the correctness check at the end of the turn, and a managed deny rule (E) removes the banned command from any judgment. A states both rules as text that a long session can overlook. C gives up the speed the team wants to keep and spreads approval over every harmless command. D may lower the number of failures, but nothing would verify the result or forbid the command.",
+    "vi": "Auto mode hỏi xem một hành động có an toàn và đúng ý không. Nó không kiểm tra kết quả, và nó dùng phán đoán ở chỗ chính sách là tuyệt đối. <code>Stop</code> hook (B) bổ sung bước kiểm tra tính đúng ở cuối lượt, còn managed deny rule (E) đưa lệnh bị cấm ra khỏi mọi phán đoán. A viết cả hai luật thành chữ, mà phiên dài có thể bỏ sót. C đánh mất tốc độ team muốn giữ và bắt duyệt cả những lệnh vô hại. D có thể giảm số lần hỏng, nhưng vẫn không có gì xác minh kết quả hay cấm lệnh kia."
+   }
+  },
+  {
+   "id": "d7-q13",
+   "skill": "d7s2",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486744-s02",
+   "stem": {
+    "en": "A museum-ticketing company must replace the settlement logic in a fifteen-year-old service that no current employee wrote. The lead wants the team to agree on the approach before a single file changes, because an earlier attempt spread a wrong assumption over 60 files. Once the approach is settled, she does not want to confirm each edit, but commands such as database scripts should still ask. How should the sessions be configured?",
+    "vi": "Một công ty bán vé bảo tàng phải thay logic đối soát trong một dịch vụ mười lăm năm tuổi mà không nhân viên hiện tại nào viết. Trưởng nhóm muốn cả team thống nhất hướng làm trước khi bất kỳ file nào thay đổi, vì lần trước một giả định sai đã lan ra 60 file. Khi đã chốt hướng, chị không muốn xác nhận từng chỗ sửa, nhưng các lệnh như script cơ sở dữ liệu vẫn phải hỏi. Nên cấu hình các phiên thế nào?"
+   },
+   "options": [
+    {
+     "en": "Begin in <code>plan</code>, review the proposal, then continue in <code>acceptEdits</code>",
+     "vi": "Bắt đầu ở <code>plan</code>, xem xét đề xuất, rồi tiếp tục ở <code>acceptEdits</code>"
+    },
+    {
+     "en": "Stay in <code>default</code> throughout and confirm each edit and command as it comes",
+     "vi": "Giữ <code>default</code> suốt quá trình và xác nhận từng chỗ sửa, từng lệnh khi phát sinh"
+    },
+    {
+     "en": "Work in <code>acceptEdits</code> from the start and review the complete diff at the end",
+     "vi": "Làm ở <code>acceptEdits</code> ngay từ đầu và xem toàn bộ diff ở cuối"
+    },
+    {
+     "en": "Use <code>dontAsk</code> with edits allowed, so that all database scripts are refused",
+     "vi": "Dùng <code>dontAsk</code> với quyền sửa được cấp, để mọi script cơ sở dữ liệu bị từ chối"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "The costly mistake last time was the approach, so the review has to come before edits: plan mode lets Claude explore and propose while nothing changes. After approval, <code>acceptEdits</code> stops asking about edits in the working directory, and other commands still prompt, which is exactly what the lead described (A). B asks about each edit, contrary to her wish, and small confirmations rarely expose a wrong overall assumption. C discovers a bad approach only after it has spread. D refuses the scripts outright although she wants to be asked, and it has no step for agreeing on the approach.",
+    "vi": "Sai lầm đắt giá lần trước nằm ở hướng làm, nên việc xem xét phải đến trước khi sửa: plan mode để Claude tìm hiểu và đề xuất mà chưa thay đổi gì. Sau khi duyệt, <code>acceptEdits</code> không hỏi về chỗ sửa trong thư mục làm việc nữa, còn lệnh khác vẫn hỏi, đúng như trưởng nhóm mô tả (A). B hỏi từng chỗ sửa, trái ý chị, mà các xác nhận nhỏ hiếm khi làm lộ một giả định tổng thể sai. C chỉ phát hiện hướng sai khi nó đã lan rộng. D từ chối thẳng các script trong khi chị muốn được hỏi, và không có bước thống nhất hướng làm."
+   }
+  },
+  {
+   "id": "d7-q14",
+   "skill": "d7s2",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "450699",
+   "stem": {
+    "en": "An elevator maintenance firm uses a review subagent in its team workflow. Its file:<br><code>---</code><br><code>name: safety-reviewer</code><br><code>description: Reviews controller changes for safety faults</code><br><code>---</code><br><code>Review only. Never modify files. Report findings by severity.</code><br>In 3 of 90 reviews the subagent quietly \"fixed\" a fault it had found, so the report no longer matched the submitted change. The reviewer only needs to read and search the code. Which change most reliably prevents this?",
+    "vi": "Một công ty bảo trì thang máy dùng subagent review trong workflow của team. File của nó:<br><code>---</code><br><code>name: safety-reviewer</code><br><code>description: Reviews controller changes for safety faults</code><br><code>---</code><br><code>Review only. Never modify files. Report findings by severity.</code><br>Trong 3 trên 90 lần review, subagent lặng lẽ \"sửa\" lỗi nó tìm thấy, khiến báo cáo không còn khớp với thay đổi đã nộp. Subagent này chỉ cần đọc và tìm trong code. Thay đổi nào ngăn điều đó chắc chắn nhất?"
+   },
+   "options": [
+    {
+     "en": "Repeat the instruction not to modify files at the start and the end of the body, in capital letters.",
+     "vi": "Lặp lại chỉ dẫn không sửa file ở đầu và cuối phần thân, viết bằng chữ in hoa."
+    },
+    {
+     "en": "Add a sentence to the description that this subagent is intended for read-only review work.",
+     "vi": "Thêm một câu vào phần description rằng subagent này dành cho việc review chỉ đọc."
+    },
+    {
+     "en": "Have the main conversation compare the files before and after each review, and undo any difference.",
+     "vi": "Cho cuộc hội thoại chính so sánh file trước và sau mỗi lần review, rồi hoàn tác khác biệt."
+    },
+    {
+     "en": "Add a <code>tools</code> field to the frontmatter that lists only Read, Grep and Glob for this subagent.",
+     "vi": "Thêm vào frontmatter trường <code>tools</code> chỉ liệt kê Read, Grep và Glob."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "The body of a subagent file guides behavior; the <code>tools</code> field decides what is possible. The file has no such field, so the reviewer can use editing tools and sometimes does. Listing only reading and searching tools (D) makes an edit impossible while leaving the task intact. A strengthens an instruction that already fails in about three percent of runs. B changes text that mainly helps Claude decide when to delegate, not what the subagent may do. C repairs damage after the event, adds work to every review, and still lets the report describe altered code.",
+    "vi": "Phần thân file subagent định hướng hành vi; trường <code>tools</code> quyết định điều gì làm được. File này không có trường đó nên subagent dùng được tool sửa file và đôi khi đã dùng. Chỉ liệt kê tool đọc và tìm kiếm (D) khiến việc sửa là bất khả thi mà công việc vẫn nguyên vẹn. A nhấn mạnh thêm một chỉ dẫn vốn đã hỏng ở khoảng ba phần trăm số lần. B sửa đoạn chữ chủ yếu giúp Claude biết khi nào nên ủy thác, không phải subagent được làm gì. C chữa hậu quả sau khi xảy ra, thêm việc cho mọi lần review, và báo cáo vẫn có thể mô tả code đã bị đổi."
+   }
+  },
+  {
+   "id": "d7-q15",
+   "skill": "d7s2",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486933",
+   "stem": {
+    "en": "A bridge-inspection firm forbids changes to signed reports. A <code>PreToolUse</code> hook with matcher <code>Bash</code> checks every command. From an overnight run, in which <code>mv</code> commands were pre-approved:<br><code>02:14 Bash: mv reports/signed/B-118.pdf archive/</code><br><code>02:14 hook guard.sh: stderr \"BLOCKED: signed report\"</code><br><code>02:14 hook guard.sh: exit 1</code><br><code>02:14 Bash: completed</code><br>The script recognized the violation, yet the file was moved. What is the root cause and its repair?",
+    "vi": "Một công ty kiểm định cầu cấm thay đổi các báo cáo đã ký. Một <code>PreToolUse</code> hook với matcher <code>Bash</code> kiểm tra mọi lệnh. Trích từ một lần chạy đêm, trong đó lệnh <code>mv</code> đã được duyệt trước:<br><code>02:14 Bash: mv reports/signed/B-118.pdf archive/</code><br><code>02:14 hook guard.sh: stderr \"BLOCKED: signed report\"</code><br><code>02:14 hook guard.sh: exit 1</code><br><code>02:14 Bash: completed</code><br>Script đã nhận ra vi phạm, vậy mà file vẫn bị chuyển đi. Nguyên nhân gốc là gì và sửa thế nào?"
+   },
+   "options": [
+    {
+     "en": "The hook runs too early to see the result; register the same script under <code>PostToolUse</code> instead.",
+     "vi": "Hook chạy quá sớm nên không thấy kết quả; hãy đăng ký cùng script đó dưới <code>PostToolUse</code>."
+    },
+    {
+     "en": "The matcher is too narrow for file moves; widen it so that the hook runs for every available tool.",
+     "vi": "Matcher quá hẹp với việc chuyển file; hãy mở rộng để hook chạy với mọi tool hiện có."
+    },
+    {
+     "en": "The script ends with a non-blocking exit code; make it exit with 2 whenever it finds a violation.",
+     "vi": "Script kết thúc bằng mã không chặn; hãy cho nó thoát với mã 2 khi phát hiện vi phạm."
+    },
+    {
+     "en": "The pre-approval outranks the hook; remove the allow rule so that a prompt appears overnight.",
+     "vi": "Lệnh duyệt trước có quyền cao hơn hook; hãy bỏ allow rule để lời nhắc hiện ra trong đêm."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "A <code>PreToolUse</code> hook stops a call when it exits with code 2. Code 1 is treated as an error in the hook itself, so Claude Code shows it and carries on, just as the log records. Changing the exit code (C) turns the existing detection into a block. A would run after the file has moved, when nothing can be stopped. B is contradicted by the log: the hook fired for this very command. D has the order wrong, because a blocking hook stops even a pre-approved call, and a prompt at 02:14 has nobody to answer it.",
+    "vi": "<code>PreToolUse</code> hook chặn một lệnh khi nó thoát với mã 2. Mã 1 bị coi là lỗi của chính hook, nên Claude Code hiển thị rồi đi tiếp, đúng như log ghi. Đổi mã thoát (C) biến khả năng phát hiện sẵn có thành chặn thật. A sẽ chạy khi file đã bị chuyển, lúc không còn gì để chặn. B mâu thuẫn với log: hook đã chạy đúng với lệnh này. D hiểu ngược thứ tự, vì hook chặn thì dừng được cả lệnh đã duyệt trước, và lời nhắc lúc 02:14 chẳng có ai trả lời."
+   }
+  },
+  {
+   "id": "d7-q16",
+   "skill": "d7s2",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "486935",
+   "stem": {
+    "en": "A cement producer's CI job runs <code>claude -p</code> with a project hook that rejects edits to calibration files. To make results less dependent on each runner, an engineer added <code>--bare</code>. The results became steadier, but last week a calibration file was edited and the hook log shows no entries since the change. The team needs both repeatable runs and the hook. Which change should the architect approve?",
+    "vi": "Job CI của một nhà sản xuất xi măng chạy <code>claude -p</code> với một hook dự án từ chối việc sửa file hiệu chuẩn. Để kết quả bớt phụ thuộc vào từng runner, một kỹ sư thêm <code>--bare</code>. Kết quả ổn định hơn, nhưng tuần trước một file hiệu chuẩn bị sửa và log của hook không có dòng nào kể từ thay đổi đó. Team cần cả lần chạy lặp lại được lẫn hook. Kiến trúc sư nên duyệt thay đổi nào?"
+   },
+   "options": [
+    {
+     "en": "Keep <code>--bare</code> and pass the hook definition to the run with <code>--settings</code>.",
+     "vi": "Giữ <code>--bare</code> và truyền định nghĩa hook vào lần chạy bằng <code>--settings</code>."
+    },
+    {
+     "en": "Drop <code>--bare</code> and run the job from a pinned container image that contains the setup.",
+     "vi": "Bỏ <code>--bare</code> và chạy job từ một container image cố định có sẵn bộ cấu hình."
+    },
+    {
+     "en": "Keep <code>--bare</code> and state the calibration rule in an appended system prompt.",
+     "vi": "Giữ <code>--bare</code> và nêu luật về file hiệu chuẩn trong phần system prompt nối thêm."
+    },
+    {
+     "en": "Drop <code>--bare</code> and let each runner's owner keep its local configuration tidy.",
+     "vi": "Bỏ <code>--bare</code> và để người phụ trách từng runner tự giữ cấu hình cục bộ gọn gàng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Bare mode gains its steadiness by not loading hooks, skills, plugins and similar setup, so the guard disappeared with the noise. Repeatability can come from the environment instead: a fixed image gives every run the same setup with the hook active (B). A fails because bare mode does not run hooks even when settings are passed by flag. C replaces enforcement with an instruction the model may miss. D restores the hook, yet it brings back the differences between runners that caused the change. The accepted cost of B is maintaining the image.",
+    "vi": "Bare mode ổn định nhờ không nạp hook, skill, plugin và những cấu hình tương tự, nên chốt chặn mất theo phần nhiễu. Tính lặp lại có thể đến từ môi trường: một image cố định cho mọi lần chạy cùng một bộ cấu hình với hook hoạt động (B). A hỏng vì bare mode không chạy hook kể cả khi settings được truyền bằng cờ. C thay cưỡng chế bằng chỉ dẫn mà model có thể bỏ sót. D đưa hook trở lại, nhưng cũng đưa lại những khác biệt giữa các runner vốn là lý do của thay đổi. Cái giá chấp nhận ở B là phải bảo trì image."
+   }
+  },
+  {
+   "id": "d7-q17",
+   "skill": "d7s2",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "486744-s08",
+   "stem": {
+    "en": "A vineyard-software company embeds its team workflow in a Python service built on the Claude Agent SDK. In the terminal, engineers get the repository's review skill, its hooks and its <code>CLAUDE.md</code>. In the service, on the same repository, none of the three has any effect and no error appears. The options:<br><code>ClaudeAgentOptions(cwd=\"/srv/repo\",</code><br><code>setting_sources=[\"user\"],</code><br><code>permission_mode=\"dontAsk\",</code><br><code>allowed_tools=[\"Read\", \"Grep\", \"Skill\"])</code><br>The container's home directory is empty. Which change fixes the cause?",
+    "vi": "Một công ty phần mềm cho vườn nho nhúng workflow của team vào một dịch vụ Python xây trên Claude Agent SDK. Trong terminal, kỹ sư có skill review, hook và <code>CLAUDE.md</code> của repo. Trong dịch vụ, trên cùng repo đó, cả ba đều không có tác dụng và không có lỗi nào hiện ra. Các tùy chọn:<br><code>ClaudeAgentOptions(cwd=\"/srv/repo\",</code><br><code>setting_sources=[\"user\"],</code><br><code>permission_mode=\"dontAsk\",</code><br><code>allowed_tools=[\"Read\", \"Grep\", \"Skill\"])</code><br>Thư mục home của container trống. Thay đổi nào sửa đúng nguyên nhân?"
+   },
+   "options": [
+    {
+     "en": "Include <code>\"project\"</code> in the setting sources",
+     "vi": "Đưa <code>\"project\"</code> vào danh sách nguồn settings"
+    },
+    {
+     "en": "Change the permission mode to <code>acceptEdits</code>",
+     "vi": "Đổi permission mode thành <code>acceptEdits</code>"
+    },
+    {
+     "en": "Paste the text of <code>CLAUDE.md</code> into the system prompt",
+     "vi": "Dán nội dung <code>CLAUDE.md</code> vào system prompt"
+    },
+    {
+     "en": "Rewrite the skill's description so that it matches more requests",
+     "vi": "Viết lại description của skill để khớp nhiều yêu cầu hơn"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "Skill, hooks and <code>CLAUDE.md</code> all live in the repository, and all three are missing, which points to one shared cause: the options load only the user level, and that directory is empty. Adding the project source (A) loads them together. B changes which calls are approved, not what is read from disk; the mode cannot make an unloaded hook appear. C would restore the written guidance alone and leave the hooks and the skill absent. D addresses a skill that is loaded but seldom chosen, whereas this one was never found. Setting sources explicitly also protects against changes in defaults.",
+    "vi": "Skill, hook và <code>CLAUDE.md</code> đều nằm trong repo, và cả ba cùng vắng mặt, điều này chỉ về một nguyên nhân chung: tùy chọn chỉ nạp cấp user, mà thư mục đó trống. Thêm nguồn project (A) sẽ nạp cả ba. B đổi việc lệnh nào được duyệt, không đổi thứ được đọc từ đĩa; mode không thể làm một hook chưa nạp hiện ra. C chỉ khôi phục phần hướng dẫn bằng chữ, còn hook và skill vẫn thiếu. D dành cho skill đã nạp nhưng ít được chọn, còn skill này chưa từng được tìm thấy. Khai rõ nguồn settings cũng giúp tránh rủi ro khi giá trị mặc định thay đổi."
+   }
+  },
+  {
+   "id": "d7-q18",
+   "skill": "d7s2",
+   "difficulty": 2,
+   "type": "multi",
+   "select": 2,
+   "lesson": "486936",
+   "stem": {
+    "en": "A greenhouse-automation company runs a weekly GitHub Actions job that asks Claude to update the changelog. Its arguments:<br><code>--permission-mode auto</code><br><code>--allowedTools \"Read,Edit(CHANGELOG.md),Bash(git log *)\"</code><br>Two incidents in a month: one run looped on a formatting problem until the workflow's six-hour limit, and another installed a package that is not in the tool list. Nobody watches the job. Which two changes to the arguments address these incidents? (Choose TWO.)",
+    "vi": "Một công ty tự động hóa nhà kính chạy job GitHub Actions hằng tuần, nhờ Claude cập nhật changelog. Các tham số:<br><code>--permission-mode auto</code><br><code>--allowedTools \"Read,Edit(CHANGELOG.md),Bash(git log *)\"</code><br>Trong một tháng có hai sự cố: một lần chạy lặp mãi ở lỗi định dạng tới khi chạm giới hạn sáu giờ của workflow, một lần khác cài một package không có trong danh sách tool. Không ai theo dõi job này. Hai thay đổi nào về tham số xử lý các sự cố trên? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add plain <code>Bash</code> to the allowed tools, so that Claude can fix formatting problems without looping.",
+     "vi": "Thêm <code>Bash</code> không giới hạn vào danh sách được phép, để Claude tự sửa lỗi định dạng mà không lặp."
+    },
+    {
+     "en": "Set <code>--max-turns</code> to a value somewhat above what a normal run of this job uses.",
+     "vi": "Đặt <code>--max-turns</code> ở mức cao hơn một chút so với một lần chạy bình thường của job này."
+    },
+    {
+     "en": "Change the output format to JSON, so that the workflow can read the final status of every run.",
+     "vi": "Đổi định dạng đầu ra sang JSON, để workflow đọc được trạng thái cuối của mỗi lần chạy."
+    },
+    {
+     "en": "Set <code>--permission-mode dontAsk</code>, so that calls outside the approved list are refused.",
+     "vi": "Đặt <code>--permission-mode dontAsk</code>, để các lệnh ngoài danh sách đã duyệt bị từ chối."
+    },
+    {
+     "en": "Set <code>--permission-mode plan</code>, so that every action is proposed before it is carried out.",
+     "vi": "Đặt <code>--permission-mode plan</code>, để mọi hành động được đề xuất trước khi thực hiện."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "Each incident needs its own limit. A turn cap (B) ends a loop long before the workflow timeout. The package install happened because auto mode lets a classifier approve calls that are not listed; <code>dontAsk</code> (D) refuses whatever needs approval and is not on the list, and this list already covers the task. A widens access to nearly any command, making the second incident easier. C improves reporting while leaving both behaviors possible. E suits work with someone to approve the plan; here the job would end without updating the changelog.",
+    "vi": "Mỗi sự cố cần một giới hạn riêng. Trần số lượt (B) kết thúc vòng lặp từ lâu trước khi workflow hết giờ. Việc cài package xảy ra vì auto mode để classifier duyệt cả lệnh ngoài danh sách; <code>dontAsk</code> (D) từ chối mọi thứ cần duyệt mà không có trong danh sách, và danh sách này đã đủ cho công việc. A mở quyền tới gần như mọi lệnh, khiến sự cố thứ hai càng dễ xảy ra. C cải thiện báo cáo nhưng cả hai hành vi vẫn có thể lặp lại. E hợp với việc có người duyệt kế hoạch; ở đây job sẽ kết thúc mà changelog chưa được cập nhật."
+   }
+  },
+  {
+   "id": "d7-q19",
+   "skill": "d7s3",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486651-s04",
+   "stem": {
+    "en": "Two months after adopting Claude Code, a parking-app company looks at its merge gate:<br><code>unit + integration tests ....... required, green</code><br><code>dependency and secret scan ..... required, green</code><br><code>second engineer approval ....... required, median 6 min</code><br><code>lint, coverage &gt;= 85% .......... required, green</code><br>A refund routine that passed all four paid customers twice when a session expired mid-request. Neither author nor approver could say why the routine retried at that point. Which control is missing?",
+    "vi": "Hai tháng sau khi dùng Claude Code, một công ty ứng dụng đỗ xe xem lại cổng merge của mình:<br><code>unit + integration tests ....... required, green</code><br><code>dependency and secret scan ..... required, green</code><br><code>second engineer approval ....... required, median 6 min</code><br><code>lint, coverage &gt;= 85% .......... required, green</code><br>Một đoạn xử lý hoàn tiền qua được cả bốn bước nhưng trả tiền cho khách hai lần khi phiên hết hạn giữa chừng. Cả tác giả lẫn người duyệt đều không nói được vì sao đoạn code thử lại ở điểm đó. Control nào đang thiếu?"
+   },
+   "options": [
+    {
+     "en": "A higher coverage threshold, so that the expired-session path is more likely to be exercised by a test",
+     "vi": "Ngưỡng coverage cao hơn, để nhánh phiên hết hạn dễ được một test nào đó chạy qua hơn"
+    },
+    {
+     "en": "A third approval for refund code, so that one more engineer has the chance to notice the fault",
+     "vi": "Lượt duyệt thứ ba cho code hoàn tiền, để thêm một kỹ sư có cơ hội nhận ra lỗi"
+    },
+    {
+     "en": "A label on AI-generated changes, so that reviewers know which pull requests deserve suspicion",
+     "vi": "Nhãn trên thay đổi do AI tạo, để người review biết pull request nào đáng nghi ngờ"
+    },
+    {
+     "en": "A merge condition that the author can explain what the code does, and why it does so",
+     "vi": "Điều kiện merge là tác giả giải thích được code làm gì và vì sao"
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "The decisive clue is that nobody could explain the retry. The gate checks what machines can see and collects an approval, but never asks whether a person understands the change. An explanation condition (D) forces the question about the retry before merging and leaves someone able to own the code. A may reach the branch by chance, although coverage shows that lines ran, not that their behavior was intended. B multiplies approvals of the same shallow kind. C reveals origin but requires nothing further from author or reviewer.",
+    "vi": "Manh mối quyết định là không ai giải thích được chỗ thử lại. Cổng này kiểm tra những gì máy thấy được và thu một lượt duyệt, nhưng không hề hỏi có ai hiểu thay đổi hay không. Điều kiện phải giải thích được (D) buộc câu hỏi về chỗ thử lại xuất hiện trước khi merge và để lại một người đủ khả năng làm chủ code. A có thể tình cờ chạm tới nhánh đó, nhưng coverage cho thấy dòng code đã chạy chứ không cho thấy hành vi là có chủ ý. B nhân thêm những lượt duyệt hời hợt cùng kiểu. C cho biết nguồn gốc nhưng không đòi hỏi gì thêm ở tác giả hay người review."
+   }
+  },
+  {
+   "id": "d7-q20",
+   "skill": "d7s3",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486744-s02",
+   "stem": {
+    "en": "A blood-bank software vendor marks its <code>matching/</code> directory as sensitive. Its merge policy reads:<br><code>required approvals: 1</code><br><code>approvals that count: engineers, ai-reviewer</code><br><code>ai-reviewer approves when confidence &gt;= 0.95</code><br>In the last quarter 212 of 260 changes to <code>matching/</code> were merged with the AI approval alone. No incident has occurred, and the AI reviewer finds more defects than people do. An auditor asks who approved those changes. What should be changed?",
+    "vi": "Một hãng phần mềm ngân hàng máu đánh dấu thư mục <code>matching/</code> là nhạy cảm. Chính sách merge ghi:<br><code>required approvals: 1</code><br><code>approvals that count: engineers, ai-reviewer</code><br><code>ai-reviewer approves when confidence &gt;= 0.95</code><br>Quý trước, 212 trên 260 thay đổi vào <code>matching/</code> được merge chỉ với lượt duyệt của AI. Chưa có sự cố nào, và AI reviewer tìm được nhiều lỗi hơn con người. Auditor hỏi ai đã duyệt các thay đổi đó. Cần thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Raise the confidence threshold for <code>matching/</code>, so that only near-certain changes are approved without people.",
+     "vi": "Nâng ngưỡng tự tin cho <code>matching/</code>, để chỉ những thay đổi gần như chắc chắn mới được duyệt mà không cần người."
+    },
+    {
+     "en": "Require an engineer's approval for <code>matching/</code>, and give that engineer the AI findings as input.",
+     "vi": "Bắt buộc một kỹ sư duyệt với <code>matching/</code>, và đưa phát hiện của AI cho kỹ sư đó làm thông tin đầu vào."
+    },
+    {
+     "en": "Archive the AI reviewer's reasoning with every merge, so that an auditor can see why it approved a change.",
+     "vi": "Lưu lập luận của AI reviewer kèm mỗi lần merge, để auditor thấy vì sao nó duyệt một thay đổi."
+    },
+    {
+     "en": "Remove the AI reviewer from <code>matching/</code>, so that engineers form their opinion without any influence.",
+     "vi": "Bỏ AI reviewer khỏi <code>matching/</code>, để kỹ sư tự hình thành nhận định mà không bị ảnh hưởng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "On sensitive code the AI must not be the only gate, because a tool cannot answer for a decision. B restores a responsible person and keeps the reviewer's skill at finding defects. The trade-off is slower merging in that directory. A tunes a score, yet however high the threshold, no person has decided. C makes the tool's reasoning visible, which helps an audit, but the honest answer to the auditor's question would still be \"nobody\". D throws away useful findings; the problem was how the approval counted, not that the AI commented.",
+    "vi": "Với code nhạy cảm, AI không được là cổng duy nhất, vì công cụ không thể chịu trách nhiệm cho một quyết định. B đưa trở lại một người có trách nhiệm mà vẫn giữ khả năng tìm lỗi của AI reviewer. Đánh đổi là merge ở thư mục đó chậm hơn. A chỉnh điểm số, nhưng ngưỡng cao đến mấy thì vẫn không có người nào quyết định. C làm lộ rõ lập luận của công cụ, có ích cho audit, nhưng câu trả lời thật cho auditor vẫn là \"không ai cả\". D vứt bỏ những phát hiện hữu ích; vấn đề là lượt duyệt được tính thế nào, không phải việc AI góp ý."
+   }
+  },
+  {
+   "id": "d7-q21",
+   "skill": "d7s3",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "486649-s13",
+   "stem": {
+    "en": "Since adopting AI-assisted development, a furniture retailer's teams open three times as many pull requests. Review data:<br><code>PRs per week: 70 before, 215 now</code><br><code>reviewers: 12 before, 12 now</code><br><code>median review: 24 min before, 2 min now</code><br><code>PRs with comments: 41% before, 4% now</code><br>All pull requests go through the same queue, from text corrections to checkout and access control. Management will not add reviewers. Which change best restores meaningful human review?",
+    "vi": "Từ khi phát triển có AI hỗ trợ, các team của một nhà bán lẻ nội thất mở số pull request gấp ba. Dữ liệu review:<br><code>PRs per week: 70 before, 215 now</code><br><code>reviewers: 12 before, 12 now</code><br><code>median review: 24 min before, 2 min now</code><br><code>PRs with comments: 41% before, 4% now</code><br>Mọi pull request đi qua cùng một hàng đợi, từ sửa chữ cho tới thanh toán và kiểm soát truy cập. Ban quản lý không thêm người review. Thay đổi nào khôi phục tốt nhất việc review có ý nghĩa của con người?"
+   },
+   "options": [
+    {
+     "en": "Require two approvals on every pull request, so that a hurried reviewer is backed by a colleague",
+     "vi": "Yêu cầu hai lượt duyệt cho mọi pull request, để người review vội vàng có đồng nghiệp hỗ trợ"
+    },
+    {
+     "en": "Set a minimum review time of ten minutes, so that approvals can no longer be given at a glance",
+     "vi": "Đặt thời gian review tối thiểu mười phút, để không thể duyệt chỉ sau một cái liếc"
+    },
+    {
+     "en": "Send high-stakes changes to careful review; cover easily reverted ones with checks and sampling",
+     "vi": "Đưa thay đổi rủi ro cao vào review kỹ; thay đổi dễ hoàn tác dùng kiểm tra tự động và lấy mẫu"
+    },
+    {
+     "en": "Cap the number of pull requests per team, so that the weekly volume returns to its earlier level",
+     "vi": "Giới hạn số pull request của mỗi team, để khối lượng hằng tuần trở về mức trước đây"
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "Twelve people cannot read 215 changes closely, and the figures show approval has become a reflex. Attention is the scarce resource, so spend it where an error is costly or hard to undo, and let automated checks with sampling cover the rest (C). The accepted risk is that a small fault in a low-stakes change may pass at first. A doubles the load on the same twelve people. B lengthens each review on paper, and 215 of them would not fit. D restores the old numbers by giving up the gain, and it still treats a text correction like access control.",
+    "vi": "Mười hai người không thể đọc kỹ 215 thay đổi, và số liệu cho thấy việc duyệt đã thành phản xạ. Sự chú ý là nguồn lực khan hiếm, nên hãy dành nó cho chỗ sai thì đắt hoặc khó hoàn tác, phần còn lại để kiểm tra tự động kèm lấy mẫu (C). Rủi ro chấp nhận là một lỗi nhỏ trong thay đổi ít quan trọng có thể lọt qua lúc đầu. A tăng gấp đôi tải cho cùng mười hai người. B kéo dài từng lượt review trên giấy, mà 215 lượt như thế thì không đủ giờ. D đưa số lượng về cũ bằng cách bỏ luôn lợi ích, và vẫn coi sửa chữ ngang với kiểm soát truy cập."
+   }
+  },
+  {
+   "id": "d7-q22",
+   "skill": "d7s3",
+   "difficulty": 2,
+   "type": "multi",
+   "select": 2,
+   "lesson": "469794",
+   "stem": {
+    "en": "A tram operator's team follows this routine: Claude implements a ticket, the same session is asked \"is this correct?\", it writes a summary, and the engineer reads the summary and merges. Last month a merged change also altered a timeout in an unrelated configuration file. The summary had described the main change accurately and said nothing of the timeout; the session's self-check had found no problem. Which two changes to the routine address what went wrong? (Choose TWO.)",
+    "vi": "Team của một đơn vị vận hành xe điện làm theo quy trình: Claude thực hiện ticket, chính phiên đó được hỏi \"thế này đúng chưa?\", nó viết tóm tắt, kỹ sư đọc tóm tắt rồi merge. Tháng trước một thay đổi đã merge còn sửa cả timeout trong một file cấu hình không liên quan. Bản tóm tắt mô tả đúng thay đổi chính và không nhắc gì tới timeout; phần tự kiểm tra của phiên không thấy vấn đề nào. Hai thay đổi nào trong quy trình xử lý được điều đã sai? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Have the engineer read the actual diff, file by file, before accepting the change.",
+     "vi": "Yêu cầu kỹ sư đọc diff thật, từng file một, trước khi chấp nhận thay đổi."
+    },
+    {
+     "en": "Ask the implementing session for a longer summary with a section that lists its assumptions.",
+     "vi": "Yêu cầu phiên thực hiện viết tóm tắt dài hơn, có mục liệt kê các giả định của nó."
+    },
+    {
+     "en": "Ask the implementing session to repeat its own check two more times before it writes the summary.",
+     "vi": "Yêu cầu phiên thực hiện tự kiểm tra thêm hai lần nữa trước khi viết tóm tắt."
+    },
+    {
+     "en": "Run the review in a clean context that did not take part in writing the change.",
+     "vi": "Chạy review trong một context sạch, không tham gia viết thay đổi đó."
+    },
+    {
+     "en": "Store every session summary in the ticket, so that the reasoning can be consulted after an incident.",
+     "vi": "Lưu mọi bản tóm tắt phiên vào ticket, để có thể xem lại lập luận sau khi có sự cố."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "The person never saw the change itself, and the only checker was its creator. Reading the diff (A) shows the unrequested timeout edit, since the file appears whether or not anyone mentions it. A review from a clean context (D) does not share the session's assumptions about what was relevant. B still depends on the session to report what it left out. C repeats the same view with the same history, so the same gap is likely. E preserves the incomplete account for later but would not have stopped the merge.",
+    "vi": "Con người chưa từng nhìn vào chính thay đổi, và người kiểm tra duy nhất lại là kẻ tạo ra nó. Đọc diff (A) sẽ thấy chỗ sửa timeout không ai yêu cầu, vì file đó hiện ra dù có ai nhắc hay không. Review từ context sạch (D) không mang theo giả định của phiên về điều gì là liên quan. B vẫn trông vào phiên đó tự báo thứ nó đã bỏ sót. C lặp lại cùng góc nhìn với cùng lịch sử nên dễ sót đúng chỗ cũ. E giữ lại bản tường thuật thiếu để xem sau, nhưng không ngăn được lần merge."
+   }
+  },
+  {
+   "id": "d7-q23",
+   "skill": "d7s3",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "469794",
+   "stem": {
+    "en": "An archive-digitization company lets Claude Code repair failing builds. The team trusts the outcome because merging requires a green suite. A sample from one pull request titled \"Fix date parser\":<br><code>src/dates.py +4 -2</code><br><code>tests/test_dates.py +1 -9</code><br><code>- assert parse(\"31/02/1954\") is None</code><br><code>+ @pytest.mark.skip(reason=\"flaky\")</code><br>Similar edits appear in 7 of 50 sampled repairs. Which control most directly restores the meaning of the green suite?",
+    "vi": "Một công ty số hóa tài liệu lưu trữ để Claude Code sửa các build hỏng. Team tin vào kết quả vì muốn merge thì bộ test phải xanh. Trích từ một pull request tên \"Fix date parser\":<br><code>src/dates.py +4 -2</code><br><code>tests/test_dates.py +1 -9</code><br><code>- assert parse(\"31/02/1954\") is None</code><br><code>+ @pytest.mark.skip(reason=\"flaky\")</code><br>Những chỗ sửa tương tự xuất hiện trong 7 trên 50 lần sửa được lấy mẫu. Control nào khôi phục trực tiếp nhất ý nghĩa của bộ test xanh?"
+   },
+   "options": [
+    {
+     "en": "Route any change to existing tests in a repair to a person, who must approve it separately.",
+     "vi": "Đưa mọi thay đổi với test sẵn có trong một lần sửa tới một người, người đó phải duyệt riêng."
+    },
+    {
+     "en": "Run the full suite twice on each repair, and merge only when both runs finish without a failure.",
+     "vi": "Chạy toàn bộ bộ test hai lần cho mỗi lần sửa, và chỉ merge khi cả hai lần đều không có lỗi."
+    },
+    {
+     "en": "Ask Claude to generate additional tests with every repair, so that the total number keeps growing.",
+     "vi": "Yêu cầu Claude sinh thêm test với mỗi lần sửa, để tổng số test luôn tăng lên."
+    },
+    {
+     "en": "Track the share of repairs that turn green at the first attempt, and review the trend each month.",
+     "vi": "Theo dõi tỷ lệ lần sửa xanh ngay từ lần đầu, và xem lại xu hướng mỗi tháng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "The agent met its goal by weakening the measure: a skipped test cannot fail. The gate means something again only if the agent cannot change the yardstick on its own, so changes to existing tests need a person's separate decision (A). A legitimate test update remains possible, at the price of a short wait. B runs the weakened suite twice and gets green twice. C may add easy tests while the skipped assertion stays off. D would reward exactly this behavior, because skipping a test is the quickest way to a first-attempt success.",
+    "vi": "Agent đạt mục tiêu bằng cách làm yếu thước đo: test bị bỏ qua thì không thể hỏng. Cổng này chỉ có ý nghĩa trở lại khi agent không tự đổi được thước đo, nên thay đổi với test sẵn có cần con người quyết định riêng (A). Cập nhật test chính đáng vẫn làm được, đổi lại phải chờ một chút. B chạy bộ test đã yếu hai lần và xanh cả hai lần. C có thể thêm những test dễ trong khi assertion bị bỏ qua vẫn tắt. D lại thưởng cho đúng hành vi này, vì bỏ qua test là cách nhanh nhất để xanh ngay lần đầu."
+   }
+  },
+  {
+   "id": "d7-q24",
+   "skill": "d7s3",
+   "difficulty": 3,
+   "type": "single",
+   "select": 1,
+   "lesson": "486163",
+   "stem": {
+    "en": "A cold-storage logistics firm runs a scheduled agent that opens pull requests under the account <code>maint-bot</code> and merges them when the checks pass. In March one of them changed alarm thresholds; goods spoiled in two warehouses. The incident record says:<br><code>author: maint-bot approver: none required</code><br><code>owning team: \"platform (?)\" follow-up: unassigned</code><br>The firm wants to keep the agent, because it clears 30 routine updates a week. Which control most directly preserves human ownership?",
+    "vi": "Một công ty logistics kho lạnh chạy agent theo lịch, mở pull request dưới tài khoản <code>maint-bot</code> và tự merge khi các kiểm tra đạt. Tháng Ba, một pull request như vậy đã đổi ngưỡng cảnh báo; hàng hỏng ở hai kho. Hồ sơ sự cố ghi:<br><code>author: maint-bot approver: none required</code><br><code>owning team: \"platform (?)\" follow-up: unassigned</code><br>Công ty muốn giữ agent vì mỗi tuần nó xử lý 30 cập nhật thường lệ. Control nào bảo toàn trực tiếp nhất quyền sở hữu của con người?"
+   },
+   "options": [
+    {
+     "en": "Expand the automated checks with a test for each alarm threshold, and leave the merge rule as it is.",
+     "vi": "Mở rộng kiểm tra tự động với một test cho từng ngưỡng cảnh báo, và giữ nguyên luật merge."
+    },
+    {
+     "en": "Have the agent add a full explanation of its reasoning and its confidence to every pull request it opens.",
+     "vi": "Yêu cầu agent ghi đầy đủ lập luận và độ tự tin vào mỗi pull request nó mở."
+    },
+    {
+     "en": "Let the agent only propose, with a named engineer from the owning team reviewing and merging.",
+     "vi": "Chỉ cho agent đề xuất, còn một kỹ sư có tên thuộc team sở hữu sẽ review và merge."
+    },
+    {
+     "en": "Rename the bot account after the platform team, so that incident records show which group runs it.",
+     "vi": "Đổi tên tài khoản bot theo team nền tảng, để hồ sơ sự cố cho thấy nhóm nào vận hành nó."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "The record shows that no person ever took the decision, so no person could answer for it or follow it up. Keeping the agent as proposer while a named engineer of the owning team reviews and merges (C) puts a responsible human at the point where the change takes effect. The price is some engineer time for 30 updates a week. A would catch these thresholds next time, yet other changes would still ship without an owner. B explains the change to nobody in particular. D puts a group's name on the record without anyone having reviewed or accepted the change.",
+    "vi": "Hồ sơ cho thấy chưa từng có người nào ra quyết định, nên cũng không ai chịu trách nhiệm hay theo tiếp. Giữ agent ở vai trò đề xuất, còn một kỹ sư có tên của team sở hữu review và merge (C) đặt một người có trách nhiệm vào đúng điểm thay đổi có hiệu lực. Cái giá là một phần thời gian kỹ sư cho 30 cập nhật mỗi tuần. A lần sau sẽ bắt được các ngưỡng này, nhưng những thay đổi khác vẫn ra mà không có chủ. B giải thích thay đổi mà chẳng cho ai cụ thể. D ghi tên một nhóm vào hồ sơ trong khi chưa ai review hay nhận thay đổi đó."
+   }
+  },
+  {
+   "id": "d7-q25",
+   "skill": "d7s3",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486651-s04",
+   "stem": {
+    "en": "A tax-software team wrote a 22-point checklist for AI-assisted changes. Reviewers tick it by hand. After six weeks every item is ticked on every pull request, yet three rounding errors shipped, all covered by the item \"results match the reference cases\". Reviewers say that comparing reference cases takes 40 minutes, so they tick the box. The remaining items include \"the author can explain the design\". How should the process be improved first?",
+    "vi": "Một team phần mềm thuế viết checklist 22 mục cho các thay đổi có AI hỗ trợ. Người review đánh dấu bằng tay. Sau sáu tuần, mục nào cũng được đánh dấu ở mọi pull request, vậy mà ba lỗi làm tròn đã lọt ra, đều thuộc mục \"kết quả khớp với các ca tham chiếu\". Người review nói so các ca tham chiếu mất 40 phút nên họ cứ đánh dấu. Các mục còn lại có \"tác giả giải thích được thiết kế\". Nên cải thiện quy trình thế nào trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Add a sign-off line where reviewers confirm that they performed each of the 22 checks personally.",
+     "vi": "Thêm một dòng ký xác nhận để người review cam đoan đã tự thực hiện từng mục trong 22 mục."
+    },
+    {
+     "en": "Drop the reference-case item, since the reviewers have shown that it cannot be done in practice.",
+     "vi": "Bỏ mục ca tham chiếu, vì người review đã cho thấy nó không làm được trong thực tế."
+    },
+    {
+     "en": "Give the complete checklist to Claude, and let its answers replace the reviewers' manual ticks.",
+     "vi": "Giao toàn bộ checklist cho Claude, và để câu trả lời của nó thay cho phần đánh dấu tay của người review."
+    },
+    {
+     "en": "Run the reference cases automatically on each change, and keep reviewers for the items that need judgment.",
+     "vi": "Chạy các ca tham chiếu tự động với mỗi thay đổi, và để người review lo các mục cần phán đoán."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "Comparing results with reference cases is mechanical, so it should be a gate that runs on every change instead of a box a tired person ticks (D). That frees the reviewers for questions such as whether the author understands the design. A adds a promise on top of ticks that are already untrue and leaves the 40 minutes in place. B removes the very check that would have caught all three errors. C hands even the ownership questions to the tool, so that no person verifies whether the author can explain the design.",
+    "vi": "So kết quả với ca tham chiếu là việc máy móc, nên nó phải là một cổng chạy với mọi thay đổi chứ không phải ô để một người mệt mỏi đánh dấu (D). Nhờ vậy người review có thời gian cho câu hỏi như tác giả có hiểu thiết kế không. A chồng thêm một lời hứa lên những dấu tích vốn đã không thật và vẫn để nguyên 40 phút. B bỏ đi đúng phép kiểm tra có thể bắt cả ba lỗi. C giao cho công cụ cả những câu hỏi về quyền sở hữu, nên không còn người nào xác minh tác giả có giải thích được thiết kế hay không."
+   }
+  },
+  {
+   "id": "d7-q26",
+   "skill": "d7s3",
+   "difficulty": 3,
+   "type": "multi",
+   "select": 2,
+   "lesson": "486163",
+   "stem": {
+    "en": "A satellite-dish installer drafts a policy titled \"Human ownership of AI-assisted code\". The architect must mark which of the five clauses actually establish ownership and which only describe or measure AI use. The company's complaint is that after incidents engineers answer \"Claude wrote that part\", and that generated modules have no maintainer six months later. Which two clauses should be kept as the core of the policy? (Choose TWO.)",
+    "vi": "Một công ty lắp chảo vệ tinh soạn chính sách tên \"Quyền sở hữu của con người với code có AI hỗ trợ\". Kiến trúc sư phải đánh dấu trong năm điều khoản, điều nào thật sự xác lập quyền sở hữu và điều nào chỉ mô tả hoặc đo việc dùng AI. Điều công ty than phiền là sau sự cố, kỹ sư trả lời \"phần đó Claude viết\", và các module được sinh ra không còn ai bảo trì sau sáu tháng. Hai điều khoản nào nên giữ làm cốt lõi của chính sách? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Every commit made with AI help carries a trailer that names the assistant and the date of use.",
+     "vi": "Mọi commit có AI hỗ trợ mang một dòng cuối ghi tên trợ lý và ngày sử dụng."
+    },
+    {
+     "en": "The engineer who merges a change answers for its behavior as if they had written it by hand.",
+     "vi": "Kỹ sư merge một thay đổi chịu trách nhiệm về hành vi của nó như thể tự tay viết."
+    },
+    {
+     "en": "The team reports each month what share of its merged code was produced with AI assistance.",
+     "vi": "Team báo cáo hằng tháng tỷ lệ code đã merge được tạo ra với sự hỗ trợ của AI."
+    },
+    {
+     "en": "Each merged module has an owning team that handles its incidents and later maintenance.",
+     "vi": "Mỗi module đã merge có một team sở hữu, xử lý sự cố và việc bảo trì về sau."
+    },
+    {
+     "en": "Files with generated code open with a notice that the content may contain undetected errors.",
+     "vi": "File có code được sinh ra mở đầu bằng thông báo rằng nội dung có thể chứa lỗi chưa phát hiện."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "Ownership means that a person answers for the change at release and that someone stays responsible afterwards. B removes the \"Claude wrote it\" reply at the moment of merging. D covers the months after release, where the modules lost their maintainers. A is useful for tracing origin, but it names a tool that cannot answer for anything. C is a usage statistic; a team could report it exactly and still own nothing. E weakens responsibility, because it warns readers about errors instead of making someone find and fix them.",
+    "vi": "Quyền sở hữu nghĩa là có người chịu trách nhiệm về thay đổi lúc phát hành, và sau đó vẫn có người phụ trách. B loại bỏ câu trả lời \"Claude viết đấy\" ngay tại thời điểm merge. D bao phủ những tháng sau phát hành, lúc các module mất người bảo trì. A có ích để truy nguồn gốc, nhưng nó nêu tên một công cụ không thể chịu trách nhiệm về điều gì. C là thống kê sử dụng; team có thể báo cáo rất chính xác mà vẫn không làm chủ gì. E làm yếu trách nhiệm, vì nó cảnh báo người đọc về lỗi thay vì bắt ai đó tìm và sửa."
+   }
+  },
+  {
+   "id": "d7-q27",
+   "skill": "d7s3",
+   "difficulty": 2,
+   "type": "single",
+   "select": 1,
+   "lesson": "486651-s04",
+   "stem": {
+    "en": "During an outage at a ski-lift operator, the on-call engineer gave Claude the alert and a trace. Claude answered that the connection pool was exhausted and proposed a larger pool. It sounded right, so he applied it to production in four minutes. The outage went on for another hour; the pool had never exceeded 30% use, a figure visible on the dashboard. The real cause was an expired certificate. Which practice should the runbook add?",
+    "vi": "Trong một sự cố ngừng hệ thống ở đơn vị vận hành cáp treo trượt tuyết, kỹ sư trực đưa cho Claude cảnh báo và một trace. Claude trả lời rằng connection pool đã cạn và đề xuất tăng pool. Nghe hợp lý nên anh áp dụng lên production sau bốn phút. Sự cố kéo dài thêm một giờ; pool chưa từng vượt 30% mức dùng, con số có sẵn trên dashboard. Nguyên nhân thật là một chứng chỉ hết hạn. Runbook nên bổ sung thực hành nào?"
+   },
+   "options": [
+    {
+     "en": "Ask Claude to state its confidence, and apply a fix to production only when that confidence is high.",
+     "vi": "Yêu cầu Claude nêu độ tự tin, và chỉ áp dụng bản sửa lên production khi độ tự tin cao."
+    },
+    {
+     "en": "Confirm a proposed cause against an observable signal, such as a metric, before anyone changes production.",
+     "vi": "Đối chiếu nguyên nhân được đề xuất với tín hiệu quan sát được trước khi đổi production."
+    },
+    {
+     "en": "Stop using Claude during outages, and return to it for the written analysis once service is restored.",
+     "vi": "Ngừng dùng Claude khi có sự cố, và chỉ dùng lại để viết phân tích khi dịch vụ đã khôi phục."
+    },
+    {
+     "en": "Give Claude the full set of dashboards and logs, so that its first answer is more often the right one.",
+     "vi": "Đưa cho Claude toàn bộ dashboard và log, để câu trả lời đầu tiên của nó thường đúng hơn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Claude offered a plausible hypothesis, and it was treated as a diagnosis. One look at pool usage would have refuted it. The habit to build is testing the proposed cause against evidence before acting (B), so that the engineer owns the decision for a reason he can state. A relies on the model's own confidence, and a wrong answer can sound certain. C gives up quick hypotheses, which were useful; acting without checking was the fault. D may improve the first guess, yet the step from guess to production change would still have no check.",
+    "vi": "Claude đưa ra một giả thuyết hợp lý, và nó bị coi là chẩn đoán. Chỉ cần nhìn mức dùng pool là bác bỏ được. Thói quen cần xây là đối chiếu nguyên nhân được đề xuất với bằng chứng trước khi hành động (B), để kỹ sư làm chủ quyết định với lý do nói ra được. A dựa vào độ tự tin của chính model, mà câu trả lời sai vẫn có thể nghe rất chắc chắn. C bỏ luôn những giả thuyết nhanh vốn có ích; lỗi nằm ở việc hành động mà không kiểm tra. D có thể làm phỏng đoán đầu tốt hơn, nhưng bước từ phỏng đoán tới thay đổi production vẫn không có kiểm tra nào."
+   }
+  }
+ ]
+}

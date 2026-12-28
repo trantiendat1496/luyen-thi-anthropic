@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luyện thi chứng chỉ Claude</title>
-<meta name="claude:search" content="Bilingual English–Vietnamese study site for Anthropic Claude certification exams (CCDV-F Foundations, CCDV-P Professional). Learners pick a certification, browse a collapsible mindmap of the eight exam domains, read theory cards with memory hooks and exam traps, drill practice questions with instant explanations, and sit timed 70-question mock exams with per-domain results. Looks like a sky-blue exam prep dashboard, similar to a certification practice test app or study guide.">
-<meta name="description" content="Luyện thi chứng chỉ Claude (CCDV-F Foundations, CCDV-P Professional) song ngữ Anh–Việt: mindmap, lý thuyết, ngân hàng câu luyện tập và đề thi thử 70 câu bấm giờ.">
-<meta property="og:title" content="Luyện thi chứng chỉ Claude — CCDV-F & CCDV-P">
+<meta name="claude:search" content="Bilingual English–Vietnamese study site for Anthropic Claude certification exams (Developer CCDV-F and CCDV-P, Architect CCAR-F and CCAR-P). Learners pick a certification, browse a collapsible mindmap of the exam domains, read theory cards with memory hooks and exam traps, drill practice questions with instant explanations, and sit timed 60- or 70-question mock exams with per-domain results. Looks like a sky-blue exam prep dashboard, similar to a certification practice test app or study guide.">
+<meta name="description" content="Luyện thi chứng chỉ Claude (Developer CCDV-F, CCDV-P và Architect CCAR-F, CCAR-P) song ngữ Anh–Việt: mindmap, lý thuyết, ngân hàng câu luyện tập và đề thi thử bấm giờ.">
+<meta property="og:title" content="Luyện thi chứng chỉ Claude — Developer & Architect">
 <meta property="og:description" content="Mindmap, lý thuyết, câu luyện tập và đề thi thử song ngữ Anh–Việt cho các chứng chỉ Claude. Đăng nhập Google để lưu tiến độ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,8 @@ h1{font-size:clamp(30px,4.6vw,50px);font-weight:700}
 h2{font-size:clamp(24px,3vw,34px);font-weight:600}
 h3{font-size:20px;font-weight:600}
 a{color:var(--skyd)}
-code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--skyf);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--skyf);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+code.blk{display:block;white-space:pre;overflow-x:auto;overflow-wrap:normal;padding:8px 10px;margin:8px 0;font-size:13px}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -227,7 +228,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 
-<script src="certs.js?v=c10d6bd2"></script>
+<script src="certs.js?v=f36f3bcc"></script>
 <script src="firebase-config.js?v=5"></script>
 <script>
 {
@@ -257,7 +258,9 @@ const R = v => `#${C ? C.id : 'ccdvp'}/${v}`;
 /* ---------- text helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ALLOW = /&lt;(\/?)(b|i|code|ul|ol|li|br|em|strong)&gt;/g;
-const san = s => esc(s).replace(ALLOW, '<$1$2>');
+const san = s => esc(s).replace(ALLOW, '<$1$2>').replace(/&amp;(lt|gt|amp);/g, '&$1;') /* data may already hold entities */
+  .replace(/<\/code>\s*<br>\s*<code>/g, '\n') /* one <code> per line, or line breaks inside: show as one block */
+  .replace(/(?:<br>\s*)?<code>([^<]*\n[^<]*)<\/code>(?:\s*<br>)?/g, '<code class="blk">$1</code>');
 const tx = o => {
   if (!o) return '';
   if (typeof o === 'string') return san(o);
@@ -302,7 +305,7 @@ const shuffle = (arr, seed) => { const a = arr.slice(), r = rng(seed); for (let 
 
 /* ---------- exam forms ---------- */
 let EXAM_N = 70, EXAM_MIN = 120;
-const quota = () => { const q = {}; let sum = 0; DOMS.forEach(d => { q[d.id] = Math.round(EXAM_N * d.weight / 100); sum += q[d.id]; }); if (DOMS.length) q[DOMS[1]?.id || DOMS[0].id] += EXAM_N - sum; return q; };
+const quota = () => { if (C?.quota) return {...C.quota}; const q = {}; let sum = 0; DOMS.forEach(d => { q[d.id] = Math.round(EXAM_N * d.weight / 100); sum += q[d.id]; }); if (DOMS.length) q[DOMS[1]?.id || DOMS[0].id] += EXAM_N - sum; return q; };
 /* when a bank is tied to course lessons (q.lesson), exams use only those questions; the rest stay in practice */
 let LESSONS = {}, FIXED = [];
 const examQs = d => { const qs = d.questions || []; return QS.some(q => q.lesson) ? qs.filter(q => q.lesson) : qs; };
@@ -512,7 +515,7 @@ const viewMindmap = () => {
 };
 
 /* which prep-course lesson a question or theory card is based on */
-const lessonRef = q => { const l = LESSONS[q.lesson]; return l ? `<p class="note">${bi('Prep lesson', 'Bài học trong khóa')}: <a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></p>` : ''; };
+const lessonRef = q => { const l = LESSONS[q.lesson]; return l ? `<p class="note">${/^eg-/.test(q.lesson) ? bi('Source', 'Nguồn') : bi('Prep lesson', 'Bài học trong khóa')}: <a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></p>` : ''; };
 
 /* material the exam guide names but the prep course does not teach: folded, after the course content */
 const cmpTable = c => c && c.cols ? `<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr>${c.cols.map(x => `<th>${tx(x)}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r => `<tr>${r.map((x, i) => `<td>${i === 0 ? '<b>' + tx(x) + '</b>' : tx(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
@@ -608,7 +611,7 @@ const viewPractice = () => {
   const dOpts = `<option value="all">${esc(tp({en: 'All domains', vi: 'Tất cả domain'}))}</option>` + DOMS.map(d => `<option value="${d.id}" ${prac.dom === d.id ? 'selected' : ''}>D${d.num} · ${esc(tp(d.title))}</option>`).join('');
   const skills = prac.dom === 'all' ? [] : (DOMS.find(d => d.id === prac.dom)?.skills || []);
   const sOpts = `<option value="all">${esc(tp({en: 'All skills', vi: 'Tất cả kỹ năng'}))}</option>` + skills.map(s => `<option value="${s.id}" ${prac.skill === s.id ? 'selected' : ''}>${esc(tp(s.title))}</option>`).join('');
-  const stOpts = [['all', 'all'], ['unseen', 'unseen'], ['wrong', 'wrong'], ...(QS.some(q => q.lesson) ? [['course', 'course'], ['extra', 'extra']] : [])].map(([v, k]) => `<option value="${v}" ${prac.status === v ? 'selected' : ''}>${esc(lang === 'en' ? U[k][0] : U[k][1])}</option>`).join('');
+  const stOpts = [['all', 'all'], ['unseen', 'unseen'], ['wrong', 'wrong'], ...(QS.some(q => q.lesson) && QS.some(q => !q.lesson) ? [['course', 'course'], ['extra', 'extra']] : [])].map(([v, k]) => `<option value="${v}" ${prac.status === v ? 'selected' : ''}>${esc(lang === 'en' ? U[k][0] : U[k][1])}</option>`).join('');
   return `<section class="band"><div class="wrap qwrap">
     <h2>${ui('practice')}</h2>
     ${loginCta()}
@@ -650,7 +653,7 @@ const finishExam = () => {
 const viewExamStart = () => `<section class="band"><div class="wrap">
   <h2>${ui('exam')}</h2>
   ${loginCta()}
-  <p class="muted" style="max-width:75ch">${bb(`${FORMS.length} fixed forms that never share a question (${FORMS.length * EXAM_N} questions)${QS.some(q => q.lesson) ? ', every one based on a lesson of the official prep course' : ''}, plus a smart form and a random form. Each form has ${EXAM_N} questions split by the official domain weights, a ${EXAM_MIN}-minute timer and no feedback until you submit — like the real thing. Aim for 75% or more before you book.`, `${FORMS.length} đề cố định không trùng câu nào với nhau (${FORMS.length * EXAM_N} câu)${QS.some(q => q.lesson) ? ', câu nào cũng dựa trên một bài trong khóa prep chính thức' : ''}, cộng đề thông minh và đề ngẫu nhiên. Mỗi đề ${EXAM_N} câu chia theo tỷ trọng domain chính thức, bấm giờ ${EXAM_MIN} phút, chỉ chấm khi nộp bài — giống đề thật. Nên đạt từ 75% trở lên trước khi đăng ký thi.`)}</p>
+  <p class="muted" style="max-width:75ch">${bb(`${FORMS.length} fixed forms that never share a question (${FORMS.length * EXAM_N} questions)${QS.some(q => q.lesson) ? (C.guided ? ', every one based on an official course lesson or an exam-guide objective' : ', every one based on a lesson of the official prep course') : ''}, plus a smart form and a random form. Each form has ${EXAM_N} questions split by the official domain weights, a ${EXAM_MIN}-minute timer and no feedback until you submit — like the real thing. Aim for 75% or more before you book.`, `${FORMS.length} đề cố định không trùng câu nào với nhau (${FORMS.length * EXAM_N} câu)${QS.some(q => q.lesson) ? (C.guided ? ', câu nào cũng dựa trên một bài học chính thức hoặc một mục tiêu trong exam guide' : ', câu nào cũng dựa trên một bài trong khóa prep chính thức') : ''}, cộng đề thông minh và đề ngẫu nhiên. Mỗi đề ${EXAM_N} câu chia theo tỷ trọng domain chính thức, bấm giờ ${EXAM_MIN} phút, chỉ chấm khi nộp bài — giống đề thật. Nên đạt từ 75% trở lên trước khi đăng ký thi.`)}</p>
   ${exam && !exam.done ? `<div class="panel"><b>${esc(exam.name)}</b> — ${Object.keys(exam.ans).length}/${exam.ids.length} · ${fmt(exam.end - Date.now())}<div class="row" style="margin-top:10px"><button class="btn or" type="button" id="e-resume">${ui('continueExam')}</button></div></div>` : ''}
   <div class="grid3" style="margin-top:18px">
     ${FORMS.map((ids, f) => { const b = bestOf(f); return `<div class="card"><h3>${esc(formName(f))}</h3><p class="muted">${ids.length} ${ui('qs')} · ${EXAM_MIN}′${b !== null ? ` · <b>${bi('Best', 'Cao nhất')}: ${b}%</b>` : ''}</p><button class="btn" type="button" data-start="${f}">${ui('start')}</button></div>`; }).join('')}

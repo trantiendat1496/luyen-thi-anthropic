@@ -4,7 +4,7 @@ Trang luyện thi song ngữ Anh–Việt cho các chứng chỉ Claude của An
 
 Bilingual (EN/VI) study site for Anthropic's Claude certifications. Each certification gets a domain mindmap, theory with memory hooks, an explained question bank and timed mock exams weighted like the official blueprint.
 
-Hiện có / Available: **CCDV-F** (Foundations) · **CCDV-P** (Professional).
+Hiện có / Available: Developer **CCDV-F** (Foundations) · **CCDV-P** (Professional); Architect **CCAR-F** (Foundations) · **CCAR-P** (Professional).
 
 Practice items are original and written to the style of the official exam guides; they are not real exam questions.
 
@@ -30,3 +30,4 @@ Practice items are original and written to the style of the official exam guides
 - CCDV-P: 5 đề thi thử (350 câu) dựa trên nội dung [các khóa prep trên Anthropic Partner Academy](https://anthropic-partners.skilljar.com/path/claude-certified-developer-professional); câu hỏi và lý thuyết tự viết, không chép bài học hay quiz.
 - 28/12/2026: ngân hàng CCDV-P bỏ 215 câu không có trong khóa prep (`data/ccdvp/removed.json`; bản cũ ở commit f1d6ed0). Các câu này thuộc phạm vi exam guide nhưng khóa không dạy. Khi bộ đề đánh số thay đổi, tăng `formsRev` trong `data/certs.json` để điểm cao nhất cũ không gán nhầm sang đề mới.
 - CCDV-F (28/12/2026): lý thuyết, mindmap, bí kíp và 5 đề (350 câu) dựa trên hai path [Claude Certified Developer – Foundations](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations) và [Claude Developer](https://anthropic-partners.skilljar.com/path/claude-developer); nội dung tự viết. Câu và thẻ cũ mà khóa không dạy được giữ ở mục “Mở rộng”, không vào đề thi.
+- CCAR-F và CCAR-P (28/12/2026): dựa trên path [Claude Architect](https://anthropic-partners.skilljar.com/path/claude-architect), các khóa prep chính thức và exam guide ([CCAR-F v1.2](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161298/Claude_Certified_Architect_-_Foundations_Exam_Guide_v1.2.pdf) · [CCAR-P v1.1](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1798161304/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf)); nội dung tự viết. Mỗi chứng chỉ có 5 đề cố định: F 60 câu/đề, P 70 câu/đề. Mỗi câu và thẻ ghi nguồn là một bài học, hoặc một mục tiêu trong exam guide (`eg-…`) khi không bài nào dạy ý đó. Số câu mỗi domain trong một đề đặt ở `quota` trong `data/certs.json`; câu dư nằm trong `reserve.json`, chỉ dùng ở phần luyện tập và đề thông minh.
