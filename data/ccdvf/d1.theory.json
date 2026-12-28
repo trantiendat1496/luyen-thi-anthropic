@@ -1,0 +1,906 @@
+{
+ "tagline": {
+  "en": "Choose the least machinery that works, decide who runs the loop, put must-do rules in code, and read the trace to find the missing pattern.",
+  "vi": "Chọn bộ máy tối thiểu đủ dùng, quyết định ai chạy vòng lặp, đặt quy tắc bắt buộc vào code, và đọc trace để tìm pattern còn thiếu."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>L.O.O.P.</b> — <b>L</b>east machinery first (call, workflow, agent); <b>O</b>wner of the loop (you, the SDK, or Managed Agents); <b>O</b>bligations in code (hooks, deny rules, approvals); <b>P</b>ass context on purpose (briefs, memory, summaries).",
+   "vi": "<b>L.O.O.P.</b> — <b>L</b>east machinery: bộ máy tối thiểu trước (một lần gọi, workflow, agent); <b>O</b>wner: ai chạy vòng lặp (bạn, SDK hay Managed Agents); <b>O</b>bligations: việc bắt buộc nằm trong code (hook, deny rule, phê duyệt); <b>P</b>ass context: chủ động truyền context (bản giao việc, memory, tóm tắt)."
+  },
+  "analogy": {
+   "en": "Think of a film shoot. A workflow is the shooting script, the same scenes in the same order; an agent is a documentary crew that follows the story. Subagents are second units that send back finished clips, not all their footage. The safety officer (hooks and deny rules) can stop a stunt whatever the director says, and the continuity notes (memory) let tomorrow's crew pick up where today's stopped.",
+   "vi": "Hãy nghĩ tới một đoàn làm phim. Workflow là kịch bản quay, đúng cảnh, đúng thứ tự; agent là ê-kíp phim tài liệu đi theo diễn biến câu chuyện. Subagent là các tổ quay phụ, gửi về đoạn phim đã dựng chứ không gửi toàn bộ cảnh thô. Người phụ trách an toàn (hook và deny rule) có thể dừng một pha mạo hiểm dù đạo diễn nói gì, còn sổ ghi nối cảnh (memory) giúp ê-kíp ngày mai làm tiếp chỗ hôm nay dừng."
+  },
+  "goldenRules": [
+   {
+    "en": "Can you write the steps in code? Workflow. Only the goal and tools? Agent.",
+    "vi": "Viết được các bước bằng code? Workflow. Chỉ biết mục tiêu và tool? Agent."
+   },
+   {
+    "en": "Fan out only independent work; every worker costs its own tokens and needs its own error handling.",
+    "vi": "Chỉ fan-out việc độc lập; worker nào cũng tốn token riêng và cần xử lý lỗi riêng."
+   },
+   {
+    "en": "Let compliance choose the runtime before convenience does.",
+    "vi": "Để yêu cầu tuân thủ chọn runtime trước, sự tiện lợi tính sau."
+   },
+   {
+    "en": "Must always or never happen? Put it in a hook, a deny rule or your own code, not in a prompt.",
+    "vi": "Luôn phải hoặc không bao giờ được xảy ra? Đặt vào hook, deny rule hoặc code của bạn, không đặt vào prompt."
+   },
+   {
+    "en": "Irreversible step: propose, get approval, then commit.",
+    "vi": "Bước không hoàn tác được: đề xuất, chờ phê duyệt, rồi mới thực thi."
+   },
+   {
+    "en": "Branch on stop_reason, and handle every value, not just two.",
+    "vi": "Rẽ nhánh theo stop_reason, và xử lý mọi giá trị, không chỉ hai."
+   },
+   {
+    "en": "A subagent knows only what you hand it; ask for a short, structured report.",
+    "vi": "Subagent chỉ biết những gì bạn đưa; hãy yêu cầu báo cáo ngắn, có cấu trúc."
+   },
+   {
+    "en": "When quality drops with length, measure the window before blaming tools or model.",
+    "vi": "Chất lượng giảm theo độ dài thì đo context window trước khi đổ lỗi cho tool hay model."
+   }
+  ]
+ },
+ "skills": {
+  "d1s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Start with the simplest pattern",
+      "vi": "Bắt đầu từ pattern đơn giản nhất"
+     },
+     "body": {
+      "en": "Climb one rung at a time: a <b>single model call</b>, then a <b>workflow</b>, then an <b>agent</b>. Move up only when the lower rung cannot cope with the variety of the task. A fixed classification with a static label list and no follow-up action needs one well-prompted call; wrapping it in a loop adds cost and latency and gives nothing back.",
+      "vi": "Leo từng bậc một: <b>một lần gọi model</b>, rồi <b>workflow</b>, rồi <b>agent</b>. Chỉ lên bậc khi bậc dưới không xử lý nổi độ đa dạng của nhiệm vụ. Một bài toán phân loại cố định, danh sách nhãn tĩnh, không có hành động tiếp theo thì chỉ cần một lần gọi với prompt tốt; bọc nó trong vòng lặp chỉ thêm chi phí và độ trễ."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "Workflow: the path lives in code",
+      "vi": "Workflow: đường đi nằm trong code"
+     },
+     "body": {
+      "en": "Pick a workflow when you can write the steps down in advance and every run follows them. Your code controls the order, so you can put checks between steps, log each step's input and output with ordinary tooling, and predict cost. That is why mandated sequences, audits and expensive mistakes point to a workflow. A prompt that <i>lists</i> an order is only guidance: the model can still deviate.",
+      "vi": "Chọn workflow khi bạn viết trước được các bước và lần chạy nào cũng theo đúng chúng. Code của bạn điều khiển thứ tự, nên có thể đặt chốt kiểm tra giữa các bước, ghi log input và output từng bước bằng công cụ thông thường, và dự đoán được chi phí. Vì vậy trình tự bắt buộc, yêu cầu audit và lỗi đắt giá đều nghiêng về workflow. Prompt <i>liệt kê</i> thứ tự chỉ là hướng dẫn: model vẫn có thể đi lệch."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "Agent: goal and tools, not steps",
+      "vi": "Agent: có mục tiêu và tool, không có sẵn các bước"
+     },
+     "body": {
+      "en": "Pick an agent when you can state the goal and the tools but the next step depends on what the last one revealed, and inputs vary in ways you cannot list. Trying to enumerate every ordering in a longer chain keeps breaking. The price is non-determinism, growing context cost, and behaviour you must read from transcripts. Bound it with a limited toolset and explicit stop conditions.",
+      "vi": "Chọn agent khi bạn nêu được mục tiêu và bộ tool, nhưng bước kế tiếp phụ thuộc vào điều bước trước vừa phát hiện, và input thay đổi theo cách không liệt kê hết được. Cố viết mọi thứ tự vào một chuỗi dài hơn sẽ hỏng mãi. Cái giá là tính không tất định, chi phí context tăng dần, và hành vi phải đọc từ transcript. Hãy giới hạn nó bằng bộ tool hẹp và điều kiện dừng rõ ràng."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "Routing, and mixing fixed with agentic",
+      "vi": "Routing, và kết hợp phần cố định với phần agentic"
+     },
+     "body": {
+      "en": "When traffic is <b>mixed</b>, let one cheap classification step choose the path: each class gets its own prompt, tools or depth of work. The usual win is to keep the common, predictable cases on a fixed path and send only the hard minority to an iterative, bounded loop. If every input has the same shape, skip the router. Routing does not help when the order of work still varies <i>inside</i> each class.",
+      "vi": "Khi lưu lượng <b>pha trộn</b>, hãy để một bước phân loại rẻ chọn đường đi: mỗi loại có prompt, tool hoặc mức độ xử lý riêng. Lợi ích thường gặp là giữ các ca phổ biến, dễ đoán trên đường cố định và chỉ đưa thiểu số khó vào một vòng lặp có giới hạn. Nếu mọi input cùng một dạng thì bỏ router. Routing không giúp được khi thứ tự công việc vẫn thay đổi <i>bên trong</i> từng loại."
+     },
+     "lesson": "486745-s05"
+    },
+    {
+     "term": {
+      "en": "Grade against a rubric, then revise",
+      "vi": "Chấm theo rubric rồi sửa lại"
+     },
+     "body": {
+      "en": "When you can write down what a good result looks like, let one context produce the work and a <b>separate grader</b> with its own context score it against that rubric. The feedback goes back to the producer, which fixes the misses and submits again. It suits drafts that usually fail on a few checkable points. Without clear criteria the loop has nothing to converge on.",
+      "vi": "Khi bạn viết ra được thế nào là kết quả tốt, hãy để một context tạo sản phẩm và một <b>grader riêng</b>, có context của nó, chấm theo rubric đó. Phản hồi quay lại bên tạo để sửa chỗ thiếu rồi nộp lại. Cách này hợp với bản nháp thường trượt ở vài điểm kiểm tra được. Không có tiêu chí rõ ràng thì vòng lặp không có gì để hội tụ."
+     },
+     "lesson": "486263"
+    },
+    {
+     "term": {
+      "en": "Orchestrator and workers: when it pays",
+      "vi": "Orchestrator và worker: khi nào đáng tiền"
+     },
+     "body": {
+      "en": "A lead agent splits the job at run time, workers run at once in their own contexts, and the lead merges the results. It pays when the parts are <b>independent</b>, even if you only learn what they are once the work is inspected: total time approaches that of the slowest part. It does not pay when parts share evolving decisions, such as names chosen in one part and used in another. Keep coupled work in one agent.",
+      "vi": "Agent chính chia việc lúc chạy, các worker chạy cùng lúc trong context riêng, rồi agent chính gộp kết quả. Cách này đáng tiền khi các phần <b>độc lập</b>, kể cả khi chỉ biết có những phần nào sau khi xem xét công việc: tổng thời gian gần bằng phần chậm nhất. Nó không đáng khi các phần cùng dựa vào những quyết định đang thay đổi, ví dụ tên đặt ở phần này và dùng ở phần kia. Việc gắn chặt nhau thì giữ trong một agent."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "The price of fan-out",
+      "vi": "Cái giá của fan-out"
+     },
+     "body": {
+      "en": "Every worker spends its own input and output tokens, so cost multiplies with the number of contexts. Put a stronger model on planning and merging, and cheaper ones on narrow, high-volume worker tasks. Failure points multiply too: <b>each worker</b> needs its own backoff, retry cap and fallback, or one rate-limited worker leaves the lead waiting for ever.",
+      "vi": "Mỗi worker tiêu input và output token của riêng nó, nên chi phí nhân lên theo số context. Dùng model mạnh cho việc lập kế hoạch và gộp kết quả, model rẻ hơn cho các việc hẹp, số lượng lớn của worker. Điểm lỗi cũng nhân lên: <b>mỗi worker</b> cần backoff, giới hạn retry và fallback riêng, nếu không chỉ một worker bị rate limit cũng khiến agent chính chờ mãi."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "Delegate when only the answer matters",
+      "vi": "Giao việc khi chỉ cần câu trả lời"
+     },
+     "body": {
+      "en": "Ask whether the main thread needs to see the intermediate work. If not, delegate: scanning long logs, searching many files, reviewing with fresh eyes. The raw reading stays in the subagent's context and a short summary returns. Keep work in the main thread when it depends on the ongoing conversation, when the next step needs its details, or when you must see full test output to debug.",
+      "vi": "Hãy hỏi luồng chính có cần thấy phần việc trung gian không. Nếu không thì giao đi: quét log dài, tìm trong nhiều file, review bằng con mắt mới. Phần đọc thô nằm lại trong context của subagent và chỉ bản tóm tắt ngắn quay về. Giữ việc ở luồng chính khi nó dựa vào cuộc trò chuyện đang diễn ra, khi bước sau cần chi tiết của nó, hoặc khi phải xem toàn bộ output test để debug."
+     },
+     "lesson": "450701"
+    },
+    {
+     "term": {
+      "en": "Four ways to run the loop",
+      "vi": "Bốn cách chạy vòng lặp"
+     },
+     "body": {
+      "en": "The loop is the same; what changes is how much of the runtime you own.<ul><li><b>Messages API loop</b>: your code sends every request, so any language works and each call can pass through your own middleware. You also build and maintain everything else.</li><li><b>Agent SDK</b> (Python, TypeScript): Claude Code's engine as a library inside your process, next to your own functions and environment.</li><li><b>Headless Claude Code</b>: <code>claude -p</code> with <code>--output-format json</code>, called as a subprocess from any language; continue later with <code>--resume</code> and the returned <code>session_id</code>.</li><li><b>Managed Agents</b>: Anthropic hosts loop and sandbox; you send events and read results.</li></ul>",
+      "vi": "Vòng lặp vẫn vậy; khác nhau ở chỗ bạn sở hữu bao nhiêu phần runtime.<ul><li><b>Vòng lặp Messages API</b>: code của bạn gửi từng request, nên ngôn ngữ nào cũng được và mỗi lần gọi đều có thể đi qua middleware của bạn. Đổi lại bạn tự xây và bảo trì mọi thứ khác.</li><li><b>Agent SDK</b> (Python, TypeScript): engine của Claude Code dưới dạng thư viện trong tiến trình của bạn, cạnh các hàm và môi trường của bạn.</li><li><b>Claude Code headless</b>: <code>claude -p</code> kèm <code>--output-format json</code>, gọi như subprocess từ ngôn ngữ bất kỳ; làm tiếp sau bằng <code>--resume</code> và <code>session_id</code> nhận về.</li><li><b>Managed Agents</b>: Anthropic host cả vòng lặp lẫn sandbox; bạn gửi event và đọc kết quả.</li></ul>"
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "Managed Agents: agent, environment, session, events",
+      "vi": "Managed Agents: agent, environment, session, event"
+     },
+     "body": {
+      "en": "<b>Agent</b> = model, system prompt and toolset, defined once and reused by ID. <b>Environment</b> = where it works. <b>Session</b> = one run, with its own sandbox; two jobs are two sessions in parallel. <b>Events</b> carry everything in and out, including new user messages that steer a run. It fits work lasting minutes or hours, and teams that do not want to operate a sandbox: the run continues when a client disconnects, and event history stays on the server.",
+      "vi": "<b>Agent</b> = model, system prompt và bộ tool, định nghĩa một lần và dùng lại qua ID. <b>Environment</b> = nơi nó làm việc. <b>Session</b> = một lần chạy, có sandbox riêng; hai việc là hai session song song. <b>Event</b> mang mọi thứ vào và ra, kể cả user message mới để điều hướng lần chạy. Hợp với việc kéo dài hàng phút hay hàng giờ và với nhóm không muốn vận hành sandbox: lần chạy vẫn tiếp tục khi client ngắt kết nối, và lịch sử event nằm trên server."
+     },
+     "lesson": "486264"
+    },
+    {
+     "term": {
+      "en": "Compliance picks the runtime first",
+      "vi": "Yêu cầu tuân thủ chọn runtime trước"
+     },
+     "body": {
+      "en": "Name the governing constraint before comparing convenience. Managed Agents keeps session state on Anthropic's side, so the courses rule it out for workloads under <b>Zero Data Retention</b> or a HIPAA agreement, wherever the tools run and even if you delete sessions afterwards. Use the Agent SDK or your own loop on a covered configuration, and check current eligibility before you build.",
+      "vi": "Xác định ràng buộc chi phối trước khi so sánh sự tiện lợi. Managed Agents giữ trạng thái session ở phía Anthropic, nên khóa học loại nó khỏi các workload chịu <b>Zero Data Retention</b> hoặc thỏa thuận HIPAA, bất kể tool chạy ở đâu và kể cả khi bạn xóa session sau đó. Hãy dùng Agent SDK hoặc vòng lặp tự viết trên cấu hình được bao phủ, và kiểm tra điều kiện hiện hành trước khi xây."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "Where to put the human checkpoint",
+      "vi": "Đặt điểm kiểm tra của con người ở đâu"
+     },
+     "body": {
+      "en": "Ask: what is the worst result if this step runs and nobody looks? Three places usually earn a pause:<ul><li>before an action that cannot be undone, such as deleting, paying or sending;</li><li>after the plan is made and before it is carried out;</li><li>when a tool returns an error, nothing, or an odd value.</li></ul>Reads and reversible drafts do not need one. Separate <i>proposing</i> from <i>committing</i>, and let code hold the commit until approval is recorded.",
+      "vi": "Hãy hỏi: kết quả tệ nhất là gì nếu bước này chạy mà không ai xem? Ba chỗ thường đáng để dừng:<ul><li>trước hành động không hoàn tác được, như xóa, chi tiền hay gửi đi;</li><li>sau khi có kế hoạch và trước khi thực hiện;</li><li>khi tool trả về lỗi, kết quả rỗng hoặc giá trị lạ.</li></ul>Việc đọc và bản nháp đảo ngược được thì không cần. Tách <i>đề xuất</i> khỏi <i>thực thi</i>, và để code giữ bước thực thi đến khi có phê duyệt được ghi lại."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "Mark every handoff as a trust boundary",
+      "vi": "Coi mọi chỗ bàn giao là trust boundary"
+     },
+     "body": {
+      "en": "When an app chains several Claude components, each connection is a place where outside text, identity or secrets can cross. Text one component fetched is <b>data</b> for the next, never instructions, even if both pass their own tests. Give each component only the access its role needs, because the widest one sets the damage limit for the whole app.",
+      "vi": "Khi app nối nhiều component Claude, mỗi chỗ nối là nơi văn bản bên ngoài, danh tính hoặc secret có thể đi qua. Văn bản mà một component lấy về là <b>dữ liệu</b> với component kế tiếp, không bao giờ là chỉ dẫn, dù cả hai đều pass test riêng. Chỉ cấp cho mỗi component quyền mà vai trò của nó cần, vì component có quyền rộng nhất quyết định mức thiệt hại của cả app."
+     },
+     "lesson": "486746-s14"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Call, then workflow, then agent",
+     "vi": "Một lần gọi, workflow, rồi agent"
+    },
+    {
+     "en": "Known steps: workflow",
+     "vi": "Biết trước các bước: workflow"
+    },
+    {
+     "en": "Mixed inputs: route first",
+     "vi": "Input pha trộn: route trước"
+    },
+    {
+     "en": "Clear rubric: grade and revise",
+     "vi": "Rubric rõ: chấm rồi sửa"
+    },
+    {
+     "en": "Independent parts: fan out",
+     "vi": "Phần độc lập: fan-out"
+    },
+    {
+     "en": "Own loop, SDK, or managed",
+     "vi": "Tự viết, SDK hay managed"
+    },
+    {
+     "en": "ZDR rules out Managed Agents",
+     "vi": "ZDR loại Managed Agents"
+    },
+    {
+     "en": "Human gate before irreversible steps",
+     "vi": "Người duyệt trước bước không hoàn tác"
+    },
+    {
+     "en": "Every handoff: trust boundary",
+     "vi": "Mỗi chỗ bàn giao: trust boundary"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Splitting tightly coupled work across subagents because parallel sounds faster.",
+     "vi": "Chia việc gắn chặt nhau cho nhiều subagent chỉ vì nghe song song là nhanh hơn."
+    },
+    {
+     "en": "Thinking that deleting sessions or moving the tools makes Managed Agents fit a ZDR workload.",
+     "vi": "Tưởng rằng xóa session hoặc dời chỗ chạy tool thì Managed Agents hợp với workload ZDR."
+    },
+    {
+     "en": "Treating a system-prompt list of steps as an auditable fixed sequence.",
+     "vi": "Coi danh sách bước trong system prompt là trình tự cố định có thể audit."
+    },
+    {
+     "en": "Trusting text because the component that fetched it passed its tests.",
+     "vi": "Tin một đoạn văn bản vì component lấy nó về đã pass test."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Runtime",
+      "vi": "Runtime"
+     },
+     {
+      "en": "Who runs the loop",
+      "vi": "Ai chạy vòng lặp"
+     },
+     {
+      "en": "Choose when",
+      "vi": "Chọn khi"
+     },
+     {
+      "en": "Watch out",
+      "vi": "Lưu ý"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Messages API loop",
+       "vi": "Vòng lặp Messages API"
+      },
+      {
+       "en": "Your code, every request",
+       "vi": "Code của bạn, từng request"
+      },
+      {
+       "en": "Full control, any language",
+       "vi": "Cần toàn quyền, ngôn ngữ bất kỳ"
+      },
+      {
+       "en": "You build and maintain it all",
+       "vi": "Tự xây và bảo trì tất cả"
+      }
+     ],
+     [
+      {
+       "en": "Agent SDK",
+       "vi": "Agent SDK"
+      },
+      {
+       "en": "The library, in your process",
+       "vi": "Thư viện, trong tiến trình của bạn"
+      },
+      {
+       "en": "Agent inside a Python/TypeScript product",
+       "vi": "Agent nằm trong sản phẩm Python/TypeScript"
+      },
+      {
+       "en": "Set settingSources explicitly",
+       "vi": "Đặt rõ settingSources"
+      }
+     ],
+     [
+      {
+       "en": "Managed Agents",
+       "vi": "Managed Agents"
+      },
+      {
+       "en": "Anthropic, with a hosted sandbox",
+       "vi": "Anthropic, kèm sandbox được host"
+      },
+      {
+       "en": "Long runs, no infrastructure to operate",
+       "vi": "Chạy dài, không vận hành hạ tầng"
+      },
+      {
+       "en": "Server-side state: not for ZDR or PHI",
+       "vi": "Trạng thái trên server: không cho ZDR hay PHI"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Workflow vs agent",
+    "Error tolerance and audit",
+    "Orchestrator and subagents",
+    "Claude Managed Agents"
+   ]
+  },
+  "d1s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Requests versus guarantees",
+      "vi": "Lời yêu cầu và sự bảo đảm"
+     },
+     "body": {
+      "en": "A rule in a prompt or CLAUDE.md is usually followed and sometimes skipped. A <b>hook</b> is your own code, run by the harness at a fixed point, so the model cannot forget it. Use prompts for style and judgment; use hooks, deny rules or your own loop code for anything that must always or never happen. In a hand-written loop, mask personal data in code on every tool result; if masking fails, return an error result, not the raw record. Asking Claude to ignore data comes after it was sent.",
+      "vi": "Quy tắc trong prompt hay CLAUDE.md thường được làm theo và đôi khi bị bỏ qua. <b>Hook</b> là code của bạn, do harness chạy tại một thời điểm cố định, nên model không thể quên. Dùng prompt cho phong cách và phán đoán; dùng hook, deny rule hoặc code trong vòng lặp của bạn cho những gì luôn phải hoặc không bao giờ được xảy ra. Trong vòng lặp tự viết, hãy che dữ liệu cá nhân bằng code ở mọi kết quả tool; nếu che bị lỗi thì trả về kết quả lỗi, không trả bản ghi thô. Nhờ Claude bỏ qua dữ liệu là khi nó đã được gửi đi rồi."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Choose the hook event by its power",
+      "vi": "Chọn hook event theo quyền năng của nó"
+     },
+     "body": {
+      "en": "<ul><li><code>PreToolUse</code>: before the call, so it can stop or change it.</li><li><code>PostToolUse</code>: after success; good for formatting, linting and logs, but it cannot prevent anything.</li><li><code>Stop</code>: when Claude wants to finish; it can send Claude back to work.</li><li><code>UserPromptSubmit</code> and <code>SessionStart</code>: add context.</li></ul>A guard placed after the action only reports the damage.",
+      "vi": "<ul><li><code>PreToolUse</code>: trước lần gọi, nên có thể chặn hoặc sửa nó.</li><li><code>PostToolUse</code>: sau khi thành công; hợp để format, lint và ghi log, nhưng không ngăn được gì.</li><li><code>Stop</code>: khi Claude muốn kết thúc; có thể bắt Claude làm tiếp.</li><li><code>UserPromptSubmit</code> và <code>SessionStart</code>: thêm context.</li></ul>Chốt bảo vệ đặt sau hành động chỉ báo cáo thiệt hại."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Matchers see tool names, not paths",
+      "vi": "Matcher nhìn tên tool, không nhìn đường dẫn"
+     },
+     "body": {
+      "en": "A matcher such as <code>Edit|Write</code> narrows a tool hook by <b>tool name</b>. To act on a folder or a command, read <code>tool_input</code> inside the script (for example <code>tool_input.file_path</code>). Mind the side doors: a shell command can change the same file without triggering an edit hook, so cover <code>Bash</code> as well and let OS-level sandboxing catch what your rules did not foresee.",
+      "vi": "Matcher như <code>Edit|Write</code> thu hẹp tool hook theo <b>tên tool</b>. Muốn xử lý theo thư mục hay theo lệnh, hãy đọc <code>tool_input</code> bên trong script (ví dụ <code>tool_input.file_path</code>). Coi chừng cửa phụ: một lệnh shell có thể sửa cùng file đó mà không kích hoạt hook chỉnh sửa, nên hãy bao cả <code>Bash</code> và để sandbox ở mức hệ điều hành chặn những gì rule của bạn chưa lường tới."
+     },
+     "lesson": "469798"
+    },
+    {
+     "term": {
+      "en": "Exit 2 blocks; a broken guard does not",
+      "vi": "Exit 2 chặn; chốt bị hỏng thì không"
+     },
+     "body": {
+      "en": "Exit <b>0</b> means success, and any JSON you print is read. Exit <b>2</b> blocks on events that can block, and Claude reads standard error as the reason. <b>Any other code, including 1</b>, shows an error but lets the action go ahead. A script that crashes or cannot reach a service also lets the call through by default. If a guard must hold, configure it to block on its own failure, let the error show, and accept that matched calls stop until it is repaired.",
+      "vi": "Exit <b>0</b> là thành công, và JSON bạn in ra sẽ được đọc. Exit <b>2</b> chặn ở những event có thể chặn, và Claude đọc standard error làm lý do. <b>Mọi code khác, kể cả 1</b>, chỉ hiện lỗi nhưng vẫn cho hành động tiếp tục. Script bị crash hoặc không gọi được dịch vụ thì mặc định lần gọi cũng vẫn lọt qua. Nếu chốt bảo vệ là bắt buộc, hãy cấu hình để nó chặn khi chính nó lỗi, để lỗi lộ ra, và chấp nhận các lần gọi khớp sẽ dừng cho đến khi sửa xong."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "JSON decisions and updatedInput",
+      "vi": "Quyết định bằng JSON và updatedInput"
+     },
+     "body": {
+      "en": "For more than block or not, a <code>PreToolUse</code> hook prints JSON and exits 0. Inside <code>hookSpecificOutput</code>, <code>permissionDecision</code> is <code>allow</code>, <code>deny</code> or <code>ask</code>, and <code>permissionDecisionReason</code> tells Claude why. <code>updatedInput</code> rewrites the call, but it <b>replaces the entire input</b>: copy the original fields and change only the one you mean, or flags and descriptions vanish.",
+      "vi": "Khi cần nhiều hơn chặn hay không chặn, hook <code>PreToolUse</code> in JSON và exit 0. Bên trong <code>hookSpecificOutput</code>, <code>permissionDecision</code> là <code>allow</code>, <code>deny</code> hoặc <code>ask</code>, và <code>permissionDecisionReason</code> cho Claude biết lý do. <code>updatedInput</code> viết lại lần gọi, nhưng nó <b>thay toàn bộ input</b>: hãy sao chép các trường gốc và chỉ đổi trường cần đổi, nếu không các flag và mô tả sẽ biến mất."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Stop hooks turn “done” into a gate",
+      "vi": "Stop hook biến “xong rồi” thành cổng kiểm tra"
+     },
+     "body": {
+      "en": "An agent can claim that tests pass without running them. A <code>Stop</code> hook runs the check itself and refuses to end the turn on failure. Prefer JSON for test gates: print only <code>{\"decision\": \"block\", \"reason\": \"...\"}</code> and exit 0, with the failing output in the reason. Give the script a retry limit so an impossible test cannot hold the run for ever, and note that <code>--bare</code> skips hooks.",
+      "vi": "Agent có thể nói test đã pass mà chưa hề chạy. Hook <code>Stop</code> tự chạy phần kiểm tra và không cho kết thúc turn khi còn lỗi. Với cổng test nên dùng JSON: chỉ in <code>{\"decision\": \"block\", \"reason\": \"...\"}</code> và exit 0, đưa output lỗi vào reason. Đặt giới hạn số lần thử trong script để một test không thể pass không giữ lần chạy mãi mãi, và nhớ rằng <code>--bare</code> bỏ qua hook."
+     },
+     "lesson": "486938"
+    },
+    {
+     "term": {
+      "en": "Permission modes and deny rules",
+      "vi": "Permission mode và deny rule"
+     },
+     "body": {
+      "en": "<code>allowedTools</code> lists what may run <b>without asking</b>; it does not remove anything else. What happens to the rest depends on the mode: <code>bypassPermissions</code> approves it, <code>acceptEdits</code> approves file edits in the working directory, and <code>dontAsk</code> denies it at once, which suits unattended CI. A <b>deny rule wins</b> in every mode, and it also beats an <code>allow</code> from a hook: deny, then ask, then allow. Rules name an MCP tool as <code>mcp__server__tool</code>; the bare tool name matches nothing.",
+      "vi": "<code>allowedTools</code> liệt kê những gì được chạy <b>mà không cần hỏi</b>; nó không gỡ bỏ thứ gì khác. Phần còn lại ra sao tùy mode: <code>bypassPermissions</code> duyệt hết, <code>acceptEdits</code> duyệt việc sửa file trong thư mục làm việc, còn <code>dontAsk</code> từ chối ngay, hợp với CI không người trực. <b>Deny rule luôn thắng</b> ở mọi mode, và thắng cả <code>allow</code> từ hook: deny, rồi ask, rồi allow. Rule gọi tool MCP theo dạng <code>mcp__server__tool</code>; tên tool trơ trọi không khớp gì cả."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Subagent definition: description triggers, prompt instructs",
+      "vi": "Định nghĩa subagent: description kích hoạt, prompt hướng dẫn"
+     },
+     "body": {
+      "en": "The main agent decides whether to delegate by reading each subagent's <b>name and description</b>, and it writes the task brief with the description in mind. \"Helper agent\" gives it nothing to match; say when to use it, add example triggers, and state what the caller must supply. The system prompt is for the subagent's own behaviour, and expertise hidden there never triggers anything.",
+      "vi": "Agent chính quyết định có giao việc hay không bằng cách đọc <b>tên và description</b> của từng subagent, và viết bản giao việc dựa theo description. \"Helper agent\" không cho nó gì để khớp; hãy nói rõ khi nào dùng, thêm ví dụ kích hoạt, và nêu bên gọi phải cung cấp gì. System prompt dành cho cách làm việc của chính subagent; chuyên môn giấu trong đó không kích hoạt được gì."
+     },
+     "lesson": "450699"
+    },
+    {
+     "term": {
+      "en": "Limit a subagent by its tools",
+      "vi": "Giới hạn subagent bằng tool"
+     },
+     "body": {
+      "en": "Give each subagent only the tools its role needs. A researcher needs <code>Read</code>, <code>Grep</code> and <code>Glob</code>; a reviewer may add <code>Bash</code> to see the diff; only an agent whose job is to change files gets <code>Edit</code> and <code>Write</code>. A missing tool cannot be misused, while \"please do not edit\" can be ignored.",
+      "vi": "Chỉ cấp cho mỗi subagent những tool vai trò của nó cần. Agent nghiên cứu cần <code>Read</code>, <code>Grep</code> và <code>Glob</code>; reviewer có thể thêm <code>Bash</code> để xem diff; chỉ agent có nhiệm vụ sửa file mới có <code>Edit</code> và <code>Write</code>. Tool không có thì không thể dùng sai, còn câu \"xin đừng sửa\" thì có thể bị bỏ qua."
+     },
+     "lesson": "450700"
+    },
+    {
+     "term": {
+      "en": "settingSources decides what the SDK loads",
+      "vi": "settingSources quyết định SDK nạp gì"
+     },
+     "body": {
+      "en": "A skill or CLAUDE.md that works in Claude Code can be silently absent in an Agent SDK app, because file-based configuration loads only from the sources you choose. Set <code>settingSources</code> (<code>setting_sources</code> in Python) explicitly: name <code>user</code>, <code>project</code> or <code>local</code>, or pass an empty list for full isolation. Do not depend on the default.",
+      "vi": "Skill hay CLAUDE.md chạy tốt trong Claude Code có thể lặng lẽ vắng mặt trong app Agent SDK, vì cấu hình dạng file chỉ được nạp từ các nguồn bạn chọn. Hãy đặt rõ <code>settingSources</code> (<code>setting_sources</code> trong Python): nêu <code>user</code>, <code>project</code> hoặc <code>local</code>, hoặc truyền danh sách rỗng để cô lập hoàn toàn. Đừng dựa vào giá trị mặc định."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "The hand-written loop, step by step",
+      "vi": "Vòng lặp tự viết, từng bước"
+     },
+     "body": {
+      "en": "Send messages and tools. On <code>tool_use</code>: run <b>every</b> requested tool, append the whole assistant turn, then one user turn with all the <code>tool_result</code> blocks, and call again. On <code>end_turn</code>: return the text. On anything else: stop and report. Text next to a tool call is only a preamble. Each round of tools is one request and the final answer needs one more, so a cap on turns must leave room for it.",
+      "vi": "Gửi message và tool. Với <code>tool_use</code>: chạy <b>mọi</b> tool được yêu cầu, nối nguyên lượt assistant, rồi một lượt user chứa tất cả block <code>tool_result</code>, và gọi lại. Với <code>end_turn</code>: trả về text. Với giá trị khác: dừng và báo cáo. Text đi kèm tool call chỉ là lời dẫn. Mỗi vòng tool là một request và câu trả lời cuối cần thêm một request nữa, nên giới hạn số turn phải chừa chỗ cho nó."
+     },
+     "lesson": "486254"
+    },
+    {
+     "term": {
+      "en": "Tool failures: report them, usefully",
+      "vi": "Tool lỗi: hãy báo, và báo có ích"
+     },
+     "body": {
+      "en": "When a tool fails, answer its call with a <code>tool_result</code> marked <code>is_error: true</code> and say what went wrong and what would work, such as the expected format. Claude can then correct the input, ask, or stop. An empty result or a bare \"OK\" looks like valid data, so the model builds on it or tries the same call again. Retry inside the tool only when the cause is temporary.",
+      "vi": "Khi tool lỗi, hãy trả lời lần gọi đó bằng <code>tool_result</code> có <code>is_error: true</code> và nói rõ sai ở đâu, làm thế nào mới đúng, ví dụ định dạng mong đợi. Khi đó Claude có thể sửa input, hỏi lại hoặc dừng. Kết quả rỗng hay chữ \"OK\" trơ trọi trông như dữ liệu hợp lệ, nên model suy luận tiếp trên đó hoặc gọi lại y hệt. Chỉ retry bên trong tool khi nguyên nhân là tạm thời."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Consuming a Managed Agents stream",
+      "vi": "Đọc stream của Managed Agents"
+     },
+     "body": {
+      "en": "A stream delivers only events that happen after it opens, so <b>open it first and send the kickoff second</b>. If the connection drops, open a new one, list the stored history to see what you missed, and skip duplicates. An idle session is not always finished: read the stop reason, because <code>requires_action</code> means a tool call is waiting for you, while <code>end_turn</code> means the turn is over.",
+      "vi": "Stream chỉ gửi các event xảy ra sau khi nó được mở, nên hãy <b>mở stream trước rồi mới gửi message khởi động</b>. Nếu mất kết nối, mở stream mới, liệt kê lịch sử đã lưu để xem mình lỡ gì, và bỏ qua event trùng. Session ở trạng thái idle chưa chắc đã xong: hãy đọc stop reason, vì <code>requires_action</code> nghĩa là có tool call đang chờ bạn, còn <code>end_turn</code> nghĩa là turn đã kết thúc."
+     },
+     "lesson": "486264"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Prompt asks, hook enforces",
+     "vi": "Prompt nhờ, hook cưỡng chế"
+    },
+    {
+     "en": "PreToolUse stops, PostToolUse follows up",
+     "vi": "PreToolUse chặn, PostToolUse xử lý sau"
+    },
+    {
+     "en": "Matcher = tool name",
+     "vi": "Matcher = tên tool"
+    },
+    {
+     "en": "Exit 2 blocks, exit 1 doesn't",
+     "vi": "Exit 2 chặn, exit 1 không"
+    },
+    {
+     "en": "updatedInput replaces everything",
+     "vi": "updatedInput thay toàn bộ"
+    },
+    {
+     "en": "Deny beats ask beats allow",
+     "vi": "Deny thắng ask thắng allow"
+    },
+    {
+     "en": "dontAsk for unattended CI",
+     "vi": "dontAsk cho CI không người trực"
+    },
+    {
+     "en": "Description triggers delegation",
+     "vi": "Description kích hoạt giao việc"
+    },
+    {
+     "en": "Open stream, then send",
+     "vi": "Mở stream rồi mới gửi"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Reading allowedTools as a full whitelist while running in bypassPermissions.",
+     "vi": "Hiểu allowedTools là whitelist đầy đủ trong khi đang chạy bypassPermissions."
+    },
+    {
+     "en": "Guarding Write and Edit but forgetting that Bash can change the same file.",
+     "vi": "Chặn Write và Edit nhưng quên rằng Bash cũng sửa được file đó."
+    },
+    {
+     "en": "Assuming that a crashed guard hook blocks the call.",
+     "vi": "Cho rằng hook bảo vệ bị crash thì lần gọi bị chặn."
+    },
+    {
+     "en": "Returning only the changed field in updatedInput.",
+     "vi": "Chỉ trả về trường đã đổi trong updatedInput."
+    },
+    {
+     "en": "Hiding a subagent's trigger in its system prompt instead of its description.",
+     "vi": "Giấu điều kiện kích hoạt subagent trong system prompt thay vì description."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Need",
+      "vi": "Nhu cầu"
+     },
+     {
+      "en": "Use",
+      "vi": "Dùng"
+     },
+     {
+      "en": "Not enough",
+      "vi": "Chưa đủ"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Stop a dangerous call",
+       "vi": "Chặn một lần gọi nguy hiểm"
+      },
+      {
+       "en": "PreToolUse deny or a deny rule",
+       "vi": "PreToolUse deny hoặc deny rule"
+      },
+      {
+       "en": "PostToolUse, prompt wording",
+       "vi": "PostToolUse, câu chữ trong prompt"
+      }
+     ],
+     [
+      {
+       "en": "Lint after every edit",
+       "vi": "Lint sau mỗi lần sửa"
+      },
+      {
+       "en": "PostToolUse on Edit|Write",
+       "vi": "PostToolUse trên Edit|Write"
+      },
+      {
+       "en": "A line in CLAUDE.md",
+       "vi": "Một dòng trong CLAUDE.md"
+      }
+     ],
+     [
+      {
+       "en": "Tests pass before finishing",
+       "vi": "Test pass trước khi kết thúc"
+      },
+      {
+       "en": "Stop hook that blocks",
+       "vi": "Hook Stop có chặn"
+      },
+      {
+       "en": "“Run the tests” in the prompt",
+       "vi": "“Hãy chạy test” trong prompt"
+      }
+     ],
+     [
+      {
+       "en": "Unattended run, fixed tools",
+       "vi": "Chạy không người trực, tool cố định"
+      },
+      {
+       "en": "dontAsk plus allowedTools",
+       "vi": "dontAsk kèm allowedTools"
+      },
+      {
+       "en": "bypassPermissions plus allowedTools",
+       "vi": "bypassPermissions kèm allowedTools"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d1s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "Find the failing step first",
+      "vi": "Tìm bước lỗi trước đã"
+     },
+     "body": {
+      "en": "A trace lists each step: prompt, tool calls, intermediate results, timing. Read it from the top to the first step whose output is wrong, then ask which structure is missing there: a loop exit, a complete brief, stored state, or room in the window. Louder prompts, bigger models and extra retries treat the symptom and usually leave that gap open.",
+      "vi": "Trace liệt kê từng bước: prompt, tool call, kết quả trung gian, thời gian. Đọc từ trên xuống tới bước đầu tiên có output sai, rồi hỏi ở đó thiếu cấu trúc nào: lối thoát vòng lặp, bản giao việc đầy đủ, trạng thái được lưu, hay chỗ trống trong context window. Prompt gắt hơn, model lớn hơn và retry thêm chỉ chữa triệu chứng và thường để nguyên lỗ hổng đó."
+     },
+     "lesson": "486745-s05"
+    },
+    {
+     "term": {
+      "en": "Loops that end too early",
+      "vi": "Vòng lặp kết thúc quá sớm"
+     },
+     "body": {
+      "en": "Symptom: the user sees only \"Let me check that\". Cause: the code stopped at the first text block, although a response may hold text <i>and</i> a <code>tool_use</code> block. Let <code>stop_reason</code> decide, never the presence of text. While it says <code>tool_use</code>, the answer does not exist yet, so joining text blocks or raising the output limit cannot help.",
+      "vi": "Triệu chứng: người dùng chỉ thấy \"Để tôi kiểm tra\". Nguyên nhân: code dừng ở block text đầu tiên, trong khi một response có thể chứa cả text <i>và</i> block <code>tool_use</code>. Hãy để <code>stop_reason</code> quyết định, đừng dựa vào việc có text. Khi nó còn là <code>tool_use</code> thì câu trả lời chưa tồn tại, nên ghép các block text hay tăng giới hạn output đều vô ích."
+     },
+     "lesson": "486254"
+    },
+    {
+     "term": {
+      "en": "Loops that never end",
+      "vi": "Vòng lặp không bao giờ kết thúc"
+     },
+     "body": {
+      "en": "Two common causes. First, no branch for other stop reasons: a reply cut at <code>max_tokens</code> adds nothing to the history, so the same request goes out again and is billed again. Check the stop reason before running any tool, treat a cut-off <code>tool_use</code> as incomplete, and retry with more room. Second, a tool that hides its failure, so Claude repeats the call. Add a turn cap as a safety net, and report a capped run as unfinished.",
+      "vi": "Hai nguyên nhân thường gặp. Thứ nhất, thiếu nhánh cho các stop reason khác: câu trả lời bị cắt ở <code>max_tokens</code> không thêm gì vào lịch sử, nên cùng request đó lại được gửi và lại bị tính tiền. Hãy kiểm tra stop reason trước khi chạy tool, coi <code>tool_use</code> bị cắt là chưa hoàn chỉnh, và thử lại với nhiều chỗ hơn. Thứ hai, tool che giấu lỗi nên Claude gọi lại mãi. Thêm giới hạn số turn làm lưới an toàn, và báo lần chạy chạm giới hạn là chưa xong."
+     },
+     "lesson": "486254"
+    },
+    {
+     "term": {
+      "en": "Pair every tool_use with its result",
+      "vi": "Ghép mỗi tool_use với kết quả của nó"
+     },
+     "body": {
+      "en": "The API rejects a request unless every <code>tool_use</code> block is answered in the <b>very next</b> user turn by a <code>tool_result</code> carrying the same id. The id is the one Claude issued, not the tool's name. Parallel calls are fine, in any finishing order, as long as all results go back together. A failed tool still needs its result, with the error flag; a plain text note does not count, and resending the same 400 will not help.",
+      "vi": "API từ chối request nếu có block <code>tool_use</code> nào không được trả lời ở <b>ngay lượt user kế tiếp</b> bằng <code>tool_result</code> mang cùng id. Id là id do Claude cấp, không phải tên tool. Chạy song song vẫn ổn, xong theo thứ tự nào cũng được, miễn mọi kết quả được gửi về cùng nhau. Tool lỗi vẫn phải có kết quả, kèm cờ lỗi; một dòng text thường không tính, và gửi lại đúng request bị 400 cũng vô ích."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Too many tools, erratic choices",
+      "vi": "Quá nhiều tool, chọn thất thường"
+     },
+     "body": {
+      "en": "Selection gets worse as the toolset grows, above all when descriptions overlap. Register the minimum the task needs and add a tool only for a confirmed gap. With MCP, connect only the servers in use and keep deferred loading on, so full definitions enter the window when needed rather than all at the start. Do not shorten descriptions to save space: Claude chooses by them.",
+      "vi": "Việc chọn tool kém đi khi bộ tool phình ra, nhất là khi description chồng lấn. Hãy đăng ký mức tối thiểu nhiệm vụ cần và chỉ thêm tool khi đã xác nhận có thiếu hụt. Với MCP, chỉ kết nối server đang dùng và giữ chế độ nạp trì hoãn, để định nghĩa đầy đủ chỉ vào context window khi cần thay vì nạp hết từ đầu. Đừng cắt ngắn description để tiết kiệm chỗ: Claude chọn tool dựa vào chúng."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "What crosses over at delegation",
+      "vi": "Khi giao việc, cái gì đi theo"
+     },
+     "body": {
+      "en": "A subagent starts clean. It does <b>not</b> see the parent's conversation, opened files or active skills, so put error text, paths and decisions into the task brief and list any needed skill in the subagent's configuration. Permission limits <b>do</b> carry over from the parent session. A brief such as \"fix what we discussed\" sends it off to guess.",
+      "vi": "Subagent bắt đầu với context sạch. Nó <b>không</b> thấy cuộc hội thoại, các file đã mở hay skill đang dùng của agent cha, nên hãy đưa nội dung lỗi, đường dẫn và quyết định vào bản giao việc, và liệt kê skill cần thiết trong cấu hình của subagent. Giới hạn permission thì <b>có</b> đi theo từ session cha. Giao kiểu \"sửa cái ta vừa bàn\" là bắt nó đoán mò."
+     },
+     "lesson": "486744-s05"
+    },
+    {
+     "term": {
+      "en": "Give subagents an output format",
+      "vi": "Cho subagent một định dạng output"
+     },
+     "body": {
+      "en": "Fixed report sections do three jobs: they tell the subagent when it is finished, they keep the return short enough to protect the main context, and they make it usable. Ask for counts, top findings and locations rather than every raw match. Add a section for obstacles, so workarounds and special flags reach the caller. Claiming that the subagent is an expert adds nothing.",
+      "vi": "Các mục báo cáo cố định làm ba việc: cho subagent biết khi nào là xong, giữ phần trả về đủ ngắn để bảo vệ context chính, và làm nó dùng được. Hãy yêu cầu số lượng, phát hiện hàng đầu và vị trí thay vì mọi dòng khớp thô. Thêm mục trở ngại để các cách xử lý và flag đặc biệt tới được bên gọi. Khẳng định subagent là chuyên gia không thêm được gì."
+     },
+     "lesson": "450700"
+    },
+    {
+     "term": {
+      "en": "Choose memory scope by session shape",
+      "vi": "Chọn phạm vi memory theo dạng session"
+     },
+     "body": {
+      "en": "The Messages API itself remembers nothing: within a chat, your app resends the earlier turns.<ul><li><b>In-context</b>: one short session.</li><li><b>External storage</b>: state must outlive sessions or be shared; costs latency and code.</li><li><b>Summary</b>: long relationships on a budget; loses whatever the summary leaves out.</li><li><b>Stateless</b>: self-contained jobs.</li></ul>Decide at design time. Caching lowers the price of resent text; it does not store a conversation.",
+      "vi": "Bản thân Messages API không nhớ gì: trong một cuộc chat, app của bạn phải gửi lại các lượt trước.<ul><li><b>In-context</b>: một session ngắn.</li><li><b>External storage</b>: trạng thái phải sống qua nhiều session hoặc được dùng chung; tốn độ trễ và code.</li><li><b>Bản tóm tắt</b>: quan hệ lâu dài với ngân sách hạn chế; mất những gì tóm tắt bỏ qua.</li><li><b>Stateless</b>: việc trọn gói trong một lần.</li></ul>Hãy quyết định lúc thiết kế. Caching làm rẻ phần text gửi lại, không lưu hộ cuộc hội thoại."
+     },
+     "lesson": "486743-s19"
+    },
+    {
+     "term": {
+      "en": "The memory tool: notes outside the window",
+      "vi": "Memory tool: ghi chú ngoài context window"
+     },
+     "body": {
+      "en": "Claude reads and writes a memory directory through tool calls, and <b>you</b> implement the storage. Use it for lessons that should be known next session and for progress lists that must outlast pruned tool results. Keep entries condensed and load only what the session needs. Raw output pasted into memory rebuilds the bloat you were escaping, and caching that file or moving it into the system prompt only makes the bloat permanent.",
+      "vi": "Claude đọc và ghi một thư mục memory qua tool call, còn <b>bạn</b> cài đặt phần lưu trữ. Dùng nó cho bài học cần biết ở session sau và cho danh sách tiến độ phải còn lại sau khi kết quả tool bị cắt bỏ. Giữ ghi chú cô đọng và chỉ nạp phần session cần. Dán output thô vào memory là tạo lại đúng phần phình to bạn muốn tránh, và cache file đó hay chuyển nó vào system prompt chỉ làm nó thành thường trực."
+     },
+     "lesson": "486261"
+    },
+    {
+     "term": {
+      "en": "A full window looks like bad tool choice",
+      "vi": "Context window đầy trông như chọn tool kém"
+     },
+     "body": {
+      "en": "If wrong tools and half-finished answers start after a certain number of turns or visits, suspect the window before the schemas. Tests with short fixtures and one long chat hide this; production brings larger tool results and history injected again and again. Count history, system prompt and tool schemas against the limit, using the largest real inputs. Then prune, compact, or move history out and inject only the relevant part.",
+      "vi": "Nếu gọi sai tool và trả lời dở dang bắt đầu xuất hiện sau một số lượt hoặc số phiên nhất định, hãy nghi context window trước khi nghi schema. Test với dữ liệu mẫu ngắn và một cuộc chat dài sẽ che mất điều này; production có kết quả tool lớn hơn và lịch sử được nạp đi nạp lại. Hãy đếm lịch sử, system prompt và tool schema so với giới hạn, dùng input thật lớn nhất. Sau đó cắt bớt, compact, hoặc đưa lịch sử ra ngoài và chỉ nạp phần liên quan."
+     },
+     "lesson": "486743-s20"
+    },
+    {
+     "term": {
+      "en": "Compaction keeps what you ask for",
+      "vi": "Compaction giữ những gì bạn yêu cầu"
+     },
+     "body": {
+      "en": "Compaction swaps old turns for a summary, so details stated once at the start can disappear. If you write the summarizer prompt, name the state it must keep: decisions, dates, files changed, errors solved. Put standing project rules in <code>CLAUDE.md</code>, loaded as project context, instead of the first chat message. Archiving the transcript does not put the rule back in front of the model.",
+      "vi": "Compaction thay các lượt cũ bằng một bản tóm tắt, nên chi tiết chỉ nói một lần ở đầu có thể biến mất. Nếu bạn viết prompt cho bộ tóm tắt, hãy nêu rõ trạng thái phải giữ: quyết định, ngày tháng, file đã sửa, lỗi đã xử lý. Đặt quy tắc thường trực của dự án trong <code>CLAUDE.md</code>, được nạp như context của dự án, thay vì trong message đầu tiên. Lưu trữ transcript không đưa quy tắc trở lại trước mắt model."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "Keep bulk out before it gets in",
+      "vi": "Chặn khối lượng lớn trước khi nó vào"
+     },
+     "body": {
+      "en": "A single result larger than the window makes the request fail before any summary can run, so later clean-up is no cure. Shape the tool to return only what is needed now (filters, a limit, a short overview) and let Claude ask for more. For heavy reading, use one subagent per document or topic: raw text stays in its context and only findings come back. A larger window only postpones the same failure.",
+      "vi": "Chỉ một kết quả lớn hơn context window cũng làm request lỗi trước khi kịp tóm tắt gì, nên dọn dẹp về sau không phải thuốc chữa. Hãy thiết kế tool chỉ trả về thứ cần ngay (bộ lọc, giới hạn, tổng quan ngắn) và để Claude hỏi thêm khi cần. Với việc đọc nặng, dùng một subagent cho mỗi tài liệu hoặc chủ đề: text thô nằm lại trong context của nó và chỉ phát hiện quay về. Context window lớn hơn chỉ trì hoãn đúng lỗi đó."
+     },
+     "lesson": "486261"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Trace: first wrong step",
+     "vi": "Trace: bước sai đầu tiên"
+    },
+    {
+     "en": "stop_reason decides, not text",
+     "vi": "stop_reason quyết định, không phải text"
+    },
+    {
+     "en": "Else branch for other stop reasons",
+     "vi": "Nhánh cho stop reason còn lại"
+    },
+    {
+     "en": "Every tool_use gets its result",
+     "vi": "Mỗi tool_use có kết quả"
+    },
+    {
+     "en": "Brief subagents completely",
+     "vi": "Giao việc cho subagent đầy đủ"
+    },
+    {
+     "en": "Structured, short reports back",
+     "vi": "Báo cáo ngắn, có cấu trúc"
+    },
+    {
+     "en": "Memory scope fits session shape",
+     "vi": "Phạm vi memory hợp dạng session"
+    },
+    {
+     "en": "Measure window before blaming tools",
+     "vi": "Đo window trước khi trách tool"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Raising max_tokens or adding pauses when the loop has no exit for that stop reason.",
+     "vi": "Tăng max_tokens hoặc thêm khoảng nghỉ khi vòng lặp không có lối thoát cho stop reason đó."
+    },
+    {
+     "en": "Rewriting tool schemas when the real problem is a full context window.",
+     "vi": "Viết lại tool schema trong khi vấn đề thật là context window đã đầy."
+    },
+    {
+     "en": "Expecting prompt caching to remember a conversation or lessons learned.",
+     "vi": "Trông chờ prompt caching ghi nhớ cuộc hội thoại hay bài học."
+    },
+    {
+     "en": "Assuming a subagent inherits the parent's skills and history.",
+     "vi": "Cho rằng subagent thừa hưởng skill và lịch sử của agent cha."
+    },
+    {
+     "en": "Returning an empty result or “OK” when a tool has failed.",
+     "vi": "Trả về kết quả rỗng hoặc “OK” khi tool đã lỗi."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Symptom in the trace",
+      "vi": "Triệu chứng trong trace"
+     },
+     {
+      "en": "Missing pattern",
+      "vi": "Pattern còn thiếu"
+     },
+     {
+      "en": "Fix",
+      "vi": "Cách sửa"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Only a preamble reaches the user",
+       "vi": "Người dùng chỉ thấy lời dẫn"
+      },
+      {
+       "en": "Loop termination",
+       "vi": "Kết thúc vòng lặp"
+      },
+      {
+       "en": "Continue while stop_reason is tool_use",
+       "vi": "Tiếp tục khi stop_reason là tool_use"
+      }
+     ],
+     [
+      {
+       "en": "Identical request sent again and again",
+       "vi": "Cùng một request gửi đi gửi lại"
+      },
+      {
+       "en": "Catch-all exit",
+       "vi": "Lối thoát cho mọi trường hợp"
+      },
+      {
+       "en": "Stop and report other stop reasons",
+       "vi": "Dừng và báo các stop reason khác"
+      }
+     ],
+     [
+      {
+       "en": "Subagent works on the wrong thing",
+       "vi": "Subagent làm sai việc"
+      },
+      {
+       "en": "Complete brief",
+       "vi": "Bản giao việc đầy đủ"
+      },
+      {
+       "en": "Put facts and paths in the task",
+       "vi": "Đưa dữ kiện và đường dẫn vào nhiệm vụ"
+      }
+     ],
+     [
+      {
+       "en": "Yesterday's lesson is relearned",
+       "vi": "Học lại bài học hôm qua"
+      },
+      {
+       "en": "Cross-session memory",
+       "vi": "Memory xuyên session"
+      },
+      {
+       "en": "Memory tool or external storage",
+       "vi": "Memory tool hoặc external storage"
+      }
+     ],
+     [
+      {
+       "en": "Wrong tools late in long runs",
+       "vi": "Gọi sai tool ở cuối lần chạy dài"
+      },
+      {
+       "en": "Context budget",
+       "vi": "Ngân sách context"
+      },
+      {
+       "en": "Measure, prune, compact, delegate",
+       "vi": "Đo, cắt bớt, compact, giao việc"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Loop termination",
+    "Subagent isolation",
+    "Memory across sessions",
+    "Context-window management",
+    "Symptom vs cause"
+   ]
+  }
+ }
+}

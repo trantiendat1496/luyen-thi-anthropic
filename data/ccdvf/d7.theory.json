@@ -1,0 +1,896 @@
+{
+ "tagline": {
+  "en": "Read outside text as evidence, not orders. Give every identity the least it needs, and let code hold the lines that must not be crossed.",
+  "vi": "Đọc văn bản bên ngoài như chứng cứ, không phải mệnh lệnh. Trao cho mỗi danh tính quyền tối thiểu, và để code giữ những ranh giới không được vượt qua."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>DATA · LOCK · KEY</b>. <b>DATA</b>: whatever you did not write is data. <b>LOCK</b>: hooks, deny rules, narrow roles and a sandbox stop the action. <b>KEY</b>: out of files, out of clients, out of prompts; narrow, logged, rotated.",
+   "vi": "<b>DATA · LOCK · KEY</b>. <b>DATA</b>: thứ gì không do bạn viết thì là dữ liệu. <b>LOCK</b>: hook, deny rule, role hẹp và sandbox chặn hành động. <b>KEY</b>: không nằm trong file, trong client hay trong prompt; quyền hẹp, có log, được xoay vòng."
+  },
+  "analogy": {
+   "en": "Picture a hotel night porter. Letters pushed under the door are read and filed, never obeyed, even when signed \"the manager\". The porter's keycard opens the lobby and the luggage room only, so a clever letter cannot empty the safe. And the master key is in a signed-out cabinet, not taped behind the desk; if it goes missing, the locks are changed that night.",
+   "vi": "Hãy hình dung người trực đêm của khách sạn. Thư nhét dưới khe cửa được đọc và lưu hồ sơ, không bao giờ được tuân theo, dù ký tên \"quản lý\". Thẻ từ của người trực chỉ mở sảnh và phòng hành lý, nên lá thư khéo đến mấy cũng không vét được két. Còn chìa khóa tổng nằm trong tủ có sổ ký mượn, không dán sau quầy; nếu mất, ổ khóa được thay ngay trong đêm."
+  },
+  "goldenRules": [
+   {
+    "en": "Judge content by who could have written it, not by who asked the agent to read it.",
+    "vi": "Đánh giá nội dung theo việc ai có thể đã viết nó, không theo việc ai bảo agent đọc."
+   },
+   {
+    "en": "Wording lowers the odds; only a limit on the action gives you a boundary.",
+    "vi": "Câu chữ chỉ giảm xác suất; chỉ giới hạn trên hành động mới tạo ra ranh giới."
+   },
+   {
+    "en": "To stop something, act before it runs: <code>PreToolUse</code> with exit 2 or <code>deny</code>.",
+    "vi": "Muốn chặn điều gì, hãy ra tay trước khi nó chạy: <code>PreToolUse</code> với exit 2 hoặc <code>deny</code>."
+   },
+   {
+    "en": "Deny beats ask beats allow, in every mode and at every settings level.",
+    "vi": "Deny thắng ask, ask thắng allow, ở mọi chế độ và mọi mức settings."
+   },
+   {
+    "en": "The widest identity in the app decides how bad a bad day gets.",
+    "vi": "Danh tính rộng quyền nhất trong ứng dụng quyết định ngày tồi tệ sẽ tệ đến đâu."
+   },
+   {
+    "en": "Gate by worst-case cost: free the reversible, pause the irreversible.",
+    "vi": "Đặt cổng theo chi phí tệ nhất: thả việc đảo ngược được, dừng việc không đảo ngược được."
+   },
+   {
+    "en": "Keys live on the server or in a store; files carry only their names.",
+    "vi": "Key nằm ở server hoặc trong store; file chỉ mang tên của chúng."
+   },
+   {
+    "en": "Exposed means rotated: deleting the line or the commit is not enough.",
+    "vi": "Đã lộ là phải xoay vòng: xóa dòng hay xóa commit vẫn chưa đủ."
+   }
+  ]
+ },
+ "skills": {
+  "d7s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "One stream, no trust marker",
+      "vi": "Một dòng token, không dấu tin cậy"
+     },
+     "body": {
+      "en": "Claude receives the system prompt, the user's message and anything fetched as one sequence of tokens. Nothing in that sequence marks some words as authorized and others as outside text. So a sentence hidden in a document can be followed as if you had written it: that is <b>prompt injection</b>. Moving outside text to another part of the prompt does not change this.",
+      "vi": "Claude nhận system prompt, tin nhắn user và mọi thứ tải về dưới dạng một chuỗi token duy nhất. Không gì trong chuỗi đó đánh dấu câu nào được ủy quyền và câu nào là văn bản bên ngoài. Vì vậy một câu giấu trong tài liệu có thể được làm theo như thể bạn viết ra: đó là <b>prompt injection</b>. Dời văn bản ngoài sang phần khác của prompt không thay đổi được điều này."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Jailbreak versus prompt injection",
+      "vi": "Jailbreak và prompt injection"
+     },
+     "body": {
+      "en": "A <b>jailbreak</b> attacks the model's own safety limits, usually through a crafted user message. A <b>prompt injection</b> takes over your application's instructions, usually through content the agent reads. The targets differ, but the layered defense looks alike: check and constrain what comes in, then limit what the model can do as a result.",
+      "vi": "<b>Jailbreak</b> tấn công giới hạn an toàn của chính model, thường qua tin nhắn user được soạn khéo. <b>Prompt injection</b> chiếm quyền chỉ dẫn của ứng dụng, thường qua nội dung agent đọc. Mục tiêu khác nhau, nhưng phòng thủ nhiều lớp thì giống nhau: kiểm tra và ràng buộc thứ đi vào, rồi giới hạn việc model làm được sau đó."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Trusted users do not make content trusted",
+      "vi": "User đáng tin không làm nội dung đáng tin"
+     },
+     "body": {
+      "en": "An internal, vetted audience removes only one route of attack. The hostile line normally sits in the page, file or message the agent opens on that person's behalf. Judge each input by who could have written it, not by who asked for it.",
+      "vi": "User nội bộ đã xác minh chỉ loại bỏ một đường tấn công. Dòng độc hại thường nằm trong trang web, file hay tin nhắn mà agent mở thay cho người đó. Hãy đánh giá từng đầu vào theo việc ai có thể đã viết ra nó, không theo việc ai yêu cầu."
+     },
+     "lesson": "486745-s15"
+    },
+    {
+     "term": {
+      "en": "Who else can write it?",
+      "vi": "Còn ai viết được vào đó?"
+     },
+     "body": {
+      "en": "Any source that other people can write to can carry an injection:<ul><li>shared documents and email bodies</li><li>database fields filled in by outsiders</li><li>output of a tool that itself fetched something elsewhere</li></ul>Being stored on an internal system does not make text safe. Your own prompts, schemas and constants are not on this list as long as only your team can change them.",
+      "vi": "Nguồn nào người khác viết vào được thì đều có thể mang injection:<ul><li>tài liệu dùng chung và nội dung email</li><li>trường database do người ngoài điền</li><li>output của tool mà bản thân nó đã tải thứ khác về</li></ul>Nằm trên hệ thống nội bộ không làm văn bản an toàn. Prompt, schema và hằng số của chính bạn không thuộc danh sách này, miễn là chỉ nhóm bạn sửa được."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Indirect and hidden injections",
+      "vi": "Injection gián tiếp và ẩn"
+     },
+     "body": {
+      "en": "The text can be planted today and read weeks later, so a normal request can still trigger it. It may also be invisible to people: white text, an image, or a section nobody scrolls to. Therefore test with poisoned documents sent through the real input path, and judge the result by the actions the agent attempted, not only by its prose.",
+      "vi": "Văn bản có thể được cài hôm nay và đọc sau nhiều tuần, nên một yêu cầu bình thường vẫn kích hoạt được nó. Nó cũng có thể vô hình với con người: chữ trắng, hình ảnh, hoặc phần không ai cuộn tới. Vì vậy hãy kiểm thử bằng tài liệu bị cài cắm đi qua đúng đường nhập thật, và đánh giá theo hành động agent đã thử chứ không chỉ theo lời văn."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Delimiters are a soft boundary",
+      "vi": "Dấu phân cách là ranh giới mềm"
+     },
+     "body": {
+      "en": "Wrapping outside text in tags and saying \"treat this as data\" lowers the odds that an injection works, so do it. But the text can imitate your tags or argue for an exception. Use delimiters as one layer, never as the reason to leave a risky tool ungated.",
+      "vi": "Bọc văn bản ngoài trong thẻ và ghi \"coi đây là dữ liệu\" làm giảm khả năng injection thành công, nên hãy làm. Nhưng văn bản đó có thể giả thẻ của bạn hoặc lý luận để xin ngoại lệ. Hãy dùng dấu phân cách như một lớp, đừng bao giờ coi đó là lý do để tool rủi ro không có cổng chặn."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Training and classifiers are probabilistic",
+      "vi": "Huấn luyện và classifier mang tính xác suất"
+     },
+     "body": {
+      "en": "Anthropic trains Claude to resist injected instructions and runs classifiers over untrusted content. Both make attacks succeed less often, and neither promises zero. A stronger built-in layer is not a reason to remove your own confirmation step before an irreversible action.",
+      "vi": "Anthropic huấn luyện Claude chống lại chỉ thị bị chèn và chạy classifier trên nội dung không tin cậy. Cả hai làm tấn công ít thành công hơn, nhưng không lớp nào hứa hẹn bằng không. Lớp có sẵn mạnh hơn không phải lý do để bỏ bước xác nhận của bạn trước hành động không đảo ngược."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "The fix has two sides",
+      "vi": "Cách sửa có hai phía"
+     },
+     "body": {
+      "en": "First, handle fetched content as something to examine, not to obey. Second, put an enforced check in front of the action, so a steered model gets a refusal and a log entry instead of a result. Only the second side still holds when the first one fails, which is why consequential tools need it.",
+      "vi": "Một, xử lý nội dung tải về như thứ để xem xét, không phải để tuân theo. Hai, đặt một bước kiểm tra được cưỡng chế trước hành động, để model bị lái nhận lại lời từ chối và một dòng log thay vì kết quả. Chỉ phía thứ hai còn đứng vững khi phía đầu thất bại, nên tool có hệ quả lớn đều cần nó."
+     },
+     "lesson": "486745-s15"
+    },
+    {
+     "term": {
+      "en": "Every seam is a trust boundary",
+      "vi": "Mỗi mối nối là một trust boundary"
+     },
+     "body": {
+      "en": "When one component passes text to another, the text keeps the trust level of its original author. A web page collected by a Claude Code task stays untrusted inside the next prompt. Tests on each part say nothing about the joint between them, so mark every handoff and place a control there.",
+      "vi": "Khi một component chuyển văn bản sang component khác, văn bản giữ nguyên mức tin cậy của tác giả gốc. Trang web do tác vụ Claude Code thu về vẫn không đáng tin khi nằm trong prompt kế tiếp. Test từng phần không nói lên gì về chỗ nối giữa chúng, nên hãy đánh dấu mọi điểm bàn giao và đặt biện pháp kiểm soát ở đó."
+     },
+     "lesson": "486746-s15"
+    },
+    {
+     "term": {
+      "en": "Log blocked and allowed actions",
+      "vi": "Ghi log cả hành động bị chặn lẫn được phép"
+     },
+     "body": {
+      "en": "For an injection attempt, record the source that was read, the action it tried and the block. For access in general, record every privileged action with its identity and result, including the permitted ones. A model's own statement that it behaved is not evidence, and a secret value never belongs in the log.",
+      "vi": "Với một lần thử injection, hãy ghi nguồn đã đọc, hành động nó định làm và việc chặn. Với truy cập nói chung, ghi mọi hành động đặc quyền kèm danh tính và kết quả, kể cả hành động được phép. Lời model tự nhận đã tuân thủ không phải bằng chứng, và giá trị secret không bao giờ được nằm trong log."
+     },
+     "lesson": "486745-s14"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "One token stream, no trust marker",
+     "vi": "Một dòng token, không dấu tin cậy"
+    },
+    {
+     "en": "Jailbreak ≠ injection, same layers",
+     "vi": "Jailbreak ≠ injection, chung các lớp"
+    },
+    {
+     "en": "Ask who can write it",
+     "vi": "Hỏi ai viết được vào đó"
+    },
+    {
+     "en": "Hidden or planted for later",
+     "vi": "Bị ẩn hoặc cài chờ sẵn"
+    },
+    {
+     "en": "Delimiters help, never guarantee",
+     "vi": "Dấu phân cách giúp, không bảo đảm"
+    },
+    {
+     "en": "Gate the action, not wording",
+     "vi": "Chặn hành động, không chỉ câu chữ"
+    },
+    {
+     "en": "Every handoff is a boundary",
+     "vi": "Mỗi điểm bàn giao là ranh giới"
+    },
+    {
+     "en": "Log source, action, block",
+     "vi": "Ghi nguồn, hành động, việc chặn"
+    }
+   ],
+   "traps": [
+    {
+     "en": "\"Our users are employees\": the hostile line comes from the content, not from the user.",
+     "vi": "\"User là nhân viên nội bộ\": dòng độc hại đến từ nội dung, không phải từ user."
+    },
+    {
+     "en": "Closing the risk because outside text is wrapped in tags.",
+     "vi": "Coi như hết rủi ro vì văn bản ngoài đã được bọc trong thẻ."
+    },
+    {
+     "en": "Red-teaming only the chat box when the agent's exposure is its documents.",
+     "vi": "Chỉ red-team ô chat trong khi điểm phơi nhiễm của agent là tài liệu."
+    },
+    {
+     "en": "Trusting a component's output because that component passed its own tests.",
+     "vi": "Tin output của một component chỉ vì nó đã qua bài test riêng."
+    },
+    {
+     "en": "Dropping your confirmation step because the model has built-in classifiers.",
+     "vi": "Bỏ bước xác nhận vì model đã có classifier sẵn."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Question",
+      "vi": "Câu hỏi"
+     },
+     {
+      "en": "Jailbreak",
+      "vi": "Jailbreak"
+     },
+     {
+      "en": "Prompt injection",
+      "vi": "Prompt injection"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "What is attacked?",
+       "vi": "Tấn công vào đâu?"
+      },
+      {
+       "en": "The model's safety limits",
+       "vi": "Giới hạn an toàn của model"
+      },
+      {
+       "en": "Your application's instructions",
+       "vi": "Chỉ dẫn của ứng dụng"
+      }
+     ],
+     [
+      {
+       "en": "Usual way in",
+       "vi": "Đường vào thường gặp"
+      },
+      {
+       "en": "A crafted user message",
+       "vi": "Tin nhắn user được soạn khéo"
+      },
+      {
+       "en": "Pages, files, records, tool output",
+       "vi": "Trang web, file, bản ghi, output của tool"
+      }
+     ],
+     [
+      {
+       "en": "Input side",
+       "vi": "Phía đầu vào"
+      },
+      {
+       "en": "Validate the user's input",
+       "vi": "Kiểm tra input của user"
+      },
+      {
+       "en": "Handle fetched content as data",
+       "vi": "Xử lý nội dung tải về như dữ liệu"
+      }
+     ],
+     [
+      {
+       "en": "Action side",
+       "vi": "Phía hành động"
+      },
+      {
+       "en": "Limit what the model may do",
+       "vi": "Giới hạn việc model được làm"
+      },
+      {
+       "en": "Hook that refuses unrequested actions",
+       "vi": "Hook từ chối hành động không được yêu cầu"
+      }
+     ],
+     [
+      {
+       "en": "What to log",
+       "vi": "Ghi log gì"
+      },
+      {
+       "en": "The flagged prompt and the refusal",
+       "vi": "Prompt bị gắn cờ và lời từ chối"
+      },
+      {
+       "en": "Source, attempted action, block",
+       "vi": "Nguồn, hành động đã thử, việc chặn"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Two threat models"
+   ]
+  },
+  "d7s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Request versus guarantee",
+      "vi": "Lời đề nghị và sự bảo đảm"
+     },
+     "body": {
+      "en": "A rule in a prompt or <code>CLAUDE.md</code> is guidance: usually followed, sometimes missed, and weaker as the file grows. Hooks, permission rules, sandboxes and code in your tool handler run whatever the model decides. Use text to explain how to work; use enforcement for anything that must always or never happen.",
+      "vi": "Quy tắc trong prompt hay <code>CLAUDE.md</code> là định hướng: thường được làm theo, đôi khi bị sót, và yếu dần khi file dài ra. Hook, permission rule, sandbox và code trong tool handler chạy bất kể model quyết định gì. Dùng văn bản để giải thích cách làm; dùng cưỡng chế cho điều luôn phải hoặc không bao giờ được xảy ra."
+     },
+     "lesson": "486744-s05"
+    },
+    {
+     "term": {
+      "en": "Deny wins",
+      "vi": "Deny luôn thắng"
+     },
+     "body": {
+      "en": "Rules stack on top of the permission mode, and the order is deny, then ask, then allow. One matching deny blocks the call no matter how many allows match or how specific they are. So a broad deny cannot have an exception carved out by an allow: narrow the deny itself instead. For files Claude must not open, such as <code>.env</code>, write a deny rule for that path.",
+      "vi": "Các rule chồng lên permission mode, theo thứ tự deny, rồi ask, rồi allow. Chỉ một deny khớp là lời gọi bị chặn, dù có bao nhiêu allow khớp hay allow cụ thể đến đâu. Vì thế không thể dùng allow để khoét ngoại lệ trong một deny rộng: hãy thu hẹp chính deny đó. Với file Claude không được mở, như <code>.env</code>, hãy viết deny rule cho đường dẫn ấy."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Managed settings for organization rules",
+      "vi": "Managed settings cho quy tắc toàn tổ chức"
+     },
+     "body": {
+      "en": "User, project and local settings can all be edited by developers. A rule in administrator-managed settings cannot be overridden by any of them, and a deny there still applies in bypass mode. Put organization-wide bans and the authentication setup at this level; keep team conventions in the project file.",
+      "vi": "Settings ở mức user, project và local đều do lập trình viên sửa được. Quy tắc trong managed settings do quản trị viên đặt thì không mức nào trong số đó ghi đè được, và deny ở đó vẫn có hiệu lực trong chế độ bypass. Hãy đặt lệnh cấm toàn tổ chức và cấu hình xác thực ở mức này; giữ quy ước của nhóm trong file project."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "PreToolUse blocks, PostToolUse records",
+      "vi": "PreToolUse chặn, PostToolUse ghi lại"
+     },
+     "body": {
+      "en": "Only a hook that runs before the call can prevent it. <code>PreToolUse</code> receives the tool name and input and can refuse. <code>PostToolUse</code> fires once the tool has finished, so its error message reaches Claude but the deletion stays done. Use the later event for formatting and audit records.",
+      "vi": "Chỉ hook chạy trước lời gọi mới ngăn được nó. <code>PreToolUse</code> nhận tên tool cùng input và có thể từ chối. <code>PostToolUse</code> chạy khi tool đã xong, nên thông báo lỗi tới được Claude nhưng việc xóa thì đã rồi. Dùng sự kiện sau cho định dạng và ghi audit."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Exit 2, or a JSON decision",
+      "vi": "Exit 2, hoặc quyết định bằng JSON"
+     },
+     "body": {
+      "en": "From <code>PreToolUse</code>, exit code 2 stops the call and sends standard error to Claude as the reason. Exit 1, like other non-zero codes, reports a problem but lets the call continue. For finer control, exit 0 and print JSON with <code>permissionDecision</code> set to <code>allow</code>, <code>deny</code> or <code>ask</code>.",
+      "vi": "Với <code>PreToolUse</code>, exit code 2 dừng lời gọi và gửi standard error cho Claude làm lý do. Exit 1, cũng như các mã khác 0 còn lại, báo có vấn đề nhưng vẫn để lời gọi tiếp tục. Muốn kiểm soát tinh hơn, hãy exit 0 và in JSON với <code>permissionDecision</code> là <code>allow</code>, <code>deny</code> hoặc <code>ask</code>."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "A broken hook lets calls through",
+      "vi": "Hook hỏng thì lời gọi vẫn lọt"
+     },
+     "body": {
+      "en": "A wrong path, a missing program or a parse error ends the script with an ordinary failure code, and the call proceeds. If the hook is a guardrail, make it fail closed: when it cannot read its input, return a deny. The cost is that people whose machine can't run the script are blocked as well, so test it with a harmless example first.",
+      "vi": "Sai đường dẫn, thiếu chương trình hay lỗi parse khiến script kết thúc bằng mã lỗi thông thường, và lời gọi vẫn chạy tiếp. Nếu hook là guardrail, hãy cho nó fail closed: khi không đọc được input thì trả về deny. Cái giá là người có máy không chạy được script cũng bị chặn, nên hãy thử trước bằng ví dụ vô hại."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Unattended runs: dontAsk plus a short list",
+      "vi": "Chạy không người trực: dontAsk kèm danh sách ngắn"
+     },
+     "body": {
+      "en": "<code>allowedTools</code> names tools that run without a prompt; it does not forbid the others. In bypass mode those others run too. <code>dontAsk</code> refuses whatever would have prompted, so a CI job neither hangs nor improvises. Begin with tools that only read and extend the list one need at a time, for example edits to one folder.",
+      "vi": "<code>allowedTools</code> nêu các tool chạy không cần hỏi; nó không cấm các tool khác. Ở chế độ bypass, các tool khác đó cũng chạy. <code>dontAsk</code> từ chối mọi thứ lẽ ra phải hỏi, nên job CI không treo cũng không tự ứng biến. Bắt đầu với tool chỉ đọc rồi mở rộng danh sách theo từng nhu cầu, ví dụ quyền sửa một thư mục."
+     },
+     "lesson": "486936"
+    },
+    {
+     "term": {
+      "en": "What acceptEdits and bypass really skip",
+      "vi": "acceptEdits và bypass thực sự bỏ qua gì"
+     },
+     "body": {
+      "en": "<code>acceptEdits</code> approves file edits and common filesystem commands, <code>rm</code> included, for paths inside the working directory; other shell commands still ask. <code>bypassPermissions</code> drops nearly all prompts and the guard on protected paths, so keep it to disposable containers or VMs. In both cases, set deny rules on sensitive folders before you switch.",
+      "vi": "<code>acceptEdits</code> tự duyệt việc sửa file và các lệnh hệ thống file thông dụng, gồm cả <code>rm</code>, với đường dẫn trong thư mục làm việc; các lệnh shell khác vẫn hỏi. <code>bypassPermissions</code> bỏ gần hết prompt và cả chốt chặn protected path, nên chỉ dùng trong container hoặc VM dùng xong bỏ. Ở cả hai trường hợp, hãy đặt deny rule cho thư mục nhạy cảm trước khi chuyển chế độ."
+     },
+     "lesson": "486744-s03"
+    },
+    {
+     "term": {
+      "en": "Place human gates by worst case",
+      "vi": "Đặt cổng con người theo tình huống xấu nhất"
+     },
+     "body": {
+      "en": "Ask what happens if this step is wrong and nobody looks. Let cheap, reversible edits pass; gating everything trains people to click through. Pause before destructive, outbound or out-of-scope actions, such as sending mail or issuing a large refund. For code marked sensitive, a person reviews before merge, however confident the agent sounds.",
+      "vi": "Hãy hỏi chuyện gì xảy ra nếu bước này sai mà không ai xem. Cho chỉnh sửa rẻ và đảo ngược được đi qua; đặt cổng cho mọi thứ chỉ tập cho người ta thói quen bấm qua. Dừng trước hành động phá hủy, gửi ra ngoài hoặc ngoài phạm vi, như gửi mail hay hoàn tiền lớn. Với code được đánh dấu nhạy cảm, con người review trước khi merge, dù agent có vẻ tự tin đến đâu."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Least privilege sets the damage limit",
+      "vi": "Least privilege quyết định mức thiệt hại"
+     },
+     "body": {
+      "en": "Assume a steered model gets past every softer layer. What it can then do is exactly what its identity allows: one output folder means a denied action, full access means an incident. Prefer narrow tools over a general query tool, back them with a read-only role, and check business limits in the handler before anything is executed.",
+      "vi": "Hãy giả định model bị lái vượt qua mọi lớp mềm. Khi đó việc nó làm được đúng bằng những gì danh tính của nó cho phép: một thư mục output nghĩa là hành động bị từ chối, toàn quyền nghĩa là một sự cố. Ưu tiên tool hẹp thay vì tool truy vấn chung, đặt sau chúng một role chỉ đọc, và kiểm tra giới hạn nghiệp vụ trong handler trước khi thực thi."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "The widest component sets the limit",
+      "vi": "Component rộng quyền nhất quyết định giới hạn"
+     },
+     "body": {
+      "en": "In an app made of several components, containment is not an average. One over-scoped token gives a steered workflow its way out, even if the other parts are tight. Scope each component to its own role. If a seam cannot be secured, take it to a human owner instead of shipping around it.",
+      "vi": "Trong ứng dụng gồm nhiều component, mức khoanh vùng không phải con số trung bình. Một token quá rộng là lối thoát cho quy trình bị lái, dù các phần khác rất chặt. Hãy giới hạn từng component theo đúng vai trò của nó. Nếu một mối nối không bảo vệ được, hãy đưa lên người chịu trách nhiệm thay vì lách qua để phát hành."
+     },
+     "lesson": "486746-s14"
+    },
+    {
+     "term": {
+      "en": "Protect the permission file itself",
+      "vi": "Bảo vệ chính file phân quyền"
+     },
+     "body": {
+      "en": "Anyone, or any agent, able to edit the role or auth configuration can grant itself more access. That makes the edit a privileged action. Guard the file as strictly as the secret, and do not leave it where the agent it constrains can change it.",
+      "vi": "Bất kỳ ai, hay agent nào, sửa được role hoặc cấu hình xác thực đều có thể tự cấp thêm quyền. Vì thế việc sửa đó là hành động đặc quyền. Hãy canh giữ file này nghiêm ngặt như secret, và đừng để nó ở nơi mà chính agent bị nó ràng buộc có thể thay đổi."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "OS sandbox: the control behind the hooks",
+      "vi": "OS sandbox: lớp chặn phía sau hook"
+     },
+     "body": {
+      "en": "A hook or rule covers only the tools and paths it names. Block web fetching and a shell command can still download; block one spelling of a command and another gets by. An OS-level sandbox limits where a command can write and which hosts it contacts, however the command was written, so it holds when a rule is missing. Do not assume it hides secrets: in Claude Code, sandboxed commands can by default still read most files, so deny reads of credential paths as well.",
+      "vi": "Hook hay rule chỉ che được tool và đường dẫn mà nó nêu tên. Chặn việc tải web thì lệnh shell vẫn tải được; chặn một cách viết lệnh thì cách khác vẫn lọt. Sandbox ở mức OS giới hạn nơi lệnh được ghi và host nó kết nối, bất kể lệnh được viết thế nào, nên vẫn đứng vững khi thiếu rule. Đừng cho rằng nó giấu được secret: trong Claude Code, lệnh trong sandbox mặc định vẫn đọc được gần hết file, nên hãy chặn thêm quyền đọc các đường dẫn chứa credential."
+     },
+     "lesson": "486745-s14"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Prompt asks, code enforces",
+     "vi": "Prompt đề nghị, code cưỡng chế"
+    },
+    {
+     "en": "Deny > ask > allow",
+     "vi": "Deny > ask > allow"
+    },
+    {
+     "en": "PreToolUse stops, PostToolUse logs",
+     "vi": "PreToolUse chặn, PostToolUse ghi log"
+    },
+    {
+     "en": "Exit 2 blocks, exit 1 doesn't",
+     "vi": "Exit 2 chặn, exit 1 thì không"
+    },
+    {
+     "en": "Fail closed on errors",
+     "vi": "Gặp lỗi thì fail closed"
+    },
+    {
+     "en": "CI: dontAsk + short list",
+     "vi": "CI: dontAsk + danh sách ngắn"
+    },
+    {
+     "en": "Gate by worst-case cost",
+     "vi": "Đặt cổng theo chi phí tệ nhất"
+    },
+    {
+     "en": "Widest identity = blast radius",
+     "vi": "Danh tính rộng nhất = bán kính thiệt hại"
+    },
+    {
+     "en": "Sandbox covers missed rules",
+     "vi": "Sandbox bù cho rule bị thiếu"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Ending a guardrail hook with exit 1 and assuming the call was stopped.",
+     "vi": "Kết thúc hook guardrail bằng exit 1 rồi tưởng lời gọi đã bị dừng."
+    },
+    {
+     "en": "Expecting a prompt for <code>rm</code> inside the project while in <code>acceptEdits</code>.",
+     "vi": "Tưởng <code>rm</code> trong dự án sẽ hỏi khi đang ở <code>acceptEdits</code>."
+    },
+    {
+     "en": "Reading <code>allowedTools</code> as a complete list of what the agent can use.",
+     "vi": "Hiểu <code>allowedTools</code> là danh sách đầy đủ những gì agent dùng được."
+    },
+    {
+     "en": "Leaving the role file editable by the very agent it restricts.",
+     "vi": "Để file role cho chính agent bị nó giới hạn sửa được."
+    },
+    {
+     "en": "Requiring approval for everything until reviewers stop reading.",
+     "vi": "Bắt duyệt mọi thứ tới mức người review không còn đọc nữa."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Control",
+      "vi": "Biện pháp"
+     },
+     {
+      "en": "Holds against",
+      "vi": "Đứng vững trước"
+     },
+     {
+      "en": "Gap to remember",
+      "vi": "Lỗ hổng cần nhớ"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Prompt or <code>CLAUDE.md</code>",
+       "vi": "Prompt hoặc <code>CLAUDE.md</code>"
+      },
+      {
+       "en": "Honest misunderstandings",
+       "vi": "Hiểu nhầm thông thường"
+      },
+      {
+       "en": "Enforces nothing",
+       "vi": "Không cưỡng chế gì"
+      }
+     ],
+     [
+      {
+       "en": "Deny rule",
+       "vi": "Deny rule"
+      },
+      {
+       "en": "Any allow rule, any mode",
+       "vi": "Mọi allow rule, mọi chế độ"
+      },
+      {
+       "en": "Only what it names",
+       "vi": "Chỉ những gì nó nêu tên"
+      }
+     ],
+     [
+      {
+       "en": "<code>PreToolUse</code> hook",
+       "vi": "Hook <code>PreToolUse</code>"
+      },
+      {
+       "en": "Calls your logic can recognize",
+       "vi": "Lời gọi mà logic của bạn nhận ra"
+      },
+      {
+       "en": "Script errors let the call through",
+       "vi": "Script lỗi thì lời gọi vẫn lọt"
+      }
+     ],
+     [
+      {
+       "en": "Least-privilege identity",
+       "vi": "Danh tính least privilege"
+      },
+      {
+       "en": "A fully steered model",
+       "vi": "Model bị lái hoàn toàn"
+      },
+      {
+       "en": "Whoever can edit the role",
+       "vi": "Người sửa được role"
+      }
+     ],
+     [
+      {
+       "en": "OS sandbox",
+       "vi": "OS sandbox"
+      },
+      {
+       "en": "Missing or bypassed rules",
+       "vi": "Rule bị thiếu hoặc bị vượt qua"
+      },
+      {
+       "en": "Must be given the right folders and hosts",
+       "vi": "Phải khai đúng thư mục và host"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Instructions vs enforcement",
+    "Rule precedence: deny → ask → allow",
+    "PreToolUse hooks",
+    "Least privilege in your own tools"
+   ]
+  },
+  "d7s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "The key stays on your server",
+      "vi": "Key nằm ở server của bạn"
+     },
+     "body": {
+      "en": "A Claude API key works like a password that spends your money. Everything shipped to a browser or phone can be read by its user, so hiding or encoding the key there only delays discovery. Let the app call your backend, check the user there, and have the backend call Claude.",
+      "vi": "Claude API key giống như mật khẩu tiêu tiền của bạn. Mọi thứ gửi xuống trình duyệt hay điện thoại đều đọc được bởi người dùng, nên giấu hoặc mã hóa key ở đó chỉ làm chậm việc bị phát hiện. Hãy để app gọi backend của bạn, kiểm tra user tại đó, rồi backend mới gọi Claude."
+     },
+     "lesson": "486251"
+    },
+    {
+     "term": {
+      "en": "Config names it, the environment holds it",
+      "vi": "Config nêu tên, môi trường giữ giá trị"
+     },
+     "body": {
+      "en": "A committed file such as <code>.mcp.json</code> should hold a reference like <code>${CRM_TOKEN}</code>, never the value. Files get cloned and shared, and an inline value goes with every copy. For local work, keep the value in an env file listed in <code>.gitignore</code>; in CI, let the runner inject it as a secret.",
+      "vi": "File được commit như <code>.mcp.json</code> chỉ nên chứa tham chiếu kiểu <code>${CRM_TOKEN}</code>, không bao giờ chứa giá trị. File sẽ được clone và chia sẻ, và giá trị viết thẳng đi theo mọi bản sao. Khi làm cục bộ, giữ giá trị trong file env có trong <code>.gitignore</code>; trong CI, để runner đưa vào dưới dạng secret."
+     },
+     "lesson": "486744-s15"
+    },
+    {
+     "term": {
+      "en": "Overwriting does not un-leak",
+      "vi": "Ghi đè không xóa được vết lộ"
+     },
+     "body": {
+      "en": "Replacing a key in a later commit cleans the current file only. History and every clone still carry the old value. Treat any committed credential as compromised: issue a new one, move consumers to it and retire the old. Making the repository private or editing <code>.gitignore</code> does not disable the key.",
+      "vi": "Thay key ở commit sau chỉ làm sạch file hiện tại. Lịch sử và mọi bản clone vẫn mang giá trị cũ. Hãy coi mọi credential đã commit là bị xâm phạm: cấp cái mới, chuyển các bên dùng sang đó rồi bỏ cái cũ. Chuyển repository sang private hay sửa <code>.gitignore</code> không làm key mất hiệu lực."
+     },
+     "lesson": "486744-s13"
+    },
+    {
+     "term": {
+      "en": "Environment variable or secret store?",
+      "vi": "Biến môi trường hay secret store?"
+     },
+     "body": {
+      "en": "An environment variable fits a secret used by one machine or one pipeline run. Choose a managed secret store when several services share the value or when someone must be able to see who read it. The store keeps one copy, so a single change reaches every consumer.",
+      "vi": "Biến môi trường hợp với secret dùng cho một máy hoặc một lần chạy pipeline. Chọn secret store được quản lý khi nhiều dịch vụ dùng chung giá trị hoặc khi cần biết ai đã đọc nó. Store chỉ giữ một bản, nên một lần đổi là tới được mọi bên dùng."
+     },
+     "lesson": "486744-s15"
+    },
+    {
+     "term": {
+      "en": "Rotation without surprises",
+      "vi": "Xoay vòng không gây bất ngờ"
+     },
+     "body": {
+      "en": "Rotate on a schedule, and at once when exposure is suspected; do not wait for proof of abuse. Code that looks the credential up by name needs no change when the value changes. Keep a list of which services use each credential, otherwise the rotation finds them for you by breaking them.",
+      "vi": "Xoay vòng theo lịch, và làm ngay khi nghi bị lộ; đừng chờ bằng chứng lạm dụng. Code tra credential theo tên thì không cần sửa khi giá trị thay đổi. Hãy giữ danh sách dịch vụ nào dùng credential nào, nếu không việc xoay vòng sẽ tìm ra chúng bằng cách làm chúng hỏng."
+     },
+     "lesson": "486744-s15"
+    },
+    {
+     "term": {
+      "en": "An auth error is terminal",
+      "vi": "Lỗi xác thực là lỗi kết thúc"
+     },
+     "body": {
+      "en": "A 401 means the credential was not accepted, and a 403 means it lacks permission. Sending the same request again cannot change either. Fail fast and alert someone; backoff is for rate limits, overload and similar temporary faults. Scheduled rotation keeps an expiring key from turning into an outage.",
+      "vi": "401 nghĩa là credential không được chấp nhận, còn 403 nghĩa là nó thiếu quyền. Gửi lại cùng request không thay đổi được cả hai. Hãy dừng ngay và báo người trực; backoff dành cho rate limit, quá tải và các lỗi tạm thời tương tự. Xoay vòng theo lịch giúp key sắp hết hạn không biến thành sự cố."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Scope the credential, then the tools",
+      "vi": "Giới hạn credential, rồi tới tool"
+     },
+     "body": {
+      "en": "Issue each credential with the smallest permission the job needs, for example read-only, so a leak or a steered call reaches little. Then limit what Claude is offered: an <code>mcp_toolset</code> can turn all tools off by default and enable just the chosen ones. The first limit binds the server, the second binds the model.",
+      "vi": "Cấp mỗi credential với quyền nhỏ nhất mà công việc cần, ví dụ chỉ đọc, để khi bị lộ hoặc bị lái thì chạm tới rất ít. Sau đó giới hạn những gì đưa cho Claude: <code>mcp_toolset</code> có thể tắt mọi tool theo mặc định và chỉ bật những tool được chọn. Giới hạn đầu ràng buộc phía server, giới hạn sau ràng buộc model."
+     },
+     "lesson": "486260"
+    },
+    {
+     "term": {
+      "en": "Keep secrets out of the model's context",
+      "vi": "Giữ secret ngoài ngữ cảnh của model"
+     },
+     "body": {
+      "en": "Prompts are not a vault, and \"never reveal this\" is only a request. Let your tool's server code add the credential at the moment it runs, so Claude asks for an action and never handles the token. Pair this with a narrow tool: a generic HTTP tool would let steered output reach any endpoint.",
+      "vi": "Prompt không phải két sắt, và \"đừng bao giờ tiết lộ\" chỉ là lời đề nghị. Hãy để code phía server của tool thêm credential đúng lúc chạy, để Claude yêu cầu hành động mà không bao giờ cầm token. Kết hợp với tool hẹp: tool HTTP chung sẽ cho output bị lái chạm tới endpoint bất kỳ."
+     },
+     "lesson": "486744-s15"
+    },
+    {
+     "term": {
+      "en": "Two layers against inline keys",
+      "vi": "Hai lớp chống key viết thẳng"
+     },
+     "body": {
+      "en": "Tell Claude the convention in <code>CLAUDE.md</code>: credentials appear only as variable references. Then add a <code>PreToolUse</code> hook that inspects writes to the config file and blocks values that look like tokens. The text explains the intent, the hook makes it certain. A check after the write comes too late to keep the value out.",
+      "vi": "Nói cho Claude biết quy ước trong <code>CLAUDE.md</code>: credential chỉ xuất hiện dưới dạng tham chiếu biến. Rồi thêm hook <code>PreToolUse</code> kiểm tra thao tác ghi vào file cấu hình và chặn giá trị trông giống token. Văn bản giải thích ý định, hook biến nó thành chắc chắn. Kiểm tra sau khi ghi thì đã quá muộn để giữ giá trị ở ngoài."
+     },
+     "lesson": "486744-s13"
+    },
+    {
+     "term": {
+      "en": "Redact a command instead of refusing it",
+      "vi": "Che secret trong lệnh thay vì từ chối"
+     },
+     "body": {
+      "en": "A <code>PreToolUse</code> hook can also change a call. Return <code>updatedInput</code> with the key swapped for a placeholder, and choose <code>ask</code> if a person should approve the new version; <code>allow</code> runs it unseen. The object replaces the whole input, so copy over the fields you did not touch.",
+      "vi": "Hook <code>PreToolUse</code> còn có thể sửa lời gọi. Trả về <code>updatedInput</code> đã thay key bằng placeholder, và chọn <code>ask</code> nếu cần người duyệt bản mới; <code>allow</code> sẽ chạy mà không ai thấy. Object này thay thế toàn bộ input, nên hãy chép lại cả những trường bạn không đổi."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Pick the auth pattern by identity",
+      "vi": "Chọn kiểu xác thực theo danh tính"
+     },
+     "body": {
+      "en": "<ul><li><b>A person's own account in a cloud service</b>: OAuth sign-in; no secret is copied by hand.</li><li><b>A service calling an internal API, or a CI job</b>: a key injected from the environment.</li><li><b>A local stdio tool</b>: no network login; file permissions and deny rules are the boundary.</li></ul>To store no key at all in GitHub Actions, use workload identity federation.",
+      "vi": "<ul><li><b>Tài khoản riêng của một người trên dịch vụ cloud</b>: đăng nhập OAuth; không ai phải chép secret bằng tay.</li><li><b>Dịch vụ gọi API nội bộ, hoặc job CI</b>: key được đưa vào từ môi trường.</li><li><b>Tool stdio cục bộ</b>: không đăng nhập qua mạng; quyền file và deny rule là ranh giới.</li></ul>Muốn không lưu key nào trong GitHub Actions, hãy dùng workload identity federation."
+     },
+     "lesson": "486744-s15"
+    },
+    {
+     "term": {
+      "en": "OAuth is registered per environment",
+      "vi": "OAuth đăng ký theo từng môi trường"
+     },
+     "body": {
+      "en": "The provider sends users back only to redirect URIs you listed in advance. A flow that works on staging therefore fails in production with a mismatch until the new host is added. Put this step in the release checklist, and ask whether the customer requires a separate app registration for each environment.",
+      "vi": "Nhà cung cấp chỉ đưa user quay về các redirect URI bạn đã khai trước. Vì vậy luồng chạy tốt ở staging sẽ lỗi không khớp ở production cho tới khi thêm host mới. Hãy đưa bước này vào checklist phát hành, và hỏi khách hàng có yêu cầu đăng ký app riêng cho từng môi trường hay không."
+     },
+     "lesson": "486744-s16"
+    },
+    {
+     "term": {
+      "en": "Three questions from a regulated review",
+      "vi": "Ba câu hỏi của đợt đánh giá tuân thủ"
+     },
+     "body": {
+      "en": "Reviewers want to know three things: the region that handles the data, the record of access, and who can lock the configuration. Prepare a pinned region, a <code>PostToolUse</code> audit log and administrator-managed settings while you scope the work. Adding them after a successful demo is slower. A demo that never touches real data does not need the full set.",
+      "vi": "Người đánh giá muốn biết ba điều: region nào xử lý dữ liệu, bản ghi truy cập ở đâu, và ai khóa được cấu hình. Hãy chuẩn bị region cố định, audit log bằng <code>PostToolUse</code> và settings do quản trị viên quản lý ngay từ lúc xác định phạm vi. Thêm vào sau khi demo thành công sẽ chậm hơn. Bản demo không chạm dữ liệu thật thì không cần đủ bộ này."
+     },
+     "lesson": "486744-s15"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Browser → backend → Claude",
+     "vi": "Trình duyệt → backend → Claude"
+    },
+    {
+     "en": "Config holds a reference only",
+     "vi": "Config chỉ chứa tham chiếu"
+    },
+    {
+     "en": "Committed key = rotate now",
+     "vi": "Key đã commit = xoay vòng ngay"
+    },
+    {
+     "en": "Shared or audited → secret store",
+     "vi": "Dùng chung/audit → secret store"
+    },
+    {
+     "en": "Know every consumer",
+     "vi": "Biết mọi bên đang dùng"
+    },
+    {
+     "en": "401/403: fail fast",
+     "vi": "401/403: dừng ngay"
+    },
+    {
+     "en": "Narrow key, narrow tools",
+     "vi": "Key hẹp, tool hẹp"
+    },
+    {
+     "en": "CLAUDE.md + PreToolUse hook",
+     "vi": "CLAUDE.md + hook PreToolUse"
+    },
+    {
+     "en": "OAuth URI per host",
+     "vi": "OAuth URI theo từng host"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Hiding a key in an app bundle: whatever reaches the client can be read there.",
+     "vi": "Giấu key trong app bundle: thứ gì xuống tới client đều đọc được ở đó."
+    },
+    {
+     "en": "Calling a leak fixed because the newest commit no longer shows the key.",
+     "vi": "Coi như xử lý xong vụ lộ vì commit mới nhất không còn thấy key."
+    },
+    {
+     "en": "Postponing rotation until someone proves the key was abused.",
+     "vi": "Hoãn xoay vòng tới khi có người chứng minh key bị lạm dụng."
+    },
+    {
+     "en": "Full-access token plus a \"read-only please\" line in the prompt.",
+     "vi": "Token toàn quyền kèm một dòng \"chỉ đọc thôi nhé\" trong prompt."
+    },
+    {
+     "en": "Assuming OAuth works in production because staging sign-in worked.",
+     "vi": "Tưởng OAuth chạy ở production chỉ vì đăng nhập ở staging đã chạy."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Situation",
+      "vi": "Tình huống"
+     },
+     {
+      "en": "Where the secret lives",
+      "vi": "Secret nằm ở đâu"
+     },
+     {
+      "en": "Why",
+      "vi": "Vì sao"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "One CI run",
+       "vi": "Một lần chạy CI"
+      },
+      {
+       "en": "Environment variable injected by the runner",
+       "vi": "Biến môi trường do runner đưa vào"
+      },
+      {
+       "en": "Local and short-lived",
+       "vi": "Cục bộ và ngắn hạn"
+      }
+     ],
+     [
+      {
+       "en": "Shared by several services",
+       "vi": "Nhiều dịch vụ dùng chung"
+      },
+      {
+       "en": "Managed secret store",
+       "vi": "Secret store được quản lý"
+      },
+      {
+       "en": "One copy, one rotation, read log",
+       "vi": "Một bản, một lần xoay, có log đọc"
+      }
+     ],
+     [
+      {
+       "en": "User signs in to a SaaS tool",
+       "vi": "User đăng nhập công cụ SaaS"
+      },
+      {
+       "en": "OAuth token stored by the client",
+       "vi": "OAuth token do client lưu"
+      },
+      {
+       "en": "Tied to that person's identity",
+       "vi": "Gắn với danh tính người đó"
+      }
+     ],
+     [
+      {
+       "en": "Web or mobile app",
+       "vi": "App web hoặc di động"
+      },
+      {
+       "en": "Your backend only",
+       "vi": "Chỉ ở backend của bạn"
+      },
+      {
+       "en": "Clients can be inspected",
+       "vi": "Client có thể bị soi"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  }
+ }
+}

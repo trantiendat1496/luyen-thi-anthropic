@@ -1,0 +1,579 @@
+{
+ "questions": [
+  {
+   "id": "d8-q50",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel group's assistant has a <code>search_rooms</code> tool. Its schema lists <code>city</code>, <code>check_in</code>, <code>nights</code>, <code>max_price</code>, <code>bed_type</code> and <code>floor</code>, and all six appear in <code>required</code>. Logs show that when guests never mention a budget or a floor, Claude still sends values such as <code>\"max_price\": 150</code> and <code>\"floor\": 3</code>, so good rooms are filtered out. The search service itself can run with only a city, a date and a number of nights. What is the best fix?",
+    "vi": "Trợ lý của một tập đoàn khách sạn có tool <code>search_rooms</code>. Schema liệt kê <code>city</code>, <code>check_in</code>, <code>nights</code>, <code>max_price</code>, <code>bed_type</code> và <code>floor</code>, và cả sáu đều nằm trong <code>required</code>. Log cho thấy khi khách không hề nhắc tới ngân sách hay số tầng, Claude vẫn gửi các giá trị như <code>\"max_price\": 150</code> và <code>\"floor\": 3</code>, khiến phòng phù hợp bị lọc mất. Bản thân dịch vụ tìm kiếm chỉ cần thành phố, ngày và số đêm là chạy được. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Change <code>max_price</code> and <code>floor</code> to strings so that Claude can write any text it likes in them.",
+     "vi": "Đổi <code>max_price</code> và <code>floor</code> sang kiểu chuỗi để Claude có thể ghi vào đó bất kỳ nội dung nào."
+    },
+    {
+     "en": "Add a system-prompt rule that the assistant must question every guest until all six fields have been answered.",
+     "vi": "Thêm quy tắc trong system prompt buộc trợ lý hỏi từng khách cho đến khi có câu trả lời cho cả sáu trường."
+    },
+    {
+     "en": "Keep only the first three fields in <code>required</code> and give the others defaults in the handler.",
+     "vi": "Chỉ giữ ba trường đầu trong <code>required</code> và đặt giá trị mặc định cho các trường còn lại trong hàm xử lý."
+    },
+    {
+     "en": "Remove the three filters from the schema, so that Claude never sends a price, a bed type or a floor to the search.",
+     "vi": "Xóa ba bộ lọc khỏi schema, để Claude không bao giờ gửi giá, loại giường hay số tầng cho dịch vụ tìm kiếm."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct: <code>required</code> tells Claude which inputs are non-negotiable, so listing a field there forces a value even when the guest gave none. Fields that the search can live without belong outside <code>required</code>, with defaults in the function. A keeps the fields mandatory, so something still has to be invented and the search now also receives free text. B turns a simple search into an interrogation about filters the service does not need. D stops the guessing but also throws away filters that guests who do have a budget or a preference want to use.",
+    "vi": "C đúng: <code>required</code> cho Claude biết input nào là bắt buộc, nên đưa một trường vào đó là ép phải có giá trị kể cả khi khách không nói. Những trường mà việc tìm kiếm không nhất thiết cần nên nằm ngoài <code>required</code>, với giá trị mặc định trong hàm. A vẫn giữ các trường là bắt buộc, nên vẫn phải bịa ra gì đó và dịch vụ tìm kiếm còn nhận thêm văn bản tự do. B biến một lần tìm phòng đơn giản thành cuộc thẩm vấn về những bộ lọc mà dịch vụ không cần. D chặn được việc đoán nhưng cũng bỏ luôn bộ lọc mà khách có ngân sách hoặc sở thích riêng muốn dùng."
+   },
+   "lesson": "486743-s07"
+  },
+  {
+   "id": "d8-q51",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A property valuation app lets Claude request several <code>get_sale_history</code> calls in one turn. The backend starts them concurrently, collects the outputs in the order they finish, and then pairs the first output with the first <code>tool_use</code> ID, the second with the second, and so on. All results go back together in the next user message and no request fails, but Claude's report often attributes one house's sale prices to another. What should the developer change?",
+    "vi": "Một ứng dụng định giá bất động sản cho phép Claude yêu cầu nhiều lời gọi <code>get_sale_history</code> trong một lượt. Backend chạy chúng đồng thời, gom kết quả theo thứ tự hoàn thành, rồi ghép kết quả đầu tiên với ID <code>tool_use</code> đầu tiên, kết quả thứ hai với ID thứ hai, và cứ thế. Mọi kết quả được gửi lại cùng lúc trong user message kế tiếp và không request nào lỗi, nhưng báo cáo của Claude hay gán giá bán của căn nhà này cho căn khác. Lập trình viên nên thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Carry each call's own <code>tool_use</code> ID through its job and set it as that output's <code>tool_use_id</code>.",
+     "vi": "Mang theo ID <code>tool_use</code> của chính lời gọi qua suốt tác vụ và đặt nó làm <code>tool_use_id</code> cho kết quả đó."
+    },
+    {
+     "en": "Generate a fresh unique ID for every output, so that no two results in the message can ever be confused with each other.",
+     "vi": "Sinh một ID mới và duy nhất cho mỗi kết quả, để không bao giờ có hai kết quả trong message bị nhầm lẫn với nhau."
+    },
+    {
+     "en": "Send every output in its own later user turn, in the order in which the calls appeared in the assistant message.",
+     "vi": "Gửi từng kết quả trong một lượt user riêng về sau, theo đúng thứ tự các lời gọi xuất hiện trong assistant message."
+    },
+    {
+     "en": "Add a line to the tool description asking Claude to check which house each price belongs to before it writes.",
+     "vi": "Thêm một dòng vào description của tool yêu cầu Claude kiểm tra mỗi mức giá thuộc căn nhà nào trước khi viết."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct: Claude links a result to its call only through the ID, so outputs may arrive in any order as long as each one carries the ID of the call that produced it. Pairing by finish order attaches valid IDs to the wrong data, which is why nothing fails. B breaks the pairing completely: an ID that matches no call makes the API reject the request. C also fails validation, because every call must be answered in the user turn right after the assistant turn. D asks Claude to detect a mix-up that the message itself hides.",
+    "vi": "A đúng: Claude nối kết quả với lời gọi chỉ thông qua ID, nên kết quả có thể về theo bất kỳ thứ tự nào, miễn là mỗi kết quả mang ID của lời gọi đã tạo ra nó. Ghép theo thứ tự hoàn thành gắn ID hợp lệ vào sai dữ liệu, vì thế không có lỗi nào hiện ra. B phá hỏng hoàn toàn việc ghép cặp: ID không khớp lời gọi nào sẽ khiến API từ chối request. C cũng không qua được kiểm tra, vì mọi lời gọi phải được trả lời ngay trong lượt user liền sau lượt assistant. D yêu cầu Claude phát hiện một nhầm lẫn mà chính message đang che giấu."
+   },
+   "lesson": "486743-s07"
+  },
+  {
+   "id": "d8-q52",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A radiology desk assistant has two tools. <code>find_patient</code> takes a name and birth date and returns an internal <code>record_id</code>; <code>book_scan</code> takes a <code>record_id</code> and a time slot. Traces show Claude sometimes issuing both calls in the same turn, with a <code>record_id</code> that no tool ever returned, so the booking is rejected. The <code>book_scan</code> description only says that it books a scan. What should the developer do?",
+    "vi": "Trợ lý tại quầy chẩn đoán hình ảnh có hai tool. <code>find_patient</code> nhận tên và ngày sinh rồi trả về <code>record_id</code> nội bộ; <code>book_scan</code> nhận <code>record_id</code> và khung giờ. Trace cho thấy đôi khi Claude phát cả hai lời gọi trong cùng một lượt, với một <code>record_id</code> chưa tool nào trả về, nên việc đặt lịch bị từ chối. Description của <code>book_scan</code> chỉ ghi là nó đặt lịch chụp. Lập trình viên nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Execute both calls concurrently and retry <code>book_scan</code> with the same input until the patient lookup has finished.",
+     "vi": "Chạy đồng thời cả hai lời gọi và thử lại <code>book_scan</code> với cùng input cho đến khi việc tra cứu bệnh nhân hoàn tất."
+    },
+    {
+     "en": "Say in <code>book_scan</code> that <code>record_id</code> must come from a <code>find_patient</code> result, and allow one tool call per turn.",
+     "vi": "Ghi trong <code>book_scan</code> rằng <code>record_id</code> phải lấy từ kết quả <code>find_patient</code>, và chỉ cho một lời gọi tool mỗi lượt."
+    },
+    {
+     "en": "Move <code>record_id</code> out of <code>required</code>, so that Claude can book the scan first and supply the patient's identifier afterwards.",
+     "vi": "Đưa <code>record_id</code> ra khỏi <code>required</code>, để Claude có thể đặt lịch chụp trước rồi bổ sung mã bệnh nhân sau."
+    },
+    {
+     "en": "Swap the order of the two tools in the <code>tools</code> array, so that the patient lookup is listed first and always runs first.",
+     "vi": "Đổi thứ tự hai tool trong mảng <code>tools</code>, để tool tra cứu bệnh nhân đứng trước và luôn được chạy trước."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct: the booking needs a value that only the lookup can supply, so the dependency has to be modelled as separate turns. The description tells Claude where the identifier comes from, and <code>disable_parallel_tool_use</code> can enforce a single call per turn. A retries an input that was invented, so it fails every time. C is wrong because a booking makes no sense without the patient; the field really is required. D changes the listing order only: Claude chooses calls from names and descriptions, and independent-looking calls may still come together.",
+    "vi": "B đúng: lời gọi thứ hai không thể dựng được cho đến khi có kết quả đầu tiên, nên quan hệ phụ thuộc phải được tổ chức thành các lượt riêng. Description cho Claude biết mã định danh đến từ đâu, và <code>disable_parallel_tool_use</code> có thể ép mỗi lượt chỉ một lời gọi. A thử lại một input bịa ra nên lần nào cũng thất bại. C sai vì đặt lịch mà không có bệnh nhân thì vô nghĩa; trường này thực sự bắt buộc. D chỉ đổi thứ tự liệt kê: Claude chọn lời gọi dựa vào tên và description, và các lời gọi trông có vẻ độc lập vẫn có thể đi cùng nhau."
+   },
+   "lesson": "486743-s07"
+  },
+  {
+   "id": "d8-q53",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A customs broker's assistant has <code>lookup_tariff</code>, which queries a slow external service, and <code>reuse_tariff</code>, described as: 'Only use this if <code>lookup_tariff</code> already ran earlier in this conversation for the same product code.' Tool choice was reliable for weeks. Then the team started sending only the last two messages with each request to save tokens. Now Claude calls the wrong one of the two about a third of the time. The descriptions have not changed. What is the most direct fix?",
+    "vi": "Trợ lý của một công ty khai hải quan có <code>lookup_tariff</code>, tool truy vấn một dịch vụ bên ngoài khá chậm, và <code>reuse_tariff</code>, được mô tả là: 'Chỉ dùng nếu <code>lookup_tariff</code> đã chạy trước đó trong cuộc hội thoại này cho cùng mã hàng.' Việc chọn tool ổn định suốt nhiều tuần. Sau đó đội bắt đầu chỉ gửi hai message cuối ở mỗi request để tiết kiệm token. Giờ khoảng một phần ba số lần Claude gọi nhầm giữa hai tool. Description không hề thay đổi. Cách sửa trực tiếp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Rewrite both descriptions with longer and stronger exclusion conditions, repeating the rule about earlier lookups in capital letters.",
+     "vi": "Viết lại cả hai description với điều kiện loại trừ dài và mạnh hơn, lặp lại quy tắc về lần tra cứu trước bằng chữ in hoa."
+    },
+    {
+     "en": "Delete the exclusion condition from <code>reuse_tariff</code>, so that Claude is free to call it whenever a code is mentioned.",
+     "vi": "Xóa điều kiện loại trừ khỏi <code>reuse_tariff</code>, để Claude tự do gọi nó mỗi khi có mã hàng được nhắc tới."
+    },
+    {
+     "en": "Give the two tools different parameter types, so that Claude can tell them apart without reading what they do.",
+     "vi": "Đặt kiểu tham số khác nhau cho hai tool, để Claude phân biệt được chúng mà không cần đọc xem chúng làm gì."
+    },
+    {
+     "en": "Send the full conversation history again, so that Claude can see whether the earlier lookup took place.",
+     "vi": "Gửi lại toàn bộ lịch sử hội thoại, để Claude thấy được lần tra cứu trước đó đã diễn ra hay chưa."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct: the condition asks a question about the conversation, and Claude can answer it only from what the request contains. Once older turns are cut, the earlier call is invisible and the rule silently stops working. A polishes wording that was never the problem; no phrasing helps if the evidence is missing. B removes the only boundary between the two tools, so wrong calls increase. C adds a secondary signal at best: it does not reveal whether a lookup has already happened, which is the fact the choice depends on.",
+    "vi": "D đúng: điều kiện này đặt câu hỏi về cuộc hội thoại, và Claude chỉ trả lời được dựa vào những gì có trong request. Khi các lượt cũ bị cắt, lời gọi trước đó trở nên vô hình và quy tắc lặng lẽ ngừng hoạt động. A trau chuốt phần câu chữ vốn không phải vấn đề; không cách diễn đạt nào giúp được khi thiếu bằng chứng. B bỏ đi ranh giới duy nhất giữa hai tool nên số lần gọi sai còn tăng. C cùng lắm chỉ thêm một tín hiệu phụ: nó không cho biết việc tra cứu đã diễn ra hay chưa, mà đó mới là dữ kiện quyết định lựa chọn."
+   },
+   "lesson": "486743-s07"
+  },
+  {
+   "id": "d8-q54",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A bookkeeping app already runs three custom tools in a loop: it waits for <code>stop_reason: \"tool_use\"</code>, runs a handler and returns the result. A developer adds Anthropic's code execution server tool to the <code>tools</code> array for calculations and writes a <code>code_execution</code> handler. In testing, the handler is never called, yet the responses contain correct totals together with a <code>server_tool_use</code> block. The developer believes the integration is broken. What should they do?",
+    "vi": "Một ứng dụng kế toán đang chạy ba custom tool trong một vòng lặp: chờ <code>stop_reason: \"tool_use\"</code>, chạy hàm xử lý rồi trả kết quả. Một lập trình viên thêm server tool code execution của Anthropic vào mảng <code>tools</code> để tính toán và viết hàm xử lý cho <code>code_execution</code>. Khi kiểm thử, hàm này không bao giờ được gọi, nhưng phản hồi vẫn có tổng số đúng kèm một block <code>server_tool_use</code>. Lập trình viên cho rằng tích hợp bị hỏng. Họ nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Match the handler on <code>server_tool_use</code> blocks and run the same Python code again on the application's own server.",
+     "vi": "Cho hàm xử lý bắt các block <code>server_tool_use</code> và chạy lại chính đoạn Python đó trên máy chủ của ứng dụng."
+    },
+    {
+     "en": "Return an empty <code>tool_result</code> for each <code>server_tool_use</code> block, so that Claude is able to continue with its answer.",
+     "vi": "Trả về một <code>tool_result</code> rỗng cho mỗi block <code>server_tool_use</code>, để Claude có thể viết tiếp câu trả lời."
+    },
+    {
+     "en": "Delete the handler: Anthropic runs this tool, and the result is already in the same response.",
+     "vi": "Xóa hàm xử lý: Anthropic chạy tool này, và kết quả đã nằm sẵn trong cùng phản hồi."
+    },
+    {
+     "en": "Replace the server tool with a custom tool of the same name, because server tools cannot be combined with an agent loop.",
+     "vi": "Thay server tool bằng một custom tool cùng tên, vì server tool không thể dùng chung với một vòng lặp agent."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct: a server tool is declared by the developer but executed on Anthropic's infrastructure. The call shows up as a <code>server_tool_use</code> block, its output comes back in the same response, and the app only has to read the blocks. A repeats work that is already done and executes model-written code on the app's own server. B answers a call that nobody asked the app to run. D is wrong because the custom tools keep their loop while the server tool simply needs none; replacing it would mean building and hosting a sandbox.",
+    "vi": "C đúng: server tool do lập trình viên khai báo nhưng được thực thi trên hạ tầng của Anthropic. Lời gọi hiện ra dưới dạng block <code>server_tool_use</code>, kết quả về trong cùng phản hồi, và ứng dụng chỉ việc đọc các block. A làm lại việc đã xong và còn chạy mã do model viết trên máy chủ của ứng dụng. B trả lời cho một lời gọi mà không ai yêu cầu ứng dụng chạy. D sai vì các custom tool vẫn giữ vòng lặp của chúng còn server tool đơn giản là không cần; thay nó nghĩa là phải tự xây và vận hành sandbox."
+   },
+   "lesson": "486258"
+  },
+  {
+   "id": "d8-q55",
+   "skill": "d8s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A TypeScript service gives Claude nine tools. Each tool has a handwritten JSON schema that often drifts from the function it describes, and a homemade <code>while</code> loop sometimes forgets to send a result back. The team decides to move to the SDK's tool runner and define each tool with the Zod helper. Which TWO parts of the current code does this change make unnecessary? (Choose TWO.)",
+    "vi": "Một dịch vụ TypeScript cung cấp cho Claude chín tool. Mỗi tool có một JSON schema viết tay thường lệch với hàm mà nó mô tả, và một vòng lặp <code>while</code> tự viết đôi khi quên gửi kết quả trở lại. Đội quyết định chuyển sang tool runner của SDK và định nghĩa từng tool bằng helper Zod. HAI phần nào của mã hiện tại trở nên không cần thiết nhờ thay đổi này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The loop that checks <code>stop_reason</code> and appends each <code>tool_result</code> message.",
+     "vi": "Vòng lặp kiểm tra <code>stop_reason</code> và nối từng message <code>tool_result</code>."
+    },
+    {
+     "en": "The functions behind the tools, because the runner executes the lookups on Anthropic's infrastructure instead.",
+     "vi": "Các hàm phía sau tool, vì runner sẽ thực hiện việc tra cứu trên hạ tầng của Anthropic thay cho ứng dụng."
+    },
+    {
+     "en": "The tool descriptions, because the runner works out from the function's code when each tool should be called.",
+     "vi": "Các description của tool, vì runner tự suy ra từ mã của hàm khi nào nên gọi từng tool."
+    },
+    {
+     "en": "The nine handwritten JSON schemas, since a short Zod schema per tool takes their place.",
+     "vi": "Chín JSON schema viết tay, vì mỗi tool chỉ cần một Zod schema ngắn thay thế."
+    },
+    {
+     "en": "The <code>max_tokens</code> setting, because the runner chooses a suitable output limit for every request it sends to Claude.",
+     "vi": "Thiết lập <code>max_tokens</code>, vì runner tự chọn giới hạn đầu ra phù hợp cho mỗi request mà nó gửi tới Claude."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct: the runner drives the whole request, execute, return cycle until the final message, and the Zod helper describes each tool once, producing the schema and validating what Claude sends. B is wrong because the runner lives in the application's SDK: it calls your own <code>run</code> functions, which still wrap your existing code. C is wrong because every tool definition still carries a description, and Claude still reads it to choose. E is wrong because the runner takes the same request settings, including <code>max_tokens</code>, as an ordinary call.",
+    "vi": "A và D đúng: runner điều khiển trọn chu trình gửi request, thực thi, trả kết quả cho đến message cuối cùng, còn helper Zod mô tả mỗi tool một lần, tạo ra schema và kiểm tra dữ liệu Claude gửi. B sai vì runner nằm trong SDK của ứng dụng: nó gọi chính các hàm <code>run</code> của bạn, vốn vẫn bọc mã sẵn có. C sai vì mỗi định nghĩa tool vẫn có description, và Claude vẫn đọc nó để chọn. E sai vì runner nhận cùng các thiết lập request như một lời gọi thông thường, kể cả <code>max_tokens</code>."
+   },
+   "lesson": "486255"
+  },
+  {
+   "id": "d8-q56",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A veterinary chain's chat backend used its own tools for appointment data. The team moved those tools to an MCP server and connected the backend to it with an MCP client. The backend lists the server's tools and passes them to Claude. Assuming that Claude and the server now talk to each other directly, a developer deleted the code that handled <code>tool_use</code> blocks. Since then, every conversation stops as soon as Claude wants appointment data. What is missing?",
+    "vi": "Backend chat của một chuỗi phòng khám thú y từng dùng tool riêng để lấy dữ liệu lịch hẹn. Đội đã chuyển các tool đó sang một MCP server và nối backend với server bằng một MCP client. Backend lấy danh sách tool của server và truyền cho Claude. Vì nghĩ rằng giờ Claude và server nói chuyện trực tiếp với nhau, một lập trình viên đã xóa đoạn mã xử lý block <code>tool_use</code>. Từ đó, mọi cuộc hội thoại đều dừng ngay khi Claude cần dữ liệu lịch hẹn. Còn thiếu điều gì?"
+   },
+   "options": [
+    {
+     "en": "The server needs its own Anthropic API key, so that it can post each tool result into the conversation without the backend.",
+     "vi": "Server cần API key Anthropic riêng, để nó tự đưa từng kết quả tool vào cuộc hội thoại mà không cần backend."
+    },
+    {
+     "en": "The backend must run the requested call through the MCP client and return the output to Claude as a <code>tool_result</code>.",
+     "vi": "Backend phải chạy lời gọi được yêu cầu qua MCP client rồi trả kết quả cho Claude dưới dạng <code>tool_result</code>."
+    },
+    {
+     "en": "The backend must send the list-tools request again after each <code>tool_use</code> block, because listing the tools also executes them.",
+     "vi": "Backend phải gửi lại yêu cầu liệt kê tool sau mỗi block <code>tool_use</code>, vì việc liệt kê cũng đồng thời thực thi tool."
+    },
+    {
+     "en": "The appointment tools have to be rewritten as MCP resources, because a server is unable to execute tools for a chat application.",
+     "vi": "Các tool lịch hẹn phải được viết lại thành MCP resource, vì server không thể thực thi tool cho một ứng dụng chat."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct: MCP changes who defines and runs the tools, not the loop. Claude still answers with a <code>tool_use</code> block; the backend asks its MCP client to call the tool, the server does the work, and the backend sends the output back in the next user message. A invents a direct channel: the server only answers its client. C confuses two messages: listing returns definitions, while a separate call-tool request runs one tool with arguments. D is wrong because executing tools is a core job of an MCP server.",
+    "vi": "B đúng: MCP thay đổi bên định nghĩa và chạy tool, chứ không thay đổi vòng lặp. Claude vẫn trả lời bằng block <code>tool_use</code>; backend nhờ MCP client gọi tool, server thực hiện công việc, và backend gửi kết quả lại trong user message kế tiếp. A bịa ra một kênh trực tiếp: server chỉ trả lời client của nó. C nhầm hai loại message: liệt kê thì trả về định nghĩa, còn một yêu cầu gọi tool riêng mới chạy một tool với tham số. D sai vì thực thi tool là nhiệm vụ cốt lõi của MCP server."
+   },
+   "lesson": "296690"
+  },
+  {
+   "id": "d8-q57",
+   "skill": "d8s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum is building an MCP server for its curators' desktop client. The client needs two read-only things, both fetched by its own code: the names of all 3,000 exhibits, to fill an autocomplete box, and the full text of whichever exhibit the curator then picks, to insert into the prompt. Exhibits are added every week. Which TWO server definitions fit these needs best? (Choose TWO.)",
+    "vi": "Một bảo tàng đang xây MCP server cho ứng dụng desktop của các giám tuyển. Client cần hai thứ chỉ đọc, đều do mã của chính nó lấy về: tên của toàn bộ 3.000 hiện vật để điền vào ô autocomplete, và toàn văn của hiện vật mà giám tuyển chọn sau đó để chèn vào prompt. Mỗi tuần đều có hiện vật mới. HAI định nghĩa nào trên server phù hợp nhất với các nhu cầu này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "One direct resource for each exhibit, with 3,000 fixed URIs that are registered by hand on the server and extended every week.",
+     "vi": "Mỗi hiện vật một direct resource, với 3.000 URI cố định được đăng ký thủ công trên server và bổ sung hằng tuần."
+    },
+    {
+     "en": "A direct resource at a fixed URI such as <code>exhibits://all</code> that returns the list of names.",
+     "vi": "Một direct resource tại URI cố định như <code>exhibits://all</code>, trả về danh sách tên."
+    },
+    {
+     "en": "A prompt named <code>list_exhibits</code> that the curator has to run as a command before each search.",
+     "vi": "Một prompt tên <code>list_exhibits</code> mà giám tuyển phải chạy như một lệnh trước mỗi lần tìm."
+    },
+    {
+     "en": "A tool named <code>get_exhibit</code>, so that Claude decides whether the text the curator picked is worth fetching.",
+     "vi": "Một tool tên <code>get_exhibit</code>, để Claude quyết định liệu phần văn bản mà giám tuyển chọn có đáng lấy hay không."
+    },
+    {
+     "en": "A templated resource such as <code>exhibits://{exhibit_id}</code> that returns one exhibit's text.",
+     "vi": "Một templated resource như <code>exhibits://{exhibit_id}</code>, trả về toàn văn của một hiện vật."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct: application code decides when to read, so both needs are resources, usually one per kind of read. The list takes no input, so a fixed address is enough; the single text depends on an identifier, so the address carries a parameter that the server function receives. A replaces one template with thousands of entries to maintain. C uses a user-triggered instruction template to deliver data. D leaves the fetch to the model, although the client already knows exactly which text the curator wants in the prompt.",
+    "vi": "B và E đúng: mã ứng dụng quyết định khi nào đọc, nên cả hai nhu cầu đều là resource, thường mỗi kiểu đọc một resource. Danh sách không cần input nên một địa chỉ cố định là đủ; phần văn bản đơn lẻ phụ thuộc vào mã định danh nên địa chỉ mang một tham số mà hàm trên server nhận được. A thay một template bằng hàng nghìn mục phải bảo trì. C dùng mẫu chỉ dẫn do người dùng kích hoạt để đưa dữ liệu. D giao việc lấy dữ liệu cho model, dù client đã biết chính xác giám tuyển muốn đưa văn bản nào vào prompt."
+   },
+   "lesson": "296699"
+  },
+  {
+   "id": "d8-q58",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A legal publisher writes an MCP server with the official Python SDK. One tool is <code>@mcp.tool(name=\"replace_clause\", description=\"Replace a clause in a contract.\")</code> on a function <code>def replace_clause(ref: str, old: str, new: str)</code>. Claude picks the tool at the right moments, but it passes the contract's title as <code>ref</code> and a paraphrase of the clause as <code>old</code>, so the replacement never finds a match. What is the most direct improvement?",
+    "vi": "Một nhà xuất bản luật viết MCP server bằng Python SDK chính thức. Một tool là <code>@mcp.tool(name=\"replace_clause\", description=\"Replace a clause in a contract.\")</code> đặt trên hàm <code>def replace_clause(ref: str, old: str, new: str)</code>. Claude chọn tool đúng lúc, nhưng lại truyền tiêu đề hợp đồng vào <code>ref</code> và một câu diễn đạt lại của điều khoản vào <code>old</code>, nên việc thay thế không bao giờ khớp. Cải tiến trực tiếp nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Return an empty string when nothing matches, so that Claude quietly moves on to the next clause in the contract.",
+     "vi": "Trả về chuỗi rỗng khi không có gì khớp, để Claude lặng lẽ chuyển sang điều khoản tiếp theo trong hợp đồng."
+    },
+    {
+     "en": "Drop the SDK and write the server's JSON schemas by hand, because decorated functions cannot describe their parameters.",
+     "vi": "Bỏ SDK và viết tay các JSON schema của server, vì hàm dùng decorator không thể mô tả tham số của mình."
+    },
+    {
+     "en": "Add a <code>Field(description=...)</code> to each parameter, stating the ID format and that <code>old</code> must match exactly.",
+     "vi": "Thêm <code>Field(description=...)</code> cho từng tham số, nêu định dạng ID và yêu cầu <code>old</code> phải khớp chính xác."
+    },
+    {
+     "en": "Rename the tool to <code>replace_clause_exact</code> and leave the parameters as they are, since Claude reads only the tool's name.",
+     "vi": "Đổi tên tool thành <code>replace_clause_exact</code> và giữ nguyên các tham số, vì Claude chỉ đọc tên của tool."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct: the SDK builds the tool's JSON schema from the decorator, the type hints and the field descriptions. Without field descriptions, Claude sees three bare strings and has to guess what each one means; the description is the place for the identifier's format and the exact-match rule. A hides the failure: an empty result looks like valid data, so Claude carries on as if the edit had worked. B throws away the convenience of the SDK, which does support parameter descriptions. D relies on the name alone, although Claude also reads the description and the schema.",
+    "vi": "C đúng: SDK dựng JSON schema của tool từ decorator, type hint và mô tả của từng trường. Khi thiếu mô tả trường, Claude chỉ thấy ba chuỗi trơn và phải đoán ý nghĩa của từng chuỗi; mô tả chính là nơi ghi định dạng mã định danh và quy tắc khớp chính xác. A che giấu lỗi: kết quả rỗng trông như dữ liệu hợp lệ nên Claude tiếp tục như thể đã sửa xong. B vứt bỏ sự tiện lợi của SDK, vốn có hỗ trợ mô tả tham số. D chỉ dựa vào tên, trong khi Claude còn đọc cả description và schema."
+   },
+   "lesson": "296697"
+  },
+  {
+   "id": "d8-q59",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A developer has just finished a Python MCP server for a greenhouse operator, with two tools and a resource template for sensor readings. The chat application that will use it is owned by another team and will not be ready for two weeks. The developer wants to confirm today that each tool runs, returns the right content and handles a missing sensor ID. What is the quickest reliable way?",
+    "vi": "Một lập trình viên vừa viết xong MCP server bằng Python cho một đơn vị vận hành nhà kính, gồm hai tool và một resource template cho số liệu cảm biến. Ứng dụng chat sẽ dùng server này thuộc về đội khác và hai tuần nữa mới xong. Lập trình viên muốn xác nhận ngay hôm nay rằng mỗi tool chạy được, trả về đúng nội dung và xử lý được mã cảm biến không tồn tại. Cách nhanh và đáng tin nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Start the server with <code>mcp dev</code> and call each tool by hand in the MCP Inspector.",
+     "vi": "Khởi động server bằng <code>mcp dev</code> và gọi thử từng tool bằng tay trong MCP Inspector."
+    },
+    {
+     "en": "Paste the server's source file into Claude and ask it to predict what each tool would return for typical sensor IDs.",
+     "vi": "Dán mã nguồn của server vào Claude và nhờ nó dự đoán mỗi tool sẽ trả về gì với các mã cảm biến thường gặp."
+    },
+    {
+     "en": "Publish the server at a public URL and connect it to the operator's production assistant to see what happens.",
+     "vi": "Công khai server tại một URL công cộng và nối nó với trợ lý production của đơn vị vận hành để xem kết quả."
+    },
+    {
+     "en": "Build a small replacement chat application first, since a server can only be exercised through a complete client.",
+     "vi": "Dựng trước một ứng dụng chat nhỏ thay thế, vì server chỉ có thể được chạy thử thông qua một client hoàn chỉnh."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct: the Python SDK ships with a browser-based inspector that starts the server, lists its tools, resources and templates, and lets you run each one with chosen inputs, including a missing ID, without any application around it. B produces a guess about the code, not evidence of how it behaves. C tests on a live system and depends on Claude happening to call the right tool. D costs far more effort than needed and rests on a false claim, because the inspector already plays the client's role.",
+    "vi": "A đúng: Python SDK có sẵn một công cụ inspector chạy trên trình duyệt; nó khởi động server, liệt kê tool, resource và template, và cho phép chạy từng mục với input tùy chọn, kể cả mã không tồn tại, mà không cần ứng dụng nào bao quanh. B chỉ cho ra phỏng đoán về mã, không phải bằng chứng về cách nó hoạt động. C thử nghiệm trên hệ thống đang chạy thật và phụ thuộc vào việc Claude có tình cờ gọi đúng tool hay không. D tốn công hơn nhiều so với mức cần thiết và dựa trên một khẳng định sai, vì inspector đã đóng vai trò client."
+   },
+   "lesson": "296693"
+  },
+  {
+   "id": "d8-q60",
+   "skill": "d8s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A game studio connects a project-tracking MCP server, registered as <code>tracker</code>, to Claude Code. The lead wants <code>create_ticket</code> to run without a confirmation prompt and <code>delete_project</code> never to run at all, whatever a developer or a document asks for. All other tools on the server should keep prompting as they do today. Which TWO settings achieve this? (Choose TWO.)",
+    "vi": "Một studio game nối MCP server quản lý dự án, đăng ký với tên <code>tracker</code>, vào Claude Code. Trưởng nhóm muốn <code>create_ticket</code> chạy mà không cần hỏi xác nhận, còn <code>delete_project</code> thì không bao giờ được chạy, dù lập trình viên hay tài liệu nào yêu cầu. Mọi tool khác trên server vẫn phải hỏi như hiện nay. HAI thiết lập nào đạt được điều này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "An allow rule for <code>mcp__tracker__create_ticket</code> in the permission settings.",
+     "vi": "Một allow rule cho <code>mcp__tracker__create_ticket</code> trong phần thiết lập quyền."
+    },
+    {
+     "en": "An allow rule for the entire <code>tracker</code> server, so that none of its tools interrupts the developers' work.",
+     "vi": "Một allow rule cho toàn bộ server <code>tracker</code>, để không tool nào của nó làm gián đoạn công việc của lập trình viên."
+    },
+    {
+     "en": "A line in CLAUDE.md telling Claude that projects must not be deleted under any circumstances.",
+     "vi": "Một dòng trong CLAUDE.md nói với Claude rằng không được xóa dự án trong bất kỳ hoàn cảnh nào."
+    },
+    {
+     "en": "A deny rule for <code>mcp__tracker__delete_project</code> in the permission settings.",
+     "vi": "Một deny rule cho <code>mcp__tracker__delete_project</code> trong phần thiết lập quyền."
+    },
+    {
+     "en": "A mode that bypasses permission prompts, combined with a reminder to developers to review each session's output.",
+     "vi": "Một chế độ bỏ qua các lời hỏi quyền, kết hợp với lời nhắc lập trình viên xem lại kết quả của mỗi phiên."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct: a permission rule can name one MCP tool as <code>mcp__server__tool</code>. The allow rule lifts the prompt for ticket creation only, the deny rule blocks deletion no matter what Claude decides, and tools without a rule keep prompting. B also silences the prompts for every other tool, which the lead does not want. C is guidance that Claude may fail to follow; it does not block a call. E removes the prompts from all tools, and a review after the session comes too late for a deleted project.",
+    "vi": "A và D đúng: một permission rule có thể chỉ đích danh một MCP tool theo dạng <code>mcp__server__tool</code>. Allow rule bỏ bước hỏi riêng cho việc tạo ticket, deny rule chặn việc xóa bất kể Claude quyết định gì, và các tool không có rule vẫn hỏi như cũ. B làm tắt lời hỏi của mọi tool khác, điều mà trưởng nhóm không muốn. C là lời hướng dẫn mà Claude có thể không làm theo; nó không chặn lời gọi. E bỏ lời hỏi của tất cả tool, và xem lại sau phiên thì đã quá muộn với một dự án bị xóa."
+   },
+   "lesson": "486744-s12"
+  },
+  {
+   "id": "d8-q61",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A car-rental company connects a vendor's MCP server, named <code>fleet</code>, through the Messages API connector. To keep access read-only, the <code>mcp_toolset</code> has <code>default_config: {\"enabled\": false}</code> and <code>configs: {\"fleet_list_vehicles\": {\"enabled\": true}}</code>. The developer copied that tool name from an earlier Claude reply. The request succeeds without any error, but Claude says it has no way to look up vehicles. What is the cause?",
+    "vi": "Một công ty cho thuê xe nối MCP server của nhà cung cấp, đặt tên <code>fleet</code>, qua connector của Messages API. Để giữ quyền chỉ đọc, <code>mcp_toolset</code> có <code>default_config: {\"enabled\": false}</code> và <code>configs: {\"fleet_list_vehicles\": {\"enabled\": true}}</code>. Lập trình viên chép tên tool đó từ một câu trả lời trước của Claude. Request thành công, không có lỗi nào, nhưng Claude nói rằng nó không có cách nào tra cứu xe. Nguyên nhân là gì?"
+   },
+   "options": [
+    {
+     "en": "A default of <code>enabled: false</code> always wins, so tools cannot be switched back on one by one in <code>configs</code>.",
+     "vi": "Mặc định <code>enabled: false</code> luôn thắng, nên không thể bật lại từng tool một trong <code>configs</code>."
+    },
+    {
+     "en": "The key includes the server's name; <code>configs</code> expects the bare tool name and ignores names it does not know.",
+     "vi": "Khóa có kèm tên server; <code>configs</code> cần tên tool trần và bỏ qua những tên mà nó không biết."
+    },
+    {
+     "en": "The server is unreachable from the API, because connection failures are never reported when a toolset is configured.",
+     "vi": "Server không truy cập được từ API, vì lỗi kết nối không bao giờ được báo khi đã cấu hình toolset."
+    },
+    {
+     "en": "The tool has no handwritten schema in the request, so Claude cannot discover it until one is added to the <code>tools</code> array.",
+     "vi": "Tool không có schema viết tay trong request, nên Claude không thể phát hiện nó cho đến khi thêm schema vào mảng <code>tools</code>."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct: Claude may display a connector tool with the server name in front, but <code>configs</code> is keyed by the tool's own name, here presumably <code>list_vehicles</code>. An unknown key raises no error, so the tool simply keeps the disabled default. A is wrong because disabling everything and enabling selected tools is exactly how an allowlist is built. C blames the network without evidence and does not explain why the only enabled name carries a prefix. D is wrong because the connector discovers tools and schemas from the server; nobody writes them by hand.",
+    "vi": "B đúng: Claude có thể hiển thị tool của connector kèm tên server ở phía trước, nhưng <code>configs</code> dùng khóa là tên riêng của tool, ở đây có lẽ là <code>list_vehicles</code>. Khóa không xác định không gây lỗi, nên tool cứ giữ mặc định bị tắt. A sai vì tắt tất cả rồi bật những tool được chọn chính là cách dựng allowlist. C đổ lỗi cho mạng mà không có bằng chứng và không giải thích vì sao tên duy nhất được bật lại mang tiền tố. D sai vì connector tự phát hiện tool và schema từ server; không ai phải viết tay."
+   },
+   "lesson": "486260"
+  },
+  {
+   "id": "d8-q62",
+   "skill": "d8s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "At an insurer, two Claude Code needs come up in the same week. Priya has a personal stdio server for her own notes and wants it available in every project she opens, without teammates seeing it. The security team has a compliance-scanning server that must be present for all 600 employees and must not be removed or altered by individuals. Which TWO configuration choices match these needs? (Choose TWO.)",
+    "vi": "Tại một công ty bảo hiểm, hai nhu cầu về Claude Code phát sinh trong cùng một tuần. Priya có một server stdio cá nhân cho ghi chú của mình và muốn dùng được trong mọi dự án cô mở, mà đồng nghiệp không thấy. Đội bảo mật có một server quét tuân thủ phải hiện diện với toàn bộ 600 nhân viên và không cá nhân nào được gỡ hay sửa. HAI lựa chọn cấu hình nào đáp ứng các nhu cầu này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add the notes server at local scope while she is inside her current project's folder.",
+     "vi": "Thêm server ghi chú ở local scope khi cô đang đứng trong thư mục của dự án hiện tại."
+    },
+    {
+     "en": "Commit the scanning server to <code>.mcp.json</code> in each repository and ask all the teams to leave that entry untouched.",
+     "vi": "Commit server quét vào <code>.mcp.json</code> ở từng repository và yêu cầu mọi đội không đụng tới mục đó."
+    },
+    {
+     "en": "Add the notes server at user scope in her personal configuration.",
+     "vi": "Thêm server ghi chú ở user scope trong cấu hình cá nhân của cô."
+    },
+    {
+     "en": "Commit the notes server at project scope, so that it follows her into every repository she happens to clone.",
+     "vi": "Commit server ghi chú ở project scope, để nó đi theo cô vào mọi repository mà cô clone về."
+    },
+    {
+     "en": "Have administrators deploy the scanning server at enterprise scope.",
+     "vi": "Để quản trị viên triển khai server quét ở enterprise scope."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "C and E are correct: user scope is personal and covers all of one person's projects, while enterprise scope is pushed centrally by administrators, reaches everyone without individual setup and cannot be overridden. A keeps the notes server private but ties it to a single project. B depends on every repository having the file and on people respecting a request; anyone who can edit the repository can change it. D shares the personal server with all collaborators of that repository and still does nothing for her other projects.",
+    "vi": "C và E đúng: user scope là cá nhân và bao trùm mọi dự án của một người, còn enterprise scope do quản trị viên đẩy xuống tập trung, đến với mọi người mà không cần thiết lập riêng và không bị ghi đè. A giữ được tính riêng tư của server ghi chú nhưng gắn nó với một dự án duy nhất. B phụ thuộc vào việc repository nào cũng có file và mọi người tôn trọng lời yêu cầu; ai sửa được repository thì đổi được nó. D chia sẻ server cá nhân với mọi cộng tác viên của repository đó mà vẫn không giúp gì cho các dự án khác của cô."
+   },
+   "lesson": "486744-s12"
+  },
+  {
+   "id": "d8-q63",
+   "skill": "d8s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A freight company keeps an <code>invoice-audit</code> skill in its repository under <code>.claude/skills</code>. In Claude Code, asking 'audit this invoice' loads the skill and gives the expected report. A developer then writes a nightly job with the Claude Agent SDK that starts in the same repository and sends the same request, but the reports are generic and the skill never appears in the trace. The job's options do not mention settings at all. What should be fixed first?",
+    "vi": "Một công ty vận tải giữ skill <code>invoice-audit</code> trong repository tại <code>.claude/skills</code>. Trong Claude Code, yêu cầu 'audit this invoice' sẽ nạp skill và cho báo cáo đúng mong đợi. Sau đó một lập trình viên viết job chạy đêm bằng Claude Agent SDK, khởi động trong cùng repository và gửi cùng yêu cầu, nhưng báo cáo rất chung chung và skill không hề xuất hiện trong trace. Phần options của job không nhắc gì tới settings. Nên sửa gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Rewrite the skill's description with more trigger phrases, because the SDK matches requests more strictly than Claude Code does.",
+     "vi": "Viết lại description của skill với nhiều cụm từ kích hoạt hơn, vì SDK so khớp yêu cầu chặt chẽ hơn Claude Code."
+    },
+    {
+     "en": "Send the skill with a code-execution beta header, since the SDK runs all skills inside Anthropic's container.",
+     "vi": "Gửi skill kèm beta header của code execution, vì SDK chạy mọi skill bên trong container của Anthropic."
+    },
+    {
+     "en": "Copy the skill's full text into CLAUDE.md, which the SDK reads in every run regardless of how it is configured.",
+     "vi": "Chép toàn bộ nội dung skill vào CLAUDE.md, file mà SDK đọc ở mọi lần chạy bất kể cấu hình thế nào."
+    },
+    {
+     "en": "Set the SDK's setting sources explicitly so that they include the project's <code>.claude</code> files.",
+     "vi": "Đặt rõ ràng setting sources của SDK sao cho bao gồm các file <code>.claude</code> của dự án."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct: under the Agent SDK, whether filesystem settings such as skills and CLAUDE.md load is controlled by <code>settingSources</code> (<code>setting_sources</code> in Python). The advice is to set it explicitly instead of trusting a default. A changes a description that demonstrably works for the same request in Claude Code. B describes the Messages API path; the SDK runs in the developer's own process and environment. C does not help, because CLAUDE.md is loaded through the same setting, and it would also put a task-specific procedure into every session.",
+    "vi": "D đúng: với Agent SDK, việc các thiết lập trên filesystem như skill và CLAUDE.md có được nạp hay không do <code>settingSources</code> (<code>setting_sources</code> trong Python) quyết định. Lời khuyên là đặt rõ ràng thay vì tin vào mặc định. A thay đổi một description đã chứng tỏ hoạt động tốt với cùng yêu cầu trong Claude Code. B mô tả đường đi của Messages API; SDK chạy trong tiến trình và môi trường của chính lập trình viên. C không giúp được, vì CLAUDE.md cũng được nạp qua cùng thiết lập đó, và còn đưa một quy trình chuyên biệt vào mọi phiên."
+   },
+   "lesson": "486744-s08"
+  },
+  {
+   "id": "d8-q64",
+   "skill": "d8s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A solo developer maintains a small reporting script that calls the Messages API once a day. Claude needs one new capability: reading yesterday's totals from a private SQLite file that sits next to the script. No other application or person will ever need this. A friend recommends building and hosting an MCP server for it, 'because that is how tools are done now'. What is the most sensible choice?",
+    "vi": "Một lập trình viên làm một mình duy trì một script báo cáo nhỏ, mỗi ngày gọi Messages API một lần. Claude cần thêm đúng một khả năng: đọc tổng số của ngày hôm qua từ một file SQLite riêng nằm cạnh script. Không ứng dụng hay người nào khác cần đến khả năng này. Một người bạn khuyên xây và vận hành một MCP server cho việc đó, 'vì giờ tool phải làm như vậy'. Lựa chọn hợp lý nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Host a remote MCP server for the file, because a tool that is wired directly into an application cannot be called by Claude.",
+     "vi": "Vận hành một MCP server từ xa cho file này, vì tool gắn trực tiếp vào ứng dụng thì Claude không gọi được."
+    },
+    {
+     "en": "Write a skill that describes the table layout, so that Claude learns the totals without running any query.",
+     "vi": "Viết một skill mô tả cấu trúc bảng, để Claude nắm được tổng số mà không cần chạy truy vấn nào."
+    },
+    {
+     "en": "Define one custom tool in the script and run the query in the script's own code.",
+     "vi": "Định nghĩa một custom tool trong script và chạy truy vấn bằng chính mã của script."
+    },
+    {
+     "en": "Enable the web fetch server tool and give it the path of the file on the developer's machine.",
+     "vi": "Bật server tool web fetch và đưa cho nó đường dẫn của file trên máy của lập trình viên."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct: when an integration serves one project and one user, a tool defined in the script itself is simpler than a separate process to build and maintain. MCP earns its cost when several clients or people reuse the same integration. A is false: a custom tool in the <code>tools</code> array is the basic way to give Claude a capability. B teaches a procedure but provides no access to live data. D cannot work, because web fetch retrieves URLs from Anthropic's side and cannot open a local file.",
+    "vi": "C đúng: với tích hợp chỉ thuộc một dự án và một người dùng, tool gắn thẳng vào lời gọi API đơn giản hơn một tiến trình riêng phải xây và bảo trì. MCP chỉ đáng chi phí khi nhiều client hoặc nhiều người dùng lại cùng một tích hợp. A sai: custom tool trong mảng <code>tools</code> là cách cơ bản để trao cho Claude một khả năng. B dạy một quy trình nhưng không cho truy cập dữ liệu sống. D không thể hoạt động, vì web fetch lấy URL từ phía Anthropic và không mở được file cục bộ."
+   },
+   "lesson": "486744-s12"
+  }
+ ]
+}

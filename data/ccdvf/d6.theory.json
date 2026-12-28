@@ -1,0 +1,1162 @@
+{
+ "tagline": {
+  "en": "Spend context deliberately, fix prompts by diagnosis, let schemas guard the format, and answer from sources.",
+  "vi": "Tiêu context có chủ đích, sửa prompt bằng chẩn đoán, để schema giữ định dạng, và trả lời từ nguồn."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>TRIM · TUNE · TYPE · TRACE</b>: TRIM what the window carries, TUNE the prompt by naming the missing piece, TYPE the output with a schema, TRACE each answer to a supplied source or admit it isn't there.",
+   "vi": "<b>TRIM · TUNE · TYPE · TRACE</b>: TRIM bớt thứ window phải mang, TUNE prompt bằng cách gọi tên phần còn thiếu, TYPE output bằng schema, TRACE mỗi câu trả lời về nguồn đã cung cấp hoặc thừa nhận là không có."
+  },
+  "analogy": {
+   "en": "Picture a chef with one small counter. Clear away used bowls (context), write the order so nobody has to guess (prompt), serve in a tray with fixed compartments (schema), and cook from the recipe card on the counter, not from memory (grounding).",
+   "vi": "Hãy hình dung một đầu bếp chỉ có một mặt bếp nhỏ. Dọn tô đã dùng (context), ghi phiếu gọi món để không ai phải đoán (prompt), bày ra khay có ngăn cố định (schema), và nấu theo thẻ công thức trên bếp chứ không theo trí nhớ (grounding)."
+  },
+  "goldenRules": [
+   {
+    "en": "If errors begin only after many turns, measure the context before changing tools or models.",
+    "vi": "Nếu lỗi chỉ bắt đầu sau nhiều lượt, hãy đo context trước khi đổi tool hay model."
+   },
+   {
+    "en": "Compact to continue, clear to change task, rewind to undo, delegate when only the answer matters.",
+    "vi": "Compact để tiếp tục, clear để đổi việc, rewind để hoàn tác, giao subagent khi chỉ cần đáp án."
+   },
+   {
+    "en": "Tell every summary and every subagent exactly what it must carry.",
+    "vi": "Nói rõ với mỗi bản tóm tắt và mỗi subagent chính xác điều phải mang theo."
+   },
+   {
+    "en": "Name the failure, add the one missing piece, and rerun the whole eval.",
+    "vi": "Gọi tên lỗi, thêm đúng phần còn thiếu, rồi chạy lại toàn bộ eval."
+   },
+   {
+    "en": "Plain rules with a purpose beat capitals and repetition.",
+    "vi": "Quy tắc viết bình thường kèm mục đích hơn chữ in hoa và lặp lại."
+   },
+   {
+    "en": "Final answer: JSON schema. Tool arguments: strict. Always check stop_reason.",
+    "vi": "Câu trả lời cuối: JSON schema. Tham số tool: strict. Luôn kiểm tra stop_reason."
+   },
+   {
+    "en": "A valid shape says nothing about whether the value is right.",
+    "vi": "Đúng dạng không nói gì về việc giá trị có đúng hay không."
+   },
+   {
+    "en": "Supply the source, define the \"not found\" reply, and test the retrieval handoff.",
+    "vi": "Cung cấp nguồn, định nghĩa câu trả lời \"không tìm thấy\", và test khâu bàn giao truy xuất."
+   }
+  ]
+ },
+ "skills": {
+  "d6s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Context is a budget you pay for",
+      "vi": "Context là ngân sách phải trả tiền"
+     },
+     "body": {
+      "en": "The window holds the system prompt, the chat history, tool definitions, tool results, attached files, thinking and the reply. All of it is sent and billed on every call, so a long session gets slower and more expensive each turn. The aim is not to fit everything in but to <b>fit the right things in</b>. A bigger window postpones the problem; it doesn't decide what belongs there.",
+      "vi": "Window chứa system prompt, lịch sử chat, định nghĩa tool, tool result, file đính kèm, thinking và câu trả lời. Tất cả được gửi và tính phí ở mỗi lần gọi, nên session dài càng về sau càng chậm và đắt. Mục tiêu không phải nhét cho đủ mà là <b>đưa đúng thứ cần thiết</b>. Window lớn hơn chỉ hoãn vấn đề, không quyết định thay bạn cái gì nên nằm trong đó."
+     },
+     "lesson": "486261"
+    },
+    {
+     "term": {
+      "en": "Overflow disguised as bad tool choice",
+      "vi": "Tràn context đội lốt chọn sai tool"
+     },
+     "body": {
+      "en": "Real tool outputs are usually far longer than test fixtures, so a session that ran cleanly in staging fills up after a few production turns. Accumulated results crowd out the opening instructions, and the agent starts picking wrong tools or skipping steps. The giveaway is timing: early turns are fine, and trouble starts after <b>a certain number of turns</b>. Look at token usage per turn before touching the schemas or the model.",
+      "vi": "Tool output thật thường dài hơn fixture rất nhiều, nên session chạy ổn ở staging sẽ đầy chỉ sau vài lượt production. Kết quả tích lũy lấn át chỉ dẫn ban đầu, và agent bắt đầu chọn sai tool hoặc bỏ bước. Dấu hiệu nằm ở thời điểm: các lượt đầu ổn, rắc rối bắt đầu sau <b>một số lượt nhất định</b>. Hãy xem lượng token theo từng lượt trước khi đụng tới schema hay model."
+     },
+     "lesson": "486743-s14"
+    },
+    {
+     "term": {
+      "en": "Measure with count_tokens",
+      "vi": "Đo bằng count_tokens"
+     },
+     "body": {
+      "en": "<code>count_tokens</code> accepts a normal Messages request body and reports its size without generating anything. Use it twice: before launch, on requests that carry the <b>largest real</b> tool results; and in production, as a gate that triggers trimming or summarizing before an oversized request goes out. Character-to-token ratios are not a substitute, because tokenizers differ between model generations. Resending an oversized request unchanged never helps.",
+      "vi": "<code>count_tokens</code> nhận body của một request Messages bình thường và báo kích thước mà không sinh gì cả. Dùng nó hai lần: trước khi ra mắt, trên request mang tool result <b>thật và lớn nhất</b>; và ở production, làm cổng chặn để cắt bớt hoặc tóm tắt trước khi gửi request quá lớn. Tỉ lệ ký tự trên token không thay thế được, vì tokenizer khác nhau giữa các thế hệ model. Gửi lại y nguyên request quá lớn không bao giờ có ích."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "Prune tool output after use",
+      "vi": "Cắt tool output sau khi dùng"
+     },
+     "body": {
+      "en": "A tool result stays in the history until your application removes it. Once the agent has extracted what it needs, such as a finding saved in its notes, drop the raw text and keep only the latest results. Pruning fits material that is truly disposable. Keep results the agent must consult again, or it will simply call the tool a second time.",
+      "vi": "Tool result nằm lại trong lịch sử cho đến khi ứng dụng của bạn gỡ nó ra. Khi agent đã rút được thứ cần, chẳng hạn một phát hiện đã lưu vào ghi chú, hãy bỏ văn bản thô và chỉ giữ các kết quả gần nhất. Cắt bỏ hợp với thứ thật sự dùng xong là thôi. Hãy giữ những kết quả agent còn phải tra lại, nếu không nó sẽ gọi tool lần nữa."
+     },
+     "lesson": "486743-s14"
+    },
+    {
+     "term": {
+      "en": "Load just in time, return little",
+      "vi": "Nạp đúng lúc, trả về ít"
+     },
+     "body": {
+      "en": "The cheapest token never enters the window. Give the agent a tool to fetch the piece it needs now rather than loading everything at the start, and shape the tool so that it returns only the fields the next step uses, with a small default size and a way to ask for more. Telling Claude to ignore surplus data doesn't help: those tokens are already in the context and already paid for.",
+      "vi": "Token rẻ nhất là token không bao giờ vào window. Hãy cho agent một tool để lấy phần nó cần lúc này thay vì nạp hết từ đầu, và thiết kế tool chỉ trả những trường bước tiếp theo dùng tới, với kích thước mặc định nhỏ và cách để xin thêm. Bảo Claude bỏ qua dữ liệu thừa không có tác dụng: số token đó đã nằm trong context và đã bị tính tiền."
+     },
+     "lesson": "486261"
+    },
+    {
+     "term": {
+      "en": "The summary prompt decides what survives",
+      "vi": "Prompt tóm tắt quyết định cái gì còn lại"
+     },
+     "body": {
+      "en": "Compaction replaces old turns with a summary, and anything the summary leaves out is gone for the model. A vague or very short summarizer prompt loses IDs, decisions and user refusals. Name the state to keep: files changed, choices made, errors and how they were solved. In Claude Code, text after the command does this, as in <code>/compact keep the migration plan</code>. Compacting less often, or adding a rule to remember, brings nothing back.",
+      "vi": "Compaction thay các lượt cũ bằng một bản tóm tắt, và thứ gì bản tóm tắt bỏ sót thì model không còn biết nữa. Prompt tóm tắt mơ hồ hoặc quá ngắn làm mất ID, quyết định và những điều người dùng đã từ chối. Hãy nêu rõ trạng thái cần giữ: file đã sửa, lựa chọn đã chốt, lỗi và cách xử lý. Trong Claude Code, phần chữ sau lệnh làm việc này, ví dụ <code>/compact keep the migration plan</code>. Compact thưa hơn hay thêm quy tắc phải nhớ đều không lấy lại được gì."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "Server-side compaction and its output cap",
+      "vi": "Server-side compaction và trần output"
+     },
+     "body": {
+      "en": "You opt in with an edit of type <code>compact_20260112</code> under <code>context_management</code>; the API then watches the input size and summarizes when a threshold is crossed. <code>max_tokens</code> limits <b>the summary as well as the answer</b>. Set it for short replies only, and the summary may be cut off without an error, while still taking the place of the old turns. Symptom: early topics are remembered, later ones are not.",
+      "vi": "Bạn bật tính năng bằng một edit loại <code>compact_20260112</code> trong <code>context_management</code>; API sẽ tự theo dõi kích thước input và tóm tắt khi vượt ngưỡng. <code>max_tokens</code> giới hạn <b>cả bản tóm tắt lẫn câu trả lời</b>. Nếu chỉ đặt theo câu trả lời ngắn, bản tóm tắt có thể bị cắt mà không báo lỗi, nhưng vẫn thay chỗ các lượt cũ. Triệu chứng: nhớ chủ đề đầu, không nhớ phần sau."
+     },
+     "lesson": "486261"
+    },
+    {
+     "term": {
+      "en": "Compact to continue, clear to change",
+      "vi": "Compact để tiếp tục, clear để đổi việc"
+     },
+     "body": {
+      "en": "<ul><li><b><code>/compact</code></b>: same task, window filling up, decisions still needed.</li><li><b><code>/clear</code></b>: a new, unrelated task, or a review that should not be colored by how the code was written.</li></ul>Hours elapsed and a clarifying question are not signals; relevance is. <code>/context</code> shows what takes up the space. Anything every session needs belongs in CLAUDE.md, since clearing removes the conversation.",
+      "vi": "<ul><li><b><code>/compact</code></b>: cùng một việc, window đang đầy, các quyết định vẫn cần.</li><li><b><code>/clear</code></b>: việc mới không liên quan, hoặc một lần review không nên bị ảnh hưởng bởi quá trình viết code.</li></ul>Số giờ đã trôi qua hay một câu hỏi làm rõ không phải tín hiệu; mức liên quan mới là tín hiệu. <code>/context</code> cho thấy thứ gì đang chiếm chỗ. Điều mà session nào cũng cần thì đặt trong CLAUDE.md, vì clear xoá hội thoại."
+     },
+     "lesson": "469793"
+    },
+    {
+     "term": {
+      "en": "Rewind instead of arguing",
+      "vi": "Rewind thay vì tranh cãi"
+     },
+     "body": {
+      "en": "Each prompt you send in Claude Code creates a checkpoint. When Claude has gone down a wrong path, press Escape twice on an empty prompt and go back: code and chat together, or only one of them. This removes the detour from the context, while more corrections would only add to it. The menu can also summarize only what came before or after a point. Save your own later edits to those files first, because restoring code can discard them.",
+      "vi": "Mỗi prompt bạn gửi trong Claude Code tạo một checkpoint. Khi Claude đi sai hướng, nhấn Escape hai lần ở ô prompt trống rồi quay lại: cả code lẫn hội thoại, hoặc chỉ một trong hai. Cách này gỡ đoạn đi lạc khỏi context, còn sửa lời thêm chỉ làm context dài ra. Menu này còn cho phép chỉ tóm tắt phần trước hoặc sau một điểm. Hãy lưu các chỗ bạn tự sửa sau đó trong những file ấy trước, vì khôi phục code có thể xoá mất chúng."
+     },
+     "lesson": "486901"
+    },
+    {
+     "term": {
+      "en": "Subagents keep the noise elsewhere",
+      "vi": "Subagent giữ phần ồn ào ở nơi khác"
+     },
+     "body": {
+      "en": "A subagent reads, searches and calls tools in <b>its own window</b>, and only its summary returns to the main thread. That makes it a good fit for research across many documents when you need the findings, not the trail: the report is then written from condensed findings with their sources. The price is visibility, because the main thread can't see how a conclusion was reached. Running the same reads in parallel in one context saves time but not space.",
+      "vi": "Subagent đọc, tìm kiếm và gọi tool trong <b>window riêng</b>, và chỉ bản tóm tắt quay về luồng chính. Vì vậy nó hợp với việc nghiên cứu nhiều tài liệu khi bạn cần phát hiện chứ không cần dấu vết: báo cáo sau đó được viết từ các phát hiện cô đọng kèm nguồn. Cái giá là khả năng quan sát, vì luồng chính không thấy kết luận được rút ra thế nào. Chạy song song các lượt đọc đó trong cùng một context tiết kiệm thời gian chứ không tiết kiệm chỗ."
+     },
+     "lesson": "450698"
+    },
+    {
+     "term": {
+      "en": "What a handoff must contain",
+      "vi": "Bàn giao phải có những gì"
+     },
+     "body": {
+      "en": "A subagent begins with an empty history, so a constraint agreed in the parent chat doesn't exist for it unless you write it down. Hand over four things: a scoped task, the few earlier decisions that matter, the tools it may use, and a clear condition for stopping. Passing the full transcript defeats the purpose of isolation. A larger model can't guess a requirement that appears nowhere in its input.",
+      "vi": "Subagent khởi đầu với lịch sử trống, nên ràng buộc đã chốt ở hội thoại cha không tồn tại với nó nếu bạn không ghi ra. Hãy bàn giao bốn thứ: việc có phạm vi rõ, vài quyết định trước đó có liên quan, các tool được dùng, và điều kiện dừng rõ ràng. Chuyển cả transcript làm mất ý nghĩa của việc cô lập. Model lớn hơn cũng không đoán được yêu cầu không hề có trong input của nó."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "When delegation backfires",
+      "vi": "Khi giao việc phản tác dụng"
+     },
+     "body": {
+      "en": "Ask whether the intermediate work matters to you. If it does, stay in the main thread:<ul><li><b>Test runs</b>: a report of \"tests failed\" hides the output you need to fix them.</li><li><b>Dependent steps</b>: reproduce, diagnose, fix loses detail at each handoff.</li><li><b>Expert personas</b>: claiming expertise adds no knowledge.</li></ul>Research, independent review and jobs that need their own system prompt remain good candidates.",
+      "vi": "Hãy tự hỏi phần việc trung gian có quan trọng với bạn không. Nếu có, giữ nó ở luồng chính:<ul><li><b>Chạy test</b>: báo cáo \"test lỗi\" giấu đi output bạn cần để sửa.</li><li><b>Các bước phụ thuộc nhau</b>: tái hiện, chẩn đoán, sửa sẽ rơi mất chi tiết ở mỗi lần bàn giao.</li><li><b>Vai chuyên gia</b>: tự nhận là chuyên gia không thêm kiến thức nào.</li></ul>Nghiên cứu, review độc lập và việc cần system prompt riêng vẫn là ứng viên tốt."
+     },
+     "lesson": "450701"
+    },
+    {
+     "term": {
+      "en": "State that outlives a session",
+      "vi": "Trạng thái sống lâu hơn session"
+     },
+     "body": {
+      "en": "The API keeps nothing between conversations. Decide early where lasting state lives: a database, files such as a progress log and test status, or the <b>memory tool</b>, where Claude reads and writes notes in a directory whose storage you provide. Start each case or work window fresh and load only the relevant, current part. Replaying every old transcript, or never ending a conversation, carries stale facts and rising cost. Self-contained jobs need no memory at all.",
+      "vi": "API không giữ gì giữa các hội thoại. Hãy quyết định sớm trạng thái lâu dài nằm ở đâu: cơ sở dữ liệu, các file như nhật ký tiến độ và tình trạng test, hoặc <b>memory tool</b>, nơi Claude đọc và ghi ghi chú trong một thư mục mà bạn lo phần lưu trữ. Mở mới cho mỗi vụ việc hoặc mỗi đợt làm và chỉ nạp phần liên quan, còn đúng. Phát lại mọi transcript cũ, hoặc không bao giờ kết thúc hội thoại, sẽ kéo theo thông tin cũ và chi phí tăng dần. Việc khép kín thì không cần bộ nhớ."
+     },
+     "lesson": "486743-s19"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Window = budget, billed every call",
+     "vi": "Window = ngân sách, tính phí mỗi lần"
+    },
+    {
+     "en": "Late-turn tool errors → check tokens",
+     "vi": "Lỗi tool ở lượt muộn → xem token"
+    },
+    {
+     "en": "Count tokens on largest inputs",
+     "vi": "Đếm token trên input lớn nhất"
+    },
+    {
+     "en": "Prune used results, fetch just in time",
+     "vi": "Cắt kết quả đã dùng, nạp đúng lúc"
+    },
+    {
+     "en": "Compact: name what must survive",
+     "vi": "Compact: nêu rõ thứ phải giữ"
+    },
+    {
+     "en": "New task → /clear; wrong path → rewind",
+     "vi": "Việc mới → /clear; sai hướng → rewind"
+    },
+    {
+     "en": "Subagent: scoped task, summary back",
+     "vi": "Subagent: việc rõ phạm vi, trả tóm tắt"
+    },
+    {
+     "en": "Lasting state lives outside context",
+     "vi": "Trạng thái lâu dài nằm ngoài context"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Rewriting tool descriptions when errors only start late in the session.",
+     "vi": "Viết lại mô tả tool trong khi lỗi chỉ bắt đầu ở cuối session."
+    },
+    {
+     "en": "Setting max_tokens for short replies and silently cutting off the compaction summary.",
+     "vi": "Đặt max_tokens theo câu trả lời ngắn khiến bản tóm tắt compaction bị cắt âm thầm."
+    },
+    {
+     "en": "Assuming a subagent knows what was agreed in the parent conversation.",
+     "vi": "Cho rằng subagent biết điều đã thống nhất trong hội thoại cha."
+    },
+    {
+     "en": "Buying a larger window instead of deciding what belongs in it.",
+     "vi": "Mua window lớn hơn thay vì quyết định cái gì nên nằm trong đó."
+    },
+    {
+     "en": "Hiding test output behind a subagent's one-line report.",
+     "vi": "Giấu output của test sau báo cáo một dòng của subagent."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Situation",
+      "vi": "Tình huống"
+     },
+     {
+      "en": "Use",
+      "vi": "Dùng"
+     },
+     {
+      "en": "What you give up",
+      "vi": "Cái mất đi"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Same task, window filling up",
+       "vi": "Cùng việc, window đang đầy"
+      },
+      {
+       "en": "Compaction with named state",
+       "vi": "Compaction có nêu trạng thái cần giữ"
+      },
+      {
+       "en": "Details the summary omits",
+       "vi": "Chi tiết mà bản tóm tắt bỏ sót"
+      }
+     ],
+     [
+      {
+       "en": "Claude took a wrong path",
+       "vi": "Claude đi sai hướng"
+      },
+      {
+       "en": "Rewind to a checkpoint",
+       "vi": "Rewind về checkpoint"
+      },
+      {
+       "en": "Everything after that point",
+       "vi": "Mọi thứ sau điểm đó"
+      }
+     ],
+     [
+      {
+       "en": "Next task is unrelated",
+       "vi": "Việc tiếp theo không liên quan"
+      },
+      {
+       "en": "Clear or a new session",
+       "vi": "Clear hoặc session mới"
+      },
+      {
+       "en": "The whole conversation",
+       "vi": "Toàn bộ hội thoại"
+      }
+     ],
+     [
+      {
+       "en": "Large search, small answer",
+       "vi": "Tìm nhiều, đáp án ngắn"
+      },
+      {
+       "en": "Subagent",
+       "vi": "Subagent"
+      },
+      {
+       "en": "How the answer was found",
+       "vi": "Cách tìm ra đáp án"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Why long context degrades",
+    "Prune at the source",
+    "Subagent isolation",
+    "Memory and state outside the window",
+    "When to start fresh"
+   ]
+  },
+  "d6s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Diagnose first, then add one piece",
+      "vi": "Chẩn đoán trước, thêm một phần"
+     },
+     "body": {
+      "en": "A failing prompt usually lacks a structural part, not better wording. Read the symptom:<ul><li>right idea, wrong form → output constraint</li><li>drifting role, tone or scope → sharper system prompt</li><li>invented structure → examples</li><li>works except on odd inputs → a rule or example for that variant</li></ul>Add the matching part and test again. If instructions and data blur together, use tags.",
+      "vi": "Prompt hỏng thường thiếu một thành phần cấu trúc chứ không thiếu câu chữ hay hơn. Hãy đọc triệu chứng:<ul><li>đúng ý, sai dạng → ràng buộc output</li><li>vai trò, giọng hay phạm vi trôi dần → system prompt rõ hơn</li><li>tự bịa cấu trúc → ví dụ</li><li>chỉ hỏng với input lạ → quy tắc hoặc ví dụ cho biến thể đó</li></ul>Thêm đúng phần còn thiếu rồi thử lại. Nếu chỉ dẫn và dữ liệu lẫn vào nhau, hãy dùng thẻ."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "System prompt as standing contract",
+      "vi": "System prompt là hợp đồng thường trực"
+     },
+     "body": {
+      "en": "Role, audience, scope and rules that hold for every reply go in the system prompt, where they apply whatever the user types. Policy pasted into a user message reads like something the user said, so the user can argue with it. A specific role and the conventions of the field also fix a generic tone. The user turn carries the data and the question of this request.",
+      "vi": "Vai trò, đối tượng đọc, phạm vi và các quy tắc áp dụng cho mọi câu trả lời đặt trong system prompt, nơi chúng có hiệu lực dù người dùng gõ gì. Chính sách dán vào user message trông như lời của người dùng, nên người dùng có thể cãi lại. Vai trò cụ thể cùng quy ước của ngành cũng chữa được giọng văn chung chung. User turn mang dữ liệu và câu hỏi của request này."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Tags separate instructions from material",
+      "vi": "Thẻ tách chỉ dẫn khỏi tư liệu"
+     },
+     "body": {
+      "en": "Without markers, instructions, examples and pasted documents look alike to the model. Wrap each part in a descriptive tag; no official names exist, so choose ones that describe the content, such as <code>&lt;minutes_march&gt;</code>. Tags stop details of an example from leaking into real answers and let Claude attribute a fact to the right document. A plea to be careful provides no such boundary.",
+      "vi": "Không có dấu phân cách, chỉ dẫn, ví dụ và tài liệu dán vào trông như nhau đối với model. Hãy bọc mỗi phần trong một thẻ mô tả; không có tên chính thức nào, nên chọn tên nói lên nội dung, như <code>&lt;minutes_march&gt;</code>. Thẻ ngăn chi tiết của ví dụ rò vào câu trả lời thật và giúp Claude gán dữ kiện về đúng tài liệu. Lời dặn hãy cẩn thận không tạo ra ranh giới như vậy."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Zero-shot, one-shot, multi-shot",
+      "vi": "Zero-shot, one-shot, multi-shot"
+     },
+     "body": {
+      "en": "Zero-shot gives only the instruction, one-shot adds a sample input with its output, multi-shot adds several. Examples do not train the model; they travel in the prompt and <b>cost tokens on every call</b>. Begin without them when the output form is obvious. Add one or two when structure, casing or an edge case keeps going wrong. Examples may also let a cheaper model reach the bar, so judge both choices on the same eval.",
+      "vi": "Zero-shot chỉ đưa chỉ dẫn, one-shot thêm một input mẫu kèm output, multi-shot thêm vài cặp. Ví dụ không huấn luyện model; chúng nằm trong prompt và <b>tốn token ở mọi lần gọi</b>. Hãy bắt đầu không có ví dụ khi dạng output đã hiển nhiên. Thêm một hai ví dụ khi cấu trúc, chữ hoa thường hay ca biên cứ sai. Ví dụ cũng có thể giúp model rẻ hơn đạt chuẩn, nên hãy đánh giá cả hai lựa chọn trên cùng bộ eval."
+     },
+     "lesson": "486742-s04"
+    },
+    {
+     "term": {
+      "en": "Pick examples that teach the pattern",
+      "vi": "Chọn ví dụ dạy được khuôn mẫu"
+     },
+     "body": {
+      "en": "Claude infers the pattern from what it sees, so a lone sample gets imitated down to its length and phrasing. Show varied cases, including the awkward ones where errors occur. For classification, state the rule that separates two easily confused labels and show a correctly labeled borderline case. One more easy example teaches nothing about the boundary. Good outputs from your own eval runs make excellent examples.",
+      "vi": "Claude suy ra khuôn mẫu từ những gì nó thấy, nên một mẫu đơn lẻ bị bắt chước tới cả độ dài và câu chữ. Hãy đưa các trường hợp đa dạng, gồm cả những ca khó nơi lỗi xảy ra. Với phân loại, hãy nêu quy tắc tách hai nhãn dễ nhầm và cho xem một ca giáp ranh được gắn nhãn đúng. Thêm một ví dụ dễ không dạy gì về ranh giới. Output tốt từ chính các lần chạy eval của bạn là ví dụ rất tốt."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Spell out the output",
+      "vi": "Nói rõ output cần gì"
+     },
+     "body": {
+      "en": "An output constraint names the form of the answer: sections in order, fields, length, whether an introduction is allowed, and what to write when the data is missing. Without it, each run fills the gaps differently: two lines one time, two pages the next. If a page or program shows the text directly, ask for the answer without a preamble and inside a tag your code extracts. When a program parses it strictly, move the rule to a schema.",
+      "vi": "Ràng buộc output nêu dạng của câu trả lời: các phần theo thứ tự, trường, độ dài, có được mở đầu hay không, và viết gì khi thiếu dữ liệu. Thiếu nó, mỗi lần chạy lấp chỗ trống một kiểu: lần này hai dòng, lần sau hai trang. Nếu trang web hay chương trình hiển thị thẳng văn bản, hãy yêu cầu trả lời không mở đầu và đặt trong một thẻ để code trích ra. Khi chương trình parse chặt chẽ, hãy chuyển quy tắc đó sang schema."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Longer prompts, longer answers",
+      "vi": "Prompt dài hơn, trả lời dài hơn"
+     },
+     "body": {
+      "en": "When a prompt grows with every revision and results don't improve, stop and diagnose; about three failed rounds is the signal. Wordy prompts also cost latency, because Claude tends to <b>match the length and style</b> of what it reads. That applies to form too: a prompt written in bullets invites bullets, and one in prose invites prose. Remove the padding, then add the constraint or example that was missing.",
+      "vi": "Khi prompt dài thêm sau mỗi lần sửa mà kết quả không khá lên, hãy dừng lại và chẩn đoán; khoảng ba vòng thất bại là tín hiệu. Prompt dài dòng còn làm tăng độ trễ, vì Claude có xu hướng <b>bắt chước độ dài và văn phong</b> của thứ nó đọc. Điều đó đúng cả với hình thức: prompt viết bằng gạch đầu dòng kéo theo gạch đầu dòng, viết thành văn xuôi thì kéo theo văn xuôi. Hãy bỏ phần thừa, rồi thêm ràng buộc hoặc ví dụ còn thiếu."
+     },
+     "lesson": "486743-s03"
+    },
+    {
+     "term": {
+      "en": "Plain wording, with the replacement named",
+      "vi": "Viết bình thường, nêu cách thay thế"
+     },
+     "body": {
+      "en": "Current models follow a plainly worded rule. Capitals and MUST make them <b>over-apply</b> it, for example running a tool where none is needed; state when the action is useful instead. After a ban, say what to do in its place: \"write flowing paragraphs\" works better than \"no Markdown\". Prefer rules you could check from the output. If a rule may never bend, enforce it in code rather than in wording.",
+      "vi": "Model hiện nay tuân theo quy tắc viết bình thường. Chữ in hoa và MUST khiến chúng <b>áp dụng quá mức</b>, chẳng hạn chạy tool ở chỗ không cần; hãy nêu khi nào hành động đó có ích. Sau một điều cấm, hãy nói phải làm gì thay thế: \"viết thành đoạn văn liền mạch\" hiệu quả hơn \"không dùng Markdown\". Ưu tiên quy tắc có thể kiểm tra được từ output. Quy tắc không bao giờ được phá thì thực thi bằng code, không phải bằng câu chữ."
+     },
+     "lesson": "486929"
+    },
+    {
+     "term": {
+      "en": "Say the goal, not only the rule",
+      "vi": "Nêu mục tiêu, không chỉ quy tắc"
+     },
+     "body": {
+      "en": "Claude can honor the letter of an instruction and miss its purpose. Asked for ideas, it gives ideas; if you want the work done, ask for the work. A ban on one item covers that item; explaining why, for instance that the text must fit a tiny display, covers cases you never listed. If the reply obeys the wording yet helps nobody, <b>restate the intent</b>. Repeating it louder closes no gap.",
+      "vi": "Claude có thể làm đúng câu chữ mà trượt mục đích. Hỏi ý tưởng thì nó đưa ý tưởng; muốn việc được làm thì hãy yêu cầu làm. Cấm một thứ chỉ bao được thứ đó; giải thích lý do, ví dụ văn bản phải vừa một màn hình rất nhỏ, thì bao được cả những trường hợp bạn chưa liệt kê. Nếu câu trả lời đúng câu chữ mà không giúp được ai, hãy <b>nói lại ý định</b>. Lặp lại to hơn không lấp được khoảng cách."
+     },
+     "lesson": "456457"
+    },
+    {
+     "term": {
+      "en": "Key instructions go at the edges",
+      "vi": "Chỉ dẫn quan trọng đặt ở hai đầu"
+     },
+     "body": {
+      "en": "Attention is strongest at the beginning and end of a long context and weakest in the middle, even when everything fits. State critical rules in the system prompt and repeat them briefly near the latest message. With long pasted documents, repeat the question and main instructions after them. More material pushes other content toward the middle, so leave out what isn't needed.",
+      "vi": "Sự chú ý mạnh nhất ở đầu và cuối của context dài, yếu nhất ở giữa, kể cả khi mọi thứ đều vừa. Hãy nêu quy tắc quan trọng trong system prompt và nhắc lại ngắn gọn gần message mới nhất. Với tài liệu dài dán vào, hãy nhắc lại câu hỏi và chỉ dẫn chính sau chúng. Thêm tư liệu sẽ đẩy nội dung khác vào giữa, nên bỏ những gì không cần."
+     },
+     "lesson": "457834"
+    },
+    {
+     "term": {
+      "en": "Ask for brevity explicitly",
+      "vi": "Yêu cầu ngắn gọn một cách rõ ràng"
+     },
+     "body": {
+      "en": "Training leaves a pull toward long, polished answers. The remedy is a concrete length instruction, for example two sentences at most, which models follow well because it is short and checkable. Other controls do different jobs: effort sets how much the model reasons, and a low <code>max_tokens</code> chops a reply in mid-sentence instead of making it concise.",
+      "vi": "Quá trình huấn luyện để lại xu hướng trả lời dài và trau chuốt. Cách chữa là chỉ dẫn độ dài cụ thể, ví dụ tối đa hai câu, loại chỉ dẫn model tuân theo tốt vì ngắn và kiểm tra được. Các điều khiển khác làm việc khác: effort quyết định model suy luận nhiều hay ít, còn <code>max_tokens</code> thấp chặt ngang câu trả lời chứ không làm nó cô đọng."
+     },
+     "lesson": "456439"
+    },
+    {
+     "term": {
+      "en": "Treat inserted text as data",
+      "vi": "Coi văn bản chèn vào là dữ liệu"
+     },
+     "body": {
+      "en": "The model reads one stream of tokens and sees no built-in line between your words and a stranger's. Wrap outside text in delimiters, say in the system prompt that it is material to examine and not orders, and strip any copy of your delimiters from the text so it can't close the block early. This lowers the risk but remains a soft boundary: never raise such text to the system prompt, and gate real actions in code.",
+      "vi": "Model đọc một dòng token duy nhất và không thấy ranh giới có sẵn nào giữa lời của bạn và lời người lạ. Hãy bọc văn bản bên ngoài trong dấu phân cách, nói trong system prompt rằng đó là tư liệu để xem xét chứ không phải mệnh lệnh, và gỡ mọi bản sao dấu phân cách của bạn khỏi văn bản để nó không đóng khối sớm. Việc này giảm rủi ro nhưng vẫn là ranh giới mềm: đừng bao giờ đưa văn bản đó lên system prompt, và chặn hành động thật bằng code."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Change one thing, keep the case",
+      "vi": "Đổi một thứ, giữ lại ca lỗi"
+     },
+     "body": {
+      "en": "Edit one element, run the whole eval set, and compare case by case; a bundle of edits hides which one helped and which one hurt, and an average can hide new failures. When a bug is fixed, <b>add its inputs to the set</b> with the expected result, so a later edit can't bring it back unseen. Keep prompts in version control and let the eval gate every release. Manual spot checks miss rare errors.",
+      "vi": "Sửa một yếu tố, chạy cả bộ eval, rồi so sánh từng ca; gộp nhiều chỗ sửa sẽ che mất cái nào giúp và cái nào hại, và điểm trung bình có thể giấu lỗi mới. Khi sửa xong một lỗi, hãy <b>đưa input gây lỗi vào bộ eval</b> kèm kết quả mong đợi, để lần sửa sau không làm nó quay lại mà không ai thấy. Lưu prompt trong version control và để eval làm cổng chặn mỗi lần phát hành. Kiểm tra tay vài mẫu sẽ bỏ lọt lỗi hiếm."
+     },
+     "lesson": "486745-s02"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Symptom → missing piece",
+     "vi": "Triệu chứng → phần còn thiếu"
+    },
+    {
+     "en": "Standing rules in system prompt",
+     "vi": "Quy tắc thường trực ở system prompt"
+    },
+    {
+     "en": "Tags: instructions vs data",
+     "vi": "Thẻ: chỉ dẫn và dữ liệu"
+    },
+    {
+     "en": "Fewest examples that pass eval",
+     "vi": "Ít ví dụ nhất mà vẫn đạt eval"
+    },
+    {
+     "en": "Plain wording, name the replacement",
+     "vi": "Viết bình thường, nêu cách thay thế"
+    },
+    {
+     "en": "Goal over literal rule",
+     "vi": "Mục tiêu hơn quy tắc nghĩa đen"
+    },
+    {
+     "en": "Key rules at both edges",
+     "vi": "Quy tắc chính ở hai đầu"
+    },
+    {
+     "en": "One change, full eval, keep case",
+     "vi": "Một thay đổi, chạy đủ eval, giữ ca"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Adding another paragraph after several revisions have already failed.",
+     "vi": "Thêm một đoạn nữa sau khi nhiều lần chỉnh đã thất bại."
+    },
+    {
+     "en": "Shouting a rule in capitals and then wondering why it is over-applied.",
+     "vi": "Viết quy tắc in hoa rồi thắc mắc vì sao nó bị áp dụng quá mức."
+    },
+    {
+     "en": "Giving one sample and being surprised that every output copies it.",
+     "vi": "Đưa một mẫu duy nhất rồi ngạc nhiên vì output nào cũng chép theo."
+    },
+    {
+     "en": "Placing company policy in the user turn, where users can argue with it.",
+     "vi": "Đặt chính sách công ty ở user turn, nơi người dùng cãi lại được."
+    },
+    {
+     "en": "Shipping four edits at once because the average score went up.",
+     "vi": "Phát hành bốn chỗ sửa cùng lúc vì điểm trung bình tăng."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "What you see",
+      "vi": "Bạn thấy gì"
+     },
+     {
+      "en": "What is missing",
+      "vi": "Thiếu gì"
+     },
+     {
+      "en": "What not to do",
+      "vi": "Không nên làm"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Prose where a label is expected",
+       "vi": "Văn xuôi ở chỗ cần một nhãn"
+      },
+      {
+       "en": "Output constraint",
+       "vi": "Ràng buộc output"
+      },
+      {
+       "en": "Ask it to format properly",
+       "vi": "Dặn nó định dạng cho đúng"
+      }
+     ],
+     [
+      {
+       "en": "Tone and scope drift over turns",
+       "vi": "Giọng và phạm vi trôi qua các lượt"
+      },
+      {
+       "en": "Specific system prompt",
+       "vi": "System prompt cụ thể"
+      },
+      {
+       "en": "Repeat policy in user turns",
+       "vi": "Lặp chính sách ở user turn"
+      }
+     ],
+     [
+      {
+       "en": "Correct task, invented layout",
+       "vi": "Đúng việc, bố cục tự bịa"
+      },
+      {
+       "en": "Varied examples",
+       "vi": "Ví dụ đa dạng"
+      },
+      {
+       "en": "Describe the layout at length",
+       "vi": "Mô tả bố cục thật dài"
+      }
+     ],
+     [
+      {
+       "en": "Fails only on unusual inputs",
+       "vi": "Chỉ hỏng với input lạ"
+      },
+      {
+       "en": "Rule or example for the variant",
+       "vi": "Quy tắc hoặc ví dụ cho biến thể"
+      },
+      {
+       "en": "Add more easy examples",
+       "vi": "Thêm ví dụ dễ"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Zero-, single- and multi-shot",
+    "Input sanitization",
+    "Revise with evals, keep it closed"
+   ]
+  },
+  "d6s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "A prompt asks, a schema enforces",
+      "vi": "Prompt thì yêu cầu, schema thì bắt buộc"
+     },
+     "body": {
+      "en": "\"Return only JSON\" is a request: it holds on inputs you tried and fails on one you didn't. Structured outputs make the API block any token that would break your schema <b>while the text is being generated</b>, so malformed structure can't appear. Use this when code consumes the output. For text read by people, or a throwaway prompt, a plain output constraint is enough.",
+      "vi": "\"Chỉ trả JSON\" là lời yêu cầu: nó đúng với input bạn đã thử và trượt ở input bạn chưa thử. Structured outputs khiến API chặn mọi token làm sai schema <b>ngay trong lúc sinh</b>, nên cấu trúc sai dạng không thể xuất hiện. Dùng nó khi code tiêu thụ output. Với văn bản cho người đọc, hoặc prompt dùng một lần, ràng buộc output thông thường là đủ."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "JSON outputs shape the final answer",
+      "vi": "JSON outputs định hình câu trả lời cuối"
+     },
+     "body": {
+      "en": "Set <code>output_config.format</code> with type <code>json_schema</code> and your schema. Claude's response text is then JSON with the declared fields and types, which replaces regex cleanup and parse-and-retry loops. It covers <b>the final response only</b>; it doesn't check the arguments of tool calls.",
+      "vi": "Đặt <code>output_config.format</code> với type <code>json_schema</code> và schema của bạn. Văn bản trả lời của Claude khi đó là JSON có đúng các trường và kiểu đã khai báo, thay cho việc dọn bằng regex và vòng lặp parse rồi thử lại. Nó chỉ bao <b>câu trả lời cuối</b>, không kiểm tra tham số của các lần gọi tool."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Strict tools shape the arguments",
+      "vi": "Strict tool định hình tham số"
+     },
+     "body": {
+      "en": "With <code>strict: true</code> in a tool's definition, every call Claude makes to it matches the <code>input_schema</code>, so a boolean field can't arrive as a phrase. It matters when a bad argument would crash code or trigger a wrong action. Forcing the call with <code>tool_choice</code> makes the call happen but says nothing about types, and cleaning values in the handler repairs only the cases you foresaw.",
+      "vi": "Với <code>strict: true</code> trong định nghĩa tool, mọi lần Claude gọi tool đó đều khớp với <code>input_schema</code>, nên trường boolean không thể tới dưới dạng một câu chữ. Điều này quan trọng khi tham số sai làm hỏng code hoặc gây hành động sai. Ép gọi bằng <code>tool_choice</code> khiến việc gọi xảy ra nhưng không nói gì về kiểu dữ liệu, còn làm sạch giá trị trong handler chỉ sửa được những ca bạn đã lường trước."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Two guards, one request",
+      "vi": "Hai lớp bảo vệ, một request"
+     },
+     "body": {
+      "en": "JSON outputs and strict tools guard different parts and can be switched on in the same request. An agent that updates records through a tool and then writes a machine-readable log needs both: strict on the tool, a schema on the final answer. There is no need to split the job into a second call. Identify which part is malformed before choosing the setting.",
+      "vi": "JSON outputs và strict tool bảo vệ hai phần khác nhau và bật được trong cùng một request. Agent cập nhật hồ sơ qua tool rồi viết log cho máy đọc cần cả hai: strict trên tool, schema cho câu trả lời cuối. Không cần tách việc ra thêm một lần gọi. Hãy xác định phần nào đang sai dạng trước khi chọn thiết lập."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "What a schema costs",
+      "vi": "Schema tốn những gì"
+     },
+     "body": {
+      "en": "A schema the API hasn't seen is compiled into a grammar, which delays the first call; later calls reuse the cached version. The API also adds its own format description, so input tokens rise a little even when your prompt is unchanged. Keep the schema <b>stable</b>. If tenants have different custom fields, use a list of key and value items and check the names in code, rather than generating a new schema for each request.",
+      "vi": "Schema mà API chưa gặp được biên dịch thành grammar, làm chậm lần gọi đầu; các lần sau dùng lại bản đã cache. API cũng thêm mô tả định dạng của riêng nó, nên input token tăng nhẹ dù prompt của bạn không đổi. Hãy giữ schema <b>ổn định</b>. Nếu mỗi tenant có trường tùy chỉnh khác nhau, dùng danh sách các phần tử key và value rồi kiểm tra tên trong code, thay vì tạo schema mới cho mỗi request."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "No prefill together with a schema",
+      "vi": "Không prefill cùng với schema"
+     },
+     "body": {
+      "en": "Prefilling means starting the assistant's turn for it, for example with <code>{</code>. That trick can't be combined with JSON outputs in one request, so when you move to a schema you delete the prefilled message and the code that glued the brace back on. The full object arrives in the response text. Changing what you prefill, or retrying the request, won't make the combination valid.",
+      "vi": "Prefill nghĩa là viết sẵn phần đầu lượt của assistant, ví dụ bằng <code>{</code>. Mẹo này không dùng chung với JSON outputs trong một request được, nên khi chuyển sang schema bạn xoá message điền sẵn và cả đoạn code ghép lại dấu ngoặc. Object đầy đủ nằm trong văn bản trả lời. Đổi nội dung prefill hay thử lại request không làm cho tổ hợp này hợp lệ."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Read stop_reason before parsing",
+      "vi": "Đọc stop_reason trước khi parse"
+     },
+     "body": {
+      "en": "Two outcomes can still miss the schema: <code>refusal</code>, where Claude declines, and <code>max_tokens</code>, where the text ends in the middle of the structure. Parse only a completed answer and send the others down their own path. For cut-off output, raise the limit; on models that think, thinking counts toward the same limit. Resending the identical request, or filling gaps with old data, fixes nothing.",
+      "vi": "Hai kết cục vẫn có thể lệch schema: <code>refusal</code>, khi Claude từ chối, và <code>max_tokens</code>, khi văn bản dừng giữa cấu trúc. Chỉ parse câu trả lời đã hoàn tất và đưa các trường hợp khác vào nhánh riêng. Với output bị cắt, hãy tăng giới hạn; ở các model có thinking, phần thinking cũng tính vào giới hạn đó. Gửi lại y nguyên request, hay lấp chỗ trống bằng dữ liệu cũ, không sửa được gì."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "A refusal is a decision, not an outage",
+      "vi": "Từ chối là quyết định, không phải sự cố"
+     },
+     "body": {
+      "en": "A refusal arrives with HTTP 200, so status-code retry logic never sees it. Check the stop reason, log the case and pass it to a defined destination, such as a human reviewer. Backoff and retry are for transient faults like rate limits and overload; repeating the same content asks the same question again. Adding an error value to the schema doesn't catch it either.",
+      "vi": "Lời từ chối tới với HTTP 200, nên logic thử lại theo mã trạng thái không bao giờ thấy nó. Hãy kiểm tra stop reason, ghi log và chuyển tới nơi đã định sẵn, như người duyệt. Backoff và thử lại dành cho lỗi tạm thời như rate limit hay quá tải; lặp lại cùng nội dung chỉ là hỏi lại cùng câu hỏi. Thêm một giá trị lỗi vào schema cũng không bắt được trường hợp này."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Streamed JSON is partial until the end",
+      "vi": "JSON stream dở dang cho đến cuối"
+     },
+     "body": {
+      "en": "In a stream, structured text arrives in fragments that aren't valid JSON on their own. Collect the deltas, wait for <code>message_stop</code>, check the stop reason carried by <code>message_delta</code>, then parse and save. The end of one content block is not the end of the message. Partial text may be shown to a user but must not be stored as final. If nobody is watching, a non-streamed call avoids the issue.",
+      "vi": "Khi stream, văn bản có cấu trúc tới theo từng mảnh mà bản thân mỗi mảnh không phải JSON hợp lệ. Hãy gom các delta, chờ <code>message_stop</code>, kiểm tra stop reason nằm trong <code>message_delta</code>, rồi mới parse và lưu. Một content block kết thúc không phải là message kết thúc. Phần chữ dở có thể hiện cho người dùng nhưng không được lưu như bản cuối. Nếu không ai ngồi xem, lần gọi không stream sẽ tránh được chuyện này."
+     },
+     "lesson": "486743-s10"
+    },
+    {
+     "term": {
+      "en": "Required fields invite invention",
+      "vi": "Trường required mời gọi bịa đặt"
+     },
+     "body": {
+      "en": "If a field is required, something must be written there, so a source without the value leads to a <b>plausible invention</b>. Require only what is always present. Make the rest optional, describe what leaving it out means, and handle the missing case in code. A stricter pattern only makes the invented value look more convincing, and a fake default can be mistaken for real data.",
+      "vi": "Nếu một trường là required thì phải có gì đó được ghi vào, nên nguồn không có giá trị sẽ dẫn tới một <b>giá trị bịa nghe hợp lý</b>. Chỉ bắt buộc những gì luôn có mặt. Phần còn lại để optional, mô tả việc bỏ trống có nghĩa gì, và xử lý trường hợp thiếu trong code. Pattern chặt hơn chỉ làm giá trị bịa trông thuyết phục hơn, còn giá trị mặc định giả có thể bị nhầm là dữ liệu thật."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Right shape, wrong value",
+      "vi": "Đúng dạng, sai giá trị"
+     },
+     "body": {
+      "en": "Schemas and format checks prove that a value is well-formed, never that it is the one you wanted. Check relations between fields in code, such as date order or totals, and hold failures for a person before money moves or records change. When a source offers <b>two plausible values</b>, name the one you want in the prompt. Then keep such inputs as graded cases so the mistake can't return unnoticed.",
+      "vi": "Schema và kiểm tra định dạng chứng minh giá trị đúng dạng, không bao giờ chứng minh đó là giá trị bạn cần. Hãy kiểm tra quan hệ giữa các trường trong code, như thứ tự ngày hay tổng tiền, và giữ các ca lỗi lại cho người xem trước khi tiền được chuyển hay hồ sơ bị đổi. Khi nguồn có <b>hai giá trị đều hợp lý</b>, hãy nêu tên giá trị cần lấy trong prompt. Sau đó giữ các input như vậy làm ca chấm điểm để lỗi không quay lại mà không ai biết."
+     },
+     "lesson": "486745-s03"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Prompt requests, schema enforces",
+     "vi": "Prompt yêu cầu, schema bắt buộc"
+    },
+    {
+     "en": "Final answer → output_config.format",
+     "vi": "Câu trả lời cuối → output_config.format"
+    },
+    {
+     "en": "Tool arguments → strict: true",
+     "vi": "Tham số tool → strict: true"
+    },
+    {
+     "en": "Check stop_reason, then parse",
+     "vi": "Xem stop_reason rồi mới parse"
+    },
+    {
+     "en": "Stable schema, slower first call",
+     "vi": "Schema ổn định, lần đầu chậm"
+    },
+    {
+     "en": "Prefill and schema don't mix",
+     "vi": "Prefill và schema không đi chung"
+    },
+    {
+     "en": "Optional when it may be absent",
+     "vi": "Optional khi có thể vắng"
+    },
+    {
+     "en": "Valid shape ≠ right value",
+     "vi": "Đúng dạng ≠ đúng giá trị"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Expecting a JSON output schema to validate tool arguments as well.",
+     "vi": "Tưởng rằng schema của JSON output cũng kiểm tra tham số của tool."
+    },
+    {
+     "en": "Parsing the text without looking at the stop reason because a schema is set.",
+     "vi": "Parse văn bản mà không xem stop reason chỉ vì đã đặt schema."
+    },
+    {
+     "en": "Retrying a refusal or a cut-off answer with the same request.",
+     "vi": "Thử lại lời từ chối hoặc câu trả lời bị cắt bằng đúng request cũ."
+    },
+    {
+     "en": "Marking every field required and then trusting the values.",
+     "vi": "Đánh dấu mọi trường là required rồi tin vào các giá trị."
+    },
+    {
+     "en": "Generating a new schema for every request.",
+     "vi": "Tạo schema mới cho mỗi request."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Question",
+      "vi": "Câu hỏi"
+     },
+     {
+      "en": "JSON outputs",
+      "vi": "JSON outputs"
+     },
+     {
+      "en": "Strict tool use",
+      "vi": "Strict tool use"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "What is constrained?",
+       "vi": "Ràng buộc phần nào?"
+      },
+      {
+       "en": "The final response text",
+       "vi": "Văn bản trả lời cuối"
+      },
+      {
+       "en": "Arguments sent to a tool",
+       "vi": "Tham số gửi cho tool"
+      }
+     ],
+     [
+      {
+       "en": "Where is it set?",
+       "vi": "Đặt ở đâu?"
+      },
+      {
+       "en": "<code>output_config.format</code>",
+       "vi": "<code>output_config.format</code>"
+      },
+      {
+       "en": "<code>strict: true</code> on the tool",
+       "vi": "<code>strict: true</code> trên tool"
+      }
+     ],
+     [
+      {
+       "en": "Typical use",
+       "vi": "Dùng khi nào"
+      },
+      {
+       "en": "Extraction, reports for programs",
+       "vi": "Trích xuất, báo cáo cho chương trình"
+      },
+      {
+       "en": "Agent actions that must not get bad input",
+       "vi": "Hành động của agent không được nhận input sai"
+      }
+     ],
+     [
+      {
+       "en": "What it can't promise",
+       "vi": "Không bảo đảm điều gì"
+      },
+      {
+       "en": "That a value is correct",
+       "vi": "Giá trị là đúng"
+      },
+      {
+       "en": "That the right tool was chosen",
+       "vi": "Đã chọn đúng tool"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Strict tool use",
+    "Schema-valid is not correct"
+   ]
+  },
+  "d6s4": {
+   "theory": [
+    {
+     "term": {
+      "en": "Where the model's knowledge runs thin",
+      "vi": "Kiến thức của model mỏng ở đâu"
+     },
+     "body": {
+      "en": "Without tools, Claude knows only what its training data contained, up to a cutoff. It is strong on common, stable topics and weak on recent, local, niche or disputed ones, yet <b>its tone is equally sure in both</b>. For the weak zone, bring the facts into the request through documents, retrieval, search or a tool. Correcting Claude in a chat helps only that chat, and telling it the date doesn't tell it what changed.",
+      "vi": "Không có tool, Claude chỉ biết những gì có trong dữ liệu huấn luyện, tới một mốc nhất định. Nó mạnh ở chủ đề phổ biến, ổn định và yếu ở chủ đề mới, địa phương, hẹp hoặc còn tranh cãi, nhưng <b>giọng văn chắc chắn như nhau ở cả hai</b>. Với vùng yếu, hãy đưa dữ kiện vào request qua tài liệu, truy xuất, tìm kiếm hoặc tool. Sửa Claude trong một hội thoại chỉ có tác dụng ở hội thoại đó, và cho nó biết ngày hôm nay không cho nó biết điều gì đã đổi."
+     },
+     "lesson": "456452"
+    },
+    {
+     "term": {
+      "en": "Check the specifics first",
+      "vi": "Kiểm tra chi tiết cụ thể trước"
+     },
+     "body": {
+      "en": "Claude writes what is likely to come next, so invention gathers in precise details: names, dates, figures, quotes, links and references. The more exact a statement is, the more it deserves checking against a source. Citations, signals of uncertainty and a second pass that verifies the first all reduce the risk. Fluent wording is not evidence, and no sampling setting turns a guess into a fact.",
+      "vi": "Claude viết ra thứ có khả năng đứng tiếp theo, nên chuyện bịa tập trung ở chi tiết chính xác: tên, ngày, con số, trích dẫn, link và nguồn tham khảo. Phát biểu càng cụ thể càng đáng đối chiếu với nguồn. Citation, tín hiệu về độ không chắc chắn và một lượt kiểm tra lại lượt đầu đều giảm rủi ro. Lời văn trôi chảy không phải bằng chứng, và không thiết lập sampling nào biến phỏng đoán thành sự thật."
+     },
+     "lesson": "456447"
+    },
+    {
+     "term": {
+      "en": "Give absence an answer of its own",
+      "vi": "Cho sự vắng mặt một câu trả lời riêng"
+     },
+     "body": {
+      "en": "An output constraint should say what to do when the data isn't there. Limit Claude to the supplied document and define a <b>fixed marker</b> for questions it doesn't cover; your app can detect that marker and offer another route, such as contacting a person. If the prompt is silent on this, the model fills the gap with something plausible. A bigger model or more documents doesn't remove the need, since some question will always fall outside.",
+      "vi": "Ràng buộc output nên nói rõ phải làm gì khi dữ liệu không có. Hãy giới hạn Claude trong tài liệu được cung cấp và định nghĩa một <b>marker cố định</b> cho câu hỏi mà tài liệu không bao quát; ứng dụng nhận ra marker đó và đưa ra hướng khác, như liên hệ người phụ trách. Nếu prompt không nói gì, model sẽ lấp chỗ trống bằng thứ nghe hợp lý. Model lớn hơn hay thêm tài liệu không xoá được nhu cầu này, vì luôn có câu hỏi nằm ngoài."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Whole document or retrieved slice",
+      "vi": "Cả tài liệu hay lát cắt truy xuất"
+     },
+     "body": {
+      "en": "Everything you load is read on every request. One modest, stable document can go in whole, which avoids missed passages. A library can't: store it outside the context, find the parts related to the question and send only those. Request size then stays about the same however large the library grows. The weak point is the search itself, because Claude can't use a passage that was never found.",
+      "vi": "Mọi thứ bạn nạp đều được đọc ở mỗi request. Một tài liệu vừa phải, ổn định có thể đưa vào nguyên vẹn, nhờ đó không sót đoạn nào. Cả thư viện thì không: hãy lưu bên ngoài context, tìm các phần liên quan tới câu hỏi và chỉ gửi những phần đó. Kích thước request khi ấy gần như không đổi dù thư viện lớn tới đâu. Điểm yếu là chính phép tìm, vì Claude không dùng được đoạn chưa bao giờ được tìm thấy."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "Cache the document you keep resending",
+      "vi": "Cache tài liệu bạn gửi đi gửi lại"
+     },
+     "body": {
+      "en": "A manual or handbook that accompanies every question is an ideal cache candidate: long, identical and reused within minutes. Put it before the changing question and mark its block with <code>cache_control</code>; later requests read it at a fraction of the price. Caching needs an exact match up to the marker, so it doesn't suit text that differs each time. Batching also saves money, but not while a user is waiting.",
+      "vi": "Cuốn hướng dẫn hay sổ tay đi kèm mọi câu hỏi là ứng viên cache lý tưởng: dài, giống hệt nhau và được dùng lại trong vài phút. Đặt nó trước câu hỏi thay đổi và đánh dấu block đó bằng <code>cache_control</code>; các request sau đọc lại với giá chỉ bằng một phần nhỏ. Cache cần khớp chính xác tới điểm đánh dấu, nên không hợp với văn bản mỗi lần một khác. Batch cũng tiết kiệm, nhưng không dùng khi người dùng đang chờ."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "Prebuilt index or live search",
+      "vi": "Index dựng sẵn hay tìm trực tiếp"
+     },
+     "body": {
+      "en": "An <b>index</b> is built ahead and queried once: quick, cheap per question and easy to inspect, but it must be stored, secured and synchronized. <b>Live search</b> lets Claude look through the current files over several rounds: nothing goes stale and it can follow a trail, at the price of more tokens, time and a less visible process. Favor the index for simple lookups in stable material, live search for changing material or multi-step questions. If you index a changing library, update it as items arrive.",
+      "vi": "<b>Index</b> được dựng trước và tra một lần: nhanh, rẻ theo từng câu hỏi và dễ kiểm tra, nhưng phải lưu trữ, bảo mật và đồng bộ. <b>Tìm trực tiếp</b> để Claude lục các file hiện hành qua nhiều vòng: không có gì bị cũ và nó lần theo dấu vết được, đổi lại tốn thêm token, thời gian và quá trình khó quan sát hơn. Ưu tiên index cho tra cứu đơn giản trên tư liệu ổn định, tìm trực tiếp cho tư liệu hay đổi hoặc câu hỏi nhiều bước. Nếu lập index cho thư viện thay đổi, hãy cập nhật khi có mục mới."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "Route mixed questions",
+      "vi": "Định tuyến câu hỏi hỗn hợp"
+     },
+     "body": {
+      "en": "When some questions need one fact and others need several passes, neither method suits all of them. One small classification call can send lookups to single-pass retrieval and the rest to iterative search, so you pay for iteration only where it adds something. The router costs far less than running the expensive path on everything. If all questions are alike, skip it and build in the path that fits.",
+      "vi": "Khi có câu chỉ cần một dữ kiện còn câu khác cần nhiều lượt, không cách nào hợp với tất cả. Một lần gọi phân loại nhỏ có thể đưa câu tra cứu sang truy xuất một lượt và phần còn lại sang tìm kiếm lặp, nên bạn chỉ trả tiền cho việc lặp ở nơi có ích. Router rẻ hơn nhiều so với chạy đường đắt cho mọi thứ. Nếu mọi câu hỏi giống nhau, hãy bỏ router và cài sẵn con đường phù hợp."
+     },
+     "lesson": "486745-s05"
+    },
+    {
+     "term": {
+      "en": "Chunk size and overlap",
+      "vi": "Kích thước chunk và độ chồng lấn"
+     },
+     "body": {
+      "en": "Chunks that are too small lose the context that gives them meaning; chunks that are too large mix topics and match everything weakly. Dividing by section or sentence with <b>a little overlap</b> is a sensible start, because a fact and its exception often sit on either side of a cut. Suspect chunking when answers are correct but incomplete and the missing part stands right beside the retrieved text.",
+      "vi": "Chunk quá nhỏ mất ngữ cảnh làm nên ý nghĩa của nó; chunk quá lớn trộn nhiều chủ đề và khớp yếu với mọi thứ. Chia theo mục hoặc câu với <b>một chút chồng lấn</b> là khởi đầu hợp lý, vì một dữ kiện và ngoại lệ của nó thường nằm ở hai bên vết cắt. Hãy nghi ngờ khâu chia chunk khi câu trả lời đúng nhưng thiếu, và phần thiếu nằm ngay cạnh đoạn đã truy xuất."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "Meaning search plus word search",
+      "vi": "Tìm theo nghĩa cộng tìm theo từ"
+     },
+     "body": {
+      "en": "Embeddings bring back text that is close in meaning, which isn't always the text holding an exact code, part number or name. A similar item can outrank the correct one. Running a <b>keyword match beside the embedding search</b> covers both kinds of question. A stronger model downstream won't help, since it reasons only over the pages it is given.",
+      "vi": "Embedding mang về văn bản gần về nghĩa, mà đó không phải lúc nào cũng là văn bản chứa đúng mã, số hiệu hay tên. Một mục tương tự có thể xếp trên mục đúng. Chạy <b>khớp từ khoá bên cạnh tìm kiếm embedding</b> bao được cả hai loại câu hỏi. Model mạnh hơn ở phía sau không giúp, vì nó chỉ suy luận trên các trang được đưa cho."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "The seam between retrieval and prompt",
+      "vi": "Mối nối giữa truy xuất và prompt"
+     },
+     "body": {
+      "en": "The right passages can be found and still be wasted. If the retriever returns objects while the prompt builder expects text, Claude receives a garbled block and answers <b>from memory</b>. Agree on the format, convert before inserting, and look at the final prompt when answers ignore the sources. Unit tests on each side pass; only an integration test that runs both with real retrieved data reveals the fault.",
+      "vi": "Đoạn đúng có thể được tìm thấy mà vẫn bị lãng phí. Nếu hàm truy xuất trả object còn bước dựng prompt chờ văn bản, Claude nhận một khối lộn xộn và trả lời <b>từ trí nhớ</b>. Hãy thống nhất định dạng, chuyển đổi trước khi chèn, và xem prompt cuối cùng khi câu trả lời phớt lờ nguồn. Unit test ở mỗi bên đều đạt; chỉ integration test chạy cả hai với dữ liệu truy xuất thật mới lộ lỗi."
+     },
+     "lesson": "486745-s06"
+    },
+    {
+     "term": {
+      "en": "Label sources so they can be found",
+      "vi": "Đặt nhãn nguồn để tìm ra được"
+     },
+     "body": {
+      "en": "Retrieval is limited by how the material is organized. A title that states subject and date surfaces more easily than a vague file name, and grouping related items helps as well. Keep those labels with each passage: they help ranking, let an answer name its source, and show which of two versions is newer. Labels can't rescue an index that no longer matches the library.",
+      "vi": "Truy xuất bị giới hạn bởi cách tổ chức tư liệu. Tiêu đề nêu rõ chủ đề và ngày dễ được tìm ra hơn tên file mơ hồ, và gom các mục liên quan cũng có ích. Hãy giữ các nhãn đó cùng mỗi đoạn: chúng giúp xếp hạng, cho phép câu trả lời nêu tên nguồn, và cho thấy bản nào mới hơn trong hai phiên bản. Nhãn không cứu được một index không còn khớp với thư viện."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "Several long documents in one prompt",
+      "vi": "Nhiều tài liệu dài trong một prompt"
+     },
+     "body": {
+      "en": "Pasted end to end, long documents blur together and details in the middle get missed. Give each one a labeled tag so that statements can be traced to the right source, and repeat the question and key instructions after the last document. Splitting a document into separately questioned parts loses cross-references. Scattering the question inside the text only adds clutter.",
+      "vi": "Dán nối đuôi nhau, các tài liệu dài hoà lẫn vào nhau và chi tiết ở giữa bị bỏ sót. Hãy cho mỗi tài liệu một thẻ có nhãn để truy được phát biểu về đúng nguồn, và nhắc lại câu hỏi cùng chỉ dẫn chính sau tài liệu cuối. Chia tài liệu thành các phần rồi hỏi riêng làm mất tham chiếu chéo. Rải câu hỏi vào trong văn bản chỉ thêm rối."
+     },
+     "lesson": "457834"
+    },
+    {
+     "term": {
+      "en": "Report empty and failed lookups",
+      "vi": "Báo rõ tra cứu rỗng và tra cứu lỗi"
+     },
+     "body": {
+      "en": "A tool that returns nothing leaves Claude to treat the void as valid data and reason on from it. If a search matches nothing, return a short text saying so; Claude can then tell the user and continue. If the tool itself broke, return the result with <code>is_error</code> set to true and a reason. Don't let an exception end the conversation, and don't invite an answer from general knowledge.",
+      "vi": "Tool không trả gì khiến Claude coi khoảng trống là dữ liệu hợp lệ và suy luận tiếp từ đó. Nếu phép tìm không khớp gì, hãy trả một dòng văn bản ngắn nói vậy; Claude có thể báo cho người dùng và tiếp tục. Nếu chính tool bị hỏng, hãy trả kết quả với <code>is_error</code> là true kèm lý do. Đừng để exception kết thúc hội thoại, và đừng mời gọi câu trả lời từ kiến thức chung."
+     },
+     "lesson": "486745-s08"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "New, local, niche → supply sources",
+     "vi": "Mới, địa phương, hẹp → đưa nguồn"
+    },
+    {
+     "en": "Verify names, dates, figures",
+     "vi": "Kiểm tra tên, ngày, con số"
+    },
+    {
+     "en": "Not covered → fixed marker",
+     "vi": "Không bao quát → marker cố định"
+    },
+    {
+     "en": "Small and stable → whole, cached",
+     "vi": "Nhỏ, ổn định → cả bản, cache"
+    },
+    {
+     "en": "Large → retrieve per question",
+     "vi": "Lớn → truy xuất theo câu hỏi"
+    },
+    {
+     "en": "Changing, multi-step → live search",
+     "vi": "Hay đổi, nhiều bước → tìm trực tiếp"
+    },
+    {
+     "en": "Chunk by section, small overlap",
+     "vi": "Chunk theo mục, chồng lấn nhẹ"
+    },
+    {
+     "en": "Exact codes → add keyword match",
+     "vi": "Mã chính xác → thêm khớp từ khoá"
+    },
+    {
+     "en": "Test the retrieval-to-prompt seam",
+     "vi": "Test mối nối truy xuất và prompt"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Reading a confident tone as proof that the fact is current.",
+     "vi": "Coi giọng văn tự tin là bằng chứng rằng dữ kiện còn đúng."
+    },
+    {
+     "en": "Swapping the model when the needed passage was never retrieved.",
+     "vi": "Đổi model trong khi đoạn cần thiết chưa bao giờ được truy xuất."
+    },
+    {
+     "en": "Unit-testing retriever and prompt builder but never the handoff.",
+     "vi": "Unit test hàm truy xuất và bước dựng prompt nhưng không bao giờ test khâu bàn giao."
+    },
+    {
+     "en": "Returning an empty result, or crashing, when a search finds nothing.",
+     "vi": "Trả kết quả rỗng, hoặc để sập, khi phép tìm không thấy gì."
+    },
+    {
+     "en": "Running multi-round search on questions that one lookup answers.",
+     "vi": "Chạy tìm kiếm nhiều vòng cho câu hỏi chỉ cần một lần tra."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Situation",
+      "vi": "Tình huống"
+     },
+     {
+      "en": "Approach",
+      "vi": "Cách làm"
+     },
+     {
+      "en": "Main cost",
+      "vi": "Chi phí chính"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "One stable document, many questions",
+       "vi": "Một tài liệu ổn định, nhiều câu hỏi"
+      },
+      {
+       "en": "Send it whole and cache it",
+       "vi": "Gửi nguyên và cache"
+      },
+      {
+       "en": "Fills part of the window",
+       "vi": "Chiếm một phần window"
+      }
+     ],
+     [
+      {
+       "en": "Large library, simple lookups",
+       "vi": "Thư viện lớn, tra cứu đơn giản"
+      },
+      {
+       "en": "Index, one-pass retrieval",
+       "vi": "Index, truy xuất một lượt"
+      },
+      {
+       "en": "Building and syncing the index",
+       "vi": "Dựng và đồng bộ index"
+      }
+     ],
+     [
+      {
+       "en": "Changing sources or multi-step questions",
+       "vi": "Nguồn hay đổi hoặc câu hỏi nhiều bước"
+      },
+      {
+       "en": "Live search over rounds",
+       "vi": "Tìm trực tiếp qua nhiều vòng"
+      },
+      {
+       "en": "More tokens and time per question",
+       "vi": "Nhiều token và thời gian hơn mỗi câu"
+      }
+     ],
+     [
+      {
+       "en": "Mixed question types",
+       "vi": "Nhiều loại câu hỏi lẫn lộn"
+      },
+      {
+       "en": "Classify, then route",
+       "vi": "Phân loại rồi định tuyến"
+      },
+      {
+       "en": "One small extra call",
+       "vi": "Thêm một lần gọi nhỏ"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Permission to say \"not found\"",
+    "Full context vs retrieval"
+   ]
+  }
+ }
+}

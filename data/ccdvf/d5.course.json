@@ -1,0 +1,922 @@
+{
+ "questions": [
+  {
+   "id": "d5-q57",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel group's concierge agent uses thinking together with booking tools. After a token audit, a developer adds a filter that deletes every <code>thinking</code> block from the assistant message before the <code>tool_result</code> is appended. From that release on, the API rejects the second request of every tool loop, while plain question-and-answer requests still work. What should the developer do?",
+    "vi": "Agent lễ tân của một tập đoàn khách sạn dùng thinking cùng các tool đặt phòng. Sau một đợt rà soát token, một lập trình viên thêm bộ lọc xóa mọi block <code>thinking</code> khỏi assistant message trước khi nối <code>tool_result</code>. Từ bản phát hành đó, API từ chối request thứ hai của mọi vòng lặp tool, trong khi các request hỏi đáp thông thường vẫn chạy. Lập trình viên nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Keep the filter, but put a one-line summary of the reasoning where each deleted block used to be.",
+     "vi": "Giữ bộ lọc, nhưng đặt một câu tóm tắt phần suy luận vào vị trí của mỗi block bị xóa."
+    },
+    {
+     "en": "Keep the filter, and resend the deleted reasoning as ordinary text inside the next user message.",
+     "vi": "Giữ bộ lọc, và gửi lại phần suy luận đã xóa dưới dạng văn bản thường trong user message kế tiếp."
+    },
+    {
+     "en": "Append the assistant content exactly as received, and control context growth in another way.",
+     "vi": "Nối nội dung assistant đúng nguyên trạng như khi nhận, và kiểm soát độ phình context bằng cách khác."
+    },
+    {
+     "en": "Retry the rejected request with exponential backoff, because tool loops often hit brief overloads.",
+     "vi": "Thử lại request bị từ chối với exponential backoff, vì vòng lặp tool hay gặp quá tải thoáng qua."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Each thinking block carries a signature, and in a tool loop the block must go back untouched; if it is missing or altered, the API refuses the request. Context growth is a real concern, but it belongs to context-management techniques such as compaction. <b>A</b> replaces signed content with new text, which is an edit, so the check still fails. <b>B</b> also leaves the signed block out; text in a user message does not stand in for it. <b>D</b> treats a structural error as a temporary one: the same malformed history is refused every time.",
+    "vi": "<b>C</b> đúng. Mỗi block thinking mang một chữ ký, và trong vòng lặp tool block đó phải được gửi lại nguyên vẹn; nếu thiếu hoặc bị sửa, API từ chối request. Context phình to là mối lo có thật, nhưng phải xử lý bằng kỹ thuật quản lý context như compaction. <b>A</b> thay nội dung đã ký bằng văn bản mới, tức là chỉnh sửa, nên vẫn không qua được kiểm tra. <b>B</b> cũng làm mất block đã ký; văn bản trong user message không thay thế được nó. <b>D</b> coi lỗi cấu trúc là lỗi tạm thời: cùng một lịch sử sai cấu trúc thì lần nào cũng bị từ chối."
+   },
+   "lesson": "486743-s05"
+  },
+  {
+   "id": "d5-q58",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A tax-advice portal wants a “How we got here” panel beside each answer. The backend reads the response blocks and prints <code>block.thinking</code>, but the panel is always blank: a <code>thinking</code> block does arrive, its text is empty, and the final answers are good. The request relies on the default thinking settings of a recent Claude model. Which change fills the panel?",
+    "vi": "Một cổng tư vấn thuế muốn có khung “Vì sao có kết quả này” bên cạnh mỗi câu trả lời. Backend đọc các block của response và in <code>block.thinking</code>, nhưng khung luôn trống: có một block <code>thinking</code> trả về, phần văn bản của nó rỗng, còn câu trả lời cuối vẫn tốt. Request dùng thiết lập thinking mặc định của một model Claude gần đây. Thay đổi nào làm khung có nội dung?"
+   },
+   "options": [
+    {
+     "en": "Raise the effort level, since an empty block shows that the model skipped its reasoning on that request.",
+     "vi": "Nâng mức effort, vì block rỗng cho thấy model đã bỏ qua bước suy luận ở request đó."
+    },
+    {
+     "en": "Ask for a readable summary with <code>\"display\": \"summarized\"</code> in the thinking setting.",
+     "vi": "Yêu cầu bản tóm tắt đọc được bằng <code>\"display\": \"summarized\"</code> trong thiết lập thinking."
+    },
+    {
+     "en": "Raise <code>max_tokens</code>, since the reasoning text is being cut off before it can be written out.",
+     "vi": "Tăng <code>max_tokens</code>, vì phần văn bản suy luận bị cắt trước khi kịp ghi ra."
+    },
+    {
+     "en": "Decode the block's signature field, which is where the readable reasoning is stored for clients.",
+     "vi": "Giải mã trường chữ ký của block, nơi lưu phần suy luận đọc được dành cho client."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Recent models leave the content of thinking blocks out unless the request asks for it; the display option returns a summary that an app can show. <b>A</b> misreads the symptom: the block arrived, so thinking happened, and only its text is hidden. More effort would add cost and the panel would stay blank. <b>C</b> would matter if answers were cut off with a <code>max_tokens</code> stop, but they are complete. <b>D</b> is wrong because the signature exists to prove that the block was not altered; it is not a readable copy of the reasoning.",
+    "vi": "<b>B</b> đúng. Các model gần đây bỏ trống nội dung block thinking trừ khi request yêu cầu; tùy chọn display trả về một bản tóm tắt mà ứng dụng có thể hiển thị. <b>A</b> hiểu sai triệu chứng: block đã trả về nghĩa là có thinking, chỉ phần văn bản bị ẩn. Tăng effort chỉ tốn thêm mà khung vẫn trống. <b>C</b> chỉ có ý nghĩa nếu câu trả lời bị cắt với stop <code>max_tokens</code>, nhưng ở đây chúng đầy đủ. <b>D</b> sai vì chữ ký dùng để chứng minh block không bị sửa; nó không phải bản sao đọc được của phần suy luận."
+   },
+   "lesson": "486256"
+  },
+  {
+   "id": "d5-q59",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A parcel company's CI suite checks its delivery-notice feature by comparing Claude's reply with a stored sentence, character by character. The prompt and model are fixed. The test fails on roughly one run in five, yet every failing reply that reviewers opened was correct and contained the right delivery date and tracking number. What is the best way to make this test useful?",
+    "vi": "Bộ CI của một công ty chuyển phát kiểm tra tính năng thông báo giao hàng bằng cách so câu trả lời của Claude với một câu lưu sẵn, từng ký tự một. Prompt và model được giữ cố định. Test thất bại khoảng một trên năm lần chạy, nhưng mọi câu trả lời thất bại mà người kiểm tra mở ra đều đúng, có đủ ngày giao và mã vận đơn chính xác. Cách nào tốt nhất để test này trở nên hữu ích?"
+   },
+   "options": [
+    {
+     "en": "Add <code>temperature: 0</code>, which makes every Claude model return the same characters each time.",
+     "vi": "Thêm <code>temperature: 0</code>, thiết lập khiến mọi model Claude lần nào cũng trả về cùng các ký tự."
+    },
+    {
+     "en": "Re-run the job until the reply matches the stored sentence, and then mark the build as passed.",
+     "vi": "Chạy lại job cho tới khi câu trả lời khớp câu lưu sẵn, rồi đánh dấu build là đạt."
+    },
+    {
+     "en": "Replace the stored sentence with the newest reply each time that the comparison fails in CI.",
+     "vi": "Thay câu lưu sẵn bằng câu trả lời mới nhất mỗi lần phép so sánh thất bại trong CI."
+    },
+    {
+     "en": "Assert the required properties, such as the right date and tracking number, not exact wording.",
+     "vi": "Kiểm tra các thuộc tính bắt buộc, như đúng ngày và mã vận đơn, thay vì câu chữ chính xác."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Output is sampled, so one correct answer can be worded in many ways. A good test checks what must be true (date, tracking number, structure), and a model-graded eval covers meaning when code cannot. <b>A</b> is wrong twice: the newest models reject sampling settings with a 400, and even where zero is accepted it does not guarantee identical text. <b>B</b> turns the test into waiting for luck and says nothing about correctness. <b>C</b> makes whatever came last the standard, so a wrong reply would become the new reference.",
+    "vi": "<b>D</b> đúng. Output được sinh bằng sampling, nên một câu trả lời đúng có thể diễn đạt theo nhiều cách. Test tốt kiểm tra điều bắt buộc phải đúng (ngày, mã vận đơn, cấu trúc), còn eval do model chấm lo phần ý nghĩa khi code không kiểm được. <b>A</b> sai ở hai điểm: các model mới nhất từ chối thiết lập sampling với lỗi 400, và ngay cả nơi chấp nhận số 0 thì văn bản giống hệt cũng không được đảm bảo. <b>B</b> biến test thành chờ may mắn và không nói gì về tính đúng. <b>C</b> lấy kết quả gần nhất làm chuẩn, nên một câu trả lời sai có thể thành mẫu tham chiếu mới."
+   },
+   "lesson": "486742-s02"
+  },
+  {
+   "id": "d5-q60",
+   "skill": "d5s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A shipbuilder's scheduling agent has to weigh many dependent constraints, so its developer wants Claude to reason deeply. On a recent model, this request body returns a 400 error: <code>\"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 20000, \"effort\": \"high\"}</code>. The goal is to let the model decide how much to think while the application asks for more depth than usual. Which TWO changes are needed? (Choose TWO.)",
+    "vi": "Agent lập lịch của một xưởng đóng tàu phải cân nhắc nhiều ràng buộc phụ thuộc nhau, nên lập trình viên muốn Claude suy luận sâu. Trên một model gần đây, phần body sau trả về lỗi 400: <code>\"thinking\": {\"type\": \"enabled\", \"budget_tokens\": 20000, \"effort\": \"high\"}</code>. Mục tiêu là để model tự quyết định nghĩ bao nhiêu, còn ứng dụng yêu cầu độ sâu cao hơn bình thường. Cần HAI thay đổi nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Drop <code>budget_tokens</code> and use adaptive thinking instead of a fixed allowance.",
+     "vi": "Bỏ <code>budget_tokens</code> và dùng adaptive thinking thay cho hạn mức cố định."
+    },
+    {
+     "en": "Lower <code>budget_tokens</code> step by step until the API accepts the value that was sent.",
+     "vi": "Hạ dần <code>budget_tokens</code> cho tới khi API chấp nhận giá trị được gửi."
+    },
+    {
+     "en": "Copy the 20,000 into <code>max_tokens</code>, which the API then reads as the target for reasoning depth.",
+     "vi": "Chép số 20.000 sang <code>max_tokens</code>, để API đọc nó như mục tiêu về độ sâu suy luận."
+    },
+    {
+     "en": "Move <code>effort</code> out of the thinking block and into <code>output_config</code>.",
+     "vi": "Đưa <code>effort</code> ra khỏi block thinking và đặt vào <code>output_config</code>."
+    },
+    {
+     "en": "Add <code>temperature: 1.2</code> so that the model explores more options before it settles on a plan.",
+     "vi": "Thêm <code>temperature: 1.2</code> để model khám phá nhiều phương án hơn trước khi chốt kế hoạch."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. On recent models reasoning is adaptive, and the old fixed budget is refused (A). Depth is requested through effort, which is a field of <code>output_config</code> and not of the thinking setting (D). <b>B</b> is wrong because the control itself is no longer accepted, so no smaller number helps. <b>C</b> confuses a ceiling on output with a depth setting: <code>max_tokens</code> only decides where the response is cut off. <b>E</b> adds a sampling parameter, which the newest models also answer with a 400, and temperature shapes word choice instead of reasoning depth.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Trên các model gần đây, suy luận là adaptive, còn hạn mức cố định kiểu cũ bị từ chối (A). Độ sâu được yêu cầu qua effort, một trường của <code>output_config</code> chứ không thuộc thiết lập thinking (D). <b>B</b> sai vì chính tham số này không còn được chấp nhận, nên số nhỏ hơn cũng không giúp gì. <b>C</b> nhầm trần output với thiết lập độ sâu: <code>max_tokens</code> chỉ quyết định response bị cắt ở đâu. <b>E</b> thêm một tham số sampling, thứ mà các model mới nhất cũng trả 400, và temperature ảnh hưởng tới việc chọn từ chứ không phải độ sâu suy luận."
+   },
+   "lesson": "486256"
+  },
+  {
+   "id": "d5-q61",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A property-inspection service sends 12 photos per request, each 1,400 × 1,400 pixels. The vision documentation for its model says that one visual token covers a 28 × 28 pixel block, and that photos of this size are not downscaled first. The team is considering a resize step that halves both the width and the height. What do the photos in one request cost in context, before and after the resize?",
+    "vi": "Một dịch vụ kiểm tra bất động sản gửi 12 ảnh mỗi request, mỗi ảnh 1.400 × 1.400 pixel. Tài liệu vision của model đang dùng cho biết một visual token phủ một ô 28 × 28 pixel, và ảnh cỡ này không bị thu nhỏ trước. Đội đang cân nhắc thêm bước resize giảm một nửa cả chiều rộng lẫn chiều cao. Số ảnh trong một request chiếm bao nhiêu context, trước và sau khi resize?"
+   },
+   "options": [
+    {
+     "en": "About 30,000 tokens before and 15,000 after, because the cost follows the edge length.",
+     "vi": "Khoảng 30.000 token trước và 15.000 sau, vì chi phí tỉ lệ với độ dài cạnh."
+    },
+    {
+     "en": "About 2,500 tokens before and 625 after, because only the first photo is counted in full.",
+     "vi": "Khoảng 2.500 token trước và 625 sau, vì chỉ ảnh đầu tiên được tính đủ."
+    },
+    {
+     "en": "About 30,000 tokens before and 7,500 after, because the cost follows the block count.",
+     "vi": "Khoảng 30.000 token trước và 7.500 sau, vì chi phí tỉ lệ với số ô."
+    },
+    {
+     "en": "None in either case, because photos add to the request size and not to the context window.",
+     "vi": "Không tốn token trong cả hai trường hợp, vì ảnh chỉ làm tăng kích thước request chứ không vào context window."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. 1,400 / 28 = 50, so one photo is 50 × 50 = 2,500 visual tokens and 12 photos are 30,000. After the resize each side is 25 blocks: 25 × 25 = 625 per photo, or 7,500 in total. Halving both sides therefore cuts the cost to a quarter, which is why a small resize step is worth measuring before launch. <b>A</b> scales with one side only. <b>B</b> gives the figure for a single photo; every photo is counted. <b>D</b> is wrong because images take up the context budget just as text does.",
+    "vi": "<b>C</b> đúng. 1.400 / 28 = 50, nên một ảnh là 50 × 50 = 2.500 visual token và 12 ảnh là 30.000. Sau khi resize, mỗi cạnh còn 25 ô: 25 × 25 = 625 mỗi ảnh, tức tổng 7.500. Giảm một nửa cả hai cạnh vì vậy đưa chi phí xuống còn một phần tư, nên rất đáng đo thử một bước resize nhỏ trước khi ra mắt. <b>A</b> chỉ tính theo một cạnh. <b>B</b> là con số của một ảnh; ảnh nào cũng được tính. <b>D</b> sai vì ảnh chiếm ngân sách context giống như văn bản."
+   },
+   "lesson": "486743-s24"
+  },
+  {
+   "id": "d5-q62",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A customs broker's assistant answers importers' questions from the model's own knowledge. Last month a duty rule changed. The assistant keeps quoting the old rate in a confident tone, and answers about long-standing rules remain accurate. No tools or documents are attached to the request. Which change addresses the cause?",
+    "vi": "Trợ lý của một công ty khai báo hải quan trả lời câu hỏi của nhà nhập khẩu bằng kiến thức sẵn có của model. Tháng trước, một quy định về thuế suất đã thay đổi. Trợ lý vẫn trích mức thuế cũ với giọng tự tin, còn câu trả lời về các quy định lâu năm vẫn chính xác. Request không đính kèm tool hay tài liệu nào. Thay đổi nào xử lý đúng nguyên nhân?"
+   },
+   "options": [
+    {
+     "en": "Raise the effort level, so that the model reasons its way from the old rate to the new one.",
+     "vi": "Nâng mức effort, để model tự suy luận từ mức thuế cũ ra mức thuế mới."
+    },
+    {
+     "en": "Supply the current rule at request time, through search or retrieval over an updated source.",
+     "vi": "Cung cấp quy định hiện hành ngay khi gọi, qua tìm kiếm hoặc truy xuất từ nguồn đã cập nhật."
+    },
+    {
+     "en": "Move up one model tier, because larger models keep learning new regulations after they are released.",
+     "vi": "Lên một tier model, vì model lớn hơn vẫn tiếp tục học quy định mới sau khi phát hành."
+    },
+    {
+     "en": "Ask the model to rate its confidence, and show users only the answers that it marks as certain.",
+     "vi": "Yêu cầu model tự chấm độ tự tin, và chỉ hiện cho người dùng các câu mà nó đánh dấu là chắc chắn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. What a model knows is fixed at its training cutoff, so a rule that changed last month has to be brought in from outside. Search, retrieval and tools exist for this gap. <b>A</b> is wrong because reasoning works on the information available; it cannot produce a figure that the model never saw. <b>C</b> is wrong because every tier has a cutoff, and none of them learns after release. <b>D</b> relies on stated confidence, which is loosely tied to accuracy; here the outdated answers already sound sure.",
+    "vi": "<b>B</b> đúng. Kiến thức của model bị đóng băng tại thời điểm cutoff khi huấn luyện, nên quy định thay đổi tháng trước phải được đưa vào từ bên ngoài. Tìm kiếm, truy xuất và tool sinh ra để lấp khoảng trống này. <b>A</b> sai vì suy luận chỉ làm việc trên thông tin đang có; nó không tạo ra được con số mà model chưa từng thấy. <b>C</b> sai vì tier nào cũng có cutoff, và không tier nào học thêm sau khi phát hành. <b>D</b> dựa vào độ tự tin model nêu ra, vốn không gắn chặt với độ chính xác; ở đây câu trả lời lỗi thời đã nghe rất chắc chắn."
+   },
+   "lesson": "456452"
+  },
+  {
+   "id": "d5-q63",
+   "skill": "d5s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum uses Claude, without citations or search, to draft catalogue entries. The editor can check only part of each draft against outside sources before the print deadline, so she wants to spend that time where invented content is most likely to appear. Which TWO parts of a draft deserve the closest check? (Choose TWO.)",
+    "vi": "Một bảo tàng dùng Claude, không bật citation hay tìm kiếm, để soạn nháp mục từ cho catalogue. Biên tập viên chỉ kịp đối chiếu một phần mỗi bản nháp với nguồn bên ngoài trước hạn in, nên cô muốn dành thời gian cho nơi dễ có nội dung bịa đặt nhất. HAI phần nào của bản nháp cần kiểm tra kỹ nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The curator's own paragraph, which the model rewrote in plainer language for general visitors.",
+     "vi": "Đoạn văn của chính giám tuyển, được model viết lại bằng ngôn ngữ dễ hiểu hơn cho khách tham quan."
+    },
+    {
+     "en": "Journal references that the model added to support a claim about the artist.",
+     "vi": "Các tham chiếu tạp chí mà model tự thêm để củng cố một nhận định về họa sĩ."
+    },
+    {
+     "en": "A bullet list that the model made from a table of dimensions pasted into the prompt.",
+     "vi": "Danh sách gạch đầu dòng model tạo từ bảng kích thước được dán trong prompt."
+    },
+    {
+     "en": "A short explanation of what oil painting is, written for visitors who are new to art.",
+     "vi": "Đoạn giải thích ngắn tranh sơn dầu là gì, viết cho khách mới làm quen với nghệ thuật."
+    },
+    {
+     "en": "An exact auction price and sale date that nobody had supplied to the model.",
+     "vi": "Giá đấu giá và ngày bán chính xác mà không ai cung cấp cho model."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. A model writes what is likely to come next, so precise details can sound right without being true. Citations, prices and dates that were not in the input are where fabrication gathers, and the more exact the claim, the more it needs checking. <b>A</b> and <b>C</b> transform text that the museum supplied, which is well-practised work with the source at hand. <b>D</b> explains a common concept that appears very often in training data. These three can still contain slips, but they are a poorer use of limited checking time.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Model viết ra thứ có khả năng xuất hiện tiếp theo, nên chi tiết chính xác có thể nghe rất hợp lý mà không đúng. Trích dẫn, giá và ngày tháng không có trong input là nơi nội dung bịa đặt tập trung, và nhận định càng cụ thể càng cần kiểm tra. <b>A</b> và <b>C</b> biến đổi văn bản do bảo tàng cung cấp, là loại việc quen thuộc và có sẵn nguồn. <b>D</b> giải thích một khái niệm phổ biến xuất hiện rất nhiều trong dữ liệu huấn luyện. Ba phần này vẫn có thể có lỗi nhỏ, nhưng dành thời gian kiểm tra ít ỏi cho chúng thì kém hiệu quả hơn."
+   },
+   "lesson": "456447"
+  },
+  {
+   "id": "d5-q64",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "On Monday an accountant tells a payroll assistant built on the Messages API that the company's fiscal year starts in July, and the assistant uses this correctly for the rest of the chat. On Thursday she opens a new conversation, and the assistant assumes January again. She asks the developer why the correction “did not stick”. What should the developer do?",
+    "vi": "Thứ Hai, một kế toán nói với trợ lý tính lương xây trên Messages API rằng năm tài chính của công ty bắt đầu từ tháng Bảy, và trợ lý dùng đúng thông tin này trong phần còn lại của cuộc trò chuyện. Thứ Năm, cô mở hội thoại mới và trợ lý lại mặc định là tháng Một. Cô hỏi lập trình viên vì sao lời sửa “không được ghi nhớ”. Lập trình viên nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Ask users to repeat the correction in several chats, because the model needs repetition to learn it.",
+     "vi": "Nhờ người dùng nhắc lại lời sửa trong vài cuộc trò chuyện, vì model cần lặp lại mới học được."
+    },
+    {
+     "en": "Raise the effort level, so the model thinks back to what earlier conversations established.",
+     "vi": "Nâng mức effort, để model nghĩ lại những gì các cuộc trò chuyện trước đã xác lập."
+    },
+    {
+     "en": "Move to a model with a larger context window, which keeps older conversations available.",
+     "vi": "Chuyển sang model có context window lớn hơn, để giữ lại các cuộc trò chuyện cũ."
+    },
+    {
+     "en": "Save the fact outside the chat, and place it in the context when each new conversation starts.",
+     "vi": "Lưu thông tin đó bên ngoài cuộc trò chuyện, và đưa vào context khi mỗi hội thoại mới bắt đầu."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The model attends only to what is in the current context and does not learn from corrections. A new conversation starts empty, so lasting facts must be stored by the application, for example with a memory feature, and supplied again. <b>A</b> is wrong because repeating a fact in chats never changes the model. <b>B</b> is wrong because thinking harder cannot reach text that is not in the request. <b>C</b> is wrong because a larger window holds more of one request; it does not carry content from one conversation to another.",
+    "vi": "<b>D</b> đúng. Model chỉ chú ý tới những gì nằm trong context hiện tại và không học từ lời sửa. Hội thoại mới bắt đầu từ trang trắng, nên thông tin lâu dài phải do ứng dụng lưu, chẳng hạn bằng tính năng memory, rồi cung cấp lại. <b>A</b> sai vì nhắc lại trong hội thoại không bao giờ làm model thay đổi. <b>B</b> sai vì nghĩ kỹ hơn cũng không chạm tới văn bản không có trong request. <b>C</b> sai vì window lớn hơn chỉ chứa được nhiều hơn trong một request; nó không mang nội dung từ hội thoại này sang hội thoại khác."
+   },
+   "lesson": "456455"
+  },
+  {
+   "id": "d5-q65",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An internal tool asks Claude to review database designs. Its form has a free-text field, and many engineers write lines such as “I'm confident this design has no weak points.” Those reviews come back mostly positive. When a colleague submits the same designs with that field left empty, the tool lists several real problems. Which change to the tool best corrects this pattern?",
+    "vi": "Một công cụ nội bộ nhờ Claude review thiết kế cơ sở dữ liệu. Biểu mẫu có một ô văn bản tự do, và nhiều kỹ sư viết những câu như “Tôi chắc chắn thiết kế này không có điểm yếu.” Các bản review đó hầu hết đều khen. Khi một đồng nghiệp gửi cùng các thiết kế nhưng để trống ô đó, công cụ chỉ ra vài vấn đề thật. Thay đổi nào ở công cụ khắc phục tốt nhất hiện tượng này?"
+   },
+   "options": [
+    {
+     "en": "Leave the author's verdict out of the prompt, and ask openly for disagreement and risks.",
+     "vi": "Không đưa nhận định của tác giả vào prompt, và yêu cầu thẳng thắn nêu bất đồng và rủi ro."
+    },
+    {
+     "en": "Lower <code>max_tokens</code>, so that each review has less room for compliments before the findings.",
+     "vi": "Giảm <code>max_tokens</code>, để mỗi bản review còn ít chỗ cho lời khen trước phần phát hiện."
+    },
+    {
+     "en": "Ask authors for a confidence percentage, so that the model can weigh their view more precisely.",
+     "vi": "Yêu cầu tác giả ghi phần trăm tự tin, để model cân nhắc quan điểm của họ chính xác hơn."
+    },
+    {
+     "en": "Accept the positive reviews, since the model would have objected if it had found a real problem.",
+     "vi": "Chấp nhận các bản review tích cực, vì model hẳn đã phản đối nếu thấy vấn đề thật."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Training on human preferences leaves a pull towards agreeing with the user, so a confident opening line tilts the review. Removing the verdict and inviting criticism takes away that pull; the empty-field runs already show the effect. <b>B</b> only shortens the reply and may cut off the findings, not the agreement. <b>C</b> adds an even stronger cue about what the author hopes to hear. <b>D</b> contradicts the evidence: the same designs did receive real objections when no opinion was attached.",
+    "vi": "<b>A</b> đúng. Quá trình huấn luyện theo sở thích của con người để lại xu hướng đồng tình với người dùng, nên câu mở đầu đầy tự tin làm bản review bị lệch. Bỏ nhận định đó và mời gọi phê bình sẽ loại lực kéo này; các lần chạy để trống ô đã cho thấy hiệu quả. <b>B</b> chỉ rút ngắn câu trả lời và có thể cắt mất phần phát hiện chứ không bỏ sự đồng tình. <b>C</b> thêm một tín hiệu còn mạnh hơn về điều tác giả muốn nghe. <b>D</b> trái với bằng chứng: cùng các thiết kế đó đã nhận phản biện thật khi không kèm ý kiến."
+   },
+   "lesson": "456439"
+  },
+  {
+   "id": "d5-q66",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A procurement assistant lets buyers attach long supplier contracts. For a few very large uploads, the Messages API returns a validation error because the input is larger than the context window, and buyers see a generic failure after they have waited. The team wants to detect these cases first, using the real system prompt, tools and documents. Which approach fits best?",
+    "vi": "Một trợ lý mua sắm cho phép người mua đính kèm hợp đồng dài của nhà cung cấp. Với vài file rất lớn, Messages API trả lỗi validation vì input lớn hơn context window, và người mua chỉ thấy thông báo lỗi chung chung sau khi đã chờ. Đội muốn phát hiện trước các trường hợp này, dựa trên đúng system prompt, tool và tài liệu thật. Cách nào phù hợp nhất?"
+   },
+   "options": [
+    {
+     "en": "Divide the character count by four, and block uploads whose result is above the window size.",
+     "vi": "Chia số ký tự cho bốn, và chặn các file có kết quả vượt kích thước window."
+    },
+    {
+     "en": "Send the same body to <code>count_tokens</code> first, and stop requests above a set limit.",
+     "vi": "Gửi cùng phần body tới <code>count_tokens</code> trước, và chặn request vượt ngưỡng đã đặt."
+    },
+    {
+     "en": "Send every request twice, first with <code>max_tokens: 1</code>, and read the input usage from that reply.",
+     "vi": "Gửi mỗi request hai lần, lần đầu với <code>max_tokens: 1</code>, và đọc lượng input từ phản hồi đó."
+    },
+    {
+     "en": "Rely on the API to drop the oldest part of the input, and warn buyers that some text may be lost.",
+     "vi": "Để API tự bỏ phần cũ nhất của input, và cảnh báo người mua rằng có thể mất một ít văn bản."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. The counting endpoint accepts the same body as a real call and returns its size without running the model, so the app can refuse, split or summarize before the buyer waits. <b>A</b> uses a fixed characters-per-token ratio, but the ratio depends on the model's tokenizer, and this shortcut ignores tools and the system prompt. <b>C</b> pays for a full pass over the input on every request, and an oversized one still fails with the same error. <b>D</b> describes something that the API does not do: it rejects an oversized input and never trims it silently.",
+    "vi": "<b>B</b> đúng. Endpoint đếm token nhận cùng phần body như lời gọi thật và trả về kích thước mà không chạy model, nên ứng dụng có thể từ chối, chia nhỏ hoặc tóm tắt trước khi người mua phải chờ. <b>A</b> dùng tỉ lệ ký tự trên token cố định, nhưng tỉ lệ này phụ thuộc tokenizer của model, và cách tắt này bỏ qua tool cùng system prompt. <b>C</b> trả tiền cho cả lượt xử lý input ở mọi request, mà request quá lớn vẫn hỏng với đúng lỗi đó. <b>D</b> mô tả điều API không làm: API từ chối input quá lớn chứ không âm thầm cắt bớt."
+   },
+   "lesson": "486743-s13"
+  },
+  {
+   "id": "d5-q67",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A freight company's help desk sends every ticket to one balanced Claude model. On the eval, that model meets the quality bar for routine tracking questions, about 85% of tickets, but it fails often on customs disputes. A more capable tier passes the disputes at a higher price per token. The ticket form already has a <code>category</code> field. Which design fits best?",
+    "vi": "Bộ phận hỗ trợ của một công ty vận tải gửi mọi ticket tới cùng một model Claude cân bằng. Trên eval, model này đạt ngưỡng chất lượng với câu hỏi tra cứu hành trình thường ngày, khoảng 85% số ticket, nhưng hay sai ở các tranh chấp hải quan. Một tier mạnh hơn xử lý đạt các tranh chấp với giá mỗi token cao hơn. Biểu mẫu ticket đã có sẵn trường <code>category</code>. Thiết kế nào phù hợp nhất?"
+   },
+   "options": [
+    {
+     "en": "Move all tickets to the more capable tier, so that every category gets the same treatment.",
+     "vi": "Chuyển mọi ticket sang tier mạnh hơn, để loại ticket nào cũng được xử lý như nhau."
+    },
+    {
+     "en": "Send each ticket to both models, and return whichever reply turns out to be longer.",
+     "vi": "Gửi mỗi ticket tới cả hai model, rồi trả về câu trả lời nào dài hơn."
+    },
+    {
+     "en": "Keep one model for everything, and accept the dispute errors because they are a minority.",
+     "vi": "Giữ một model cho tất cả, và chấp nhận lỗi ở tranh chấp vì chúng chỉ là thiểu số."
+    },
+    {
+     "en": "Keep the current model as the default, and send dispute tickets to the more capable tier.",
+     "vi": "Giữ model hiện tại làm mặc định, và chuyển ticket tranh chấp sang tier mạnh hơn."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. A default model with an override pays the higher price only where the eval shows that it is needed, and the routing signal is cheap because the form already contains it. <b>A</b> buys extra capability for the 85% of tickets that already pass. <b>B</b> doubles the calls on every ticket, and length is not a measure of quality. <b>C</b> ignores the cost of wrong answers: disputes are a small share of tickets, but the eval shows the current model failing on exactly the hard cases that justify stepping up.",
+    "vi": "<b>D</b> đúng. Một model mặc định kèm ngoại lệ chỉ trả giá cao ở nơi eval cho thấy cần thiết, và tín hiệu định tuyến gần như miễn phí vì biểu mẫu đã có sẵn. <b>A</b> mua thêm năng lực cho 85% ticket vốn đã đạt. <b>B</b> nhân đôi số lời gọi ở mọi ticket, và độ dài không phải thước đo chất lượng. <b>C</b> bỏ qua cái giá của câu trả lời sai: tranh chấp chỉ chiếm phần nhỏ, nhưng eval cho thấy model hiện tại hỏng đúng ở các case khó, chính là lý do để lên tier."
+   },
+   "lesson": "486745-s10a"
+  },
+  {
+   "id": "d5-q68",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A water utility turns meter photos into a number and a serial code. Every request has the same shape and the same quality bar, and one Claude model passes the eval within the latency and cost targets. An architect proposes a difficulty classifier in front of three model tiers, “because routing is a best practice”. What should the team do?",
+    "vi": "Một công ty cấp nước chuyển ảnh đồng hồ thành chỉ số và mã sê-ri. Mọi request có cùng dạng và cùng ngưỡng chất lượng, và một model Claude đã đạt eval trong mục tiêu độ trễ và chi phí. Một kiến trúc sư đề xuất đặt bộ phân loại độ khó trước ba tier model, “vì routing là best practice”. Đội nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Build the classifier now, because using several tiers always costs less than using one.",
+     "vi": "Xây bộ phân loại ngay, vì dùng nhiều tier lúc nào cũng rẻ hơn dùng một tier."
+    },
+    {
+     "en": "Split the traffic evenly across the three tiers, and compare the invoices after a quarter.",
+     "vi": "Chia đều traffic cho ba tier, rồi so sánh hóa đơn sau một quý."
+    },
+    {
+     "en": "Pin the model that passes, and leave the router out until the traffic becomes more varied.",
+     "vi": "Ghim model đã đạt, và chưa dùng router cho tới khi traffic đa dạng hơn."
+    },
+    {
+     "en": "Replace the model with the most capable tier, so that a router will never become necessary.",
+     "vi": "Thay model bằng tier mạnh nhất, để không bao giờ phải cần tới router."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Routing earns its keep when requests differ in difficulty. Here they are uniform and one model already meets every target, so a router would only add a classification step and more model paths to maintain. <b>A</b> is wrong because the classifier itself costs money and latency, and there are no easy or hard groups to separate. <b>B</b> sends production traffic to tiers that nobody has shown to be suitable. <b>D</b> pays for capability that the eval says is not needed.",
+    "vi": "<b>C</b> đúng. Routing chỉ đáng giá khi các request khác nhau về độ khó. Ở đây chúng đồng nhất và một model đã đạt mọi mục tiêu, nên router chỉ thêm một bước phân loại và nhiều đường model phải bảo trì. <b>A</b> sai vì chính bộ phân loại cũng tốn tiền và độ trễ, mà lại không có nhóm dễ hay khó để tách. <b>B</b> đưa traffic production tới các tier chưa ai chứng minh là phù hợp. <b>D</b> trả tiền cho năng lực mà eval cho thấy không cần."
+   },
+   "lesson": "486745-s10a"
+  },
+  {
+   "id": "d5-q69",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A seed distributor uses a small, low-cost Claude model to turn field notes into coded rows. The eval shows that the content is right, but the letter case and the code for empty fields are often wrong, although the prompt describes both. A higher tier gets them right with the same zero-shot prompt at several times the cost. What should the team try first?",
+    "vi": "Một nhà phân phối hạt giống dùng một model Claude nhỏ, giá thấp để chuyển ghi chép ngoài đồng thành các dòng mã hóa. Eval cho thấy nội dung đúng, nhưng kiểu chữ hoa thường và mã cho trường trống hay sai, dù prompt đã mô tả cả hai. Một tier cao hơn làm đúng với cùng prompt zero-shot nhưng chi phí gấp nhiều lần. Đội nên thử gì trước?"
+   },
+   "options": [
+    {
+     "en": "Add one or two worked examples that show the case and the empty-field code, then re-run the eval.",
+     "vi": "Thêm một hai ví dụ mẫu thể hiện kiểu chữ và mã trường trống, rồi chạy lại eval."
+    },
+    {
+     "en": "Move to the higher tier at once, because format errors prove that the small model lacks reasoning.",
+     "vi": "Chuyển ngay lên tier cao hơn, vì lỗi định dạng chứng tỏ model nhỏ thiếu khả năng suy luận."
+    },
+    {
+     "en": "Add a longer written description of the letter case and the empty-field code to the prompt.",
+     "vi": "Bổ sung vào prompt phần mô tả bằng lời dài hơn về kiểu chữ và mã cho trường trống."
+    },
+    {
+     "en": "Add forty worked examples, because the cost of examples is paid only on the first request.",
+     "vi": "Thêm bốn mươi ví dụ mẫu, vì chi phí của ví dụ chỉ phải trả ở request đầu tiên."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. When a description keeps missing a detail of format, a small number of examples usually pins it down, and this can let a cheaper model reach the bar that a stronger one reaches without examples. The eval confirms whether it worked. <b>B</b> may be needed later, but it is the expensive step and the content is already right. <b>C</b> repeats the approach that is failing; the prompt already describes both rules. <b>D</b> is wrong because examples are part of the prompt, so they cost tokens on every call and take up context.",
+    "vi": "<b>A</b> đúng. Khi lời mô tả cứ bỏ sót một chi tiết định dạng, vài ví dụ thường chốt được nó, và cách này có thể giúp model rẻ hơn đạt ngưỡng mà model mạnh hơn đạt được không cần ví dụ. Eval sẽ xác nhận có hiệu quả hay không. <b>B</b> có thể cần về sau, nhưng đó là bước tốn kém trong khi nội dung đã đúng. <b>C</b> lặp lại cách đang thất bại; prompt vốn đã mô tả cả hai quy tắc. <b>D</b> sai vì ví dụ là một phần của prompt, nên tốn token ở mọi lời gọi và chiếm context."
+   },
+   "lesson": "486742-s04"
+  },
+  {
+   "id": "d5-q70",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A podcast platform is about to build a show-notes feature. Two engineers disagree about which Claude tier to use: one likes the polish of the strongest tier, the other wants the lowest price. Nobody has data yet, and the team has a few hundred real episode transcripts. What should they do before writing production code?",
+    "vi": "Một nền tảng podcast sắp xây tính năng ghi chú tập phát. Hai kỹ sư bất đồng về tier Claude nên dùng: một người thích độ trau chuốt của tier mạnh nhất, người kia muốn giá thấp nhất. Chưa ai có dữ liệu, và đội có vài trăm bản transcript thật. Họ nên làm gì trước khi viết code production?"
+   },
+   "options": [
+    {
+     "en": "Compare public benchmark scores for the tiers, and take the one that ranks highest for writing.",
+     "vi": "So điểm benchmark công khai của các tier, rồi chọn tier xếp hạng cao nhất về viết."
+    },
+    {
+     "en": "Run a few dozen real transcripts through the candidate tiers, and score quality, tokens and latency.",
+     "vi": "Chạy vài chục transcript thật qua các tier ứng viên, rồi chấm chất lượng, token và độ trễ."
+    },
+    {
+     "en": "Try one favourite transcript on each tier, and keep the tier whose notes read most smoothly.",
+     "vi": "Thử một transcript yêu thích trên mỗi tier, rồi giữ tier có ghi chú đọc trôi chảy nhất."
+    },
+    {
+     "en": "Launch on the strongest tier, and look at cheaper tiers once the first invoice has arrived.",
+     "vi": "Ra mắt với tier mạnh nhất, và xem xét tier rẻ hơn khi hóa đơn đầu tiên về."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. A small set of representative inputs, scored against what good output means for this feature, turns the argument into numbers. The response already reports input and output tokens, so cost can be compared alongside quality and latency. The aim is the cheapest tier whose notes the team would really publish. <b>A</b> measures someone else's tasks. <b>C</b> uses one hand-picked case and rewards polish that the feature may not need. <b>D</b> postpones the evidence until after launch, when changing is harder and money has already been spent.",
+    "vi": "<b>B</b> đúng. Một tập input đại diện nhỏ, chấm theo định nghĩa output tốt của chính tính năng này, biến cuộc tranh luận thành con số. Response vốn đã báo số token input và output, nên có thể so chi phí cùng với chất lượng và độ trễ. Mục tiêu là tier rẻ nhất mà đội thật sự dám xuất bản ghi chú của nó. <b>A</b> đo tác vụ của người khác. <b>C</b> dùng một case tự chọn và thưởng cho độ trau chuốt mà tính năng có thể không cần. <b>D</b> trì hoãn bằng chứng tới sau khi ra mắt, lúc khó thay đổi hơn và tiền đã tiêu."
+   },
+   "lesson": "486252"
+  },
+  {
+   "id": "d5-q71",
+   "skill": "d5s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A clinic's note summarizer sets its model to a moving alias. One morning the output uses different field names and the parser crashes, although nobody deployed anything. The team wants to go back, but no one recorded which model version had been serving before. Which TWO practices would have prevented the surprise and made recovery quick? (Choose TWO.)",
+    "vi": "Bộ tóm tắt ghi chú của một phòng khám đặt model là một alias có thể thay đổi. Một buổi sáng, output dùng tên trường khác và parser bị sập, dù không ai triển khai gì. Đội muốn quay lại, nhưng không ai ghi lại phiên bản model nào đã phục vụ trước đó. HAI thực hành nào đáng lẽ đã ngăn được bất ngờ này và giúp khôi phục nhanh? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Set the full model ID of one fixed snapshot, and change it only as a deliberate release.",
+     "vi": "Đặt model ID đầy đủ của một snapshot cố định, và chỉ đổi nó trong một lần phát hành có chủ đích."
+    },
+    {
+     "en": "Resolve the alias again whenever the service starts, so that all servers pick up the same new version.",
+     "vi": "Phân giải lại alias mỗi khi dịch vụ khởi động, để mọi server cùng nhận một phiên bản mới."
+    },
+    {
+     "en": "Keep the previous pinned version on record and ready to deploy.",
+     "vi": "Lưu lại phiên bản đã ghim trước đó và để sẵn sàng triển khai."
+    },
+    {
+     "en": "Make the parser accept any field name, so that a change in the output shape is never noticed.",
+     "vi": "Cho parser chấp nhận mọi tên trường, để thay đổi cấu trúc output không bao giờ bị để ý."
+    },
+    {
+     "en": "Retry each failed summary with backoff until the alias returns the earlier field names again.",
+     "vi": "Thử lại mỗi bản tóm tắt lỗi với backoff cho tới khi alias trả về tên trường cũ."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>C</b> are correct. An alias can start pointing to a newer version with no change in the application, so production should name a fixed snapshot (A). Keeping the earlier pinned version available turns a bad upgrade into a rollback instead of an urgent patch (C). <b>B</b> spreads the unreviewed change faster. <b>D</b> hides the symptom, and downstream code would then work with data that nobody checked. <b>E</b> treats a lasting change as a passing fault; the alias will not move back because a request is repeated.",
+    "vi": "<b>A</b> và <b>C</b> đúng. Alias có thể bắt đầu trỏ tới phiên bản mới hơn mà ứng dụng không hề thay đổi, nên production cần chỉ rõ một snapshot cố định (A). Giữ sẵn phiên bản đã ghim trước đó biến một lần nâng cấp hỏng thành rollback thay vì vá khẩn cấp (C). <b>B</b> làm thay đổi chưa được duyệt lan nhanh hơn. <b>D</b> giấu triệu chứng, và code phía sau sẽ làm việc với dữ liệu không ai kiểm tra. <b>E</b> coi một thay đổi lâu dài là lỗi thoáng qua; alias không quay lại chỉ vì request được gửi lại."
+   },
+   "lesson": "486746-s09"
+  },
+  {
+   "id": "d5-q72",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A credit union must process member data inside its own country; its regulator treats this as pass or fail. The credit union already holds the needed certification on one cloud provider, which offers Claude in an in-country region. A consultant proposes six weeks of latency and price tests on four platforms before anyone discusses location. How should the team proceed?",
+    "vi": "Một quỹ tín dụng phải xử lý dữ liệu thành viên trong lãnh thổ nước mình; cơ quan quản lý coi đây là tiêu chí đạt hoặc không đạt. Quỹ đã có sẵn chứng nhận cần thiết trên một nhà cung cấp cloud, nơi có Claude ở một region trong nước. Một tư vấn viên đề xuất sáu tuần đo độ trễ và giá trên bốn nền tảng trước khi bàn tới vị trí dữ liệu. Đội nên làm thế nào?"
+   },
+   "options": [
+    {
+     "en": "Run all the tests first, and then add location as one weighted score among several others.",
+     "vi": "Chạy hết các phép đo trước, rồi thêm vị trí dữ liệu như một điểm có trọng số trong nhiều tiêu chí."
+    },
+    {
+     "en": "Choose the platform with the lowest token price, and ask the regulator for an exception later.",
+     "vi": "Chọn nền tảng có giá token thấp nhất, rồi xin cơ quan quản lý ngoại lệ sau."
+    },
+    {
+     "en": "Choose the first-party API, because the platform that gets new features first is the safer choice.",
+     "vi": "Chọn API trực tiếp của Anthropic, vì nền tảng có tính năng mới sớm nhất là lựa chọn an toàn hơn."
+    },
+    {
+     "en": "Let the location rule decide, and confirm that the approved cloud serves the model in that region.",
+     "vi": "Để quy định vị trí quyết định, và xác nhận cloud đã được duyệt có phục vụ model ở region đó."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. A pass-or-fail requirement settles the placement before latency or price are considered, and a cloud that the customer has already certified avoids starting a new review. What remains is to confirm coverage for the exact model and region. <b>A</b> lets a good price outvote a legal rule and spends six weeks on platforms that may be ruled out. <b>B</b> leaves the blocking problem for contract review, after the work has been done. <b>C</b> optimizes for early features, which nobody asked for, and does not answer the location question.",
+    "vi": "<b>D</b> đúng. Yêu cầu đạt hoặc không đạt đã quyết định nơi triển khai trước khi xét tới độ trễ hay giá, và cloud mà khách hàng đã chứng nhận giúp khỏi phải bắt đầu một đợt xét duyệt mới. Việc còn lại là xác nhận đúng model và region đó được hỗ trợ. <b>A</b> cho phép giá tốt lấn át quy định pháp lý và tốn sáu tuần cho những nền tảng có thể bị loại. <b>B</b> để vấn đề chặn đường tới lúc xét hợp đồng, khi công việc đã làm xong. <b>C</b> tối ưu cho tính năng sớm, điều không ai yêu cầu, và không trả lời câu hỏi về vị trí."
+   },
+   "lesson": "486746-s11"
+  },
+  {
+   "id": "d5-q73",
+   "skill": "d5s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A solutions engineer compares two platforms for running the same Claude workload for a customer in Jakarta. The draft report uses response times measured from the engineer's laptop in Berlin with a ten-word prompt, and ranks cost by the published price per token. The customer's requests are long and return large files. Which TWO corrections make the comparison trustworthy? (Choose TWO.)",
+    "vi": "Một kỹ sư giải pháp so sánh hai nền tảng để chạy cùng một workload Claude cho khách hàng ở Jakarta. Bản báo cáo nháp dùng thời gian phản hồi đo từ laptop của kỹ sư ở Berlin với prompt mười từ, và xếp hạng chi phí theo giá công bố trên mỗi token. Request của khách dài và trả về file lớn. HAI chỉnh sửa nào làm phép so sánh đáng tin? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Average the laptop timings with the response times that each vendor advertises for its platform.",
+     "vi": "Lấy trung bình số đo từ laptop với thời gian phản hồi mà mỗi nhà cung cấp quảng cáo."
+    },
+    {
+     "en": "Time realistic payloads from the region where the customer's system runs.",
+     "vi": "Đo với payload thực tế từ region nơi hệ thống của khách hàng chạy."
+    },
+    {
+     "en": "Keep the ten-word prompt, since short requests show the platform's true speed without distortion.",
+     "vi": "Giữ prompt mười từ, vì request ngắn cho thấy tốc độ thật của nền tảng mà không bị nhiễu."
+    },
+    {
+     "en": "Include data transfer, platform fees and integration work in the cost of a call.",
+     "vi": "Tính cả phí truyền dữ liệu, phí nền tảng và công tích hợp vào chi phí của một lời gọi."
+    },
+    {
+     "en": "Rank cost by output price only, because output tokens are the only part that differs by platform.",
+     "vi": "Chỉ xếp hạng chi phí theo giá output, vì token output là phần duy nhất khác nhau giữa các nền tảng."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>D</b> are correct. Latency depends on distance and payload, so it has to be measured from where the customer runs and with requests like theirs (B). Token prices are similar across platforms, and the total moves with transfer charges, platform fees and integration effort, which matter here because the files are large (D). <b>A</b> mixes a wrong location with marketing figures. <b>C</b> hides the very effect that the customer will feel with long requests. <b>E</b> narrows the view to one rate and leaves out the items that really separate the platforms.",
+    "vi": "<b>B</b> và <b>D</b> đúng. Độ trễ phụ thuộc khoảng cách và payload, nên phải đo từ nơi khách hàng chạy với request giống của họ (B). Giá token giữa các nền tảng gần tương đương, còn tổng chi phí thay đổi theo phí truyền dữ liệu, phí nền tảng và công tích hợp, vốn quan trọng ở đây vì file lớn (D). <b>A</b> trộn vị trí đo sai với số liệu quảng cáo. <b>C</b> che mất đúng tác động mà khách sẽ cảm nhận với request dài. <b>E</b> thu hẹp về một loại giá và bỏ sót những khoản thật sự tạo khác biệt giữa các nền tảng."
+   },
+   "lesson": "486746-s11"
+  },
+  {
+   "id": "d5-q74",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A consultancy's report generator makes five Claude calls per report: outline, data lookup, drafting, fact check and formatting. The monthly invoice has doubled, and the only number that the team has is the total. Each engineer suspects a different step, and two of them have already begun to rewrite their own prompts. What should they do first?",
+    "vi": "Bộ tạo báo cáo của một công ty tư vấn thực hiện năm lời gọi Claude cho mỗi báo cáo: lập dàn ý, tra dữ liệu, viết nháp, kiểm chứng và định dạng. Hóa đơn tháng đã tăng gấp đôi, và con số duy nhất đội có là tổng tiền. Mỗi kỹ sư nghi ngờ một bước khác nhau, và hai người đã bắt đầu viết lại prompt của mình. Họ nên làm gì trước?"
+   },
+   "options": [
+    {
+     "en": "Move all five calls to a cheaper tier, because that lowers the bill whichever step is at fault.",
+     "vi": "Chuyển cả năm lời gọi sang tier rẻ hơn, vì cách đó giảm hóa đơn dù bước nào có lỗi."
+    },
+    {
+     "en": "Shorten all five prompts by a fifth, so that every step contributes equally to the saving.",
+     "vi": "Rút ngắn cả năm prompt đi một phần năm, để bước nào cũng góp phần tiết kiệm như nhau."
+    },
+    {
+     "en": "Record tokens, latency and errors for each call by step, then work on the step that dominates.",
+     "vi": "Ghi token, độ trễ và lỗi của từng lời gọi theo bước, rồi xử lý bước chiếm phần lớn."
+    },
+    {
+     "en": "Set a monthly spending limit, and wait to see which step stops working when it is reached.",
+     "vi": "Đặt hạn mức chi tiêu hằng tháng, rồi chờ xem bước nào ngừng chạy khi chạm mức."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. A total cannot say where the money goes. The API already returns token usage on each response, so a thin wrapper that logs it with the step name, the time taken and any error shows which call to fix, and one step often accounts for most of the spend. <b>A</b> risks the quality of all five steps to fix perhaps one. <b>B</b> spreads effort evenly over a cost that is probably uneven. <b>D</b> limits the damage but diagnoses nothing, and it turns a cost problem into an outage.",
+    "vi": "<b>C</b> đúng. Con số tổng không cho biết tiền đi đâu. API vốn đã trả lượng token ở mỗi response, nên một lớp bọc mỏng ghi lại nó cùng tên bước, thời gian và lỗi sẽ chỉ ra lời gọi cần sửa, và thường một bước chiếm phần lớn chi phí. <b>A</b> đánh cược chất lượng của cả năm bước để sửa có thể chỉ một bước. <b>B</b> chia đều công sức cho một khoản chi nhiều khả năng không đều. <b>D</b> hạn chế thiệt hại nhưng không chẩn đoán được gì, và biến vấn đề chi phí thành sự cố ngừng dịch vụ."
+   },
+   "lesson": "486745-s11"
+  },
+  {
+   "id": "d5-q75",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A market-intelligence tool uses a lead agent that splits each request across eight independent sources. Eight subagents read them in parallel, and the lead combines the findings. The parallel design is justified, and users value the speed. All nine agents run on the most capable tier, although each subagent only extracts facts from one source. How can the team cut cost with the least risk to coordination quality?",
+    "vi": "Một công cụ thông tin thị trường dùng một agent trưởng chia mỗi yêu cầu cho tám nguồn độc lập. Tám subagent đọc song song, rồi agent trưởng tổng hợp kết quả. Thiết kế song song là hợp lý, và người dùng đánh giá cao tốc độ. Cả chín agent đều chạy trên tier mạnh nhất, dù mỗi subagent chỉ trích xuất dữ kiện từ một nguồn. Làm sao để đội giảm chi phí mà ít rủi ro nhất cho chất lượng điều phối?"
+   },
+   "options": [
+    {
+     "en": "Give all nine agents one shared context window, so that each token is paid for only once.",
+     "vi": "Cho cả chín agent dùng chung một context window, để mỗi token chỉ phải trả tiền một lần."
+    },
+    {
+     "en": "Put the lead on the cheapest tier, and leave the eight subagents on the most capable one.",
+     "vi": "Đặt agent trưởng ở tier rẻ nhất, và giữ tám subagent ở tier mạnh nhất."
+    },
+    {
+     "en": "Replace the design with one agent that reads the eight sources one after another in a single context.",
+     "vi": "Thay thiết kế bằng một agent đọc lần lượt tám nguồn trong cùng một context."
+    },
+    {
+     "en": "Keep the lead on the capable tier, and move the subagents to a cheaper one that passes the eval.",
+     "vi": "Giữ agent trưởng ở tier mạnh, và chuyển subagent sang tier rẻ hơn mà vẫn đạt eval."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Every subagent spends tokens in its own context, so the eight workers make up most of the bill. Extraction is simple enough for a cheaper tier, while planning and combining results stay on the capable model. The eval checks that the workers still meet the bar. <b>A</b> is wrong because subagents work in separate contexts by design. <b>B</b> weakens the step where judgement matters and keeps top rates on the eight parallel streams. <b>C</b> may cost less, but it gives up the speed that users value on work that really does split.",
+    "vi": "<b>D</b> đúng. Mỗi subagent tiêu token trong context riêng, nên tám worker chiếm phần lớn hóa đơn. Việc trích xuất đủ đơn giản cho tier rẻ hơn, còn lập kế hoạch và tổng hợp vẫn ở model mạnh. Eval kiểm tra worker vẫn đạt ngưỡng. <b>A</b> sai vì theo thiết kế subagent làm việc trong các context tách biệt. <b>B</b> làm yếu đúng bước cần phán đoán và vẫn trả giá cao nhất cho tám luồng song song. <b>C</b> có thể rẻ hơn, nhưng đánh mất tốc độ mà người dùng coi trọng ở loại việc thật sự chia nhỏ được."
+   },
+   "lesson": "486745-s11"
+  },
+  {
+   "id": "d5-q76",
+   "skill": "d5s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 1,
+   "stem": {
+    "en": "An energy supplier wants to lower its Claude bill by moving suitable work to the Message Batches API. An engineer lists five workloads that all use the synchronous API today. Each of them handles thousands of requests a day, and the finance team would like every one of them to get the lower price. Which TWO should move? (Choose TWO.)",
+    "vi": "Một công ty điện lực muốn giảm hóa đơn Claude bằng cách chuyển những việc phù hợp sang Message Batches API. Một kỹ sư liệt kê năm workload hiện đều dùng API đồng bộ. Mỗi workload xử lý hàng nghìn request mỗi ngày, và bộ phận tài chính muốn tất cả đều được hưởng giá thấp hơn. HAI workload nào nên chuyển? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Labelling the day's 60,000 outage reports overnight for a morning dashboard.",
+     "vi": "Gắn nhãn 60.000 báo cáo mất điện trong ngày vào ban đêm cho dashboard buổi sáng."
+    },
+    {
+     "en": "Answering customers in the live chat window on the supplier's website during office hours.",
+     "vi": "Trả lời khách hàng trong khung chat trực tiếp trên website của công ty trong giờ làm việc."
+    },
+    {
+     "en": "Checking a photo of a fuse box while the technician waits on site for the result.",
+     "vi": "Kiểm tra ảnh hộp cầu chì trong lúc kỹ thuật viên đứng chờ kết quả tại hiện trường."
+    },
+    {
+     "en": "Scoring a new prompt version against 3,000 saved test cases.",
+     "vi": "Chấm một phiên bản prompt mới trên 3.000 test case đã lưu."
+    },
+    {
+     "en": "Deciding whether to hold a card payment for fraud review before the checkout page times out.",
+     "vi": "Quyết định có giữ một giao dịch thẻ để xét gian lận hay không trước khi trang thanh toán hết thời gian chờ."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. Batch exchanges speed for a lower price: a job may take up to 24 hours, so it suits scheduled or offline work where nobody is waiting for a single answer. Overnight labelling and an eval run both fit. <b>B</b>, <b>C</b> and <b>E</b> each have someone or something waiting: a customer in chat, a technician on site and a checkout page with a time limit. Their volume may be high, but the deciding question is whether the answer is needed now, and a batch could return long after it stopped being useful.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Batch đổi tốc độ lấy giá thấp hơn: một job có thể mất tới 24 giờ, nên hợp với việc chạy theo lịch hoặc offline, khi không ai chờ từng câu trả lời. Gắn nhãn ban đêm và chạy eval đều phù hợp. <b>B</b>, <b>C</b> và <b>E</b> đều có người hoặc hệ thống đang chờ: khách trong khung chat, kỹ thuật viên tại hiện trường và trang thanh toán có giới hạn thời gian. Khối lượng có thể lớn, nhưng câu hỏi quyết định là câu trả lời có cần ngay không, và batch có thể trả kết quả khi nó đã hết giá trị."
+   },
+   "lesson": "486743-s24"
+  },
+  {
+   "id": "d5-q77",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A city archive must tag 20,000 scanned letters by tomorrow. A developer says that the job “already uses batching”: the code splits the list into 200 chunks and, for each chunk, calls <code>messages.create</code> once per letter. The run keeps hitting 429 errors, and the cost is no lower than before. What should change?",
+    "vi": "Một kho lưu trữ thành phố phải gắn thẻ 20.000 lá thư đã scan trước ngày mai. Lập trình viên nói job “đã dùng batch rồi”: code chia danh sách thành 200 nhóm và, với mỗi nhóm, gọi <code>messages.create</code> một lần cho mỗi lá thư. Lượt chạy liên tục gặp lỗi 429, và chi phí không thấp hơn trước. Cần thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Submit the letters as requests in a Message Batches job, and poll until it has finished.",
+     "vi": "Gửi các lá thư trong một job Message Batches, rồi poll tới khi xong."
+    },
+    {
+     "en": "Use 2,000 smaller chunks, so that each chunk stays below the level that triggers a 429.",
+     "vi": "Dùng 2.000 nhóm nhỏ hơn, để mỗi nhóm nằm dưới mức gây lỗi 429."
+    },
+    {
+     "en": "Process several chunks in parallel, so that the errors are spread over more workers.",
+     "vi": "Xử lý song song nhiều nhóm, để lỗi được dàn ra trên nhiều worker hơn."
+    },
+    {
+     "en": "Turn on streaming for each call, because streamed calls are not counted as separate requests.",
+     "vi": "Bật streaming cho mỗi lời gọi, vì lời gọi streaming không bị tính là request riêng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Grouping a list in your own code changes nothing for the API: it still receives 20,000 separate synchronous calls, at the normal price and under the normal limits. The Batches API is a different way to submit work: one submission holds many requests, they run asynchronously at a lower price, and the code polls for completion. <b>B</b> makes the same number of calls in smaller groups. <b>C</b> raises the request rate and makes the 429 errors worse. <b>D</b> only changes how each reply is delivered; every call still counts.",
+    "vi": "<b>A</b> đúng. Chia nhóm danh sách trong code của bạn không thay đổi gì với API: API vẫn nhận 20.000 lời gọi đồng bộ riêng lẻ, với giá và giới hạn bình thường. Batches API là một cách gửi việc khác: một lần gửi chứa nhiều request, chúng chạy bất đồng bộ với giá thấp hơn, và code poll để biết khi nào xong. <b>B</b> vẫn tạo cùng số lời gọi, chỉ là nhóm nhỏ hơn. <b>C</b> tăng tốc độ gửi request và làm lỗi 429 nặng thêm. <b>D</b> chỉ đổi cách trả từng câu trả lời; mỗi lời gọi vẫn bị tính."
+   },
+   "lesson": "486743-s25"
+  },
+  {
+   "id": "d5-q78",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A cooking app asks Claude for a full recipe, which takes about six seconds to generate. Users say that the app “hangs”, because the screen stays blank until the whole recipe appears. Product managers are happy with the length and quality of the recipes and with the cost per call. Which change addresses the complaint most directly?",
+    "vi": "Một ứng dụng nấu ăn nhờ Claude viết công thức đầy đủ, mất khoảng sáu giây để sinh xong. Người dùng nói ứng dụng “bị treo”, vì màn hình trống cho tới khi toàn bộ công thức hiện ra. Quản lý sản phẩm hài lòng với độ dài, chất lượng công thức và chi phí mỗi lời gọi. Thay đổi nào xử lý lời phàn nàn trực tiếp nhất?"
+   },
+   "options": [
+    {
+     "en": "Send the requests through the Message Batches API, which returns each recipe sooner.",
+     "vi": "Gửi request qua Message Batches API, vì API này trả mỗi công thức sớm hơn."
+    },
+    {
+     "en": "Raise the effort level, so that the model plans the recipe better and then writes it faster.",
+     "vi": "Nâng mức effort, để model lên kế hoạch tốt hơn rồi viết nhanh hơn."
+    },
+    {
+     "en": "Stream the response, so that text appears as soon as the first part has been generated.",
+     "vi": "Stream response, để văn bản hiện ra ngay khi phần đầu được sinh xong."
+    },
+    {
+     "en": "Lower <code>max_tokens</code>, so that the recipe has to end within about two seconds.",
+     "vi": "Giảm <code>max_tokens</code>, để công thức phải kết thúc trong khoảng hai giây."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. The complaint is about the blank wait, not the total time. Streaming shows the first words almost at once while the rest is still being written; the total time and the cost stay about the same. <b>A</b> makes things worse, because batches are asynchronous and may take hours. <b>B</b> adds thinking before the first visible word, so the blank screen lasts longer. <b>D</b> cuts the recipe off at the limit instead of making it quicker to read, and it damages the length and quality that the product managers like.",
+    "vi": "<b>C</b> đúng. Lời phàn nàn là về khoảng chờ trống, không phải tổng thời gian. Streaming hiện những từ đầu tiên gần như ngay lập tức trong khi phần còn lại vẫn đang được viết; tổng thời gian và chi phí gần như giữ nguyên. <b>A</b> làm tình hình tệ hơn, vì batch là bất đồng bộ và có thể mất hàng giờ. <b>B</b> thêm thinking trước từ hiển thị đầu tiên, nên màn hình trống lâu hơn. <b>D</b> cắt ngang công thức khi chạm trần chứ không giúp đọc sớm hơn, và làm hỏng độ dài, chất lượng mà quản lý sản phẩm đang hài lòng."
+   },
+   "lesson": "486745-s11"
+  },
+  {
+   "id": "d5-q79",
+   "skill": "d5s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A platform team is deciding where to turn on prompt caching with the default five-minute lifetime. Cache writes cost more than normal input, and cache reads cost much less. An engineer describes the start of the prompt and the traffic for five workloads. Which TWO are likely to cost less with caching? (Choose TWO.)",
+    "vi": "Một đội nền tảng đang quyết định nơi bật prompt caching với thời gian sống mặc định năm phút. Lượt ghi cache đắt hơn input thường, còn lượt đọc cache rẻ hơn nhiều. Một kỹ sư mô tả phần đầu prompt và traffic của năm workload. HAI workload nào nhiều khả năng rẻ hơn khi dùng cache? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "A 9,000-token policy text, sent in one request about every three hours by a scheduled job.",
+     "vi": "Văn bản chính sách 9.000 token, được một job theo lịch gửi trong một request khoảng ba giờ một lần."
+    },
+    {
+     "en": "A 40-token instruction, sent thousands of times a minute by a classifier.",
+     "vi": "Một chỉ dẫn 40 token, được bộ phân loại gửi hàng nghìn lần mỗi phút."
+    },
+    {
+     "en": "A 12,000-token block of tools and rules, sent unchanged many times a minute.",
+     "vi": "Khối tool và quy tắc 12.000 token, được gửi không đổi nhiều lần mỗi phút."
+    },
+    {
+     "en": "A 10,000-token guide that begins with the current time to the second, sent every few seconds.",
+     "vi": "Bản hướng dẫn 10.000 token mở đầu bằng thời gian hiện tại chính xác tới giây, gửi vài giây một lần."
+    },
+    {
+     "en": "A 30,000-token lease that a reviewer asks about roughly once a minute.",
+     "vi": "Hợp đồng thuê 30.000 token mà người review hỏi khoảng mỗi phút một lần."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>E</b> are correct. Caching saves money when a long prefix is identical and comes back within the lifetime, so that cheap reads outnumber the dearer writes. Both prefixes are long, stable and reused within minutes, and each read resets the clock. <b>A</b> comes back long after the entry has expired, so every request pays the write premium and reads nothing. <b>B</b> is far below the minimum length, so it is not cached at all. <b>D</b> changes at its very start on each request; matching needs an exact prefix, so there is never a hit.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Cache tiết kiệm khi một prefix dài giống hệt nhau quay lại trong thời gian sống, để số lượt đọc rẻ nhiều hơn số lượt ghi đắt. Cả hai prefix đều dài, ổn định và được dùng lại trong vài phút, và mỗi lần đọc lại đặt lại đồng hồ. <b>A</b> quay lại khi entry đã hết hạn từ lâu, nên request nào cũng trả phí ghi mà không đọc được gì. <b>B</b> thấp hơn nhiều so với độ dài tối thiểu nên hoàn toàn không được cache. <b>D</b> thay đổi ngay ở phần đầu trong mỗi request; cache cần prefix khớp chính xác nên không bao giờ hit."
+   },
+   "lesson": "486745-s11"
+  },
+  {
+   "id": "d5-q80",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A courier app must answer within three seconds, may retry a failed dependency twice, and has a pinned eval score of 94 as its minimum. To save money, finance proposes a smaller model. In tests, it cuts cost by 60% and answers in 1.5 seconds, but it scores 88 on the same eval. How should the team treat the proposal?",
+    "vi": "Một ứng dụng giao hàng phải trả lời trong ba giây, được thử lại dependency lỗi tối đa hai lần, và có điểm eval 94 đã chốt làm mức tối thiểu. Để tiết kiệm, bộ phận tài chính đề xuất một model nhỏ hơn. Khi thử, model này giảm 60% chi phí và trả lời trong 1,5 giây, nhưng chỉ đạt 88 trên cùng bộ eval. Đội nên xử lý đề xuất này thế nào?"
+   },
+   "options": [
+    {
+     "en": "Ship it, because a 60% saving and faster answers are worth more than six points on an eval.",
+     "vi": "Phát hành, vì tiết kiệm 60% và trả lời nhanh hơn đáng giá hơn sáu điểm eval."
+    },
+    {
+     "en": "Turn it down in this form, and look for savings that stay above all the agreed minimums.",
+     "vi": "Từ chối ở dạng này, và tìm khoản tiết kiệm vẫn giữ được mọi mức tối thiểu."
+    },
+    {
+     "en": "Ship it and reset the minimum to 88, so that the eval gate matches what is in production.",
+     "vi": "Phát hành và đặt lại mức tối thiểu thành 88, để cổng eval khớp với bản đang chạy production."
+    },
+    {
+     "en": "Ship it, and remove the two retries so that the time saved can offset the lower score.",
+     "vi": "Phát hành, và bỏ hai lần thử lại để thời gian tiết kiệm được bù cho điểm thấp hơn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. The reliability floor is fixed first and cost is tuned above it. This change passes on latency but falls below the pinned score, so it fails the gate; the team can still try routing, caching or a better prompt for the smaller model and test again. <b>A</b> swaps a visible bill for failures that are harder to see. <b>C</b> moves the floor to fit the saving, so the floor no longer protects anything. <b>D</b> removes another part of the floor, and fewer retries do nothing for answer quality.",
+    "vi": "<b>B</b> đúng. Sàn độ tin cậy được chốt trước, rồi chi phí được tối ưu ở phía trên. Thay đổi này đạt về độ trễ nhưng rơi xuống dưới điểm đã chốt, nên không qua cổng; đội vẫn có thể thử routing, cache hoặc prompt tốt hơn cho model nhỏ rồi kiểm tra lại. <b>A</b> đổi một hóa đơn nhìn thấy được lấy những lỗi khó thấy hơn. <b>C</b> dời sàn cho vừa khoản tiết kiệm, nên sàn không còn bảo vệ được gì. <b>D</b> bỏ thêm một phần của sàn, và giảm số lần thử lại không giúp gì cho chất lượng câu trả lời."
+   },
+   "lesson": "486745-s11"
+  }
+ ]
+}

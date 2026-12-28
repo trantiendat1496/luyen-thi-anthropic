@@ -920,7 +920,7 @@
         },
         {
           "en": "Return a result for each skipped call too, with <code>is_error: true</code> and 'Not executed: write_config failed', in the same user message.",
-          "vi": "Trả thêm kết quả cho mỗi lời gọi bị bỏ qua, với <code>is_error: true</code> và 'Not executed: write_config failed', trong cùng user message."
+          "vi": "Trả cả kết quả cho mỗi lời gọi bị bỏ qua, với <code>is_error: true</code> và 'Not executed: write_config failed', cùng message."
         },
         {
           "en": "Set <code>disable_parallel_tool_use: true</code> so the model can never emit dependent calls together in one turn again.",
@@ -996,7 +996,7 @@
         },
         {
           "en": "Set <code>strict: true</code> on the tool definition so Claude's tool inputs always match the declared schema exactly.",
-          "vi": "Đặt <code>strict: true</code> trên định nghĩa tool để input của Claude luôn khớp chính xác schema đã khai báo."
+          "vi": "Đặt <code>strict: true</code> trên định nghĩa tool để input của Claude luôn khớp đúng schema."
         }
       ],
       "answer": [
@@ -1035,8 +1035,8 @@
           "vi": "Thêm danh sách ưu tiên đánh số cho cả 14 tool ở đầu system prompt và yêu cầu Claude tra cứu danh sách đó trước mỗi lời gọi tool."
         },
         {
-          "en": "Namespace tool names by service, such as <code>github_issue</code> and <code>jira_ticket</code>, and say in each description which system it acts on.",
-          "vi": "Đặt tiền tố theo dịch vụ cho tên tool, như <code>github_issue</code> và <code>jira_ticket</code>, và nêu trong mỗi description tool tác động lên hệ thống nào."
+          "en": "Rename the tools so each name states its system, such as <code>github_issue</code> and <code>jira_ticket</code>, and say in each description which system it acts on and when not to use it.",
+          "vi": "Đổi tên tool để mỗi tên nêu rõ hệ thống, như <code>github_issue</code> và <code>jira_ticket</code>, và ghi trong mỗi description tool tác động lên hệ thống nào, khi nào không dùng."
         }
       ],
       "answer": [
@@ -1044,8 +1044,8 @@
         4
       ],
       "explanation": {
-        "en": "B and E are correct: Anthropic's guidance is to consolidate related operations into fewer tools to reduce selection ambiguity and to namespace names by service so the choice is unambiguous. A forces a call but does nothing about which tool is chosen. C asks for the model's reasoning in a parameter, which the docs warn can trigger a reasoning-extraction refusal; a short explanation field would be the safer pattern. D adds a long, separate list that duplicates the definitions instead of fixing the overlapping names and descriptions.",
-        "vi": "B và E đúng: hướng dẫn của Anthropic là gộp các thao tác liên quan thành ít tool hơn để giảm mơ hồ khi chọn, và đặt tiền tố theo dịch vụ để lựa chọn rõ ràng. A ép phải gọi tool nhưng không giúp chọn đúng tool nào. C yêu cầu lập luận của model qua một tham số, điều tài liệu cảnh báo có thể gây từ chối kiểu reasoning extraction; một trường giải thích ngắn mới là mẫu an toàn. D thêm một danh sách dài riêng lẻ trùng lặp với định nghĩa thay vì sửa tên và description chồng chéo."
+        "en": "B and E are correct: Claude routes on names and descriptions, so near-duplicate tools are best merged into one tool with a type or action parameter, and the tools that stay need specific names plus descriptions that name their domain and their limits. A forces a call but does nothing about which tool is chosen. C adds a required field that Claude must fill on every call, while the names and descriptions stay just as ambiguous. D adds a long, separate list that duplicates the definitions instead of fixing the overlapping names and descriptions.",
+        "vi": "B và E đúng: Claude chọn tool dựa vào tên và description, nên các tool gần trùng nhau nên được gộp thành một tool với tham số type hoặc action, còn các tool giữ lại cần tên cụ thể và description nêu rõ phạm vi cùng giới hạn. A ép phải gọi tool nhưng không giúp chọn đúng tool nào. C thêm một trường bắt buộc mà Claude phải điền ở mỗi lời gọi, trong khi tên và description vẫn mơ hồ như cũ. D thêm một danh sách dài riêng lẻ trùng lặp với định nghĩa thay vì sửa tên và description chồng chéo."
       }
     },
     {
@@ -1240,13 +1240,13 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "A marketing-automation agent has a <code>schedule_campaign</code> tool whose input includes a nested <code>window</code> object (start, end, timezone as an IANA name) and an optional <code>recurrence</code> cron string. The description explains every field clearly, yet Claude often sends <code>\"timezone\": \"EST\"</code> or omits <code>recurrence</code> when users say 'every Monday'. What is the most targeted improvement?",
-        "vi": "Một agent marketing automation có tool <code>schedule_campaign</code> với input gồm object lồng nhau <code>window</code> (start, end, timezone dạng tên IANA) và chuỗi cron tùy chọn <code>recurrence</code>. Description đã giải thích rõ từng trường, nhưng Claude vẫn hay gửi <code>\"timezone\": \"EST\"</code> hoặc bỏ <code>recurrence</code> khi người dùng nói 'mỗi thứ Hai'. Cải tiến nhắm đúng nhất là gì?"
+        "en": "A marketing-automation agent has a <code>schedule_campaign</code> tool whose input includes a nested <code>window</code> object (start, end, timezone as an IANA name) and an optional <code>recurrence</code> cron string. The description names every field but shows no sample values, and Claude often sends <code>\"timezone\": \"EST\"</code> or omits <code>recurrence</code> when users say 'every Monday'. What is the most targeted improvement?",
+        "vi": "Một agent marketing automation có tool <code>schedule_campaign</code> với input gồm object lồng nhau <code>window</code> (start, end, timezone dạng tên IANA) và chuỗi cron tùy chọn <code>recurrence</code>. Description có nêu tên từng trường nhưng không có giá trị mẫu nào, và Claude hay gửi <code>\"timezone\": \"EST\"</code> hoặc bỏ <code>recurrence</code> khi người dùng nói 'mỗi thứ Hai'. Cải tiến nhắm đúng nhất là gì?"
       },
       "options": [
         {
-          "en": "Add <code>input_examples</code> with a few schema-valid calls, for example a one-off window in <code>America/New_York</code> and a weekly one with <code>recurrence: \"0 9 * * 1\"</code>.",
-          "vi": "Thêm <code>input_examples</code> gồm vài lời gọi hợp lệ theo schema, ví dụ một khung giờ một lần ở <code>America/New_York</code> và một khung hằng tuần với <code>recurrence: \"0 9 * * 1\"</code>."
+          "en": "Add examples of valid input to the description, for example a one-off window in <code>America/New_York</code> and a weekly one with <code>recurrence: \"0 9 * * 1\"</code>.",
+          "vi": "Thêm ví dụ input hợp lệ vào description, ví dụ một khung giờ một lần ở <code>America/New_York</code> và một khung hằng tuần với <code>recurrence: \"0 9 * * 1\"</code>."
         },
         {
           "en": "Split the tool into separate tools for each timezone and each recurrence pattern so that no nested object needs to be filled in.",
@@ -1265,8 +1265,8 @@
         0
       ],
       "explanation": {
-        "en": "A is correct: the docs recommend input_examples for complex tools with nested objects, optional parameters or format-sensitive inputs; concrete examples show when to include optional fields and which format to use. B explodes the tool count and makes selection harder. C forces a call but does not teach the format, and on several current models it returns a 400. D moves guidance away from the tool definition and adds nothing that the existing description does not already say.",
-        "vi": "A đúng: tài liệu khuyên dùng input_examples cho tool phức tạp có object lồng nhau, tham số tùy chọn hoặc input nhạy định dạng; ví dụ cụ thể cho thấy khi nào điền trường tùy chọn và dùng định dạng nào. B làm số tool bùng nổ và việc chọn tool khó hơn. C ép phải gọi tool nhưng không dạy định dạng, lại trả 400 trên một số model hiện tại. D đưa chỉ dẫn ra xa định nghĩa tool và không thêm gì mà description hiện tại chưa nói."
+        "en": "A is correct: where the format matters, a tool description should include examples of valid inputs; they show which timezone format to use and when to fill the optional field, right where Claude reads about the tool. B explodes the tool count and makes selection harder. C forces a call but does not teach the format, so the same wrong values arrive. D moves guidance away from the tool definition and still shows no example of a valid value.",
+        "vi": "A đúng: khi định dạng là quan trọng, description của tool nên có ví dụ về input hợp lệ; ví dụ cho thấy dùng định dạng timezone nào và khi nào điền trường tùy chọn, ngay tại nơi Claude đọc về tool. B làm số tool bùng nổ và việc chọn tool khó hơn. C ép phải gọi tool nhưng không dạy định dạng, nên các giá trị sai vẫn đến như cũ. D đưa chỉ dẫn ra xa định nghĩa tool và vẫn không có ví dụ nào về giá trị hợp lệ."
       }
     },
     {
@@ -1312,8 +1312,8 @@
       "select": 1,
       "difficulty": 3,
       "stem": {
-        "en": "An internal IT assistant aggregates tools from GitHub, Jira, PagerDuty, Okta and Snowflake: 85 tools totalling about 45k tokens of definitions on every request. Eval runs show selection accuracy dropping as tools were added, and the five most-used tools account for 70% of calls. Which change best addresses both cost and accuracy?",
-        "vi": "Một trợ lý IT nội bộ gom tool từ GitHub, Jira, PagerDuty, Okta và Snowflake: 85 tool, tổng cộng khoảng 45k token định nghĩa ở mỗi request. Kết quả eval cho thấy độ chính xác chọn tool giảm dần khi thêm tool, và năm tool dùng nhiều nhất chiếm 70% lời gọi. Thay đổi nào giải quyết tốt nhất cả chi phí lẫn độ chính xác?"
+        "en": "An internal IT assistant uses the API MCP connector to reach five servers (GitHub, Jira, PagerDuty, Okta and Snowflake): 85 tools totalling about 45k tokens of definitions on every request. Eval runs show selection accuracy dropping as tools were added, and the five most-used tools account for 70% of calls. Which change best addresses both cost and accuracy?",
+        "vi": "Một trợ lý IT nội bộ dùng MCP connector của API để nối tới năm server (GitHub, Jira, PagerDuty, Okta và Snowflake): 85 tool, tổng cộng khoảng 45k token định nghĩa ở mỗi request. Kết quả eval cho thấy độ chính xác chọn tool giảm dần khi thêm tool, và năm tool dùng nhiều nhất chiếm 70% lời gọi. Thay đổi nào giải quyết tốt nhất cả chi phí lẫn độ chính xác?"
       },
       "options": [
         {
@@ -1321,12 +1321,12 @@
           "vi": "Đặt breakpoint <code>cache_control</code> sau phần định nghĩa tool để 45k token được cache giữa các request, và giữ nguyên bộ tool."
         },
         {
-          "en": "Add a tool search tool, mark the other tools <code>defer_loading: true</code>, and keep the five most-used tools non-deferred.",
-          "vi": "Thêm tool search tool, đánh dấu các tool còn lại <code>defer_loading: true</code>, và giữ năm tool dùng nhiều nhất không bị hoãn nạp."
+          "en": "Add the tool search tool, set <code>defer_loading: true</code> in each toolset's <code>default_config</code>, and override it to false for the five most-used tools.",
+          "vi": "Thêm tool search tool, đặt <code>defer_loading: true</code> trong <code>default_config</code> của mỗi toolset, trừ năm tool dùng nhiều nhất."
         },
         {
-          "en": "Mark every tool, including the search tool, as <code>defer_loading: true</code> so nothing loads until Claude needs it.",
-          "vi": "Đánh dấu mọi tool, kể cả search tool, là <code>defer_loading: true</code> để không có gì được nạp cho đến khi Claude cần."
+          "en": "Set <code>enabled: false</code> in each toolset's <code>default_config</code> with no overrides, so nothing loads until Claude needs it.",
+          "vi": "Đặt <code>enabled: false</code> trong <code>default_config</code> của mỗi toolset và không ghi đè gì, để không có gì được nạp cho đến khi Claude cần."
         },
         {
           "en": "Shorten every tool description to a single sentence so that the full definition set fits under 10k tokens.",
@@ -1337,8 +1337,8 @@
         1
       ],
       "explanation": {
-        "en": "B is correct: tool search loads only the tools Claude needs, cutting definition tokens and keeping selection accurate across large libraries; the docs recommend keeping the 3–5 most frequently used tools non-deferred. A reduces cost but does nothing for selection accuracy with 85 tools in view. C is rejected with a 400 — at least one tool, normally the search tool itself, must stay non-deferred. D trades away the single biggest factor in tool performance, detailed descriptions, and would also make search matches worse.",
-        "vi": "B đúng: tool search chỉ nạp những tool Claude cần, giảm token định nghĩa và giữ độ chính xác khi thư viện tool lớn; tài liệu khuyên giữ 3–5 tool dùng nhiều nhất ở trạng thái không hoãn. A giảm chi phí nhưng không cải thiện độ chính xác khi 85 tool vẫn hiện diện. C bị từ chối với lỗi 400 — ít nhất một tool, thường là chính search tool, phải không bị hoãn. D đánh đổi yếu tố quan trọng nhất của hiệu năng tool là description chi tiết, và còn làm việc tìm kiếm khớp kém hơn."
+        "en": "B is correct: <code>defer_loading</code> holds a tool definition back until it is needed, which cuts the upfront tokens and the number of tools Claude weighs at once, while per-tool overrides keep the common tools ready. A reduces cost but does nothing for selection accuracy with 85 tools in view. C confuses two settings: <code>enabled: false</code> hides a tool from the model completely, so nothing would ever load. D trades away the description detail that Claude uses to choose between tools.",
+        "vi": "B đúng: <code>defer_loading</code> giữ lại định nghĩa tool cho đến khi cần, nhờ đó giảm token nạp trước và số tool Claude phải cân nhắc cùng lúc, còn phần ghi đè theo từng tool giữ các tool phổ biến luôn sẵn sàng. A giảm chi phí nhưng không cải thiện độ chính xác khi 85 tool vẫn hiện diện. C nhầm hai thiết lập: <code>enabled: false</code> ẩn hẳn tool khỏi model, nên sẽ không có gì được nạp. D đánh đổi phần chi tiết trong description mà Claude dùng để chọn giữa các tool."
       }
     },
     {
@@ -1542,8 +1542,8 @@
           "vi": "Đổi <code>type</code> thành <code>\"stdio\"</code> và truyền lệnh khởi động vào trường <code>url</code>, để API tự khởi chạy và quản lý tiến trình server ở mỗi request."
         },
         {
-          "en": "Run their own MCP client in the backend and convert the stdio server's tools for the SDK tool runner using the client-side MCP helpers.",
-          "vi": "Tự chạy MCP client trong backend và chuyển tool của server stdio cho tool runner của SDK bằng các helper MCP phía client."
+          "en": "Run their own MCP client in the backend through an SDK, list the stdio server's tools, and pass those definitions to Claude in <code>tools</code>.",
+          "vi": "Tự chạy MCP client trong backend bằng SDK, lấy danh sách tool của server và truyền cho Claude trong <code>tools</code>."
         },
         {
           "en": "Switch to the newest <code>mcp-client</code> beta header, because only older connector versions reject local stdio servers.",
@@ -1558,8 +1558,8 @@
         1
       ],
       "explanation": {
-        "en": "B is correct: the MCP connector only reaches servers publicly exposed over HTTP with an https URL; local stdio servers cannot be connected directly. The documented path for local servers is to run your own MCP client and use the SDK's client-side helpers to convert MCP tools for the tool runner. A and D invent configuration the API does not support — type url is the only server type, and the token field is just an OAuth token. C is wrong: no connector version adds stdio support.",
-        "vi": "B đúng: MCP connector chỉ kết nối tới server được công khai qua HTTP với URL https; server stdio cục bộ không kết nối trực tiếp được. Cách được tài liệu hóa cho server cục bộ là tự chạy MCP client và dùng helper phía client của SDK để chuyển MCP tool cho tool runner. A và D bịa ra cấu hình API không hỗ trợ — url là kiểu server duy nhất, và trường token chỉ là OAuth token. C sai: không phiên bản connector nào thêm hỗ trợ stdio."
+        "en": "B is correct: the MCP connector only reaches servers exposed over HTTP at a public https URL; a local stdio server cannot be connected directly. For a local server you manage the MCP client connection yourself: list the tools, hand them to Claude, and run each requested call through the client. A and D invent configuration the API does not support — type url is the only server type, and the token field is just an authorization token. C is wrong: no connector version adds stdio support.",
+        "vi": "B đúng: MCP connector chỉ kết nối tới server được mở qua HTTP tại một URL https công khai; server stdio cục bộ không kết nối trực tiếp được. Với server cục bộ, bạn tự quản lý kết nối MCP client: lấy danh sách tool, đưa cho Claude, và chạy từng lời gọi được yêu cầu qua client. A và D bịa ra cấu hình API không hỗ trợ — url là kiểu server duy nhất, và trường token chỉ là token xác thực. C sai: không phiên bản connector nào thêm hỗ trợ stdio."
       }
     },
     {
@@ -1754,13 +1754,13 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "A developer builds a stdio MCP server that analyses pull requests in the local repository and needs a GitHub token to read review comments. A teammate suggests implementing the full MCP OAuth authorization flow inside the stdio server so that it behaves 'like the remote servers'. What does the MCP specification recommend instead?",
-        "vi": "Một lập trình viên xây MCP server stdio phân tích pull request trong repo cục bộ và cần GitHub token để đọc review comment. Một đồng nghiệp đề xuất triển khai đầy đủ luồng OAuth authorization của MCP bên trong server stdio để nó hoạt động 'giống các server từ xa'. Đặc tả MCP khuyến nghị cách nào?"
+        "en": "A developer builds a stdio MCP server that analyses pull requests in the local repository and needs a GitHub token to read review comments. A teammate suggests implementing the full MCP OAuth authorization flow inside the stdio server so that it behaves 'like the remote servers'. What should the developer do instead?",
+        "vi": "Một lập trình viên xây MCP server stdio phân tích pull request trong repo cục bộ và cần GitHub token để đọc review comment. Một đồng nghiệp đề xuất triển khai đầy đủ luồng OAuth authorization của MCP bên trong server stdio để nó hoạt động 'giống các server từ xa'. Lập trình viên nên làm gì thay vào đó?"
       },
       "options": [
         {
           "en": "Read it from the environment, e.g. register with <code>--env GITHUB_TOKEN=...</code> or use <code>${GITHUB_TOKEN}</code> in <code>.mcp.json</code>.",
-          "vi": "Đọc credential từ biến môi trường, ví dụ đăng ký với <code>--env GITHUB_TOKEN=...</code> hoặc dùng <code>${GITHUB_TOKEN}</code> trong <code>.mcp.json</code>."
+          "vi": "Đọc token từ biến môi trường, ví dụ <code>--env GITHUB_TOKEN=...</code> hoặc dùng <code>${GITHUB_TOKEN}</code> trong <code>.mcp.json</code>."
         },
         {
           "en": "Implement the HTTP authorization flow anyway, because every MCP transport must follow the same OAuth 2.1 specification.",
@@ -1779,8 +1779,8 @@
         0
       ],
       "explanation": {
-        "en": "A is correct: the authorization specification applies to HTTP-based transports; stdio implementations should not follow it and should retrieve credentials from the environment instead, which Claude Code supports with --env and ${VAR} expansion. B misstates the spec. C leaks a credential into source control. D routes a secret through the conversation and model context, exposing it in transcripts and logs.",
-        "vi": "A đúng: đặc tả authorization áp dụng cho transport dựa trên HTTP; triển khai stdio không nên theo nó mà nên lấy credential từ biến môi trường, điều Claude Code hỗ trợ qua --env và cú pháp ${VAR}. B diễn giải sai đặc tả. C làm lộ credential vào hệ thống quản lý mã nguồn. D đưa secret đi qua hội thoại và context của model, làm lộ nó trong transcript và log."
+        "en": "A is correct: a stdio server is a local subprocess with no network sign-in step, so the browser-based OAuth flow that remote servers use does not fit; the secret it needs lives in an environment variable, and the configuration only references it by name. B treats every transport as if it were a remote HTTP service. C leaks a credential into source control, where it stays in history. D routes a secret through the conversation and model context, exposing it in transcripts and logs.",
+        "vi": "A đúng: server stdio là một subprocess cục bộ, không có bước đăng nhập qua mạng, nên luồng OAuth qua trình duyệt của server từ xa không phù hợp; secret nó cần nằm trong biến môi trường, còn cấu hình chỉ tham chiếu theo tên. B coi mọi transport như thể đều là dịch vụ HTTP từ xa. C làm lộ credential vào hệ thống quản lý mã nguồn và nó nằm lại trong lịch sử. D đưa secret đi qua hội thoại và context của model, làm lộ nó trong transcript và log."
       }
     },
     {
@@ -2062,7 +2062,7 @@
         },
         {
           "en": "One remote MCP server exposing ticket tools, owned by the ticketing team and connected from all three clients.",
-          "vi": "Một MCP server từ xa cung cấp các tool về ticket, do đội ticket sở hữu và được cả ba client kết nối tới."
+          "vi": "Một MCP server từ xa có các tool ticket, do đội ticket sở hữu và cả ba client cùng kết nối."
         },
         {
           "en": "A custom tool definition copied into each of the three codebases, kept in sync through a shared configuration file.",
@@ -2165,25 +2165,25 @@
       "select": 2,
       "difficulty": 3,
       "stem": {
-        "en": "A treasury team uploads a custom skill through the Skills API for producing month-end FX exposure reports. SKILL.md tells Claude to run <code>scripts/fetch_rates.py</code>, which calls an external exchange-rate API, and then format the report from a template. In production every report fails at the fetch step. Which TWO changes produce a working design? (Choose TWO.)",
-        "vi": "Một đội ngân quỹ tải lên qua Skills API một custom skill để lập báo cáo rủi ro tỷ giá cuối tháng. SKILL.md bảo Claude chạy <code>scripts/fetch_rates.py</code>, script gọi một API tỷ giá bên ngoài, rồi định dạng báo cáo theo template. Trên production, mọi báo cáo đều thất bại ở bước lấy dữ liệu. HAI thay đổi nào tạo ra một thiết kế chạy được? (Chọn HAI.)"
+        "en": "A treasury team uploads a custom skill through the Skills API for producing month-end FX exposure reports. SKILL.md tells Claude to run <code>scripts/fetch_rates.py</code>, which shells out to <code>ratesctl</code>, an in-house command installed on the analysts' laptops, and then format the report from a template. In production every report fails at the fetch step. Which TWO changes produce a working design? (Choose TWO.)",
+        "vi": "Một đội ngân quỹ tải lên qua Skills API một custom skill để lập báo cáo rủi ro tỷ giá cuối tháng. SKILL.md bảo Claude chạy <code>scripts/fetch_rates.py</code>, script này gọi <code>ratesctl</code>, một lệnh nội bộ được cài trên laptop của các chuyên viên, rồi định dạng báo cáo theo template. Trên production, mọi báo cáo đều thất bại ở bước lấy dữ liệu. HAI thay đổi nào tạo ra một thiết kế chạy được? (Chọn HAI.)"
       },
       "options": [
         {
-          "en": "Add <code>pip install requests</code> at the top of <code>fetch_rates.py</code> so that the needed HTTP library is installed inside the container at runtime.",
-          "vi": "Thêm <code>pip install requests</code> ở đầu <code>fetch_rates.py</code> để cài thư viện HTTP cần thiết vào container lúc chạy."
+          "en": "Write the full laptop path of <code>ratesctl</code> in SKILL.md so that the container can locate and run the command there.",
+          "vi": "Ghi đường dẫn đầy đủ của <code>ratesctl</code> trên laptop vào SKILL.md để container tìm và chạy được lệnh ở đó."
         },
         {
-          "en": "Keep the skill for the report procedure, template and formatting logic, and remove the step that fetches rates over the network.",
-          "vi": "Giữ skill cho quy trình, template và logic định dạng báo cáo, và bỏ bước lấy tỷ giá qua mạng."
+          "en": "Keep the skill for the report procedure, template and formatting logic, and remove the step that calls the laptop command.",
+          "vi": "Giữ skill cho quy trình, template và logic định dạng báo cáo, và bỏ bước gọi lệnh trên laptop."
         },
         {
-          "en": "Add <code>allowed-tools: network</code> to the SKILL.md frontmatter so that the container grants outbound internet access to this skill.",
-          "vi": "Thêm <code>allowed-tools: network</code> vào frontmatter SKILL.md để container cấp quyền truy cập internet ra ngoài cho skill này."
+          "en": "Add <code>allowed-tools: ratesctl</code> to the SKILL.md frontmatter so that the container gains access to the in-house command.",
+          "vi": "Thêm <code>allowed-tools: ratesctl</code> vào frontmatter SKILL.md để container có quyền truy cập lệnh nội bộ này."
         },
         {
-          "en": "Re-upload the same skill through claude.ai settings instead, so that the API request picks up claude.ai's network settings.",
-          "vi": "Tải lại cùng skill đó qua phần cài đặt của claude.ai, để request API nhận được thiết lập mạng của claude.ai."
+          "en": "Rewrite the skill's description to mention <code>ratesctl</code>, so that the API loads the command together with the skill.",
+          "vi": "Viết lại description của skill để nhắc tới <code>ratesctl</code>, để API nạp lệnh này cùng với skill."
         },
         {
           "en": "Provide the rates through a client tool (or an MCP server) that the application executes, and let the skill use the returned figures.",
@@ -2195,8 +2195,8 @@
         4
       ],
       "explanation": {
-        "en": "B and E are correct: on the Claude API, skills run in the code-execution container with no network access and no runtime package installation, so live data must come from a tool your application executes (or an MCP server), while the skill keeps the procedure and template. A fails because packages cannot be installed at runtime and there is still no network. C invents a frontmatter permission; allowed-tools does not open network access in the API container. D does nothing for the API: custom skills do not sync across surfaces.",
-        "vi": "B và E đúng: trên Claude API, skill chạy trong container code execution không có mạng và không cài package lúc chạy được, nên dữ liệu sống phải đến từ tool do ứng dụng thực thi (hoặc MCP server), còn skill giữ quy trình và template. A thất bại vì không cài package lúc chạy được và vẫn không có mạng. C bịa ra một quyền trong frontmatter; allowed-tools không mở mạng trong container của API. D không giúp gì cho API: custom skill không đồng bộ giữa các bề mặt."
+        "en": "B and E are correct: on the Claude API a skill runs inside the code execution container, not on anyone's laptop, so it can only rely on what that container provides. The skill keeps the portable part (procedure and template), and the rates come from a tool that your application executes or from an MCP server. A points at a path that does not exist in the container. C misreads <code>allowed-tools</code>, which pre-approves tools and installs nothing. D misuses the description: it decides when the skill loads, not which commands exist where it runs.",
+        "vi": "B và E đúng: trên Claude API, skill chạy trong container code execution chứ không trên laptop của ai, nên nó chỉ dựa được vào những gì container cung cấp. Skill giữ phần mang đi được (quy trình và template), còn tỷ giá đến từ một tool do ứng dụng thực thi hoặc từ MCP server. A trỏ tới một đường dẫn không tồn tại trong container. C hiểu sai <code>allowed-tools</code>, vốn chỉ duyệt trước tool chứ không cài đặt gì. D dùng sai description: nó quyết định khi nào skill được nạp, không quyết định nơi chạy có những lệnh nào."
       }
     },
     {
@@ -2212,7 +2212,7 @@
       "options": [
         {
           "en": "Set <code>disable-model-invocation: true</code> so that only a user can invoke the skill and its description is not offered to Claude.",
-          "vi": "Đặt <code>disable-model-invocation: true</code> để chỉ người dùng gọi được skill và description của nó không được đưa cho Claude."
+          "vi": "Đặt <code>disable-model-invocation: true</code> để chỉ người dùng gọi được skill, và Claude không thấy description."
         },
         {
           "en": "Set <code>user-invocable: false</code> so that the skill is removed from the slash-command menu and can then only ever be invoked by Claude itself.",
@@ -2380,8 +2380,8 @@
         3
       ],
       "explanation": {
-        "en": "C and D are correct: with tool search, only tool names and server instructions load at start, so instructions that say what the server covers and when to search for its tools drive discovery; and Claude Code cuts descriptions at a length limit, with search reading only the early part, so key words belong near the start. A turns off a feature that protects context for every server, pushing the cost onto all users. B adds noise without describing anything. E over-steers every question towards one server and is advisory guidance in the wrong place.",
-        "vi": "C và D đúng: với tool search, lúc khởi động chỉ tên tool và server instructions được nạp, nên instructions nói rõ server bao quát gì và khi nào nên tìm tool của nó sẽ quyết định việc phát hiện; và Claude Code cắt description theo giới hạn độ dài, việc tìm kiếm chỉ đọc phần đầu, nên từ khóa phải nằm gần đầu. A tắt một tính năng bảo vệ context cho mọi server, đẩy chi phí sang toàn bộ người dùng. B thêm nhiễu mà không mô tả gì. E lái mọi câu hỏi về một server và chỉ là lời khuyên đặt sai chỗ."
+        "en": "C and D are correct: with tool search, only tool names and server instructions load at the start, so instructions that say what the server covers drive discovery. The description then has to carry the trigger: a long disclaimer in front buries what the tool does under text that does not help Claude decide. A turns off a feature that protects context for every server, pushing the cost onto all users. B adds noise without describing anything. E over-steers every question towards one server and is advisory guidance in the wrong place.",
+        "vi": "C và D đúng: với tool search, lúc khởi động chỉ tên tool và server instructions được nạp, nên instructions nói rõ server bao quát những gì sẽ giúp Claude phát hiện tool. Sau đó description phải mang điều kiện kích hoạt: một đoạn miễn trừ dài ở đầu vùi lấp việc tool làm gì dưới phần chữ không giúp Claude quyết định. A tắt một tính năng bảo vệ context cho mọi server, đẩy chi phí sang toàn bộ người dùng. B thêm nhiễu mà không mô tả gì. E lái mọi câu hỏi về một server và chỉ là lời khuyên đặt sai chỗ."
       }
     },
     {
@@ -2397,7 +2397,7 @@
       "options": [
         {
           "en": "Use the Anthropic-schema text editor tool, which Claude is trained on, and implement its commands against the sandboxed checkout.",
-          "vi": "Dùng text editor tool theo schema của Anthropic, vốn Claude đã được huấn luyện, và hiện thực các lệnh của nó trên checkout sandbox."
+          "vi": "Dùng text editor tool theo schema của Anthropic mà Claude đã được huấn luyện, và tự thực thi lệnh trên checkout."
         },
         {
           "en": "Switch to the <code>code_execution</code> server tool so that Anthropic's container can open and edit the files in the team's own checkout directly.",

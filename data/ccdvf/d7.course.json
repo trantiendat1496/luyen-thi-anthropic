@@ -1,0 +1,732 @@
+{
+ "questions": [
+  {
+   "id": "d7-q43",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A shipyard's procurement assistant is available only to eight signed-in buyers. It opens supplier spec sheets from public sites and can save a comparison to a shared folder. The lead developer wants to drop the handling of spec sheets as untrusted: \"Every user is a vetted employee, so nobody will attack it.\" What is wrong with this reasoning?",
+    "vi": "Trợ lý mua hàng của một xưởng đóng tàu chỉ mở cho tám nhân viên mua hàng đã đăng nhập. Nó mở bảng thông số của nhà cung cấp trên các trang công khai và có thể lưu bản so sánh vào thư mục chung. Trưởng nhóm lập trình muốn bỏ việc xử lý bảng thông số như nội dung không tin cậy: \"Mọi user đều là nhân viên đã được xác minh, nên sẽ không ai tấn công.\" Lập luận này sai ở đâu?"
+   },
+   "options": [
+    {
+     "en": "Signed-in employees are the most frequent source of injected prompts, so their messages need the strictest filter",
+     "vi": "Nhân viên đã đăng nhập là nguồn chèn prompt thường gặp nhất, nên tin nhắn của họ cần bộ lọc chặt nhất"
+    },
+    {
+     "en": "The risk only appears once the assistant is opened to customers, so the handling can be added at that later stage",
+     "vi": "Rủi ro chỉ xuất hiện khi trợ lý mở cho khách hàng, nên có thể thêm cách xử lý này ở giai đoạn sau"
+    },
+    {
+     "en": "A hostile instruction can sit in the spec sheet itself, so trust in the buyer says nothing about that text",
+     "vi": "Chỉ thị độc hại có thể nằm ngay trong bảng thông số, nên tin người mua không nói lên gì về đoạn văn bản đó"
+    },
+    {
+     "en": "Employee accounts may be shared, so the fix is to add a second sign-in factor before any page is opened",
+     "vi": "Tài khoản nhân viên có thể bị dùng chung, nên cách sửa là thêm yếu tố đăng nhập thứ hai trước khi mở trang"
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is right: the instruction arrives through what the agent fetches, not through the person asking. A vetted buyer can innocently point it at a poisoned sheet. A puts the threat in the wrong place; the buyers' messages are not the main path here. B is wrong because the public pages are read today, whoever the users are. D strengthens sign-in, which does nothing about text inside a supplier's page.",
+    "vi": "C đúng: chỉ thị đi vào qua thứ agent tải về, không phải qua người yêu cầu. Một nhân viên đã xác minh vẫn có thể vô tình trỏ nó tới bảng thông số bị cài cắm. A đặt mối đe dọa sai chỗ; tin nhắn của nhân viên không phải đường vào chính ở đây. B sai vì trang công khai đang được đọc ngay hôm nay, bất kể user là ai. D làm đăng nhập chặt hơn nhưng không tác động gì tới văn bản trong trang của nhà cung cấp."
+   },
+   "lesson": "486745-s15"
+  },
+  {
+   "id": "d7-q44",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum's catalogue agent wraps every donor letter in <code>&lt;donor_letter&gt;</code> tags, and the system prompt says text inside the tags is data only. The agent can also call <code>publish_record</code>. The team wants to sign off the injection risk as closed because the tags mark where untrusted text begins and ends. How should you judge the tags?",
+    "vi": "Agent biên mục của một bảo tàng bọc mỗi thư của người hiến tặng trong thẻ <code>&lt;donor_letter&gt;</code>, và system prompt nói văn bản trong thẻ chỉ là dữ liệu. Agent còn gọi được <code>publish_record</code>. Nhóm muốn ký xác nhận rủi ro injection đã được đóng vì thẻ đánh dấu nơi văn bản không tin cậy bắt đầu và kết thúc. Bạn nên đánh giá các thẻ này thế nào?"
+   },
+   "options": [
+    {
+     "en": "A helpful but soft layer: a letter can imitate the tags, so <code>publish_record</code> still needs its own control",
+     "vi": "Một lớp hữu ích nhưng mềm: thư có thể giả thẻ, nên <code>publish_record</code> vẫn cần cơ chế kiểm soát riêng"
+    },
+    {
+     "en": "A complete boundary, because the model parses tags structurally and cannot treat the enclosed text as a command",
+     "vi": "Một ranh giới trọn vẹn, vì model phân tích thẻ theo cấu trúc và không thể coi văn bản bên trong là mệnh lệnh"
+    },
+    {
+     "en": "A complete boundary only if the same rule is repeated in the user message as well as in the system prompt",
+     "vi": "Một ranh giới trọn vẹn chỉ khi quy tắc đó được lặp lại cả trong tin nhắn user lẫn trong system prompt"
+    },
+    {
+     "en": "Useless, since delimiters have no effect on how a model reads text; delete them and rely on model training",
+     "vi": "Vô dụng, vì dấu phân cách không ảnh hưởng gì tới cách model đọc văn bản; nên xóa và dựa vào huấn luyện model"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is right: marking untrusted text lowers the risk, but the letter can contain look-alike tags or simply argue for an exception. What holds is a limit on the action, so publishing needs a check outside the text. B is wrong because everything reaches the model as one token stream, with no structural trust marker. C repeats wording, which stays probabilistic however often it appears. D goes too far: delimiters do help, and training alone is no guarantee either.",
+    "vi": "A đúng: đánh dấu văn bản không tin cậy làm giảm rủi ro, nhưng lá thư có thể chứa thẻ giống hệt hoặc đơn giản là lý luận để xin ngoại lệ. Thứ đứng vững là giới hạn trên hành động, nên việc xuất bản cần một bước kiểm tra nằm ngoài văn bản. B sai vì mọi thứ tới model là một dòng token duy nhất, không có dấu tin cậy về cấu trúc. C lặp lại câu chữ, vốn vẫn mang tính xác suất dù nhắc bao nhiêu lần. D đi quá xa: dấu phân cách có ích, và chỉ dựa vào huấn luyện cũng không bảo đảm."
+   },
+   "lesson": "486745-s14"
+  },
+  {
+   "id": "d7-q45",
+   "skill": "d7s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "You are writing the threat model for a ferry operator's planning agent. It reads several inputs on every run, and you must mark the ones that could carry an indirect prompt injection. All inputs come from systems inside the company network. Which TWO inputs belong on that list? (Choose TWO.)",
+    "vi": "Bạn đang viết threat model cho agent lập kế hoạch của một hãng phà. Mỗi lần chạy nó đọc nhiều đầu vào, và bạn phải đánh dấu những đầu vào có thể mang prompt injection gián tiếp. Mọi đầu vào đều đến từ hệ thống trong mạng nội bộ công ty. HAI đầu vào nào thuộc danh sách đó? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The system prompt your team wrote, which is reviewed in a pull request and deployed with the application code",
+     "vi": "System prompt do nhóm bạn viết, được review trong pull request và triển khai cùng code ứng dụng"
+    },
+    {
+     "en": "The free-text notes field of booking records, which passengers fill in on the website",
+     "vi": "Trường ghi chú dạng văn bản tự do trong bản ghi đặt chỗ, do hành khách điền trên website"
+    },
+    {
+     "en": "The hard-coded list of the operator's own port codes that ships inside the application bundle",
+     "vi": "Danh sách mã cảng của chính hãng, được viết cứng và đóng gói sẵn trong ứng dụng"
+    },
+    {
+     "en": "The output of an internal weather tool that itself fetches third-party bulletins",
+     "vi": "Output của một tool thời tiết nội bộ, mà bản thân tool này tải bản tin của bên thứ ba"
+    },
+    {
+     "en": "The JSON schemas of the agent's tools, which your developers define and version in the repository",
+     "vi": "JSON schema của các tool của agent, do lập trình viên của bạn định nghĩa và quản lý phiên bản trong repository"
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "B and D are right: the test is whether someone else can write what the agent reads. Passengers write the notes stored in your own database (B), and an internal tool that relays outside bulletins passes on text you did not author (D). Sitting inside the company network changes neither. A, C and E are authored, reviewed and shipped by your own team, so an outsider has no place to plant text in them.",
+    "vi": "B và D đúng: phép thử là người khác có viết được thứ agent đọc hay không. Hành khách viết phần ghi chú nằm trong chính database của bạn (B), và tool nội bộ chuyển tiếp bản tin bên ngoài sẽ đưa vào văn bản không do bạn viết (D). Nằm trong mạng công ty không thay đổi được điều đó. A, C và E do chính nhóm bạn viết, review và phát hành, nên người ngoài không có chỗ để cài văn bản vào."
+   },
+   "lesson": "486745-s14"
+  },
+  {
+   "id": "d7-q46",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A theme park's guest assistant had two incidents. In the first, a guest used an elaborate role-play to make the model drop its safety limits. In the second, a review page it fetched contained text that redirected it to a different task. The team asks how these relate and whether they need two unrelated defense programs. What do you tell them?",
+    "vi": "Trợ lý khách tham quan của một công viên giải trí gặp hai sự cố. Sự cố đầu, một khách dùng màn nhập vai công phu để khiến model bỏ giới hạn an toàn. Sự cố sau, một trang đánh giá mà nó tải về chứa văn bản lái nó sang nhiệm vụ khác. Nhóm hỏi hai việc này liên quan thế nào và có cần hai chương trình phòng thủ tách biệt không. Bạn trả lời sao?"
+   },
+   "options": [
+    {
+     "en": "Both are jailbreaks, so one stricter system prompt that forbids role-play would have stopped each of them",
+     "vi": "Cả hai đều là jailbreak, nên một system prompt chặt hơn cấm nhập vai đã chặn được từng sự cố"
+    },
+    {
+     "en": "Both are prompt injections, so validating the pages the assistant fetches is enough to cover each of them",
+     "vi": "Cả hai đều là prompt injection, nên chỉ cần kiểm tra các trang trợ lý tải về là đủ cho từng sự cố"
+    },
+    {
+     "en": "The first is an injection and the second a jailbreak, and they share no control, so plan two separate programs",
+     "vi": "Sự cố đầu là injection, sự cố sau là jailbreak, và chúng không chung biện pháp nào, nên lập hai chương trình riêng"
+    },
+    {
+     "en": "A jailbreak, then an injection: different targets, but both call for checked input and limited actions",
+     "vi": "Một jailbreak rồi một injection: mục tiêu khác nhau, nhưng đều cần kiểm tra input và giới hạn hành động"
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is right: the role-play went after the model's own safety limits (jailbreak), while the page hijacked the application's instructions (injection). The layered answer has the same shape for both: constrain what reaches the model and bound what it may do afterwards. A mislabels the page incident, and prompt wording alone enforces nothing. B misses the guest's message, which never came from a fetched page. C swaps the two terms and wrongly says nothing is shared.",
+    "vi": "D đúng: màn nhập vai nhắm vào giới hạn an toàn của chính model (jailbreak), còn trang web chiếm quyền chỉ dẫn của ứng dụng (injection). Lời giải nhiều lớp có cùng hình dạng cho cả hai: ràng buộc thứ đi tới model và giới hạn việc nó được làm sau đó. A gọi sai tên sự cố trang web, và chỉ câu chữ trong prompt thì không cưỡng chế được gì. B bỏ sót tin nhắn của khách, vốn không đến từ trang tải về. C đảo hai thuật ngữ và sai khi nói không có gì chung."
+   },
+   "lesson": "486745-s14"
+  },
+  {
+   "id": "d7-q47",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A grain exporter chains two services. A Claude Code task collects port notices from the web, and its text output is inserted into the prompt of a second Claude call that can reschedule trucks. Each service passed its own tests, so the engineer joined them directly. A notice containing an instruction then caused a reschedule. What was missing?",
+    "vi": "Một nhà xuất khẩu ngũ cốc nối hai dịch vụ. Một tác vụ Claude Code thu thập thông báo cảng từ web, và output văn bản của nó được chèn vào prompt của lời gọi Claude thứ hai có thể đổi lịch xe tải. Mỗi dịch vụ đều qua bài test riêng nên kỹ sư nối thẳng chúng với nhau. Sau đó một thông báo chứa chỉ thị đã gây ra việc đổi lịch. Điều gì đã bị thiếu?"
+   },
+   "options": [
+    {
+     "en": "More unit tests inside the collecting task, since a fully tested component produces output that is safe to trust",
+     "vi": "Thêm unit test trong tác vụ thu thập, vì component được test đầy đủ sẽ tạo output đáng tin"
+    },
+    {
+     "en": "A control at the handoff that treats the collected text as data, because it stays untrusted when it crosses over",
+     "vi": "Một biện pháp kiểm soát ở điểm bàn giao, coi văn bản thu về là dữ liệu, vì nó vẫn không đáng tin khi đi qua"
+    },
+    {
+     "en": "A single shared identity for both services, so that the second call can verify that the first one is genuine",
+     "vi": "Một danh tính chung cho cả hai dịch vụ, để lời gọi thứ hai xác minh được lời gọi đầu là thật"
+    },
+    {
+     "en": "A larger model in the second call, so that it can work out for itself which sentences came from the web",
+     "vi": "Một model lớn hơn ở lời gọi thứ hai, để nó tự nhận ra câu nào đến từ web và câu nào là của bạn"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is right: every point where content moves from one component to the next is a trust boundary. The notices were untrusted on the web and still untrusted after the first service copied them. A tests the part, not the joint; passing alone says nothing about the seam. C proves who sent the text, not who wrote it, and widens access. D relies on the model to spot a border that its single token stream does not show.",
+    "vi": "B đúng: mỗi điểm nội dung đi từ component này sang component khác là một trust boundary. Thông báo không đáng tin trên web và vẫn không đáng tin sau khi dịch vụ đầu sao chép lại. A kiểm thử bộ phận chứ không kiểm thử mối nối; qua test riêng lẻ không nói lên gì về chỗ nối. C chứng minh ai gửi văn bản chứ không phải ai viết, lại mở rộng quyền. D trông chờ model nhận ra đường ranh mà dòng token duy nhất không thể hiện."
+   },
+   "lesson": "486746-s15"
+  },
+  {
+   "id": "d7-q48",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A beekeeping marketplace's agent writes a weekly digest from stored seller profiles. This week it tried to email the buyer list to a stranger. The operator's request was normal and no web page was fetched during the run. The trace shows the instruction sitting in a profile that a seller edited three weeks earlier. What should the team conclude?",
+    "vi": "Agent của một chợ trực tuyến ngành nuôi ong viết bản tin hằng tuần từ hồ sơ người bán đã lưu. Tuần này nó định gửi danh sách người mua cho một người lạ. Yêu cầu của người vận hành bình thường và không có trang web nào được tải trong lần chạy. Trace cho thấy chỉ thị nằm trong một hồ sơ mà người bán đã sửa ba tuần trước. Nhóm nên kết luận gì?"
+   },
+   "options": [
+    {
+     "en": "The model invented the action, since injected text can only affect the same session in which it is submitted",
+     "vi": "Model tự bịa ra hành động, vì văn bản bị chèn chỉ tác động tới đúng phiên mà nó được gửi vào"
+    },
+    {
+     "en": "The operator's account was taken over, so rotating that person's credentials removes the cause",
+     "vi": "Tài khoản của người vận hành bị chiếm, nên đổi credential của người đó là loại bỏ được nguyên nhân"
+    },
+    {
+     "en": "Text can be planted now and read later, so stored records that outsiders can edit are untrusted data as well",
+     "vi": "Văn bản có thể được cài trước và đọc sau, nên bản ghi mà người ngoài sửa được cũng là dữ liệu không tin cậy"
+    },
+    {
+     "en": "The database is an internal system, so the profile was trusted and only web fetching needs extra protection",
+     "vi": "Database là hệ thống nội bộ, nên hồ sơ đáng tin và chỉ việc tải trang web mới cần bảo vệ thêm"
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is right: injection can be indirect, waiting in content until an agent reads it, so a stored profile deserves the same treatment as a fresh web page, and the email action needs its own limit. A is wrong because the trace shows the text was written weeks before the run. B blames an account whose request was normal. D confuses where a record is stored with who wrote it; the seller controls that field.",
+    "vi": "C đúng: injection có thể mang tính gián tiếp, nằm chờ trong nội dung cho tới khi agent đọc, nên hồ sơ đã lưu cần được đối xử như trang web vừa tải, và hành động gửi email cần giới hạn riêng. A sai vì trace cho thấy văn bản được viết nhiều tuần trước lần chạy. B đổ lỗi cho tài khoản có yêu cầu hoàn toàn bình thường. D nhầm nơi lưu bản ghi với người viết ra nó; người bán kiểm soát trường đó."
+   },
+   "lesson": "486745-s14"
+  },
+  {
+   "id": "d7-q49",
+   "skill": "d7s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A dental-supply firm's agent reads vendor pages, and a <code>PreToolUse</code> hook refuses writes outside one folder. The hook now blocks injected writes, but it leaves no trace. An auditor asks to see what was attempted last month and by whom. Which TWO items should the hook start recording? (Choose TWO.)",
+    "vi": "Agent của một công ty vật tư nha khoa đọc trang của nhà cung cấp, và một hook <code>PreToolUse</code> từ chối mọi thao tác ghi ngoài một thư mục. Hook hiện đã chặn được các lần ghi do injection, nhưng không để lại dấu vết. Kiểm toán viên muốn xem tháng trước đã có những gì được thử và do ai. Hook nên bắt đầu ghi lại HAI mục nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Each blocked attempt, with the source that was fetched and the action it tried to trigger",
+     "vi": "Mỗi lần thử bị chặn, kèm nguồn đã tải về và hành động mà nó định kích hoạt"
+    },
+    {
+     "en": "The model's own end-of-run statement that it followed the folder rule and ignored outside instructions",
+     "vi": "Lời tự xác nhận của model ở cuối lần chạy rằng nó đã tuân thủ quy tắc thư mục và bỏ qua chỉ thị bên ngoài"
+    },
+    {
+     "en": "Each permitted privileged action too, with the identity that performed it and the result",
+     "vi": "Cả mỗi hành động đặc quyền được phép, kèm danh tính đã thực hiện và kết quả"
+    },
+    {
+     "en": "Only a monthly count of blocked writes, because full entries would mostly repeat the same folder path",
+     "vi": "Chỉ số lần ghi bị chặn mỗi tháng, vì bản ghi đầy đủ phần lớn sẽ lặp lại cùng một đường dẫn thư mục"
+    },
+    {
+     "en": "The value of the service credential used for each call, so that the auditor can confirm which key was active",
+     "vi": "Giá trị của credential dịch vụ dùng cho mỗi lời gọi, để kiểm toán viên xác nhận key nào đang hoạt động"
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "A and C are right: a reviewer wants an inspectable record. For injections that means the source, the attempted action and the block (A); for access control it means every privileged action with its identity and outcome, including the allowed ones (C). B is a promise from the model, not evidence. D cannot answer what was attempted or by whom. E copies a secret into the log and so creates a new exposure.",
+    "vi": "A và C đúng: người đánh giá cần bản ghi kiểm tra được. Với injection, đó là nguồn, hành động đã thử và việc chặn (A); với kiểm soát truy cập, đó là mọi hành động đặc quyền kèm danh tính và kết quả, kể cả hành động được phép (C). B là lời hứa của model, không phải bằng chứng. D không trả lời được đã thử gì và do ai. E chép secret vào log nên tạo thêm một điểm lộ."
+   },
+   "lesson": "486745-s14"
+  },
+  {
+   "id": "d7-q50",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A concert promoter's app joins three Claude components. The intake call has read access to one mailbox, the drafting task can write to one folder, and the ticketing MCP server uses a token that can edit every event and refund any order, although it only looks up seat counts. A reviewer asks how well contained the whole app is. What is the right answer?",
+    "vi": "Ứng dụng của một nhà tổ chức hòa nhạc nối ba component Claude. Lời gọi tiếp nhận chỉ đọc được một hộp thư, tác vụ soạn thảo chỉ ghi được một thư mục, còn MCP server bán vé dùng token có thể sửa mọi sự kiện và hoàn tiền mọi đơn, dù nó chỉ tra số ghế. Người đánh giá hỏi cả ứng dụng được khoanh vùng tốt đến đâu. Câu trả lời đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Well contained, since two of the three components are narrow",
+     "vi": "Khoanh vùng tốt, vì hai trong ba component có quyền hẹp"
+    },
+    {
+     "en": "Only as contained as the ticketing server; cut its token to the seat lookup its role needs",
+     "vi": "Chỉ tốt bằng MCP server bán vé; hãy thu token của nó về đúng quyền tra số ghế mà vai trò cần"
+    },
+    {
+     "en": "Well contained as long as the intake call validates its input, because everything enters through that one point",
+     "vi": "Khoanh vùng tốt miễn là lời gọi tiếp nhận kiểm tra input, vì mọi thứ đều đi vào qua một điểm đó"
+    },
+    {
+     "en": "Poorly contained; give all three components the same broad token so that access can be reviewed in one place",
+     "vi": "Khoanh vùng kém; hãy cấp cho cả ba component cùng một token rộng để xem xét quyền ở một nơi"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is right: least privilege is judged across the whole application, and the widest identity sets the limit. If the ticketing part is steered, it can refund any order, so its token should carry only the lookup. A averages access, but damage follows the worst component. C protects one entry; the drafting output and MCP results cross other boundaries. D spreads the excess access to every part instead of removing it.",
+    "vi": "B đúng: least privilege được xét trên toàn ứng dụng, và danh tính rộng nhất quyết định giới hạn. Nếu phần bán vé bị lái, nó có thể hoàn tiền mọi đơn, nên token chỉ nên có quyền tra cứu. A lấy trung bình quyền truy cập, nhưng thiệt hại đi theo component tệ nhất. C chỉ bảo vệ một lối vào; output của phần soạn thảo và kết quả MCP còn đi qua các ranh giới khác. D trải quyền thừa ra mọi phần thay vì loại bỏ nó."
+   },
+   "lesson": "486746-s14"
+  },
+  {
+   "id": "d7-q51",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A cartography studio lets a Claude agent work through a backlog in its map repository. Reviewers complain that they must approve every step, so they click through without reading. You are asked to decide where a person still has to look before an action lands. Which TWO placements follow a worst-case-cost rule? (Choose TWO.)",
+    "vi": "Một xưởng bản đồ để agent Claude xử lý backlog trong repository bản đồ. Người review phàn nàn rằng họ phải duyệt từng bước nên cứ bấm qua mà không đọc. Bạn được giao quyết định chỗ nào con người vẫn phải xem trước khi hành động có hiệu lực. HAI cách đặt nào đúng theo quy tắc chi phí tệ nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Pause for approval before a destructive shell command or a write outside the project folder",
+     "vi": "Dừng chờ duyệt trước một lệnh shell mang tính phá hủy hoặc thao tác ghi ngoài thư mục dự án"
+    },
+    {
+     "en": "Require approval for label-formatting edits as well, because consistent gating is easier for the team to explain",
+     "vi": "Yêu cầu duyệt cả các chỉnh sửa định dạng nhãn, vì đặt cổng đồng đều thì nhóm dễ giải thích hơn"
+    },
+    {
+     "en": "Drop the gate on the licence-key module whenever the agent's own review reports high confidence in the change",
+     "vi": "Bỏ cổng duyệt ở module license key mỗi khi agent tự review và báo độ tin cậy cao về thay đổi"
+    },
+    {
+     "en": "Place one approval at the end of the week that covers every action the agent has already carried out",
+     "vi": "Đặt một lần duyệt vào cuối tuần cho toàn bộ các hành động mà agent đã thực hiện xong"
+    },
+    {
+     "en": "Have a person review changes to code the team marked sensitive before they are merged",
+     "vi": "Để một người review các thay đổi ở phần code mà nhóm đánh dấu nhạy cảm trước khi merge"
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "A and E are right: ask what the worst result is if nobody checks. Destructive or out-of-scope actions are hard to undo, so they pause first (A), and for sensitive code the agent's work feeds a human decision instead of replacing it (E). B gates cheap, reversible edits, which is exactly what taught reviewers to click through. C lets the agent act as the only gate on sensitive code. D looks after the actions have landed, too late to stop any of them.",
+    "vi": "A và E đúng: hãy hỏi kết quả tệ nhất là gì nếu không ai kiểm tra. Hành động phá hủy hoặc ngoài phạm vi khó hoàn tác nên phải dừng trước (A), và với code nhạy cảm, công việc của agent là đầu vào cho quyết định của con người chứ không thay thế nó (E). B đặt cổng cho chỉnh sửa rẻ và đảo ngược được, đúng thứ khiến người review quen bấm qua. C để agent làm cổng duy nhất cho code nhạy cảm. D xem sau khi hành động đã có hiệu lực, quá muộn để chặn."
+   },
+   "lesson": "486744-s02"
+  },
+  {
+   "id": "d7-q52",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A podcast network moves a Claude Code session from default mode to <code>acceptEdits</code> to cut prompts. A developer says: \"We're still safe. Deleting files is a shell command, so Claude will ask before it removes any episode under our project folder.\" Later, several episode files inside that folder disappear without a prompt. What explains it, and what fixes it?",
+    "vi": "Một mạng podcast chuyển phiên Claude Code từ chế độ default sang <code>acceptEdits</code> để bớt prompt. Một lập trình viên nói: \"Vẫn an toàn. Xóa file là lệnh shell, nên Claude sẽ hỏi trước khi xóa tập nào trong thư mục dự án.\" Sau đó, vài file tập phát sóng trong thư mục này biến mất mà không có prompt nào. Điều gì giải thích và cách sửa là gì?"
+   },
+   "options": [
+    {
+     "en": "The mode approves every shell command, so return to default mode and also stop using any scripts in the project",
+     "vi": "Chế độ này tự duyệt mọi lệnh shell, nên hãy quay về default và ngừng dùng mọi script trong dự án"
+    },
+    {
+     "en": "The prompt was shown but timed out and counted as a yes; raise the approval timeout in the project settings",
+     "vi": "Prompt đã hiện nhưng hết giờ và bị tính là đồng ý; hãy tăng thời gian chờ duyệt trong settings của dự án"
+    },
+    {
+     "en": "The folder was not a protected path; moving to <code>bypassPermissions</code> would have kept the guard on deletes",
+     "vi": "Thư mục không phải protected path; chuyển sang <code>bypassPermissions</code> thì vẫn giữ được chốt chặn khi xóa"
+    },
+    {
+     "en": "The mode auto-approves <code>rm</code> inside the working folder; add a deny rule for that directory",
+     "vi": "Chế độ này tự duyệt <code>rm</code> trong thư mục làm việc; hãy thêm deny rule cho thư mục đó"
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is right: <code>acceptEdits</code> lets common filesystem commands, <code>rm</code> included, run without asking when the path is inside the working directory. A deny rule wins in any mode, so it protects the episodes while keeping the lower prompt count. A overstates the mode; other shell commands still prompt. B invents a timeout behavior. C is backwards: bypass mode removes the prompts and the protected-path guard as well.",
+    "vi": "D đúng: <code>acceptEdits</code> cho các lệnh hệ thống file thông dụng, gồm cả <code>rm</code>, chạy không hỏi khi đường dẫn nằm trong thư mục làm việc. Deny rule thắng ở mọi chế độ, nên nó bảo vệ các tập phát sóng mà vẫn ít prompt. A nói quá về chế độ này; các lệnh shell khác vẫn hỏi. B bịa ra cơ chế hết giờ. C ngược hẳn: chế độ bypass gỡ cả prompt lẫn chốt chặn protected path."
+   },
+   "lesson": "486744-s03"
+  },
+  {
+   "id": "d7-q53",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hospital group's security team will review your Claude Code based integration next month. Their questionnaire asks two things: \"Can one developer quietly change the authentication setup?\" and \"Show the record of what the agent did.\" Today the setup lives in each developer's own settings file. Which TWO preparations answer these questions? (Choose TWO.)",
+    "vi": "Tháng tới, đội bảo mật của một tập đoàn bệnh viện sẽ đánh giá tích hợp dựa trên Claude Code của bạn. Bảng câu hỏi có hai ý: \"Một lập trình viên có thể lặng lẽ đổi cấu hình xác thực không?\" và \"Cho xem bản ghi những gì agent đã làm.\" Hiện cấu hình nằm trong file settings riêng của từng lập trình viên. HAI bước chuẩn bị nào trả lời được các câu hỏi này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add a line to <code>CLAUDE.md</code> telling Claude to refuse any request to alter the authentication setup and to report it",
+     "vi": "Thêm một dòng vào <code>CLAUDE.md</code> bảo Claude từ chối mọi yêu cầu đổi cấu hình xác thực và báo lại"
+    },
+    {
+     "en": "Deliver the setup through administrator-managed configuration that users cannot override",
+     "vi": "Phân phối cấu hình qua cấu hình do quản trị viên quản lý mà user không ghi đè được"
+    },
+    {
+     "en": "Use a <code>PostToolUse</code> hook to log each tool call and its inputs in an audit store",
+     "vi": "Ghi mọi tool call cùng tham số vào kho audit bằng một hook <code>PostToolUse</code>"
+    },
+    {
+     "en": "Ask Claude to write a summary of its actions at the end of each session and file it with the project documents",
+     "vi": "Yêu cầu Claude viết tóm tắt các hành động ở cuối mỗi phiên và lưu cùng tài liệu dự án"
+    },
+    {
+     "en": "Prepare a demo showing that the connection works reliably, then add controls if the reviewers still object",
+     "vi": "Chuẩn bị demo cho thấy kết nối chạy ổn định, rồi bổ sung kiểm soát nếu người đánh giá vẫn phản đối"
+    }
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": {
+    "en": "B and C are right: central configuration means no single machine can loosen the setup (B), and a hook that fires on each call gives reviewers a record that does not depend on the model's choices (C). A is an instruction the model can miss, and it does not stop a person from editing a file. D is the agent's own account, which may leave things out. E answers whether it connects, which is not what a regulated reviewer asked.",
+    "vi": "B và C đúng: cấu hình tập trung nghĩa là không máy lẻ nào nới lỏng được (B), và hook chạy ở mỗi lời gọi cho người đánh giá một bản ghi không phụ thuộc lựa chọn của model (C). A là chỉ dẫn mà model có thể bỏ sót, và cũng không ngăn con người sửa file. D là lời kể của chính agent, có thể thiếu sót. E trả lời câu hỏi có kết nối được không, không phải điều người đánh giá trong ngành quản lý chặt đang hỏi."
+   },
+   "lesson": "486744-s15"
+  },
+  {
+   "id": "d7-q54",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A vineyard's agent runs under a role that may write to one reports folder. The role file sits in the same repository the agent maintains, and any contributor can edit it. The service secret is locked in a manager. The architect says the design is finished because the secret is safe and the role is narrow. What gap remains?",
+    "vi": "Agent của một vườn nho chạy với một role chỉ được ghi vào một thư mục báo cáo. File role nằm trong chính repository mà agent bảo trì, và mọi người đóng góp đều sửa được. Secret của dịch vụ đã khóa trong secret manager. Kiến trúc sư nói thiết kế đã xong vì secret an toàn và role hẹp. Còn lỗ hổng nào?"
+   },
+   "options": [
+    {
+     "en": "Whoever can edit the role file can widen the agent's reach, so it needs protection like the secret has",
+     "vi": "Ai sửa được file role thì nới được tầm với của agent, nên nó cần được bảo vệ như secret"
+    },
+    {
+     "en": "The secret should be copied into the role file, so that identity and credential can be reviewed in one place",
+     "vi": "Secret nên được chép vào file role, để danh tính và credential được xem xét ở cùng một nơi"
+    },
+    {
+     "en": "The role is too narrow, and a blocked write could push the agent into looking for another way to finish",
+     "vi": "Role quá hẹp, và một thao tác ghi bị chặn có thể đẩy agent đi tìm cách khác để hoàn thành"
+    },
+    {
+     "en": "Nothing important, since a role only matters when the agent starts",
+     "vi": "Không còn gì quan trọng, vì role chỉ có ý nghĩa lúc agent khởi động"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is right: least privilege holds only while nobody can quietly rewrite it. Changing the role is itself a privileged act, and here the agent or any contributor could do it, so lock that file as carefully as the secret. B puts a credential into a committed file, where history keeps it. C argues for more access, but a denied write is the intended result. D is false comfort: the next run would act with whatever the edited role allows.",
+    "vi": "A đúng: least privilege chỉ đứng vững khi không ai lặng lẽ viết lại được nó. Đổi role tự nó là hành động đặc quyền, và ở đây agent hoặc bất kỳ người đóng góp nào cũng làm được, nên hãy khóa file đó cẩn thận như secret. B đưa credential vào file được commit, nơi lịch sử giữ lại nó. C đòi thêm quyền, trong khi thao tác ghi bị từ chối chính là kết quả mong muốn. D là yên tâm giả: lần chạy sau sẽ hành động theo những gì role đã sửa cho phép."
+   },
+   "lesson": "486745-s14"
+  },
+  {
+   "id": "d7-q55",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A seed library wants Claude to answer questions from its hosted issue tracker through the MCP connector. Claude must look up tickets and never change them. The tracker lets you create a personal key with selectable permissions, and the developer is about to generate one with full access because \"the prompt will say read-only.\" Which setup fits the need best?",
+    "vi": "Một thư viện hạt giống muốn Claude trả lời câu hỏi từ issue tracker trên cloud qua MCP connector. Claude cần tra ticket và không bao giờ được sửa. Tracker cho tạo personal key với quyền tùy chọn, và lập trình viên sắp tạo key toàn quyền vì \"prompt sẽ ghi là chỉ đọc\". Cách thiết lập nào hợp nhu cầu nhất?"
+   },
+   "options": [
+    {
+     "en": "A full-access key kept in an environment variable, plus a system prompt line that forbids any change to tickets",
+     "vi": "Key toàn quyền đặt trong biến môi trường, kèm một dòng system prompt cấm mọi thay đổi ticket"
+    },
+    {
+     "en": "A full-access key that is rotated weekly, so that an unwanted change can only happen within a short window",
+     "vi": "Key toàn quyền được xoay vòng hằng tuần, để thay đổi ngoài ý muốn chỉ xảy ra trong khoảng thời gian ngắn"
+    },
+    {
+     "en": "A key with only the read permission, plus an <code>mcp_toolset</code> that enables just the lookup tools",
+     "vi": "Key chỉ có quyền đọc, kèm một <code>mcp_toolset</code> chỉ bật các tool tra cứu"
+    },
+    {
+     "en": "A read-only key pasted into the source file, since it cannot write",
+     "vi": "Key chỉ đọc dán thẳng vào mã nguồn, vì nó không ghi được"
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is right: two limits work together. A key without write permission cannot alter a ticket whatever the model asks for, and disabling the other tools means the model is never offered them. A stores the key well but leaves the only limit in wording. B shortens how long a key lives, not what it can do today. D narrows the key correctly, then exposes it: anyone with the source could read the tracker's contents.",
+    "vi": "C đúng: hai giới hạn phối hợp với nhau. Key không có quyền ghi thì không sửa được ticket dù model yêu cầu gì, và tắt các tool còn lại nghĩa là model không được đưa chúng ra để dùng. A cất key đúng chỗ nhưng để giới hạn duy nhất nằm ở câu chữ. B rút ngắn thời gian sống của key chứ không giảm việc nó làm được hôm nay. D thu hẹp key đúng cách rồi lại làm lộ: ai có mã nguồn cũng đọc được nội dung tracker."
+   },
+   "lesson": "486260"
+  },
+  {
+   "id": "d7-q56",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A ski-rental team finds that a map-service key was committed inline in <code>.mcp.json</code> last week. A developer replaces it with <code>${MAPS_TOKEN}</code>, commits the change and reports: \"The file is clean, so the incident is closed.\" The repository is private, but several people and a build runner have cloned it. What still has to happen?",
+    "vi": "Một nhóm cho thuê đồ trượt tuyết phát hiện key của dịch vụ bản đồ đã bị commit trực tiếp trong <code>.mcp.json</code> tuần trước. Một lập trình viên thay bằng <code>${MAPS_TOKEN}</code>, commit và báo: \"File đã sạch, sự cố khép lại.\" Repository là private, nhưng vài người và một build runner đã clone. Việc gì vẫn phải làm?"
+   },
+   "options": [
+    {
+     "en": "Nothing further, because the file no longer contains the key",
+     "vi": "Không cần gì thêm, vì file không còn chứa key nữa"
+    },
+    {
+     "en": "Rotate the key, since the old value is still in the commit history and in every clone",
+     "vi": "Xoay vòng key, vì giá trị cũ vẫn còn trong lịch sử commit và trong mọi bản clone"
+    },
+    {
+     "en": "Ask everyone to pull the latest commit, which overwrites the exposed value on their machines and on the runner",
+     "vi": "Yêu cầu mọi người pull commit mới nhất để ghi đè giá trị bị lộ trên máy của họ và trên runner"
+    },
+    {
+     "en": "Add <code>.mcp.json</code> to <code>.gitignore</code>, which removes the file and its earlier versions from the repository",
+     "vi": "Thêm <code>.mcp.json</code> vào <code>.gitignore</code> để xóa file cùng các phiên bản trước đó khỏi repository"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is right: a later commit cleans only the current version. The exposed value stays readable in history and in each copy already made, so treat it as compromised and issue a new one. A is wrong because the old key itself still works wherever someone kept it. C updates working files, but every clone carries the history too. D affects future tracking and erases nothing that was already committed.",
+    "vi": "B đúng: commit sau chỉ làm sạch phiên bản hiện tại. Giá trị bị lộ vẫn đọc được trong lịch sử và trong từng bản sao đã có, nên hãy coi nó là đã bị xâm phạm và cấp key mới. A sai vì chính key cũ vẫn hoạt động ở bất cứ đâu còn người giữ. C cập nhật file làm việc, nhưng bản clone nào cũng mang theo lịch sử. D chỉ ảnh hưởng tới việc theo dõi về sau, không xóa được thứ đã commit."
+   },
+   "lesson": "486744-s13"
+  },
+  {
+   "id": "d7-q57",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A car-sharing company's pricing credential is used by five backend services owned by three teams. Each service keeps its own copy in its deployment environment. Compliance now wants to know who read the credential and when, and last month's change left two services on the old value. Where should this credential live?",
+    "vi": "Credential định giá của một công ty chia sẻ xe được năm dịch vụ backend thuộc ba nhóm sử dụng. Mỗi dịch vụ giữ một bản sao riêng trong môi trường triển khai. Bộ phận tuân thủ nay muốn biết ai đã đọc credential và khi nào, còn lần thay đổi tháng trước đã bỏ sót hai dịch vụ dùng giá trị cũ. Credential này nên nằm ở đâu?"
+   },
+   "options": [
+    {
+     "en": "In five environment variables, with a reminder for each team to update",
+     "vi": "Trong năm biến môi trường, kèm lịch nhắc từng nhóm cập nhật"
+    },
+    {
+     "en": "In one shared configuration file in a private repository, so that every service pulls the same value at build",
+     "vi": "Trong một file cấu hình chung ở repository private, để mọi dịch vụ kéo cùng một giá trị khi build"
+    },
+    {
+     "en": "In the system prompt of each service's Claude calls, where a change takes effect on the very next request",
+     "vi": "Trong system prompt của các lời gọi Claude ở từng dịch vụ, nơi thay đổi có hiệu lực ngay request kế tiếp"
+    },
+    {
+     "en": "In a managed secret store that services read at runtime, which also records every access",
+     "vi": "Trong một secret store được quản lý mà các dịch vụ đọc lúc chạy, đồng thời ghi lại mọi lượt truy cập"
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is right: a shared secret that must be audited is the case for a secret store. One rotation reaches every consumer, and the store keeps track of reads. A suits a secret that is local to one machine or run; five copies are how two services were missed, and nothing logs who read them. B commits a credential, so history and clones retain it. C exposes the value to the model's context and gives no access record.",
+    "vi": "D đúng: secret dùng chung và cần audit chính là trường hợp của secret store. Một lần xoay vòng tới được mọi bên dùng, và store theo dõi các lượt đọc. A hợp với secret cục bộ của một máy hoặc một lần chạy; năm bản sao chính là lý do hai dịch vụ bị sót, và không có gì ghi lại ai đã đọc. B commit credential nên lịch sử và các bản clone giữ lại nó. C đưa giá trị vào ngữ cảnh của model và không có bản ghi truy cập."
+   },
+   "lesson": "486744-s15"
+  },
+  {
+   "id": "d7-q58",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A translation agency rotates a warehouse credential after a suspected exposure. Within minutes an invoicing job and a partner feed stop working; nobody knew they used the same credential, and both had the value written in their code. The rotation itself was correct. What would make the next rotation uneventful?",
+    "vi": "Một công ty dịch thuật xoay vòng credential của kho dữ liệu sau khi nghi bị lộ. Chỉ vài phút sau, một job xuất hóa đơn và một luồng dữ liệu đối tác ngừng chạy; không ai biết chúng dùng chung credential, và cả hai đều viết giá trị thẳng trong code. Bản thân việc xoay vòng là đúng. Điều gì giúp lần xoay vòng sau êm xuôi?"
+   },
+   "options": [
+    {
+     "en": "Have consumers read the credential by name at runtime, and keep a record of which services use it",
+     "vi": "Để các bên dùng đọc credential theo tên lúc chạy, và giữ danh sách những dịch vụ đang dùng nó"
+    },
+    {
+     "en": "Rotate only after abuse is proven, not on a mere suspicion",
+     "vi": "Chỉ xoay vòng khi đã chứng minh có lạm dụng, không chỉ vì nghi ngờ"
+    },
+    {
+     "en": "Keep the exposed credential active next to the new one with no end date, so that no consumer ever breaks",
+     "vi": "Giữ credential bị lộ hoạt động song song với cái mới, không đặt hạn kết thúc, để không bên nào bị hỏng"
+    },
+    {
+     "en": "Give the new credential wider access, so that any unknown consumer can continue without a change request",
+     "vi": "Cấp quyền rộng hơn cho credential mới, để mọi bên dùng chưa biết đều tiếp tục chạy mà không cần yêu cầu thay đổi"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is right: when code refers to a name, the value behind it can change without a release, and an inventory shows who is affected before the switch. B leaves a possibly exposed secret in use; suspicion alone is reason enough to rotate. C defeats the rotation, because the leaked value keeps working. D enlarges what the next leak would reach, and jobs with the old value in their code would still fail.",
+    "vi": "A đúng: khi code tham chiếu theo tên, giá trị phía sau có thể đổi mà không cần phát hành lại, và danh sách sử dụng cho biết ai bị ảnh hưởng trước khi chuyển. B để một secret có thể đã lộ tiếp tục được dùng; chỉ cần nghi ngờ là đủ lý do xoay vòng. C làm mất tác dụng của việc xoay vòng, vì giá trị bị lộ vẫn hoạt động. D mở rộng phạm vi mà lần lộ sau chạm tới, và các job viết cứng giá trị cũ vẫn hỏng."
+   },
+   "lesson": "486744-s15"
+  },
+  {
+   "id": "d7-q59",
+   "skill": "d7s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "Claude Code helps a robotics club edit its committed <code>.mcp.json</code>. Twice it wrote a working token straight into the <code>headers</code> value because that made the server connect. The club wants Claude to know the convention and wants a guarantee that such a write never lands. Which TWO measures together do this? (Choose TWO.)",
+    "vi": "Claude Code giúp một câu lạc bộ robot sửa file <code>.mcp.json</code> được commit. Đã hai lần nó ghi thẳng token đang dùng vào giá trị <code>headers</code> vì như thế server kết nối được. Câu lạc bộ muốn Claude biết quy ước và muốn bảo đảm thao tác ghi như vậy không bao giờ lọt. HAI biện pháp nào kết hợp lại làm được điều này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "A <code>PostToolUse</code> hook on edits that prints a warning when the saved file contains something like a token",
+     "vi": "Hook <code>PostToolUse</code> cho thao tác sửa, in cảnh báo khi file đã lưu chứa thứ giống token"
+    },
+    {
+     "en": "A <code>CLAUDE.md</code> rule that credentials go in as variable references only",
+     "vi": "Quy tắc trong <code>CLAUDE.md</code> rằng credential chỉ được ghi dưới dạng tham chiếu biến"
+    },
+    {
+     "en": "A weekly review in which a member reads the repository history and removes any tokens that were found",
+     "vi": "Buổi rà soát hằng tuần, một thành viên đọc lịch sử repository và gỡ các token tìm thấy"
+    },
+    {
+     "en": "A comment at the top of <code>.mcp.json</code> asking both people and tools not to place live tokens in the file",
+     "vi": "Dòng chú thích ở đầu <code>.mcp.json</code> đề nghị cả người lẫn tool không đặt token thật trong file"
+    },
+    {
+     "en": "A <code>PreToolUse</code> hook that blocks writes to that file when the value looks like a token",
+     "vi": "Hook <code>PreToolUse</code> chặn thao tác ghi vào file đó khi giá trị trông giống token"
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are right: the instruction tells Claude what is expected in each session, and the hook makes it certain because it inspects the write before it happens. A runs once the token is already in the file, so it can warn but not prevent. C works after the commit, when history and clones already hold the value. D is one more request that can be overlooked; it communicates, as B does, but enforces nothing.",
+    "vi": "B và E đúng: chỉ dẫn cho Claude biết điều được mong đợi trong mỗi phiên, còn hook biến nó thành chắc chắn vì kiểm tra thao tác ghi trước khi diễn ra. A chạy khi token đã nằm trong file, nên chỉ cảnh báo chứ không ngăn được. C làm sau khi commit, lúc lịch sử và các bản clone đã giữ giá trị. D chỉ là thêm một lời đề nghị có thể bị bỏ qua; nó truyền đạt như B nhưng không cưỡng chế gì."
+   },
+   "lesson": "486744-s13"
+  },
+  {
+   "id": "d7-q60",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A choir-management app connects to a calendar MCP server with OAuth. Sign-in worked for weeks on the test host. After the move to the live host, every user is sent back to the sign-in page with a redirect URI mismatch. The code is identical in both places. What is the most likely cause and the right next step?",
+    "vi": "Một ứng dụng quản lý dàn hợp xướng kết nối tới MCP server lịch bằng OAuth. Đăng nhập chạy tốt nhiều tuần trên host thử nghiệm. Sau khi chuyển sang host chính thức, mọi user bị đưa về trang đăng nhập với lỗi redirect URI không khớp. Code ở hai nơi giống hệt nhau. Nguyên nhân khả dĩ nhất và bước tiếp theo đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "The stored tokens expired during the move; clear them and ask every user to sign in to the live host again",
+     "vi": "Token đã lưu hết hạn trong lúc chuyển; hãy xóa chúng và yêu cầu mọi user đăng nhập lại trên host chính thức"
+    },
+    {
+     "en": "OAuth is unsuitable for live traffic; replace it with one shared API key kept in the live environment",
+     "vi": "OAuth không hợp với lưu lượng thật; hãy thay bằng một API key dùng chung đặt trong môi trường chính thức"
+    },
+    {
+     "en": "The live host was never registered; add its URI, and check if policy wants a separate app registration",
+     "vi": "Host chính thức chưa được đăng ký; hãy thêm URI của nó và kiểm tra chính sách có đòi đăng ký app riêng không"
+    },
+    {
+     "en": "The provider is overloaded by the new traffic; retry the sign-in with backoff until the mismatch clears",
+     "vi": "Nhà cung cấp bị quá tải vì lưu lượng mới; hãy retry đăng nhập với backoff tới khi hết lỗi không khớp"
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is right: a provider accepts only redirect URIs registered in advance, and registration is per host, so success on the test host proves nothing for the live one. Many enterprises also want one app registration per environment. A sends users round the same loop, because the check fails before a token is issued. B drops per-user identity to avoid a configuration step. D retries a fixed mismatch that waiting cannot change.",
+    "vi": "C đúng: nhà cung cấp chỉ chấp nhận redirect URI đã đăng ký trước, và việc đăng ký tính theo từng host, nên chạy được trên host thử nghiệm không chứng minh gì cho host chính thức. Nhiều doanh nghiệp còn muốn mỗi môi trường một đăng ký app riêng. A đưa user vào lại đúng vòng lặp đó, vì bước kiểm tra thất bại trước khi token được cấp. B bỏ danh tính từng user chỉ để tránh một bước cấu hình. D retry một lỗi không khớp cố định mà chờ đợi không thay đổi được."
+   },
+   "lesson": "486744-s16"
+  },
+  {
+   "id": "d7-q61",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "While debugging, Claude Code sometimes builds shell commands that contain a live payment key. A stationery shop wants the command to go ahead without the secret, and wants a person to see each altered command first. The team already has a <code>PreToolUse</code> hook script that can print JSON. What should the hook return when it finds a key?",
+    "vi": "Khi debug, Claude Code đôi khi tạo lệnh shell có chứa key thanh toán thật. Một cửa hàng văn phòng phẩm muốn lệnh vẫn chạy nhưng không có secret, và muốn có người xem từng lệnh đã bị sửa trước. Nhóm đã có script hook <code>PreToolUse</code> in được JSON. Hook nên trả về gì khi phát hiện key?"
+   },
+   "options": [
+    {
+     "en": "<code>ask</code> with an <code>updatedInput</code> whose command has a placeholder where the key was",
+     "vi": "<code>ask</code> kèm <code>updatedInput</code> có lệnh đã thay key bằng một placeholder"
+    },
+    {
+     "en": "<code>allow</code> with an <code>updatedInput</code> that masks the key, because the changed command is now safe to run",
+     "vi": "<code>allow</code> kèm <code>updatedInput</code> đã che key, vì lệnh sau khi sửa đã an toàn để chạy"
+    },
+    {
+     "en": "<code>deny</code> with a reason, so that Claude tries another command",
+     "vi": "<code>deny</code> kèm lý do, để Claude thử một lệnh khác"
+    },
+    {
+     "en": "Exit code 1 with a message on standard error, so that the command is stopped until a person has looked at it",
+     "vi": "Exit code 1 kèm thông báo trên standard error, để lệnh dừng lại cho tới khi có người xem qua"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is right: <code>updatedInput</code> rewrites the call before it runs, and <code>ask</code> shows the rewritten version to a person for approval, which covers both wishes. B removes the key but skips the prompt, so nobody sees the altered command. C is a sound guardrail in other cases, yet it stops the command instead of letting a cleaned version proceed. D does not block at all: only exit 2 does, so the original command would run with the key in it.",
+    "vi": "A đúng: <code>updatedInput</code> viết lại lời gọi trước khi chạy, còn <code>ask</code> đưa bản đã viết lại cho con người duyệt, đáp ứng cả hai mong muốn. B gỡ key nhưng bỏ qua prompt, nên không ai thấy lệnh đã sửa. C là guardrail tốt trong trường hợp khác, nhưng nó dừng lệnh thay vì cho bản đã làm sạch chạy tiếp. D hoàn toàn không chặn: chỉ exit 2 mới chặn, nên lệnh gốc vẫn chạy với key bên trong."
+   },
+   "lesson": "486933"
+  }
+ ]
+}

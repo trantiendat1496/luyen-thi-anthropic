@@ -873,8 +873,8 @@
           "vi": "Tăng <code>max_tokens</code> mỗi request để agent có thêm chỗ suy luận điều khoản nào thuộc hợp đồng nào."
         },
         {
-          "en": "Enable <code>clear_tool_uses_20250919</code> with an input-token <code>trigger</code> and a small <code>keep</code>, so processed results become placeholders.",
-          "vi": "Bật <code>clear_tool_uses_20250919</code> với <code>trigger</code> theo input token và <code>keep</code> nhỏ, để các kết quả đã xử lý thành placeholder."
+          "en": "Drop each contract's raw text from the history once its findings are noted, keeping only the most recent results.",
+          "vi": "Bỏ văn bản thô của từng hợp đồng khỏi lịch sử ngay khi đã ghi chú phát hiện, chỉ giữ các kết quả gần nhất."
         },
         {
           "en": "Re-send the system prompt's attribution rules as a user message every ten turns so they stay near the end of the context.",
@@ -885,8 +885,8 @@
         2
       ],
       "explanation": {
-        "en": "<b>C</b> is correct: the cause is stale, already-processed tool output crowding the context. Tool result clearing replaces the oldest results with placeholders once the trigger is passed and keeps the most recent ones, which is exactly the documented use case. <b>A</b> keeps all the stale content and quality still degrades as context grows. <b>B</b> controls output length, not what the model reads. <b>D</b> adds even more tokens and does nothing about the thousands of irrelevant contract tokens competing for attention.",
-        "vi": "<b>C</b> đúng: nguyên nhân là tool output cũ, đã xử lý xong, chiếm chỗ trong context. Tool result clearing thay các kết quả cũ nhất bằng placeholder khi vượt trigger và giữ lại các kết quả gần nhất, đúng trường hợp sử dụng trong tài liệu. <b>A</b> giữ nguyên toàn bộ nội dung cũ và chất lượng vẫn giảm khi context dài. <b>B</b> điều khiển độ dài output, không phải thứ model đọc. <b>D</b> còn thêm token và không xử lý hàng nghìn token hợp đồng không liên quan đang tranh sự chú ý."
+        "en": "<b>C</b> is correct: the cause is stale, already-processed tool output crowding the context. Pruning a tool result once its content has been used gives that space back, and nothing is lost because the findings already sit in the agent's notes. <b>A</b> keeps all the stale content and only postpones the problem. <b>B</b> controls output length, not what the model reads. <b>D</b> adds even more tokens and does nothing about the thousands of irrelevant contract tokens competing for attention.",
+        "vi": "<b>C</b> đúng: nguyên nhân là tool output cũ, đã xử lý xong, chiếm chỗ trong context. Cắt bỏ tool result sau khi đã dùng xong sẽ trả lại chỗ trống đó, và không mất gì vì các phát hiện đã nằm trong ghi chú của agent. <b>A</b> giữ nguyên toàn bộ nội dung cũ và chỉ trì hoãn vấn đề. <b>B</b> điều khiển độ dài output, không phải thứ model đọc. <b>D</b> còn thêm token và không xử lý hàng nghìn token hợp đồng không liên quan đang tranh sự chú ý."
       }
     },
     {
@@ -968,33 +968,33 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "An e-commerce support assistant uses threshold compaction (<code>compact_20260112</code>). To keep summaries short, a developer set <code>instructions</code> to <code>\"Summarize the conversation in three sentences.\"</code> Since then, after compaction the assistant asks customers again for order numbers they already gave and forgets that a customer refused a store-credit refund. Before the change, this did not happen. What is the best fix?",
-        "vi": "Một trợ lý hỗ trợ thương mại điện tử dùng compaction theo ngưỡng (<code>compact_20260112</code>). Để bản tóm tắt ngắn, một developer đặt <code>instructions</code> là <code>\"Summarize the conversation in three sentences.\"</code> Từ đó, sau compaction trợ lý hỏi lại khách số đơn hàng họ đã cung cấp và quên rằng khách đã từ chối hoàn tiền bằng store credit. Trước thay đổi này không xảy ra. Cách sửa tốt nhất là gì?"
+        "en": "An e-commerce support assistant uses manual compaction: when a chat gets long, the app asks Claude for a summary and continues from it. To keep summaries short, a developer changed the summarizer prompt to <code>\"Summarize the conversation in three sentences.\"</code> Since then, after compaction the assistant asks customers again for order numbers they already gave and forgets that a customer refused a store-credit refund. Before the change, this did not happen. What is the best fix?",
+        "vi": "Một trợ lý hỗ trợ thương mại điện tử dùng compaction thủ công: khi hội thoại dài, ứng dụng nhờ Claude viết bản tóm tắt rồi tiếp tục từ đó. Để bản tóm tắt ngắn, một developer đổi prompt tóm tắt thành <code>\"Summarize the conversation in three sentences.\"</code> Từ đó, sau compaction trợ lý hỏi lại khách số đơn hàng họ đã cung cấp và quên rằng khách đã từ chối hoàn tiền bằng store credit. Trước thay đổi này không xảy ra. Cách sửa tốt nhất là gì?"
       },
       "options": [
         {
-          "en": "Raise the compaction <code>trigger</code> so that compaction happens less often and fewer details are lost overall.",
-          "vi": "Tăng <code>trigger</code> của compaction để compaction ít xảy ra hơn và tổng thể mất ít chi tiết hơn."
+          "en": "Raise the token threshold so that compaction happens less often and fewer details are lost overall.",
+          "vi": "Tăng ngưỡng token để compaction ít xảy ra hơn và tổng thể mất ít chi tiết hơn."
         },
         {
-          "en": "Rewrite <code>instructions</code> to list what must survive, or remove it, since it replaces the default prompt entirely.",
-          "vi": "Viết lại <code>instructions</code> liệt kê những gì phải giữ, hoặc bỏ nó đi, vì nó thay thế hoàn toàn prompt mặc định."
+          "en": "Rewrite the summarizer prompt to list what must survive, such as order numbers and refund decisions.",
+          "vi": "Viết lại prompt tóm tắt, liệt kê những gì phải giữ như số đơn hàng và quyết định hoàn tiền."
         },
         {
           "en": "Add \"always remember order numbers and refund preferences\" to the system prompt so Claude keeps them after compaction.",
           "vi": "Thêm \"luôn nhớ số đơn hàng và lựa chọn hoàn tiền\" vào system prompt để Claude giữ chúng sau compaction."
         },
         {
-          "en": "Switch to on-demand compaction with the same three-sentence instructions so the application controls when it runs.",
-          "vi": "Chuyển sang compaction on demand với cùng chỉ dẫn ba câu để ứng dụng tự quyết định lúc chạy."
+          "en": "Let the support staff trigger compaction by hand, with the same three-sentence prompt, so they control when it runs.",
+          "vi": "Để nhân viên hỗ trợ tự kích hoạt compaction, vẫn với prompt ba câu đó, để họ quyết định lúc chạy."
         }
       ],
       "answer": [
         1
       ],
       "explanation": {
-        "en": "<b>B</b> is correct: custom <code>instructions</code> completely replace the default summarization prompt, which is written to preserve state needed to continue. A three-sentence summary drops IDs and commitments, and after compaction the summary is all the model has of that earlier work. <b>A</b> only postpones the same lossy summary. <b>C</b> can't recover facts that are no longer in the context; the instruction has nothing to remember from. <b>D</b> changes who decides when, not what the summary keeps.",
-        "vi": "<b>B</b> đúng: <code>instructions</code> tuỳ chỉnh thay thế hoàn toàn prompt tóm tắt mặc định, vốn được viết để giữ trạng thái cần thiết cho việc tiếp tục. Bản tóm tắt ba câu làm rơi ID và cam kết, và sau compaction bản tóm tắt là tất cả những gì model còn về phần trước. <b>A</b> chỉ hoãn lại cùng một bản tóm tắt thiếu sót. <b>C</b> không khôi phục được thông tin không còn trong context; chỉ dẫn không có gì để nhớ. <b>D</b> thay đổi ai quyết định thời điểm, không thay đổi nội dung được giữ."
+        "en": "<b>B</b> is correct: the summarizer prompt decides what the assistant will still know afterwards. A three-sentence summary drops IDs and commitments, and after compaction the summary is all the model has of that earlier work, so the prompt must name the state to keep. <b>A</b> only postpones the same lossy summary. <b>C</b> can't recover facts that are no longer in the context; the instruction has nothing to remember from. <b>D</b> changes who decides when, not what the summary keeps.",
+        "vi": "<b>B</b> đúng: prompt tóm tắt quyết định trợ lý còn biết gì sau đó. Bản tóm tắt ba câu làm rơi ID và cam kết, và sau compaction bản tóm tắt là tất cả những gì model còn về phần trước, nên prompt phải nêu rõ trạng thái cần giữ. <b>A</b> chỉ hoãn lại cùng một bản tóm tắt thiếu sót. <b>C</b> không khôi phục được thông tin không còn trong context; chỉ dẫn không có gì để nhớ. <b>D</b> thay đổi ai quyết định thời điểm, không thay đổi nội dung được giữ."
       }
     },
     {
@@ -1004,8 +1004,8 @@
       "select": 2,
       "difficulty": 1,
       "stem": {
-        "en": "A developer has been working in a single Claude Code session all morning on a monorepo, moving between debugging, refactoring and review. Which TWO situations are the clearest signals to start a fresh session with <code>/clear</code> rather than continuing or compacting? (Choose TWO.)",
-        "vi": "Một developer làm việc trong một session Claude Code suốt buổi sáng trên một monorepo, chuyển qua lại giữa debug, refactor và review. HAI tình huống nào là tín hiệu rõ nhất để mở session mới bằng <code>/clear</code> thay vì tiếp tục hoặc compact? (Chọn HAI.)"
+        "en": "A developer has been working in a single Claude Code session all morning on a monorepo, moving between debugging, refactoring and review. Which TWO situations are the clearest signals to empty the context with <code>/clear</code> rather than continuing or compacting? (Choose TWO.)",
+        "vi": "Một developer làm việc trong một session Claude Code suốt buổi sáng trên một monorepo, chuyển qua lại giữa debug, refactor và review. HAI tình huống nào là tín hiệu rõ nhất để xoá sạch context bằng <code>/clear</code> thay vì tiếp tục hoặc compact? (Chọn HAI.)"
       },
       "options": [
         {
@@ -1021,8 +1021,8 @@
           "vi": "Claude vừa hỏi lại để làm rõ repository dùng test framework nào."
         },
         {
-          "en": "You have corrected the same misunderstanding twice and Claude keeps drifting back to the rejected approach.",
-          "vi": "Bạn đã sửa cùng một hiểu lầm hai lần và Claude vẫn quay lại cách làm đã bị bác bỏ."
+          "en": "The feature is finished, and you want Claude to review the diff without the history of how it was written.",
+          "vi": "Tính năng đã xong, và bạn muốn Claude review diff mà không mang theo lịch sử quá trình viết ra nó."
         },
         {
           "en": "The session has been open for about forty minutes.",
@@ -1034,8 +1034,8 @@
         3
       ],
       "explanation": {
-        "en": "<b>A</b> and <b>D</b> are correct. An unrelated task gains nothing from the old context and is distracted by it, and a context full of repeated failed corrections keeps steering Claude back toward the rejected approach; a fresh session with a sharper prompt usually works better. <b>B</b> is a case for <code>/compact</code> with focus instructions, because the decisions are still needed. <b>C</b> is normal, healthy interaction. <b>E</b> elapsed time is not a signal by itself; relevance and pollution of the context are.",
-        "vi": "<b>A</b> và <b>D</b> đúng. Việc không liên quan chẳng được lợi gì từ context cũ mà còn bị nó làm xao nhãng, và context đầy những lần sửa thất bại lặp lại cứ kéo Claude về cách làm đã bị bác; session mới với prompt rõ hơn thường hiệu quả hơn. <b>B</b> là trường hợp dùng <code>/compact</code> kèm chỉ dẫn trọng tâm, vì các quyết định vẫn cần. <b>C</b> là tương tác bình thường, lành mạnh. <b>E</b> thời gian tự nó không phải tín hiệu; điều quan trọng là context còn liên quan hay đã bị ô nhiễm."
+        "en": "<b>A</b> and <b>D</b> are correct. An unrelated task gains nothing from the old context and can be biased by it, and a review is sharper when the reviewer doesn't carry the history of building the code; in both cases the earlier conversation is a burden, not an asset. <b>B</b> is a case for <code>/compact</code> with focus instructions, because the decisions are still needed. <b>C</b> is normal, healthy interaction. <b>E</b> elapsed time is not a signal by itself; what matters is whether the context is still relevant.",
+        "vi": "<b>A</b> và <b>D</b> đúng. Việc không liên quan chẳng được lợi gì từ context cũ mà còn có thể bị nó làm lệch, và việc review sắc hơn khi người review không mang theo lịch sử viết code; ở cả hai trường hợp, hội thoại trước là gánh nặng chứ không phải tài sản. <b>B</b> là trường hợp dùng <code>/compact</code> kèm chỉ dẫn trọng tâm, vì các quyết định vẫn cần. <b>C</b> là tương tác bình thường, lành mạnh. <b>E</b> thời gian tự nó không phải tín hiệu; điều quan trọng là context còn liên quan hay không."
       }
     },
     {
@@ -1574,7 +1574,7 @@
         },
         {
           "en": "Add a long list of banned characters to the prompt, then lower the temperature so the output is more predictable.",
-          "vi": "Thêm một danh sách dài các ký tự bị cấm vào prompt, rồi giảm temperature để output dễ đoán hơn."
+          "vi": "Thêm một danh sách dài các ký tự bị cấm vào prompt, rồi giảm temperature để output trở nên dễ đoán hơn trước."
         },
         {
           "en": "Move the rule into each user message so it sits closer to the end of the context where Claude reads last.",
@@ -1682,8 +1682,8 @@
       },
       "options": [
         {
-          "en": "Put the three contracts at the top of the prompt and move the instructions and question to the end.",
-          "vi": "Đặt ba hợp đồng ở đầu prompt và chuyển chỉ dẫn cùng câu hỏi xuống cuối."
+          "en": "Restate the question and key instructions after the three contracts, not only before them.",
+          "vi": "Nhắc lại câu hỏi và các chỉ dẫn chính sau ba hợp đồng, không chỉ đặt ở phía trước."
         },
         {
           "en": "Summarize each contract to one short paragraph first, so the comparison runs over much less text overall.",
@@ -1698,8 +1698,8 @@
           "vi": "Thêm \"Cẩn thận đừng nhầm các nhà cung cấp\" vào cuối khối chỉ dẫn."
         },
         {
-          "en": "Wrap each contract in <code>&lt;document index=\"n\"&gt;</code> with <code>&lt;source&gt;</code> and <code>&lt;document_content&gt;</code> subtags.",
-          "vi": "Bọc mỗi hợp đồng trong <code>&lt;document index=\"n\"&gt;</code> với các thẻ con <code>&lt;source&gt;</code> và <code>&lt;document_content&gt;</code>."
+          "en": "Wrap each contract in its own descriptive tag that names the supplier, e.g. <code>&lt;contract_northwind&gt;</code>.",
+          "vi": "Bọc mỗi hợp đồng trong một thẻ mô tả riêng có tên nhà cung cấp, ví dụ <code>&lt;contract_northwind&gt;</code>."
         }
       ],
       "answer": [
@@ -1707,8 +1707,8 @@
         4
       ],
       "explanation": {
-        "en": "<b>A</b> and <b>E</b> are correct. For inputs over roughly 20,000 tokens, the docs recommend putting long documents at the top and the query at the end (which can improve quality by up to 30% on multi-document inputs), and wrapping each document with its source metadata so attribution is unambiguous. <b>B</b> loses the exact terms being compared. <b>C</b> prevents a true comparison and multiplies requests. <b>D</b> asks for care without giving Claude any structure that makes care possible.",
-        "vi": "<b>A</b> và <b>E</b> đúng. Với input trên khoảng 20.000 token, tài liệu khuyên đặt tài liệu dài ở đầu và câu hỏi ở cuối (có thể cải thiện chất lượng tới 30% với input nhiều tài liệu), và bọc mỗi tài liệu kèm metadata nguồn để việc gán nguồn không mơ hồ. <b>B</b> làm mất chính các điều khoản cần so sánh. <b>C</b> ngăn việc so sánh thực sự và nhân số request. <b>D</b> yêu cầu cẩn thận mà không cho Claude cấu trúc nào giúp cẩn thận được."
+        "en": "<b>A</b> and <b>E</b> are correct. Text at the edges of a long context gets the most attention, so repeating the question and key instructions at the end keeps them from being buried under 75,000 tokens; descriptive tags mark where each supplier's contract starts and ends, so terms can be attributed. <b>B</b> loses the exact terms being compared. <b>C</b> prevents a true comparison and multiplies requests. <b>D</b> asks for care without giving Claude any structure that makes care possible.",
+        "vi": "<b>A</b> và <b>E</b> đúng. Phần ở hai đầu của context dài được chú ý nhiều nhất, nên nhắc lại câu hỏi và chỉ dẫn chính ở cuối giúp chúng không bị vùi dưới 75.000 token; thẻ mô tả đánh dấu hợp đồng của mỗi nhà cung cấp bắt đầu và kết thúc ở đâu, nhờ đó gán đúng điều khoản. <b>B</b> làm mất chính các điều khoản cần so sánh. <b>C</b> ngăn việc so sánh thực sự và nhân số request. <b>D</b> yêu cầu cẩn thận mà không cho Claude cấu trúc nào giúp cẩn thận được."
       }
     },
     {
@@ -2027,7 +2027,7 @@
       "options": [
         {
           "en": "Add many more labels so that each ambiguous message can get its own narrower category instead of two broad ones.",
-          "vi": "Thêm nhiều nhãn hơn để mỗi tin nhắn mơ hồ có một danh mục hẹp riêng thay vì hai nhãn rộng."
+          "vi": "Thêm thật nhiều nhãn mới để mỗi tin nhắn mơ hồ đều có một danh mục hẹp hơn của riêng nó, thay vì chỉ có hai nhãn rộng như hiện nay."
         },
         {
           "en": "Define each label with a decision rule for the dispute/fraud boundary, and add borderline examples labeled correctly.",
@@ -2071,7 +2071,7 @@
         },
         {
           "en": "Revert everything and switch to a larger model tier, since prompt changes have proven risky for this generator.",
-          "vi": "Hoàn tác tất cả và chuyển sang tier model lớn hơn, vì thay đổi prompt đã tỏ ra rủi ro với bộ tạo này."
+          "vi": "Hoàn tác tất cả và chuyển sang một tier model lớn hơn, vì các thay đổi prompt đã tỏ ra quá rủi ro với bộ tạo lịch trình này."
         },
         {
           "en": "Revert, then apply the changes one at a time, rerunning the full eval after each to attribute both effects.",
@@ -2093,13 +2093,13 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "A product team moved its in-app help assistant to Claude Opus 5. Eval reviewers flag that answers to simple questions now run three to four paragraphs. The team lowered the effort setting, but answer length barely changed. According to the model's prompting guidance, what should they do?",
-        "vi": "Một nhóm sản phẩm chuyển trợ lý trợ giúp trong ứng dụng sang Claude Opus 5. Người chấm eval đánh dấu rằng câu trả lời cho câu hỏi đơn giản giờ dài ba đến bốn đoạn. Nhóm đã hạ effort, nhưng độ dài câu trả lời hầu như không đổi. Theo hướng dẫn prompt của model, họ nên làm gì?"
+        "en": "A product team built an in-app help assistant on Claude. Eval reviewers flag that answers to simple questions run three to four paragraphs, although users only need a quick reply. Nothing in the prompt mentions length. The team lowered the effort setting, but answer length barely changed. What should they do?",
+        "vi": "Một nhóm sản phẩm xây trợ lý trợ giúp trong ứng dụng trên Claude. Người chấm eval đánh dấu rằng câu trả lời cho câu hỏi đơn giản dài ba đến bốn đoạn, dù người dùng chỉ cần trả lời nhanh. Prompt không hề nhắc đến độ dài. Nhóm đã hạ effort, nhưng độ dài câu trả lời hầu như không đổi. Họ nên làm gì?"
       },
       "options": [
         {
           "en": "Lower effort further, to the minimum level, until the answer length finally reaches the target.",
-          "vi": "Hạ effort thêm nữa, xuống mức thấp nhất, cho đến khi độ dài câu trả lời cuối cùng đạt mục tiêu."
+          "vi": "Hạ effort thêm nữa, xuống tận mức thấp nhất có thể, cho đến khi độ dài của các câu trả lời cuối cùng cũng đạt mục tiêu."
         },
         {
           "en": "Set a much lower <code>max_tokens</code> so that long answers are cut off at roughly one paragraph.",
@@ -2118,8 +2118,8 @@
         2
       ],
       "explanation": {
-        "en": "<b>C</b> is correct: the documented behavior is that Opus 5's default user-facing responses can run long and lowering effort doesn't reliably shorten them, so the guide says to prompt explicitly for conciseness. <b>A</b> repeats the lever that already failed and may reduce answer quality. <b>B</b> truncates mid-sentence and returns <code>stop_reason: \"max_tokens\"</code>, a broken experience rather than a concise one. <b>D</b> misdiagnoses: thinking is returned in separate blocks, not mixed into the reply text.",
-        "vi": "<b>C</b> đúng: hành vi được ghi trong tài liệu là câu trả lời mặc định của Opus 5 có thể dài và hạ effort không chắc làm chúng ngắn lại, nên hướng dẫn bảo hãy yêu cầu ngắn gọn rõ ràng trong prompt. <b>A</b> lặp lại đòn bẩy đã thất bại và có thể giảm chất lượng. <b>B</b> cắt ngang giữa câu và trả về <code>stop_reason: \"max_tokens\"</code>, trải nghiệm hỏng chứ không phải ngắn gọn. <b>D</b> chẩn đoán sai: thinking được trả về trong block riêng, không trộn vào văn bản câu trả lời."
+        "en": "<b>C</b> is correct: models lean toward long answers by default, a habit left by training, and a short, checkable length instruction is the kind of steering they follow well. <b>A</b> repeats the lever that already failed: effort sets how much the model reasons, not how long the reply is. <b>B</b> truncates mid-sentence and returns <code>stop_reason: \"max_tokens\"</code>, a broken experience rather than a concise one. <b>D</b> misdiagnoses: thinking is returned in separate blocks, not mixed into the reply text.",
+        "vi": "<b>C</b> đúng: model có xu hướng mặc định trả lời dài, một thói quen do quá trình huấn luyện để lại, và chỉ dẫn độ dài ngắn gọn, kiểm tra được là loại điều khiển mà model tuân theo tốt. <b>A</b> lặp lại đòn bẩy đã thất bại: effort quyết định model suy luận nhiều hay ít, không quyết định câu trả lời dài bao nhiêu. <b>B</b> cắt ngang giữa câu và trả về <code>stop_reason: \"max_tokens\"</code>, trải nghiệm hỏng chứ không phải ngắn gọn. <b>D</b> chẩn đoán sai: thinking được trả về trong block riêng, không trộn vào văn bản câu trả lời."
       }
     },
     {
@@ -2171,7 +2171,7 @@
       "options": [
         {
           "en": "Raise the temperature so that the model's opening words vary more between requests and the repeated pattern disappears.",
-          "vi": "Tăng temperature để những từ mở đầu của model khác nhau hơn giữa các request và khuôn mẫu lặp lại biến mất."
+          "vi": "Tăng temperature để những từ mở đầu của model thay đổi nhiều hơn giữa các request, nhờ đó khuôn mẫu lặp đi lặp lại sẽ biến mất."
         },
         {
           "en": "Tell Claude in the system prompt to respond directly without preamble, and put the summary in <code>&lt;summary&gt;</code> tags you extract.",
@@ -2283,7 +2283,7 @@
         },
         {
           "en": "State the audience and a fixed structure: sections for impact, timeline, root cause and follow-ups, with a length target.",
-          "vi": "Nêu đối tượng đọc và cấu trúc cố định: các phần ảnh hưởng, dòng thời gian, nguyên nhân gốc và việc tiếp theo, kèm độ dài mục tiêu."
+          "vi": "Nêu người đọc và cấu trúc cố định: ảnh hưởng, dòng thời gian, nguyên nhân gốc, việc tiếp theo, kèm độ dài mục tiêu."
         },
         {
           "en": "Set <code>max_tokens</code> to 300 so that no summary can grow beyond roughly a page of text.",
@@ -2291,7 +2291,7 @@
         },
         {
           "en": "Generate three summaries per incident and let the on-call engineer pick whichever one they find the most readable and complete.",
-          "vi": "Tạo ba bản tóm tắt cho mỗi sự cố và để kỹ sư trực chọn bản nào họ thấy dễ đọc và đầy đủ nhất."
+          "vi": "Tạo ba bản tóm tắt cho mỗi sự cố và để kỹ sư trực tự chọn bản nào mà họ thấy là dễ đọc nhất và đầy đủ nhất trong ba bản đó."
         }
       ],
       "answer": [

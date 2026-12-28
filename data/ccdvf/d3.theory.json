@@ -1,0 +1,674 @@
+{
+ "tagline": {
+  "en": "Set how much Claude Code may do alone, check what it did, and put each team habit in the right mechanism.",
+  "vi": "Quy định Claude Code được tự làm tới đâu, kiểm tra những gì nó đã làm, và đặt mỗi thói quen của team vào đúng cơ chế."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>\"Every session, some files, some tasks, no exceptions\"</b> = CLAUDE.md, rule, skill, hook. Then: <b>noisy → subagent, shared → plugin</b>.",
+   "vi": "<b>\"Mọi session, vài file, vài việc, không ngoại lệ\"</b> = CLAUDE.md, rule, skill, hook. Rồi: <b>ồn ào → subagent, chia sẻ → plugin</b>."
+  },
+  "analogy": {
+   "en": "Picture a workshop. The <b>permission mode</b> is how closely the supervisor stands by, and a <b>deny rule</b> is a locked cabinet that stays shut however relaxed the supervisor is. <b>CLAUDE.md</b> is the notice at the entrance, a <b>rule</b> is a label on one machine, and a <b>skill</b> is a manual taken off the shelf when a job calls for it. A <b>hook</b> is the safety switch that trips by itself, a <b>subagent</b> is a colleague in the next room who returns with only the answer, and a <b>plugin</b> is the whole kit boxed for another workshop.",
+   "vi": "Hãy hình dung một xưởng thợ. <b>Permission mode</b> là việc giám sát đứng gần tới mức nào, còn <b>deny rule</b> là chiếc tủ khóa luôn đóng dù giám sát có thoải mái ra sao. <b>CLAUDE.md</b> là bảng thông báo ở cửa vào, <b>rule</b> là nhãn dán trên một cỗ máy, và <b>skill</b> là cuốn hướng dẫn lấy từ kệ xuống khi công việc cần. <b>Hook</b> là cầu dao an toàn tự ngắt, <b>subagent</b> là đồng nghiệp ở phòng bên chỉ quay lại với đáp án, còn <b>plugin</b> là cả bộ đồ nghề đóng hộp gửi sang xưởng khác."
+  },
+  "goldenRules": [
+   {
+    "en": "Choose a permission mode by the worst thing that could happen, not by how many prompts annoy you.",
+    "vi": "Chọn permission mode theo hậu quả tệ nhất có thể xảy ra, không theo số prompt làm bạn khó chịu."
+   },
+   {
+    "en": "A deny rule beats any allow rule in every mode; set it before you loosen the mode.",
+    "vi": "Deny rule thắng mọi allow rule ở mọi mode; hãy đặt nó trước khi nới lỏng mode."
+   },
+   {
+    "en": "If it must happen every time, write a hook; CLAUDE.md and skills are only instructions.",
+    "vi": "Việc bắt buộc xảy ra mọi lần thì viết hook; CLAUDE.md và skill chỉ là chỉ dẫn."
+   },
+   {
+    "en": "Same task: <code>/compact</code> with a focus. New task: <code>/clear</code>.",
+    "vi": "Cùng nhiệm vụ: <code>/compact</code> kèm trọng tâm. Nhiệm vụ mới: <code>/clear</code>."
+   },
+   {
+    "en": "Scripts read JSON fields and exit codes, never prose.",
+    "vi": "Script đọc field JSON và exit code, không bao giờ đọc văn xuôi."
+   },
+   {
+    "en": "The less you watched a run, the harder you check its diff and tests.",
+    "vi": "Càng ít theo dõi một lần chạy, càng phải kiểm tra kỹ diff và test."
+   },
+   {
+    "en": "A subagent knows only what its file and its task prompt tell it.",
+    "vi": "Subagent chỉ biết những gì file định nghĩa và prompt giao việc nói với nó."
+   },
+   {
+    "en": "Before sharing a plugin, run it on a machine that isn't yours.",
+    "vi": "Trước khi chia sẻ plugin, hãy chạy nó trên một máy không phải của bạn."
+   }
+  ]
+ },
+ "skills": {
+  "d3s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Six permission modes",
+      "vi": "Sáu permission mode"
+     },
+     "body": {
+      "en": "A mode sets how often Claude Code stops for approval during a session. <ul><li><b>default (Manual)</b>: reads run; edits and most commands ask.</li><li><b><code>acceptEdits</code></b>: file edits and common filesystem commands in the working directory also run.</li><li><b><code>plan</code></b>: explores and proposes; source edits wait for an approved plan.</li><li><b><code>auto</code></b>: a classifier reviews most actions in place of you.</li><li><b><code>dontAsk</code></b>: runs reads and pre-approved tools; whatever would prompt is denied.</li><li><b><code>bypassPermissions</code></b>: skips nearly every check.</li></ul>For CI, <code>dontAsk</code> with an explicit <code>--allowedTools</code> list is the locked-down choice, because no one is there to answer a prompt.",
+      "vi": "Mode quy định Claude Code dừng lại xin duyệt thường xuyên tới mức nào trong một session. <ul><li><b>default (Manual)</b>: đọc thì chạy luôn; chỉnh sửa và hầu hết lệnh phải hỏi.</li><li><b><code>acceptEdits</code></b>: chỉnh sửa file và lệnh filesystem thông dụng trong thư mục làm việc cũng chạy luôn.</li><li><b><code>plan</code></b>: tìm hiểu và đề xuất; sửa mã nguồn phải chờ kế hoạch được duyệt.</li><li><b><code>auto</code></b>: một classifier rà soát hầu hết hành động thay bạn.</li><li><b><code>dontAsk</code></b>: chạy thao tác đọc và tool đã duyệt trước; thứ gì đáng lẽ phải hỏi thì bị từ chối.</li><li><b><code>bypassPermissions</code></b>: bỏ qua gần như mọi kiểm tra.</li></ul>Với CI, <code>dontAsk</code> kèm danh sách <code>--allowedTools</code> tường minh là lựa chọn khóa chặt, vì không có ai ở đó để trả lời prompt."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "What acceptEdits and bypass really allow",
+      "vi": "acceptEdits và bypass thực sự cho phép gì"
+     },
+     "body": {
+      "en": "<code>acceptEdits</code> covers edits plus commands such as <code>mkdir</code>, <code>mv</code>, <code>cp</code> and <b><code>rm</code></b> inside the working directory. Scripts, package installs and other shell commands still ask, unless an allow rule covers them. So a direct <code>rm</code> passes silently, while a cleanup script would have prompted. <code>bypassPermissions</code> drops even the guard on protected paths, so it belongs only in a disposable container or VM. Put a <b>deny rule</b> on sensitive directories before you loosen the mode.",
+      "vi": "<code>acceptEdits</code> bao gồm chỉnh sửa cùng các lệnh như <code>mkdir</code>, <code>mv</code>, <code>cp</code> và <b><code>rm</code></b> trong thư mục làm việc. Script, cài package và các lệnh shell khác vẫn phải hỏi, trừ khi có allow rule. Vì thế một lệnh <code>rm</code> trực tiếp đi qua âm thầm, còn một script dọn dẹp thì đã phải hỏi. <code>bypassPermissions</code> bỏ luôn lớp bảo vệ các protected path, nên chỉ dùng trong container hoặc VM dùng xong bỏ. Hãy đặt <b>deny rule</b> cho thư mục nhạy cảm trước khi nới lỏng mode."
+     },
+     "lesson": "486744-s03"
+    },
+    {
+     "term": {
+      "en": "Auto mode judges intent, not correctness",
+      "vi": "Auto mode xét ý định, không xét đúng sai"
+     },
+     "body": {
+      "en": "In auto mode a separate classifier looks for actions that go beyond your request, such as production deploys, force pushes or data leaving your environment. It does <b>not</b> judge whether the code works, so broken but harmless code passes. Pair it with a <code>Stop</code> hook that runs the tests: one guards what Claude tries to do, the other checks the result. For unattended work this is safer than bypass, which removes the review and still tests nothing.",
+      "vi": "Ở auto mode, một classifier riêng tìm những hành động vượt quá yêu cầu của bạn, như deploy production, force push hay đưa dữ liệu ra ngoài. Nó <b>không</b> xét code có chạy đúng không, nên code hỏng nhưng vô hại vẫn được cho qua. Hãy ghép với hook <code>Stop</code> chạy test: một bên canh điều Claude định làm, bên kia kiểm tra kết quả. Với việc không người trông, cách này an toàn hơn bypass, vốn bỏ phần rà soát mà vẫn không kiểm tra gì."
+     },
+     "lesson": "486932"
+    },
+    {
+     "term": {
+      "en": "Settings levels, and why deny wins",
+      "vi": "Các mức settings, và vì sao deny thắng"
+     },
+     "body": {
+      "en": "Pick the file by who should be affected: <ul><li><code>~/.claude/settings.json</code>: you, in every project.</li><li><code>.claude/settings.json</code>: everyone who clones the repo.</li><li><code>.claude/settings.local.json</code>: you, in this repo only; it stays out of git and overrides the shared file.</li><li><code>managed-settings.json</code>: the whole organization; nobody below can override it.</li></ul>Allow and deny rules sit on top of the mode, and a matching <b>deny always beats an allow</b>, wherever each was written. For a control no developer can remove, use a managed deny rule.",
+      "vi": "Chọn file theo người chịu ảnh hưởng: <ul><li><code>~/.claude/settings.json</code>: bạn, ở mọi project.</li><li><code>.claude/settings.json</code>: mọi người clone repo.</li><li><code>.claude/settings.local.json</code>: bạn, chỉ trong repo này; nằm ngoài git và ghi đè file dùng chung.</li><li><code>managed-settings.json</code>: cả tổ chức; không ai ở dưới ghi đè được.</li></ul>Allow và deny rule nằm chồng trên mode, và <b>deny đã khớp luôn thắng allow</b>, dù mỗi rule viết ở đâu. Muốn một kiểm soát mà không developer nào gỡ được, hãy dùng deny rule ở managed settings."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Four homes for CLAUDE.md",
+      "vi": "Bốn nơi đặt CLAUDE.md"
+     },
+     "body": {
+      "en": "Claude loads these together at launch, and they add up instead of replacing each other: <b>managed</b> (organization), <b>user</b> (<code>~/.claude/CLAUDE.md</code>, all your projects), <b>project</b> (committed, shared) and <b>local</b> (<code>CLAUDE.local.md</code>, your notes for one repo, git-ignored). These files are instructions, not configuration: they can't pick a model or block a tool. Even the managed file is skipped under <code>--bare</code>, so a hard company rule needs a managed deny rule or hook.",
+      "vi": "Claude nạp tất cả khi khởi động, và chúng cộng dồn chứ không thay thế nhau: <b>managed</b> (tổ chức), <b>user</b> (<code>~/.claude/CLAUDE.md</code>, mọi project của bạn), <b>project</b> (được commit, dùng chung) và <b>local</b> (<code>CLAUDE.local.md</code>, ghi chú của bạn cho một repo, bị git ignore). Các file này là chỉ dẫn, không phải cấu hình: chúng không chọn được model hay chặn được tool. Ngay cả file managed cũng bị bỏ qua khi chạy <code>--bare</code>, nên quy tắc cứng của công ty cần deny rule hoặc hook ở managed settings."
+     },
+     "lesson": "486929"
+    },
+    {
+     "term": {
+      "en": "Explore, plan, code, commit",
+      "vi": "Tìm hiểu, lập kế hoạch, code, commit"
+     },
+     "body": {
+      "en": "Plan mode (cycle with <code>Shift+Tab</code>, or start with <code>--permission-mode plan</code>) has Claude study the code and return a plan before it touches source files. Correcting a plan costs far less than correcting a finished diff, so it suits unfamiliar code and wide changes. Read the plan, ask for revisions, and state what counts as success. Skip it for a tiny edit you could check at a glance. <code>/init</code> is different: it drafts a starter CLAUDE.md, not a plan for a task.",
+      "vi": "Plan mode (chuyển bằng <code>Shift+Tab</code>, hoặc khởi động với <code>--permission-mode plan</code>) để Claude nghiên cứu code và trả về kế hoạch trước khi đụng tới mã nguồn. Sửa một kế hoạch rẻ hơn nhiều so với sửa một diff đã xong, nên nó hợp với code lạ và thay đổi diện rộng. Hãy đọc kế hoạch, yêu cầu chỉnh lại, và nêu rõ thế nào là thành công. Bỏ qua bước này với một sửa đổi nhỏ nhìn là biết. <code>/init</code> thì khác: nó soạn CLAUDE.md khởi đầu, không phải kế hoạch cho một nhiệm vụ."
+     },
+     "lesson": "469792"
+    },
+    {
+     "term": {
+      "en": "/context, /compact or /clear",
+      "vi": "/context, /compact hay /clear"
+     },
+     "body": {
+      "en": "<code>/context</code> shows what is using the window. <code>/compact</code> replaces the history with a summary, which fits when you continue the <b>same</b> task; add a focus after the command so the details you need survive. <code>/clear</code> empties the conversation, which fits a <b>new</b> task that old context would only bias. Compaction can lose detail, and clearing loses everything not saved elsewhere, so lasting facts belong in CLAUDE.md. A bigger model window doesn't remove stale output.",
+      "vi": "<code>/context</code> cho thấy thứ gì đang chiếm cửa sổ. <code>/compact</code> thay lịch sử bằng bản tóm tắt, hợp khi bạn tiếp tục <b>cùng</b> nhiệm vụ; hãy thêm trọng tâm sau lệnh để giữ lại chi tiết cần thiết. <code>/clear</code> làm trống hội thoại, hợp với nhiệm vụ <b>mới</b> mà context cũ chỉ gây lệch hướng. Compact có thể mất chi tiết, còn clear mất mọi thứ chưa lưu nơi khác, nên điều cần nhớ lâu phải nằm trong CLAUDE.md. Model có cửa sổ lớn hơn không xóa đi output cũ."
+     },
+     "lesson": "469793"
+    },
+    {
+     "term": {
+      "en": "Rewind: what it restores and condenses",
+      "vi": "Rewind: khôi phục gì, cô đọng gì"
+     },
+     "body": {
+      "en": "Each prompt creates a checkpoint; open the menu with <code>/rewind</code> or a double <code>Esc</code> on an empty prompt. You can restore code, conversation or both. <b>Summarize up to here</b> condenses what came before the chosen point; <b>Summarize from here</b> condenses what came after; neither touches files. Checkpoints follow only files changed through Claude's editing tools. Files rewritten purely by a shell command stay as they are, so use Git for those.",
+      "vi": "Mỗi prompt tạo một checkpoint; mở menu bằng <code>/rewind</code> hoặc nhấn <code>Esc</code> hai lần khi ô prompt trống. Bạn có thể khôi phục code, hội thoại hoặc cả hai. <b>Summarize up to here</b> cô đọng phần trước điểm đã chọn; <b>Summarize from here</b> cô đọng phần sau; cả hai không đụng tới file. Checkpoint chỉ theo dõi file được sửa bằng công cụ chỉnh sửa của Claude. File chỉ bị lệnh shell viết lại thì giữ nguyên, nên hãy dùng Git cho chúng."
+     },
+     "lesson": "486901"
+    },
+    {
+     "term": {
+      "en": "/goal needs visible proof; /loop polls",
+      "vi": "/goal cần bằng chứng thấy được; /loop để thăm dò"
+     },
+     "body": {
+      "en": "<code>/goal</code> keeps Claude working across turns until an evaluator agrees that a condition is met. The evaluator sees <b>only the transcript</b>, so name something Claude's own output can show: a passing test command, a zero error count, a printed benchmark. Opinions (\"production ready\") and outside dashboards can't be confirmed. <code>/loop</code> is a different tool: it repeats a prompt on an interval, for example to watch a CI run.",
+      "vi": "<code>/goal</code> giữ Claude làm việc qua nhiều lượt cho tới khi một bộ đánh giá đồng ý rằng điều kiện đã đạt. Bộ đánh giá <b>chỉ thấy transcript</b>, nên hãy nêu điều mà output của chính Claude chứng minh được: lệnh test đạt, số lỗi bằng không, benchmark được in ra. Ý kiến chủ quan (\"sẵn sàng cho production\") và dashboard bên ngoài thì không xác nhận được. <code>/loop</code> là công cụ khác: nó lặp lại một prompt theo khoảng thời gian, chẳng hạn để theo dõi một lần chạy CI."
+     },
+     "lesson": "486901"
+    },
+    {
+     "term": {
+      "en": "Worktrees for parallel sessions",
+      "vi": "Worktree cho các session song song"
+     },
+     "body": {
+      "en": "Two sessions in one checkout overwrite each other. <code>claude --worktree &lt;name&gt;</code> gives each its own file tree. Git-ignored files don't come along by default, so list the needed ones (such as an env file) in <code>.worktreeinclude</code> at the repo root instead of committing them. The copy is made <b>once, at creation</b>; later edits to the original don't follow. A clean worktree is removed on exit, and ignored files can vanish with it, so save any you need.",
+      "vi": "Hai session trong cùng một checkout sẽ ghi đè nhau. <code>claude --worktree &lt;name&gt;</code> cho mỗi session một cây file riêng. File bị git ignore mặc định không đi theo, nên hãy liệt kê những file cần (như file env) trong <code>.worktreeinclude</code> ở gốc repo thay vì commit chúng. Việc sao chép diễn ra <b>một lần, lúc tạo</b>; sửa bản gốc về sau không lan sang. Worktree sạch bị gỡ khi thoát, và file bị ignore có thể mất theo, nên hãy lưu lại file bạn cần."
+     },
+     "lesson": "486901"
+    },
+    {
+     "term": {
+      "en": "Headless runs with claude -p",
+      "vi": "Chạy headless với claude -p"
+     },
+     "body": {
+      "en": "<code>claude -p</code> runs once without a UI, reading stdin and writing stdout. <ul><li><code>--output-format json</code> gives a script fields to test, including <code>session_id</code>.</li><li>Adding <code>--json-schema</code> constrains the answer, which arrives in <code>structured_output</code>; read that field, not the prose.</li><li><code>--resume</code> with a saved <code>session_id</code> continues that exact session, which matters when several runs share a directory.</li><li><code>--bare</code> skips hooks, skills, plugins, MCP servers and CLAUDE.md, and needs <code>ANTHROPIC_API_KEY</code>. Hooks stay off even when passed with <code>--settings</code>, so avoid it when a run relies on them.</li></ul>",
+      "vi": "<code>claude -p</code> chạy một lần không có giao diện, đọc stdin và ghi stdout. <ul><li><code>--output-format json</code> cho script các field để kiểm tra, gồm cả <code>session_id</code>.</li><li>Thêm <code>--json-schema</code> sẽ ràng buộc câu trả lời, nằm trong <code>structured_output</code>; hãy đọc field đó, đừng đọc văn xuôi.</li><li><code>--resume</code> với <code>session_id</code> đã lưu sẽ tiếp tục đúng session đó, điều quan trọng khi nhiều lần chạy dùng chung thư mục.</li><li><code>--bare</code> bỏ qua hook, skill, plugin, MCP server và CLAUDE.md, và cần <code>ANTHROPIC_API_KEY</code>. Hook vẫn tắt kể cả khi truyền qua <code>--settings</code>, nên tránh dùng khi lần chạy phụ thuộc vào hook.</li></ul>"
+     },
+     "lesson": "486935"
+    },
+    {
+     "term": {
+      "en": "Scheduled task, GitHub Action or Code Review",
+      "vi": "Scheduled task, GitHub Action hay Code Review"
+     },
+     "body": {
+      "en": "<ul><li><b>Cloud scheduled task</b> (<code>/schedule</code>): a saved prompt, repo and connectors run on Anthropic's infrastructure from a fresh clone. New tasks get <b>all</b> your connectors, with write access, so remove the extras. Limit where it can push with GitHub branch rules, not prompt text.</li><li><b>GitHub Action</b>: you maintain a workflow file and Claude does work in CI; cap it through <code>claude_args</code>.</li><li><b>Code Review</b>: a managed service that comments on pull requests. It never approves, blocks or fixes; branch rules decide what merges.</li></ul>",
+      "vi": "<ul><li><b>Cloud scheduled task</b> (<code>/schedule</code>): prompt, repo và connector đã lưu chạy trên hạ tầng Anthropic từ một bản clone mới. Task mới nhận <b>tất cả</b> connector của bạn, kèm quyền ghi, nên hãy gỡ những cái thừa. Giới hạn nơi nó push được bằng branch rule trên GitHub, không phải bằng lời trong prompt.</li><li><b>GitHub Action</b>: bạn bảo trì một workflow file và Claude làm việc trong CI; giới hạn nó qua <code>claude_args</code>.</li><li><b>Code Review</b>: dịch vụ được quản lý sẵn, bình luận trên pull request. Nó không bao giờ duyệt, chặn hay sửa; branch rule quyết định thứ gì được merge.</li></ul>"
+     },
+     "lesson": "486936"
+    },
+    {
+     "term": {
+      "en": "Verify what you did not watch",
+      "vi": "Kiểm chứng phần bạn không theo dõi"
+     },
+     "body": {
+      "en": "The less you watched a run, the more you check it. Begin with the diff, since a tidy summary can omit a surprise. Plain <code>git diff</code> misses new, staged and committed files, so compare with the starting commit and open what <code>git status</code> lists. For headless jobs, test the <b>exit code and JSON result</b> before using the output; searching text for error words is guesswork. Then have a fresh session or subagent review the change, because the author's context hides its own mistakes.",
+      "vi": "Bạn càng ít theo dõi một lần chạy thì càng phải kiểm tra kỹ. Bắt đầu từ diff, vì một bản tóm tắt gọn gàng có thể bỏ sót điều bất ngờ. <code>git diff</code> trơn bỏ lỡ file mới, đã stage và đã commit, nên hãy so với commit khởi đầu và mở những gì <code>git status</code> liệt kê. Với job headless, kiểm tra <b>exit code và kết quả JSON</b> trước khi dùng output; tìm từ báo lỗi trong text chỉ là đoán. Sau đó để một session hoặc subagent mới review thay đổi, vì context của tác giả che đi lỗi của chính nó."
+     },
+     "lesson": "486938"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Permission mode = risk decision",
+     "vi": "Permission mode = quyết định về rủi ro"
+    },
+    {
+     "en": "Settings: user, project, local, managed",
+     "vi": "Settings: user, project, local, managed"
+    },
+    {
+     "en": "Deny always beats allow",
+     "vi": "Deny luôn thắng allow"
+    },
+    {
+     "en": "Plan first on unfamiliar code",
+     "vi": "Lập kế hoạch trước với code lạ"
+    },
+    {
+     "en": "<code>/compact</code> same task, <code>/clear</code> new",
+     "vi": "<code>/compact</code> cùng việc, <code>/clear</code> việc mới"
+    },
+    {
+     "en": "Rewind skips shell-only changes",
+     "vi": "Rewind bỏ qua thay đổi từ shell"
+    },
+    {
+     "en": "Headless: <code>-p</code>, JSON, <code>--resume</code>",
+     "vi": "Headless: <code>-p</code>, JSON, <code>--resume</code>"
+    },
+    {
+     "en": "Parallel sessions: <code>--worktree</code>",
+     "vi": "Session song song: <code>--worktree</code>"
+    },
+    {
+     "en": "Unwatched run: check the diff",
+     "vi": "Chạy không trông: kiểm tra diff"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Thinking <code>acceptEdits</code> asks before <code>rm</code>: inside the working directory it doesn't.",
+     "vi": "Tưởng <code>acceptEdits</code> sẽ hỏi trước khi <code>rm</code>: trong thư mục làm việc thì không."
+    },
+    {
+     "en": "Trusting auto mode to catch bugs: its classifier only looks for dangerous actions.",
+     "vi": "Tin rằng auto mode bắt được bug: classifier của nó chỉ tìm hành động nguy hiểm."
+    },
+    {
+     "en": "Adding <code>--bare</code> to a job that depends on hooks or CLAUDE.md: both are skipped.",
+     "vi": "Thêm <code>--bare</code> vào job cần hook hoặc CLAUDE.md: cả hai đều bị bỏ qua."
+    },
+    {
+     "en": "Expecting Code Review to block a merge: it comments, branch rules block.",
+     "vi": "Mong Code Review chặn merge: nó chỉ bình luận, branch rule mới chặn."
+    },
+    {
+     "en": "Writing a <code>/goal</code> that the transcript can't prove, such as \"production ready\".",
+     "vi": "Viết <code>/goal</code> mà transcript không chứng minh được, như \"sẵn sàng cho production\"."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Mode",
+      "vi": "Mode"
+     },
+     {
+      "en": "Runs without asking",
+      "vi": "Chạy mà không hỏi"
+     },
+     {
+      "en": "Use it for",
+      "vi": "Dùng cho"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "default (Manual)",
+       "vi": "default (Manual)"
+      },
+      {
+       "en": "Reads",
+       "vi": "Thao tác đọc"
+      },
+      {
+       "en": "New or sensitive projects",
+       "vi": "Project mới hoặc nhạy cảm"
+      }
+     ],
+     [
+      {
+       "en": "<code>acceptEdits</code>",
+       "vi": "<code>acceptEdits</code>"
+      },
+      {
+       "en": "Edits and <code>mkdir</code>, <code>mv</code>, <code>cp</code>, <code>rm</code> in the working directory",
+       "vi": "Chỉnh sửa và <code>mkdir</code>, <code>mv</code>, <code>cp</code>, <code>rm</code> trong thư mục làm việc"
+      },
+      {
+       "en": "Local work you review afterwards",
+       "vi": "Việc cục bộ mà bạn review sau"
+      }
+     ],
+     [
+      {
+       "en": "<code>plan</code>",
+       "vi": "<code>plan</code>"
+      },
+      {
+       "en": "Reads; proposes, no source edits",
+       "vi": "Đọc; đề xuất, không sửa mã nguồn"
+      },
+      {
+       "en": "Unfamiliar code, wide changes",
+       "vi": "Code lạ, thay đổi diện rộng"
+      }
+     ],
+     [
+      {
+       "en": "<code>auto</code>",
+       "vi": "<code>auto</code>"
+      },
+      {
+       "en": "Most actions, after a classifier check",
+       "vi": "Hầu hết hành động, sau khi classifier kiểm tra"
+      },
+      {
+       "en": "Hands-off runs, plus a <code>Stop</code> test hook",
+       "vi": "Chạy không cần trông, kèm hook <code>Stop</code> chạy test"
+      }
+     ],
+     [
+      {
+       "en": "<code>dontAsk</code>",
+       "vi": "<code>dontAsk</code>"
+      },
+      {
+       "en": "Reads and pre-approved tools; the rest is denied",
+       "vi": "Đọc và tool đã duyệt trước; còn lại bị từ chối"
+      },
+      {
+       "en": "CI and unattended scripts",
+       "vi": "CI và script không người trông"
+      }
+     ],
+     [
+      {
+       "en": "<code>bypassPermissions</code>",
+       "vi": "<code>bypassPermissions</code>"
+      },
+      {
+       "en": "Nearly everything",
+       "vi": "Gần như mọi thứ"
+      },
+      {
+       "en": "Disposable containers or VMs only",
+       "vi": "Chỉ container hoặc VM dùng xong bỏ"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d3s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Match the mechanism to the need",
+      "vi": "Chọn cơ chế theo nhu cầu"
+     },
+     "body": {
+      "en": "Ask what the need really is: <ul><li>Applies in every session: <b>CLAUDE.md</b>.</li><li>Applies to certain files: a <b>rule</b> with <code>paths</code>.</li><li>A procedure or reference used sometimes: a <b>skill</b>.</li><li>Must happen, or must never happen: a <b>hook</b> or deny rule.</li><li>Noisy side work where only the answer matters: a <b>subagent</b>.</li><li>A whole setup to share across repos: a <b>plugin</b>.</li></ul>The first three are instructions Claude reads, so it can miss them; a hook is code that runs. Combine them instead of forcing one to do everything.",
+      "vi": "Hãy hỏi nhu cầu thật sự là gì: <ul><li>Áp dụng mọi session: <b>CLAUDE.md</b>.</li><li>Áp dụng cho một số file: <b>rule</b> có <code>paths</code>.</li><li>Quy trình hoặc tài liệu thỉnh thoảng mới dùng: <b>skill</b>.</li><li>Bắt buộc xảy ra, hoặc không bao giờ được xảy ra: <b>hook</b> hoặc deny rule.</li><li>Việc phụ nhiều output, chỉ cần đáp án: <b>subagent</b>.</li><li>Cả bộ cấu hình cần chia sẻ giữa các repo: <b>plugin</b>.</li></ul>Ba thứ đầu là chỉ dẫn Claude đọc nên có thể bị bỏ sót; hook là code được chạy. Hãy phối hợp thay vì ép một thứ làm mọi việc."
+     },
+     "lesson": "434528"
+    },
+    {
+     "term": {
+      "en": "Keep CLAUDE.md short and checkable",
+      "vi": "Giữ CLAUDE.md ngắn và kiểm tra được"
+     },
+     "body": {
+      "en": "Every line competes for attention, so a long file weakens the rule you care about most. Write rules whose result you can verify, and name the replacement when you ban something. Capitals and repeated warnings don't rescue a lost rule: shorten the file, or turn the rule into a hook. An <code>@path</code> import tidies the file but still loads at launch, so it saves no context. Move history, notes and procedures elsewhere.",
+      "vi": "Mỗi dòng đều tranh giành sự chú ý, nên file dài làm yếu đi quy tắc bạn quan tâm nhất. Hãy viết quy tắc có kết quả kiểm chứng được, và nêu thứ thay thế khi cấm điều gì đó. Chữ in hoa và cảnh báo lặp lại không cứu được quy tắc bị lạc: hãy rút ngắn file, hoặc biến quy tắc thành hook. Import <code>@path</code> làm file gọn hơn nhưng vẫn nạp lúc khởi động, nên không tiết kiệm context. Chuyển lịch sử, ghi chú và quy trình đi nơi khác."
+     },
+     "lesson": "486929"
+    },
+    {
+     "term": {
+      "en": "Rules files are scoped by paths",
+      "vi": "Rule file được giới hạn bằng paths"
+     },
+     "body": {
+      "en": "Files in <code>.claude/rules/</code> can carry a <code>paths</code> glob in their YAML frontmatter; such a rule enters context only when Claude works with matching files. That fits conventions for one module that would be noise elsewhere. <b>Without <code>paths</code>, a rule loads at launch</b> with the same weight as CLAUDE.md. Subfolders under <code>.claude/rules/</code> only organize the files; their names don't limit anything.",
+      "vi": "File trong <code>.claude/rules/</code> có thể mang glob <code>paths</code> trong YAML frontmatter; rule như vậy chỉ vào context khi Claude làm việc với file khớp. Cách này hợp với quy ước của một module mà ở nơi khác chỉ gây nhiễu. <b>Không có <code>paths</code>, rule nạp ngay lúc khởi động</b> với sức nặng như CLAUDE.md. Thư mục con trong <code>.claude/rules/</code> chỉ để sắp xếp file; tên của chúng không giới hạn gì cả."
+     },
+     "lesson": "486744-s05"
+    },
+    {
+     "term": {
+      "en": "Skills: loaded by description, run by name",
+      "vi": "Skill: nạp theo description, chạy theo tên"
+     },
+     "body": {
+      "en": "A skill is a folder with a <code>SKILL.md</code>. At the start only its name and description are in context; the body joins when a request matches or you type <code>/name</code>. Write the description to say <b>what it does and when to use it</b>, in words people really type. Add <code>disable-model-invocation: true</code> when only a person should start it, such as a release; remove it if Claude should also act alone. Commands in <code>.claude/commands/</code> still work, but skills are the recommended format.",
+      "vi": "Skill là một thư mục có <code>SKILL.md</code>. Lúc đầu chỉ tên và description nằm trong context; phần thân được nạp khi có yêu cầu khớp hoặc bạn gõ <code>/name</code>. Hãy viết description nêu <b>nó làm gì và khi nào dùng</b>, bằng từ ngữ mọi người thật sự gõ. Thêm <code>disable-model-invocation: true</code> khi chỉ con người được khởi động nó, như việc phát hành; bỏ đi nếu Claude cũng nên tự dùng. Command trong <code>.claude/commands/</code> vẫn chạy, nhưng skill là định dạng được khuyến nghị."
+     },
+     "lesson": "434525"
+    },
+    {
+     "term": {
+      "en": "Supporting files keep SKILL.md lean",
+      "vi": "File phụ trợ giữ SKILL.md gọn"
+     },
+     "body": {
+      "en": "The skill's folder can hold more than instructions. Put long reference text, templates and assets in separate files, and link to them from <code>SKILL.md</code> with a note on when to open them; Claude reads each only if the task needs it. Bundled scripts can be <b>run</b> without being read, so only their output uses tokens; tell Claude to execute them. This is why a command that outgrows one file should become a skill. A short procedure needs no extra files.",
+      "vi": "Thư mục của skill có thể chứa nhiều hơn phần hướng dẫn. Đặt tài liệu tham khảo dài, template và asset vào file riêng, rồi liên kết từ <code>SKILL.md</code> kèm ghi chú khi nào cần mở; Claude chỉ đọc từng file nếu nhiệm vụ cần. Script đi kèm có thể được <b>chạy</b> mà không cần đọc, nên chỉ output tốn token; hãy bảo Claude thực thi chúng. Đó là lý do một command đã quá lớn so với một file nên chuyển thành skill. Quy trình ngắn thì không cần file phụ."
+     },
+     "lesson": "434526"
+    },
+    {
+     "term": {
+      "en": "allowed-tools grants, it does not restrict",
+      "vi": "allowed-tools cấp quyền, không giới hạn"
+     },
+     "body": {
+      "en": "<code>allowed-tools</code> lets a skill use the listed tools without a prompt during the turn that invoked it. Every other tool <b>remains available</b> under your normal permissions, so a \"read-only\" skill can still end up editing. To take tools away, use <code>disallowed-tools</code>. Leaving the field out simply means nothing is pre-approved. Listing plain <code>Bash</code> approves shell commands broadly, so narrow it with a pattern. The field has no say in when a skill is triggered.",
+      "vi": "<code>allowed-tools</code> cho skill dùng các tool được liệt kê mà không cần hỏi trong lượt đã gọi nó. Mọi tool khác <b>vẫn dùng được</b> theo quyền bình thường, nên một skill \"chỉ đọc\" vẫn có thể sửa file. Muốn lấy bớt tool, hãy dùng <code>disallowed-tools</code>. Bỏ field này đơn giản là không có gì được duyệt trước. Ghi <code>Bash</code> trơn sẽ duyệt lệnh shell rất rộng, nên hãy thu hẹp bằng pattern. Field này không quyết định khi nào skill được kích hoạt."
+     },
+     "lesson": "434526"
+    },
+    {
+     "term": {
+      "en": "When a skill misbehaves",
+      "vi": "Khi skill hoạt động sai"
+     },
+     "body": {
+      "en": "Work from the symptom: <ul><li><b>Not listed</b>: it must be <code>.claude/skills/&lt;name&gt;/SKILL.md</code>, exact capitals, never loose in the skills root.</li><li><b>Listed but not triggered</b>: improve the description.</li><li><b>Wrong version runs</b>: on a name clash, enterprise beats personal, and personal beats project. Rename or remove the shadowing copy.</li><li><b>Fails midway</b>: check dependencies, <code>chmod +x</code> and paths.</li></ul><code>claude plugin validate</code> catches frontmatter that doesn't parse.",
+      "vi": "Hãy đi từ triệu chứng: <ul><li><b>Không có trong danh sách</b>: phải là <code>.claude/skills/&lt;name&gt;/SKILL.md</code>, đúng chữ hoa, không đặt lẻ ở gốc thư mục skills.</li><li><b>Có trong danh sách nhưng không kích hoạt</b>: cải thiện description.</li><li><b>Chạy sai bản</b>: khi trùng tên, enterprise thắng personal, personal thắng project. Đổi tên hoặc xóa bản đang che khuất.</li><li><b>Hỏng giữa chừng</b>: kiểm tra dependency, <code>chmod +x</code> và đường dẫn.</li></ul><code>claude plugin validate</code> bắt được frontmatter không parse được."
+     },
+     "lesson": "434530"
+    },
+    {
+     "term": {
+      "en": "Choose the hook event by its power",
+      "vi": "Chọn hook event theo khả năng của nó"
+     },
+     "body": {
+      "en": "The event decides what a hook is able to change. <ul><li><code>PreToolUse</code>: before a call; can stop or rewrite it.</li><li><code>PostToolUse</code>: after a call; good for formatting, linting and logs, too late to prevent anything.</li><li><code>Stop</code>: when Claude wants to finish; can keep it working.</li><li><code>SessionStart</code>: its plain output goes into context, so it can supply facts that change per session.</li><li><code>SessionEnd</code>: teardown only.</li></ul>A matcher such as <code>Edit|Write</code> narrows the tools, and the script gets the call as JSON on stdin, for example <code>tool_input.file_path</code>.",
+      "vi": "Event quyết định hook có thể thay đổi được gì. <ul><li><code>PreToolUse</code>: trước lời gọi; chặn hoặc viết lại được.</li><li><code>PostToolUse</code>: sau lời gọi; hợp để format, lint và ghi log, quá muộn để ngăn chặn.</li><li><code>Stop</code>: khi Claude muốn kết thúc; có thể bắt làm tiếp.</li><li><code>SessionStart</code>: output text của nó đi vào context, nên cung cấp được thông tin thay đổi theo từng session.</li><li><code>SessionEnd</code>: chỉ để dọn dẹp.</li></ul>Matcher như <code>Edit|Write</code> thu hẹp phạm vi tool, và script nhận lời gọi dưới dạng JSON qua stdin, ví dụ <code>tool_input.file_path</code>."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Exit 2 blocks; exit 1 does not",
+      "vi": "Exit 2 chặn; exit 1 thì không"
+     },
+     "body": {
+      "en": "On an event that can block, <b>exit code 2</b> stops the action and sends stderr to Claude as the reason. Exit 0 means success, and any other code is an error that lets the action continue. For finer control, exit 0 and print JSON: a <code>permissionDecision</code> of <code>allow</code>, <code>deny</code> or <code>ask</code> on <code>PreToolUse</code>. For a test gate on <code>Stop</code>, print <code>{\"decision\": \"block\", \"reason\": \"...\"}</code> and nothing else, since stray output can let Claude finish.",
+      "vi": "Ở event chặn được, <b>exit code 2</b> dừng hành động và gửi stderr cho Claude làm lý do. Exit 0 là thành công, còn mã khác là lỗi nhưng hành động vẫn tiếp tục. Muốn kiểm soát chi tiết hơn, hãy exit 0 và in JSON: <code>permissionDecision</code> là <code>allow</code>, <code>deny</code> hoặc <code>ask</code> ở <code>PreToolUse</code>. Với cổng kiểm tra test ở <code>Stop</code>, in <code>{\"decision\": \"block\", \"reason\": \"...\"}</code> và không in gì khác, vì output thừa có thể để Claude kết thúc."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "A hook protects only if it loads",
+      "vi": "Hook chỉ bảo vệ khi được nạp"
+     },
+     "body": {
+      "en": "Hooks in the committed <code>.claude/settings.json</code> reach the whole team, and once loaded they fire regardless of what the model decides. But start each terminal session in the <b>project's top folder</b>: from a subfolder, the project settings aren't found and the hook is silently absent. A hook that crashes, or points to a missing script, usually lets the call continue too. Check it with <code>/hooks</code>, trigger it once on purpose, and commit the script together with the settings.",
+      "vi": "Hook trong <code>.claude/settings.json</code> đã commit tới được cả team, và khi đã nạp thì chạy bất kể model quyết định gì. Nhưng hãy mở mỗi session terminal ở <b>thư mục gốc của project</b>: từ thư mục con, project settings không được tìm thấy và hook âm thầm vắng mặt. Hook bị crash hoặc trỏ tới script không tồn tại thường cũng để lời gọi đi tiếp. Hãy kiểm tra bằng <code>/hooks</code>, cố ý kích hoạt thử một lần, và commit script cùng với settings."
+     },
+     "lesson": "486933"
+    },
+    {
+     "term": {
+      "en": "Subagents start clean",
+      "vi": "Subagent bắt đầu từ trang trắng"
+     },
+     "body": {
+      "en": "A subagent works in its own context and hands back only a result, so noisy searches stay out of the main chat. It <b>doesn't see your conversation</b>: put lasting criteria in the body of <code>.claude/agents/&lt;name&gt;.md</code> (its system prompt) and task details in the delegation prompt. The <code>description</code> steers when it is used, and <code>tools</code> should list only what the job needs. Built-in Explore and Plan also skip CLAUDE.md; general-purpose loads it. Keep work in the main thread when you must react to each step.",
+      "vi": "Subagent làm việc trong context riêng và chỉ trả về kết quả, nên các lần tìm kiếm nhiều output không lọt vào chat chính. Nó <b>không thấy hội thoại của bạn</b>: đặt tiêu chí lâu dài vào phần thân <code>.claude/agents/&lt;name&gt;.md</code> (system prompt của nó) và chi tiết nhiệm vụ vào prompt giao việc. <code>description</code> định hướng khi nào nó được dùng, còn <code>tools</code> chỉ nên liệt kê thứ công việc cần. Explore và Plan có sẵn còn bỏ qua CLAUDE.md; general-purpose thì nạp. Giữ việc ở luồng chính khi bạn phải phản ứng theo từng bước."
+     },
+     "lesson": "486744-s05"
+    },
+    {
+     "term": {
+      "en": "Plugins: layout, names, distribution",
+      "vi": "Plugin: bố cục, tên gọi, phân phối"
+     },
+     "body": {
+      "en": "A plugin puts skills, subagents, hooks and MCP configs into one versioned install. Only <code>plugin.json</code> goes in <code>.claude-plugin/</code>; <code>skills/</code>, <code>agents/</code>, <code>hooks/hooks.json</code> and <code>.mcp.json</code> sit at the <b>plugin root</b>. In the manifest, only <code>name</code> is required, and it prefixes each skill: <code>/plugin-name:skill-name</code>. Try it with <code>claude --plugin-dir ./folder</code> (that session only), check it with <code>claude plugin validate</code>, then list it in a marketplace that teammates add with <code>/plugin marketplace add</code>. For one repo, committed <code>.claude/</code> files are enough.",
+      "vi": "Plugin gom skill, subagent, hook và cấu hình MCP vào một lần cài có version. Chỉ <code>plugin.json</code> nằm trong <code>.claude-plugin/</code>; còn <code>skills/</code>, <code>agents/</code>, <code>hooks/hooks.json</code> và <code>.mcp.json</code> nằm ở <b>gốc plugin</b>. Trong manifest chỉ <code>name</code> là bắt buộc, và nó làm tiền tố cho mỗi skill: <code>/plugin-name:skill-name</code>. Chạy thử bằng <code>claude --plugin-dir ./folder</code> (chỉ session đó), kiểm tra bằng <code>claude plugin validate</code>, rồi đưa vào marketplace mà đồng đội thêm bằng <code>/plugin marketplace add</code>. Với một repo, file <code>.claude/</code> đã commit là đủ."
+     },
+     "lesson": "486939"
+    },
+    {
+     "term": {
+      "en": "Installed is not the same as working",
+      "vi": "Cài được chưa chắc chạy được"
+     },
+     "body": {
+      "en": "Installation copies files; paths and variables are resolved only when a component runs. So never ship an absolute home path: use <code>${CLAUDE_PLUGIN_ROOT}</code> for bundled scripts and <code>$CLAUDE_PROJECT_DIR</code> for project ones. List every environment variable the plugin needs, check them <b>at install time</b>, and test on a clean machine first. As a user, read <code>hooks/hooks.json</code> and other code before installing, because a plugin's hooks run with your privileges.",
+      "vi": "Cài đặt chỉ chép file; đường dẫn và biến chỉ được phân giải khi một thành phần chạy. Vì vậy đừng bao giờ phát hành đường dẫn home tuyệt đối: dùng <code>${CLAUDE_PLUGIN_ROOT}</code> cho script đi kèm và <code>$CLAUDE_PROJECT_DIR</code> cho script của project. Liệt kê mọi biến môi trường plugin cần, kiểm tra chúng <b>ngay lúc cài</b>, và thử trước trên máy sạch. Khi là người dùng, hãy đọc <code>hooks/hooks.json</code> và code khác trước khi cài, vì hook của plugin chạy với quyền của bạn."
+     },
+     "lesson": "486744-s10"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "CLAUDE.md: short, every session",
+     "vi": "CLAUDE.md: ngắn, mọi session"
+    },
+    {
+     "en": "Rules: scoped by <code>paths</code>",
+     "vi": "Rule: giới hạn bằng <code>paths</code>"
+    },
+    {
+     "en": "Skill: description triggers, body follows",
+     "vi": "Skill: description kích hoạt, thân nạp sau"
+    },
+    {
+     "en": "<code>allowed-tools</code> skips prompts only",
+     "vi": "<code>allowed-tools</code> chỉ bỏ bước hỏi"
+    },
+    {
+     "en": "Hook: exit 2 blocks",
+     "vi": "Hook: exit 2 chặn"
+    },
+    {
+     "en": "<code>Stop</code> hook gates on tests",
+     "vi": "Hook <code>Stop</code> làm cổng test"
+    },
+    {
+     "en": "Subagent: clean context, short answer",
+     "vi": "Subagent: context sạch, đáp án ngắn"
+    },
+    {
+     "en": "Plugin: components at the root",
+     "vi": "Plugin: thành phần ở gốc"
+    },
+    {
+     "en": "Marketplace: one source, versioned updates",
+     "vi": "Marketplace: một nguồn, cập nhật theo version"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Ending a blocking hook with exit 1: the action still goes ahead.",
+     "vi": "Kết thúc hook chặn bằng exit 1: hành động vẫn diễn ra."
+    },
+    {
+     "en": "Relying on a rules subfolder's name for scope: only <code>paths</code> limits a rule.",
+     "vi": "Dựa vào tên thư mục con của rules để giới hạn: chỉ <code>paths</code> mới giới hạn được rule."
+    },
+    {
+     "en": "Using <code>allowed-tools</code> to make a skill read-only: other tools remain available.",
+     "vi": "Dùng <code>allowed-tools</code> để skill chỉ đọc: các tool khác vẫn dùng được."
+    },
+    {
+     "en": "Expecting Explore to obey CLAUDE.md: it never loads the file.",
+     "vi": "Mong Explore tuân theo CLAUDE.md: nó không hề nạp file này."
+    },
+    {
+     "en": "Starting <code>claude</code> in a subfolder: the project's hooks may never load.",
+     "vi": "Khởi động <code>claude</code> ở thư mục con: hook của project có thể không được nạp."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Mechanism",
+      "vi": "Cơ chế"
+     },
+     {
+      "en": "When it loads or runs",
+      "vi": "Khi nào nạp hoặc chạy"
+     },
+     {
+      "en": "Best for",
+      "vi": "Hợp nhất với"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "CLAUDE.md",
+       "vi": "CLAUDE.md"
+      },
+      {
+       "en": "Every session, in full",
+       "vi": "Mọi session, toàn bộ"
+      },
+      {
+       "en": "Project-wide conventions and commands",
+       "vi": "Quy ước và lệnh cho cả project"
+      }
+     ],
+     [
+      {
+       "en": "Rule with <code>paths</code>",
+       "vi": "Rule có <code>paths</code>"
+      },
+      {
+       "en": "When matching files are in use",
+       "vi": "Khi làm việc với file khớp"
+      },
+      {
+       "en": "Conventions for one area",
+       "vi": "Quy ước cho một khu vực"
+      }
+     ],
+     [
+      {
+       "en": "Skill",
+       "vi": "Skill"
+      },
+      {
+       "en": "On a description match or <code>/name</code>",
+       "vi": "Khi khớp description hoặc gõ <code>/name</code>"
+      },
+      {
+       "en": "Procedures and reference used sometimes",
+       "vi": "Quy trình và tài liệu thỉnh thoảng dùng"
+      }
+     ],
+     [
+      {
+       "en": "Hook",
+       "vi": "Hook"
+      },
+      {
+       "en": "At its event, every time",
+       "vi": "Đúng event, mọi lần"
+      },
+      {
+       "en": "Guardrails, formatting, audit logs",
+       "vi": "Guardrail, format, audit log"
+      }
+     ],
+     [
+      {
+       "en": "Subagent",
+       "vi": "Subagent"
+      },
+      {
+       "en": "When a task is delegated",
+       "vi": "Khi được giao việc"
+      },
+      {
+       "en": "Noisy research, independent review",
+       "vi": "Tìm hiểu nhiều output, review độc lập"
+      }
+     ],
+     [
+      {
+       "en": "Plugin",
+       "vi": "Plugin"
+      },
+      {
+       "en": "After a teammate installs it",
+       "vi": "Sau khi đồng đội cài"
+      },
+      {
+       "en": "Sharing a full setup across repos",
+       "vi": "Chia sẻ cả bộ cấu hình giữa các repo"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Choosing the mechanism"
+   ]
+  }
+ }
+}

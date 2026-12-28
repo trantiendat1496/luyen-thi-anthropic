@@ -1,0 +1,722 @@
+{
+ "questions": [
+  {
+   "id": "d2-q92",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A parking-enforcement app attaches 24 photos, each 1,120 × 840 pixels, to every request. The images take so much context that little room is left for the case file. Reviewers confirm that number plates stay readable at 560 × 420, and no photo exceeds the model's native resolution limits. What should the team expect if it resizes the photos to 560 × 420 before sending them?",
+    "vi": "Một ứng dụng xử lý đỗ xe sai quy định đính kèm 24 ảnh, mỗi ảnh 1.120 × 840 pixel, vào mọi request. Ảnh chiếm nhiều context tới mức còn rất ít chỗ cho hồ sơ vụ việc. Người kiểm duyệt xác nhận biển số vẫn đọc được ở 560 × 420, và không ảnh nào vượt giới hạn độ phân giải gốc của model. Nhóm nên kỳ vọng điều gì nếu thu ảnh về 560 × 420 trước khi gửi?"
+   },
+   "options": [
+    {
+     "en": "Almost no change, because image cost follows the size of the file in bytes, not its pixels.",
+     "vi": "Gần như không đổi, vì chi phí ảnh tính theo dung lượng file theo byte, không theo số pixel."
+    },
+    {
+     "en": "About half the image tokens, because each side of the photo becomes half as long.",
+     "vi": "Còn khoảng một nửa số token ảnh, vì mỗi cạnh của ảnh ngắn đi một nửa."
+    },
+    {
+     "en": "The same number of tokens but faster uploads, because Claude scales every image to one fixed size.",
+     "vi": "Số token giữ nguyên nhưng upload nhanh hơn, vì Claude đưa mọi ảnh về một kích thước cố định."
+    },
+    {
+     "en": "About a quarter of the image tokens, because both sides are halved.",
+     "vi": "Còn khoảng một phần tư số token ảnh, vì cả hai cạnh đều giảm một nửa."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: Claude counts an image in 28 × 28-pixel patches, so the cost follows the area. A 1,120 × 840 photo is 40 × 30 = 1,200 visual tokens; at 560 × 420 it is 20 × 15 = 300. <b>A</b> is wrong: bytes affect upload size, not the number of patches. <b>B</b> halves only one dimension in its reasoning; halving both cuts the area to a quarter. <b>C</b> is wrong: only images above the native limits are scaled down, and these are not, so their real dimensions decide the cost.",
+    "vi": "<b>D</b> đúng: Claude tính ảnh theo các ô 28 × 28 pixel, nên chi phí đi theo diện tích. Ảnh 1.120 × 840 là 40 × 30 = 1.200 visual token; ở 560 × 420 chỉ còn 20 × 15 = 300. <b>A</b> sai: số byte ảnh hưởng tới dung lượng upload, không ảnh hưởng tới số ô. <b>B</b> chỉ tính một chiều; giảm một nửa cả hai cạnh thì diện tích còn một phần tư. <b>C</b> sai: chỉ ảnh vượt giới hạn gốc mới bị thu nhỏ, còn các ảnh này thì không, nên kích thước thật quyết định chi phí."
+   },
+   "lesson": "486743-s24"
+  },
+  {
+   "id": "d2-q93",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel concierge service written in Python serves many guest chats from one <code>asyncio</code> process. Each chat handler calls <code>messages.create()</code> on the ordinary <code>Anthropic</code> client. While one reply is being generated, every other chat in the process freezes, although CPU use stays low. Guests are waiting for their answers. Which change addresses the problem?",
+    "vi": "Một dịch vụ lễ tân khách sạn viết bằng Python phục vụ nhiều cuộc chat của khách trong một tiến trình <code>asyncio</code>. Mỗi handler gọi <code>messages.create()</code> trên client <code>Anthropic</code> thông thường. Khi một câu trả lời đang được sinh ra, mọi cuộc chat khác trong tiến trình bị treo, dù CPU vẫn thấp. Khách đang chờ câu trả lời. Thay đổi nào giải quyết vấn đề?"
+   },
+   "options": [
+    {
+     "en": "Submit each chat turn through the Message Batches API and poll for the replies in the background.",
+     "vi": "Gửi từng lượt chat qua Message Batches API và poll câu trả lời ở chế độ nền."
+    },
+    {
+     "en": "Use <code>AsyncAnthropic</code> and <code>await</code> each call, so other chats run meanwhile.",
+     "vi": "Dùng <code>AsyncAnthropic</code> và <code>await</code> mỗi lệnh gọi, để chat khác vẫn chạy."
+    },
+    {
+     "en": "Call the REST endpoint directly, because it reaches a faster model than the SDK does.",
+     "vi": "Gọi thẳng REST endpoint, vì nó tới được một model nhanh hơn so với SDK."
+    },
+    {
+     "en": "Lower <code>max_tokens</code> on every call, so that each freeze becomes too short to notice.",
+     "vi": "Giảm <code>max_tokens</code> ở mọi lệnh gọi, để mỗi lần treo ngắn tới mức không ai nhận ra."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: the ordinary Python client blocks while it waits for the network. The async client lets the process serve other chats during that wait, and each reply still arrives in real time. <b>A</b> suits bulk offline work; a batch may take hours, and guests are waiting. <b>C</b> is wrong: the SDK is a thin layer over the same REST API and reaches the same models, and a blocking HTTP call would freeze the process just the same. <b>D</b> risks cutting answers short, and the handlers still block one another.",
+    "vi": "<b>B</b> đúng: client Python thông thường chặn trong lúc chờ mạng. Client async cho phép tiến trình phục vụ các chat khác trong thời gian chờ đó, và mỗi câu trả lời vẫn tới theo thời gian thực. <b>A</b> hợp với việc hàng loạt chạy offline; batch có thể mất nhiều giờ, còn khách thì đang chờ. <b>C</b> sai: SDK là lớp mỏng trên cùng REST API và tới cùng các model, và một lệnh HTTP kiểu chặn vẫn làm treo tiến trình như cũ. <b>D</b> có nguy cơ cắt cụt câu trả lời, và các handler vẫn chặn lẫn nhau."
+   },
+   "lesson": "486742-s05"
+  },
+  {
+   "id": "d2-q94",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A team is scoping a discharge-letter assistant for a hospital group. The contract says that patient data must be processed inside the country. The team has shipped three projects on one particular platform and expects to finish two weeks sooner there, but nobody has checked whether that platform can process the data in-country. How should the team decide where the workload runs?",
+    "vi": "Một nhóm đang xác định phạm vi cho trợ lý soạn thư xuất viện của một hệ thống bệnh viện. Hợp đồng quy định dữ liệu bệnh nhân phải được xử lý trong nước. Nhóm đã triển khai ba dự án trên một nền tảng quen thuộc và dự kiến làm ở đó nhanh hơn hai tuần, nhưng chưa ai kiểm tra nền tảng này có xử lý dữ liệu trong nước được không. Nhóm nên quyết định nơi chạy workload thế nào?"
+   },
+   "options": [
+    {
+     "en": "Build on the familiar platform now and settle the processing location at the final security review.",
+     "vi": "Xây trên nền tảng quen thuộc ngay và giải quyết vị trí xử lý dữ liệu ở buổi review bảo mật cuối."
+    },
+    {
+     "en": "Score every platform on speed, price and residency, and take the one with the best total.",
+     "vi": "Chấm điểm mọi nền tảng theo tốc độ, giá và residency, rồi chọn nền tảng có tổng điểm cao nhất."
+    },
+    {
+     "en": "Use the familiar platform and tell Claude in the system prompt to keep all patient data in the country.",
+     "vi": "Dùng nền tảng quen thuộc và yêu cầu Claude trong system prompt giữ mọi dữ liệu bệnh nhân trong nước."
+    },
+    {
+     "en": "Treat residency as pass or fail now, and compare only the platforms that pass.",
+     "vi": "Coi residency là điều kiện đạt hoặc không đạt ngay lúc này, và chỉ so sánh các nền tảng đạt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: for a regulated customer a residency rule is a filter, not a preference, and it costs only a conversation to check during scoping. <b>A</b> moves the discovery to the most expensive moment, when a finished build may have to be redone elsewhere. <b>B</b> lets a fast or cheap platform outscore a rule it breaks. <b>C</b> confuses instructions with infrastructure: the platform and region decide where processing happens, and no prompt can change that. Familiarity can still break a tie between platforms that pass.",
+    "vi": "<b>D</b> đúng: với khách hàng bị quản lý chặt, quy định residency là bộ lọc chứ không phải sở thích, và kiểm tra lúc xác định phạm vi chỉ tốn một cuộc trao đổi. <b>A</b> dời việc phát hiện tới thời điểm đắt nhất, khi sản phẩm đã xong có thể phải làm lại ở nơi khác. <b>B</b> để một nền tảng nhanh hoặc rẻ vượt điểm dù vi phạm quy định. <b>C</b> nhầm chỉ dẫn với hạ tầng: nền tảng và region quyết định nơi xử lý, không prompt nào đổi được. Sự quen thuộc vẫn có thể dùng để phân định giữa các nền tảng đã đạt."
+   },
+   "lesson": "486746-s12"
+  },
+  {
+   "id": "d2-q95",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A developer in Berlin compares two deployment options for a customer whose warehouses are in São Paulo. Her benchmark sends a ten-word prompt from her laptop to each option, and the two look equally fast. In production, each request will carry a 30-page cargo manifest and will come from the warehouses. Which step would make her latency comparison trustworthy?",
+    "vi": "Một developer ở Berlin so sánh hai phương án triển khai cho khách hàng có kho hàng ở São Paulo. Benchmark của cô gửi một prompt mười từ từ laptop tới từng phương án, và cả hai trông nhanh như nhau. Trong production, mỗi request sẽ mang một bản kê hàng 30 trang và xuất phát từ các kho. Bước nào giúp phép so sánh độ trễ đáng tin?"
+   },
+   "options": [
+    {
+     "en": "Run both options from São Paulo with real manifests as the payload.",
+     "vi": "Chạy cả hai phương án từ São Paulo với bản kê hàng thật làm payload."
+    },
+    {
+     "en": "Repeat the laptop benchmark a thousand times and compare the medians instead of single runs.",
+     "vi": "Lặp lại benchmark trên laptop một nghìn lần và so sánh trung vị thay vì từng lần chạy lẻ."
+    },
+    {
+     "en": "Use the response times that each platform publishes, since those come from larger samples.",
+     "vi": "Dùng thời gian phản hồi do từng nền tảng công bố, vì số liệu đó lấy từ mẫu lớn hơn."
+    },
+    {
+     "en": "Keep the laptop results and add the same fixed allowance for distance to both of them.",
+     "vi": "Giữ kết quả trên laptop và cộng cùng một khoản bù khoảng cách cố định cho cả hai."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: latency depends on where the platform sits relative to the caller and on what is sent, so the test has to use the customer's location and the customer's payload. <b>B</b> measures the wrong route more precisely. <b>C</b> describes someone else's traffic from somewhere else, not these manifests from these warehouses. <b>D</b> assumes that distance costs the same for both options, although a platform with an in-region endpoint may have a much shorter round trip; that difference is exactly what the test should reveal.",
+    "vi": "<b>A</b> đúng: độ trễ phụ thuộc vào vị trí của nền tảng so với bên gọi và vào nội dung được gửi, nên phép đo phải dùng vị trí và payload của khách hàng. <b>B</b> đo chính xác hơn một tuyến đường sai. <b>C</b> mô tả traffic của người khác từ nơi khác, không phải các bản kê này từ các kho này. <b>D</b> giả định khoảng cách tốn như nhau với cả hai phương án, trong khi nền tảng có endpoint trong khu vực có thể có vòng đi về ngắn hơn nhiều; đó chính là khác biệt mà phép đo cần chỉ ra."
+   },
+   "lesson": "486746-s11"
+  },
+  {
+   "id": "d2-q96",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A publishing group chooses between two platforms for a manuscript-tagging service. The procurement lead prefers platform X because its token price is slightly lower. The manuscripts are stored in a different cloud from platform X, and none of the company's existing services connect to it yet. Which TWO items should the developer add so that the comparison shows the real cost? (Choose TWO.)",
+    "vi": "Một tập đoàn xuất bản chọn giữa hai nền tảng cho dịch vụ gắn thẻ bản thảo. Trưởng bộ phận mua sắm thích nền tảng X vì giá token thấp hơn một chút. Bản thảo đang nằm ở một cloud khác với nền tảng X, và chưa có dịch vụ nào của công ty kết nối với nó. HAI mục nào developer nên bổ sung để phép so sánh cho thấy chi phí thật? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The number of models that each platform lists in its catalogue at the time of the purchase.",
+     "vi": "Số lượng model mà từng nền tảng liệt kê trong danh mục tại thời điểm mua."
+    },
+    {
+     "en": "Data-transfer and platform fees, worked out per call.",
+     "vi": "Phí truyền dữ liệu và phí nền tảng, tính trên mỗi lệnh gọi."
+    },
+    {
+     "en": "The largest context window that each platform advertises, whether or not manuscripts need it.",
+     "vi": "Context window lớn nhất mà từng nền tảng quảng cáo, dù bản thảo có cần hay không."
+    },
+    {
+     "en": "The time each platform has been on the market.",
+     "vi": "Thời gian từng nền tảng đã có mặt trên thị trường."
+    },
+    {
+     "en": "The engineering effort to connect each platform.",
+     "vi": "Công sức kỹ thuật để kết nối từng nền tảng."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct: token rates tend to be close across platforms, so the total is moved by other items. Here every manuscript must leave another cloud, which adds transfer charges on each call, and platform X needs new integration work. Either can outweigh a small saving per token. <b>A</b>, <b>C</b> and <b>D</b> describe the catalogue, the headline features and the age of a product. They may interest a buyer, but none of them is a cost that this workload would generate.",
+    "vi": "<b>B</b> và <b>E</b> đúng: giá token giữa các nền tảng thường gần nhau, nên tổng chi phí do các khoản khác quyết định. Ở đây mọi bản thảo phải rời một cloud khác, làm phát sinh phí truyền dữ liệu ở mỗi lệnh gọi, và nền tảng X cần công tích hợp mới. Mỗi khoản đều có thể lớn hơn phần tiết kiệm nhỏ trên mỗi token. <b>A</b>, <b>C</b> và <b>D</b> mô tả danh mục, tính năng nổi bật và tuổi đời sản phẩm. Người mua có thể quan tâm, nhưng không mục nào là chi phí do workload này tạo ra."
+   },
+   "lesson": "486746-s11"
+  },
+  {
+   "id": "d2-q97",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An elevator-maintenance app joins three parts: a Messages API call that plans visits, a Claude Code task that reads supplier pages, and an MCP server that updates the asset register. The first two have narrow permissions. The MCP server signs in with a full administrator account, although it only needs to read assets and add service notes. The developer says the risk is small. What is the best assessment?",
+    "vi": "Một ứng dụng bảo trì thang máy ghép ba phần: một lệnh gọi Messages API lập lịch, một tác vụ Claude Code đọc trang của nhà cung cấp, và một MCP server cập nhật sổ tài sản. Hai phần đầu có quyền hẹp. MCP server đăng nhập bằng tài khoản quản trị toàn quyền, dù chỉ cần đọc tài sản và thêm ghi chú bảo trì. Developer nói rủi ro nhỏ. Đánh giá nào đúng nhất?"
+   },
+   "options": [
+    {
+     "en": "The design is acceptable, because two of the three parts are narrow and that keeps the average exposure low.",
+     "vi": "Thiết kế chấp nhận được, vì hai trong ba phần có quyền hẹp nên mức phơi nhiễm trung bình thấp."
+    },
+    {
+     "en": "The design is acceptable once the MCP server passes its own tests, since tested parts can be trusted together.",
+     "vi": "Thiết kế chấp nhận được khi MCP server qua các test riêng, vì các phần đã test có thể tin cậy khi ghép lại."
+    },
+    {
+     "en": "The server sets the exposure of the whole app; cut it to those two actions and log its access.",
+     "vi": "Server này quyết định mức phơi nhiễm của cả ứng dụng; chỉ cho đúng hai thao tác đó và ghi log."
+    },
+    {
+     "en": "The account can stay if the planning prompt states that administrator rights must never be used.",
+     "vi": "Có thể giữ tài khoản này nếu prompt lập lịch nêu rõ không bao giờ được dùng quyền quản trị."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: a multi-part app is contained only as well as its broadest permission. If text on a supplier page steers the workflow, the administrator account decides how much damage follows, so the server should hold just the two rights it uses, with its access logged. <b>A</b> averages permissions, but an attacker uses the widest one. <b>B</b> is wrong: tests on a single part say nothing about what crosses between parts. <b>D</b> relies on prompt wording, which does not enforce anything.",
+    "vi": "<b>C</b> đúng: ứng dụng nhiều phần chỉ an toàn ngang với quyền rộng nhất của nó. Nếu nội dung trên trang nhà cung cấp lái được quy trình, tài khoản quản trị sẽ quyết định thiệt hại lớn tới đâu, nên server chỉ nên có đúng hai quyền nó dùng, kèm log truy cập. <b>A</b> lấy trung bình quyền, nhưng kẻ tấn công dùng quyền rộng nhất. <b>B</b> sai: test trên một phần riêng lẻ không nói gì về những thứ đi qua giữa các phần. <b>D</b> dựa vào câu chữ trong prompt, vốn không cưỡng chế được gì."
+   },
+   "lesson": "486746-s14"
+  },
+  {
+   "id": "d2-q98",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An insurer runs everything on AWS. Its compliance approval states that claims data, including model inference, must stay inside its AWS boundary, and that services must authenticate with AWS identities. A developer is building a new claims summarizer and wants to keep the Messages API request shape. Which deployment option fits these constraints?",
+    "vi": "Một công ty bảo hiểm chạy mọi thứ trên AWS. Phê duyệt tuân thủ của họ quy định dữ liệu bồi thường, kể cả khâu inference của model, phải nằm trong ranh giới AWS của công ty, và các dịch vụ phải xác thực bằng danh tính AWS. Một developer đang xây công cụ tóm tắt hồ sơ mới và muốn giữ cấu trúc request của Messages API. Phương án triển khai nào phù hợp?"
+   },
+   "options": [
+    {
+     "en": "The first-party Claude API, with its key stored in the company's AWS secret store.",
+     "vi": "Claude API trực tiếp của Anthropic, với key lưu trong kho secret trên AWS của công ty."
+    },
+    {
+     "en": "Claude Platform on AWS, because it is accessed through the company's own AWS account.",
+     "vi": "Claude Platform on AWS, vì được truy cập qua chính tài khoản AWS của công ty."
+    },
+    {
+     "en": "Google Vertex AI, using a regional endpoint located in the same country as the insurer.",
+     "vi": "Google Vertex AI, dùng endpoint khu vực đặt cùng quốc gia với công ty bảo hiểm."
+    },
+    {
+     "en": "Claude in Amazon Bedrock, called through its Messages API endpoint.",
+     "vi": "Claude in Amazon Bedrock, gọi qua endpoint Messages API của dịch vụ này."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: Claude in Amazon Bedrock works with AWS identity, keeps the data within the customer's AWS boundary and accepts Messages API requests. <b>A</b> protects the key, but inference still runs in Anthropic's environment. <b>B</b> is the trap: the account and access path belong to AWS, yet Anthropic operates the inference outside the AWS boundary, which the approval forbids. <b>C</b> may satisfy a rule about the country, but it uses Google Cloud's identity and boundary, so the existing AWS approval would not cover it.",
+    "vi": "<b>D</b> đúng: Claude in Amazon Bedrock dùng danh tính AWS, giữ dữ liệu trong ranh giới AWS của khách hàng và nhận request kiểu Messages API. <b>A</b> bảo vệ được key, nhưng inference vẫn chạy trong môi trường của Anthropic. <b>B</b> là cái bẫy: tài khoản và đường truy cập thuộc AWS, nhưng Anthropic vận hành inference bên ngoài ranh giới AWS, điều mà phê duyệt không cho phép. <b>C</b> có thể đáp ứng quy định về quốc gia, nhưng dùng danh tính và ranh giới của Google Cloud, nên phê duyệt AWS hiện có không bao trùm."
+   },
+   "lesson": "486746-s08"
+  },
+  {
+   "id": "d2-q99",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A land-survey firm has a skill that works well in Claude Code. One of its steps runs <code>plotcheck</code>, a program installed on every engineer's laptop, on files in the project folder. The team now attaches the same skill to Messages API requests from its web backend. Claude picks the right skill, but that step fails because the command and the files cannot be found. What explains the failure?",
+    "vi": "Một công ty trắc địa có một skill chạy tốt trong Claude Code. Một bước của skill chạy <code>plotcheck</code>, chương trình cài sẵn trên laptop của mọi kỹ sư, với các file trong thư mục dự án. Nhóm nay gắn cùng skill đó vào request Messages API từ backend web. Claude chọn đúng skill, nhưng bước đó thất bại vì không tìm thấy lệnh và file. Điều gì giải thích lỗi này?"
+   },
+   "options": [
+    {
+     "en": "Through the API, the skill runs in a container at Anthropic that has neither the program nor the files.",
+     "vi": "Qua API, skill chạy trong một container phía Anthropic, nơi không có chương trình lẫn các file đó."
+    },
+    {
+     "en": "The skill's description is too vague, so Claude loaded a different skill that happens to share the name.",
+     "vi": "Mô tả của skill quá mơ hồ, nên Claude đã nạp một skill khác tình cờ trùng tên."
+    },
+    {
+     "en": "The backend server has no <code>.claude/skills</code> folder, so the API could not discover the skill at all.",
+     "vi": "Server backend không có thư mục <code>.claude/skills</code>, nên API không thể tìm thấy skill."
+    },
+    {
+     "en": "The API removes every step that runs a command from a skill before Claude is allowed to read it.",
+     "vi": "API xóa mọi bước có chạy lệnh khỏi skill trước khi Claude được phép đọc."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: the file is the same, but the place where it runs differs. In Claude Code the steps run in the engineer's own session; with the Messages API they run in a code execution container that knows nothing about local programs or folders. Limit the steps to what that container offers, or document the dependency. <b>B</b> contradicts the facts: the right skill was picked. <b>C</b> describes discovery in Claude Code; the API receives the skill with the request. <b>D</b> invents a filter; the step was attempted and failed.",
+    "vi": "<b>A</b> đúng: file vẫn là một, nhưng nơi chạy thì khác. Trong Claude Code, các bước chạy ngay trong phiên của kỹ sư; với Messages API, chúng chạy trong container code execution không biết gì về chương trình hay thư mục cục bộ. Hãy giới hạn các bước vào những gì container có, hoặc ghi rõ phụ thuộc. <b>B</b> trái với dữ kiện: Claude đã chọn đúng skill. <b>C</b> mô tả cách Claude Code tìm skill; API nhận skill kèm theo request. <b>D</b> bịa ra một bộ lọc; bước đó đã được chạy và thất bại."
+   },
+   "lesson": "486744-s08"
+  },
+  {
+   "id": "d2-q100",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An auction site asks Claude to describe each lot from one photo, and each photo is used in a single request. The image block has a <code>url</code> source with a signed link that expires 60 seconds after it is created. During busy sales, requests wait in the site's own queue for several minutes, and many fail because the image cannot be fetched. Which change fits this workload best?",
+    "vi": "Một trang đấu giá nhờ Claude mô tả từng lô hàng từ một ảnh, và mỗi ảnh chỉ dùng trong một request. Image block có source kiểu <code>url</code> với link ký hết hạn sau 60 giây kể từ khi tạo. Vào giờ cao điểm, request phải chờ vài phút trong hàng đợi của trang, và nhiều request thất bại vì không tải được ảnh. Thay đổi nào hợp với workload này nhất?"
+   },
+   "options": [
+    {
+     "en": "Resend each failed request with the same link after a short delay, because fetch errors clear up by themselves.",
+     "vi": "Gửi lại request thất bại với cùng link sau một lúc chờ, vì lỗi tải ảnh sẽ tự hết."
+    },
+    {
+     "en": "Read the photo in the backend and send its bytes as a <code>base64</code> source.",
+     "vi": "Đọc ảnh ở backend và gửi các byte của ảnh dưới dạng source <code>base64</code>."
+    },
+    {
+     "en": "Put the signed link in the text of the prompt, so that Claude opens it only when it needs the photo.",
+     "vi": "Đặt link ký vào phần text của prompt, để Claude chỉ mở link khi cần tới ảnh."
+    },
+    {
+     "en": "Shorten the prompt, so that Claude reaches the image block before the link has time to expire.",
+     "vi": "Rút ngắn prompt, để Claude đọc tới image block trước khi link kịp hết hạn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: with a URL source the image is fetched when the request runs, so a link that has died in the queue is useless. Sending the bytes removes that dependency, and for a photo used once the larger request is a fair price; a separate upload for reuse would bring little here. <b>A</b> repeats the request with a link that stays expired. <b>C</b> gives Claude a string, not an image, and the link still expires. <b>D</b> is wrong because the minutes are lost in the queue, before the API sees the request.",
+    "vi": "<b>B</b> đúng: với source URL, ảnh được tải khi request chạy, nên link đã hết hạn trong hàng đợi là vô dụng. Gửi thẳng các byte loại bỏ sự phụ thuộc đó, và với ảnh chỉ dùng một lần thì request lớn hơn là cái giá hợp lý; upload riêng để tái sử dụng không mang lại nhiều ở đây. <b>A</b> lặp lại request với link vẫn hết hạn. <b>C</b> chỉ đưa cho Claude một chuỗi chứ không phải ảnh, và link vẫn hết hạn. <b>D</b> sai vì thời gian mất ở hàng đợi, trước khi API thấy request."
+   },
+   "lesson": "486743-s24"
+  },
+  {
+   "id": "d2-q101",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An integrator built a claims-triage agent for one insurer. For a second insurer, colleagues copied the repository and edited prompt fragments, queue names and score thresholds in nine files. The two copies have already drifted apart, and a bug fixed in one is still present in the other. A third insurer has just signed. What should the team do with the agent?",
+    "vi": "Một đơn vị tích hợp xây agent phân loại yêu cầu bồi thường cho một công ty bảo hiểm. Với công ty thứ hai, đồng nghiệp chép repository rồi sửa các đoạn prompt, tên hàng đợi và ngưỡng điểm trong chín file. Hai bản đã lệch nhau, và một bug sửa ở bản này vẫn còn ở bản kia. Công ty thứ ba vừa ký hợp đồng. Nhóm nên làm gì với agent này?"
+   },
+   "options": [
+    {
+     "en": "Copy the newer repository once more and follow a written checklist of the nine files to edit.",
+     "vi": "Chép repository mới hơn thêm lần nữa và làm theo checklist ghi chín file cần sửa."
+    },
+    {
+     "en": "Keep the copies, but move them into one repository with a separate folder for each insurer.",
+     "vi": "Giữ các bản sao, nhưng gom vào một repository với thư mục riêng cho từng công ty."
+    },
+    {
+     "en": "Write one long system prompt that contains the rules and thresholds of all three insurers.",
+     "vi": "Viết một system prompt dài chứa quy tắc và ngưỡng điểm của cả ba công ty."
+    },
+    {
+     "en": "Make one shared template that takes the insurer's values as documented parameters.",
+     "vi": "Tạo một template chung, nhận giá trị từng công ty qua tham số có tài liệu."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: separating the reusable core from the customer's values gives one asset that is configured for each insurer, so a fix reaches everyone. Documented defaults show the next team what to set. <b>A</b> repeats the copying that caused the drift, with a checklist on top. <b>B</b> changes where the copies live, not the fact that every fix must be made several times. <b>C</b> sends every insurer's rules in every request and still leaves queue names and thresholds without a proper place for configuration.",
+    "vi": "<b>D</b> đúng: tách phần lõi tái sử dụng khỏi các giá trị của khách hàng tạo ra một tài sản duy nhất được cấu hình cho từng công ty, nên một bản sửa tới được tất cả. Giá trị mặc định có tài liệu cho nhóm sau biết cần đặt gì. <b>A</b> lặp lại việc sao chép đã gây lệch, chỉ thêm checklist. <b>B</b> đổi chỗ chứa các bản sao, không đổi việc mỗi bản sửa phải làm nhiều lần. <b>C</b> gửi quy tắc của mọi công ty trong mọi request mà tên hàng đợi và ngưỡng điểm vẫn không có chỗ cấu hình đúng nghĩa."
+   },
+   "lesson": "486746-s02"
+  },
+  {
+   "id": "d2-q102",
+   "skill": "d2s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A team installs an internal package that matches invoices to orders. Every customer value is a parameter, and the agent runs on the first day. Two problems follow. The team cannot tell whether match quality is still acceptable on its own invoices, and many matches fail because amounts here use a decimal comma, while the package silently expects a decimal point. Which TWO things should the original authors have shipped with the package? (Choose TWO.)",
+    "vi": "Một nhóm cài một gói nội bộ dùng để khớp hóa đơn với đơn hàng. Mọi giá trị theo khách hàng đều là tham số, và agent chạy được ngay ngày đầu. Sau đó có hai vấn đề. Nhóm không biết chất lượng khớp còn chấp nhận được trên hóa đơn của mình hay không, và nhiều lần khớp thất bại vì số tiền ở đây dùng dấu phẩy thập phân, còn gói ngầm giả định dấu chấm. Nhóm tác giả đáng lẽ phải kèm HAI thứ nào theo gói? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "A recorded demonstration of the agent as it ran for the first customer.",
+     "vi": "Bản ghi hình demo agent khi chạy cho khách hàng đầu tiên."
+    },
+    {
+     "en": "A line-by-line commentary on what each function in the source code does.",
+     "vi": "Phần chú giải từng dòng về việc mỗi hàm trong mã nguồn làm gì."
+    },
+    {
+     "en": "A larger default model, so that unusual number formats cause fewer errors.",
+     "vi": "Một model mặc định lớn hơn, để các định dạng số lạ ít gây lỗi hơn."
+    },
+    {
+     "en": "The eval dataset together with its scoring rubric.",
+     "vi": "Bộ dữ liệu eval kèm rubric chấm điểm."
+    },
+    {
+     "en": "A record of the input formats it assumes.",
+     "vi": "Ghi chú về các định dạng input mà gói giả định."
+    }
+   ],
+   "answer": [
+    3,
+    4
+   ],
+   "explanation": {
+    "en": "<b>D</b> and <b>E</b> are correct: a bundled eval lets a new team run the same graded check in its own setting, and written assumptions reveal what cannot be guessed from the code, such as the expected number format. <b>A</b> shows that the agent once worked elsewhere, not that it works here. <b>B</b> explains behavior that the code already states and is likely to miss the hidden assumption. <b>C</b> hopes that a bigger model hides the mismatch and still gives the team no way to measure quality.",
+    "vi": "<b>D</b> và <b>E</b> đúng: eval đi kèm cho phép nhóm mới chạy cùng phép chấm trong bối cảnh của mình, còn các giả định được ghi ra cho thấy những điều không đoán được từ code, như định dạng số mà gói chờ đợi. <b>A</b> chỉ cho thấy agent từng chạy được ở nơi khác, không chứng minh nó chạy tốt ở đây. <b>B</b> giải thích hành vi mà code đã thể hiện và dễ bỏ sót giả định ngầm. <b>C</b> trông chờ model lớn hơn che đi chỗ không khớp và vẫn không cho nhóm cách đo chất lượng."
+   },
+   "lesson": "486746-s03"
+  },
+  {
+   "id": "d2-q103",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A developer wants to give something back through the Claude Cookbook. His candidate is a complete customer portal with a web front end, a database, a login system and five agents. Inside it is a neat way of handing a conversation from Claude to a human colleague, which other teams keep asking him about. How should he prepare the contribution?",
+    "vi": "Một developer muốn đóng góp lại qua Claude Cookbook. Thứ anh định gửi là một cổng khách hàng hoàn chỉnh với giao diện web, cơ sở dữ liệu, hệ thống đăng nhập và năm agent. Bên trong có một cách gọn gàng để chuyển hội thoại từ Claude sang đồng nghiệp là người thật, điều mà các nhóm khác liên tục hỏi anh. Anh nên chuẩn bị đóng góp thế nào?"
+   },
+   "options": [
+    {
+     "en": "Extract the handover pattern into a small example that runs, with a test.",
+     "vi": "Tách mẫu chuyển giao đó thành một ví dụ nhỏ chạy được, kèm test."
+    },
+    {
+     "en": "Submit the whole portal, so that reviewers can see the pattern in its real setting.",
+     "vi": "Gửi toàn bộ cổng khách hàng, để người review thấy mẫu trong bối cảnh thật."
+    },
+    {
+     "en": "Split the portal into five pull requests, one for each agent, to be merged in order.",
+     "vi": "Chia cổng thành năm pull request, mỗi agent một cái, để merge theo thứ tự."
+    },
+    {
+     "en": "Submit a written description of the pattern and offer the code to anyone who asks.",
+     "vi": "Gửi một bản mô tả mẫu bằng lời và đưa code cho ai hỏi."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct: the Cookbook collects focused reference implementations, so one pattern that a reviewer can read fully, run and check fits the channel. <b>B</b> puts a full application where a single idea belongs, and such submissions tend to stall because reviewers must work out the intent first. <b>C</b> still delivers the application, in slices that depend on each other, and no slice isolates the handover. <b>D</b> gives the maintainer nothing to run, so the behavior cannot be verified.",
+    "vi": "<b>A</b> đúng: Cookbook tập hợp các ví dụ triển khai tham chiếu có trọng tâm, nên một mẫu duy nhất mà người review đọc hết, chạy và kiểm tra được là hợp với kênh này. <b>B</b> đặt cả một ứng dụng vào chỗ dành cho một ý tưởng, và những bản gửi như vậy thường bị kẹt vì người review phải tự tìm ra ý định trước. <b>C</b> vẫn là gửi ứng dụng, chỉ cắt thành các lát phụ thuộc nhau, và không lát nào tách riêng phần chuyển giao. <b>D</b> không cho maintainer thứ gì để chạy, nên không thể kiểm chứng hành vi."
+   },
+   "lesson": "486746-s05"
+  },
+  {
+   "id": "d2-q104",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "While working for a bank, a developer wrote a helper that validates tool inputs for an open-source MCP server. She has removed the bank's names and added an example and a test, and the maintainers say they would welcome it. The contract with the bank does not make clear who owns code written during the project. What should she do before opening the pull request?",
+    "vi": "Trong thời gian làm việc cho một ngân hàng, một developer viết một helper kiểm tra input của tool cho một MCP server mã nguồn mở. Cô đã gỡ tên ngân hàng, thêm ví dụ và test, và các maintainer nói họ hoan nghênh đóng góp này. Hợp đồng với ngân hàng không nói rõ ai sở hữu code viết trong dự án. Cô nên làm gì trước khi mở pull request?"
+   },
+   "options": [
+    {
+     "en": "Open it now, because the maintainers will settle questions about the license as part of their code review.",
+     "vi": "Mở ngay, vì các maintainer sẽ giải quyết câu hỏi về giấy phép trong lúc review code."
+    },
+    {
+     "en": "Rename the functions and reword the comments, so that nobody could link the code to the bank.",
+     "vi": "Đổi tên hàm và viết lại comment, để không ai liên hệ được đoạn code với ngân hàng."
+    },
+    {
+     "en": "Confirm that she may contribute it; if she cannot, take it to the owner.",
+     "vi": "Xác nhận mình được phép đóng góp; nếu không được thì hỏi bên sở hữu."
+    },
+    {
+     "en": "Open it with a note offering to remove the code if the bank ever raises an objection.",
+     "vi": "Mở kèm ghi chú sẵn sàng gỡ code nếu sau này ngân hàng phản đối."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: the right to contribute is a gate that comes before any technical review. If it cannot be cleared, the code stays out and the question goes to the owner. <b>A</b> hands the maintainers a legal question they cannot answer about someone else's contract. <b>B</b> hides where the code came from but does not change who owns it. <b>D</b> publishes first and repairs later, when others may already depend on the code. The example and test are still useful once the rights are clear.",
+    "vi": "<b>C</b> đúng: quyền đóng góp là cửa ải phải qua trước mọi review kỹ thuật. Nếu không làm rõ được, code không được gửi và câu hỏi chuyển tới bên sở hữu. <b>A</b> đẩy cho maintainer một câu hỏi pháp lý về hợp đồng của người khác mà họ không trả lời được. <b>B</b> che nguồn gốc của code nhưng không đổi việc ai sở hữu nó. <b>D</b> công bố trước rồi sửa sau, khi người khác có thể đã phụ thuộc vào code. Ví dụ và test vẫn hữu ích khi quyền đã rõ ràng."
+   },
+   "lesson": "486746-s05"
+  },
+  {
+   "id": "d2-q105",
+   "skill": "d2s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A power company wants an assistant that helps call-center staff answer questions about outages faster. The team has agreed what the assistant must do: classify each question, draft a reply that names the relevant rule, and wait for a person to approve it. No deployment platform has been chosen yet. Which TWO questions should be answered to establish the infrastructure requirements? (Choose TWO.)",
+    "vi": "Một công ty điện lực muốn có trợ lý giúp nhân viên tổng đài trả lời nhanh hơn các câu hỏi về mất điện. Nhóm đã thống nhất trợ lý phải làm gì: phân loại từng câu hỏi, soạn câu trả lời có nêu quy định liên quan, và chờ một người phê duyệt. Chưa chọn nền tảng triển khai. HAI câu hỏi nào cần trả lời để xác lập yêu cầu hạ tầng? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "In which country must the call data be processed?",
+     "vi": "Dữ liệu cuộc gọi phải được xử lý ở quốc gia nào?"
+    },
+    {
+     "en": "Which outage rule should a draft mention when two different rules could apply?",
+     "vi": "Bản nháp nên nhắc quy định mất điện nào khi có hai quy định cùng áp dụng được?"
+    },
+    {
+     "en": "Which category should a question receive when it concerns both billing and outages?",
+     "vi": "Câu hỏi vừa về hóa đơn vừa về mất điện thì xếp vào loại nào?"
+    },
+    {
+     "en": "How many requests arrive during a major storm?",
+     "vi": "Có bao nhiêu request đổ về khi có bão lớn?"
+    },
+    {
+     "en": "Which tone should a draft use when the customer has already complained twice?",
+     "vi": "Bản nháp nên dùng giọng điệu nào khi khách đã phàn nàn hai lần?"
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct: residency and peak scale, along with latency and identity, are constraints that the deployment itself must satisfy. The business request rarely mentions them, so the team has to ask before it picks a platform. <b>B</b>, <b>C</b> and <b>E</b> are good questions, but they refine what the assistant says or decides. They belong with the functional requirements, the prompt and the eval, and their answers would be the same on every platform.",
+    "vi": "<b>A</b> và <b>D</b> đúng: residency và quy mô lúc cao điểm, cùng với độ trễ và danh tính, là các ràng buộc mà chính việc triển khai phải đáp ứng. Yêu cầu nghiệp vụ hiếm khi nhắc tới chúng, nên nhóm phải hỏi trước khi chọn nền tảng. <b>B</b>, <b>C</b> và <b>E</b> là các câu hỏi hay, nhưng chúng làm rõ trợ lý nói hay quyết định điều gì. Chúng thuộc về yêu cầu chức năng, prompt và eval, và câu trả lời sẽ như nhau trên mọi nền tảng."
+   },
+   "lesson": "486746-s07a"
+  },
+  {
+   "id": "d2-q106",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A calendar integration uses OAuth to connect to a remote MCP server. Sign-in worked for weeks on <code>test.bookings.example</code>. The same build now runs on <code>www.bookings.example</code>, and every user is sent back to the sign-in page with a redirect URI mismatch error. The code and the scopes are unchanged. What should the developer do?",
+    "vi": "Một tích hợp lịch dùng OAuth để kết nối tới một MCP server từ xa. Việc đăng nhập chạy tốt nhiều tuần trên <code>test.bookings.example</code>. Nay cùng bản build đó chạy trên <code>www.bookings.example</code>, và mọi người dùng bị đưa lại trang đăng nhập với lỗi redirect URI không khớp. Code và scope không đổi. Developer nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Extend the token lifetime, because tokens issued on the test host have expired by now.",
+     "vi": "Kéo dài thời hạn token, vì token cấp trên host thử nghiệm đến nay đã hết hạn."
+    },
+    {
+     "en": "Retry the sign-in with exponential backoff until the provider has recognized the new host.",
+     "vi": "Retry việc đăng nhập với exponential backoff cho tới khi nhà cung cấp nhận ra host mới."
+    },
+    {
+     "en": "Replace OAuth with one API key that all users share, stored in the committed configuration.",
+     "vi": "Thay OAuth bằng một API key dùng chung cho mọi người, lưu trong cấu hình đã commit."
+    },
+    {
+     "en": "Register the production host's redirect URI with the OAuth provider.",
+     "vi": "Đăng ký redirect URI của host production với nhà cung cấp OAuth."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: the provider accepts only redirect addresses that were registered, and each host needs its own entry, so success on the test host proves nothing about production. It is also worth asking whether the customer requires a separate app registration per environment. <b>A</b> misreads the error, which concerns the address and not the age of a token. <b>B</b> repeats a request that fails the same check every time. <b>C</b> loses the individual user identity and puts a secret into the repository history.",
+    "vi": "<b>D</b> đúng: nhà cung cấp chỉ chấp nhận các địa chỉ redirect đã đăng ký, và mỗi host cần một mục riêng, nên thành công trên host thử nghiệm không chứng minh gì cho production. Cũng nên hỏi khách hàng có yêu cầu đăng ký ứng dụng riêng cho từng môi trường không. <b>A</b> hiểu sai lỗi: lỗi nằm ở địa chỉ chứ không phải tuổi của token. <b>B</b> lặp lại một request luôn trượt cùng một phép kiểm tra. <b>C</b> làm mất danh tính từng người dùng và đưa secret vào lịch sử repository."
+   },
+   "lesson": "486744-s16"
+  },
+  {
+   "id": "d2-q107",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A nightly <code>claude -p</code> job gives different results on two self-hosted runners. One of them still has hooks, a plugin and an MCP server that an engineer once set up in his home directory. The job only needs to read files, edit files and run Bash, plus one settings file that the pipeline passes in. Which change makes the runs depend least on the machine?",
+    "vi": "Một job <code>claude -p</code> hằng đêm cho kết quả khác nhau trên hai runner tự host. Một máy vẫn còn các hook, một plugin và một MCP server mà một kỹ sư từng cài trong thư mục home. Job chỉ cần đọc file, sửa file và chạy Bash, cùng một file settings do pipeline truyền vào. Thay đổi nào làm các lần chạy ít phụ thuộc vào máy nhất?"
+   },
+   "options": [
+    {
+     "en": "Add <code>--resume</code> with the latest session ID, so both runners continue from one shared context.",
+     "vi": "Thêm <code>--resume</code> với session ID mới nhất, để cả hai runner tiếp tục từ một context chung."
+    },
+    {
+     "en": "Add <code>--bare</code> and pass the settings file with <code>--settings</code>.",
+     "vi": "Thêm <code>--bare</code> và truyền file settings bằng <code>--settings</code>."
+    },
+    {
+     "en": "Add <code>--output-format json</code>, so both runners return their results in the same fields.",
+     "vi": "Thêm <code>--output-format json</code>, để cả hai runner trả kết quả trong cùng các trường."
+    },
+    {
+     "en": "Add <code>--permission-mode acceptEdits</code>, so both runners apply edits without asking first.",
+     "vi": "Thêm <code>--permission-mode acceptEdits</code>, để cả hai runner áp dụng chỉnh sửa mà không hỏi."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct: by default <code>-p</code> loads the same hooks, plugins and MCP servers as an interactive session, so leftovers on one runner change its behavior. <code>--bare</code> skips that discovery, keeps the file and Bash tools, and accepts explicit extras; it needs <code>ANTHROPIC_API_KEY</code>. Permission rules in a machine's settings files are still read, so keep those clean too. <b>A</b> carries over a conversation, not a clean setup. <b>C</b> changes the shape of the output only. <b>D</b> changes what is approved, while the leftover plugin and hooks still load.",
+    "vi": "<b>B</b> đúng: mặc định <code>-p</code> nạp cùng các hook, plugin và MCP server như phiên tương tác, nên đồ còn sót trên một runner làm đổi hành vi của nó. <code>--bare</code> bỏ qua bước tự tìm đó, giữ các tool file và Bash, và nhận những thứ bạn truyền tường minh; nó cần <code>ANTHROPIC_API_KEY</code>. Rule quyền trong file settings của máy vẫn được đọc, nên cũng cần giữ chúng sạch. <b>A</b> mang theo hội thoại, không phải một môi trường sạch. <b>C</b> chỉ đổi dạng output. <b>D</b> đổi thứ được phê duyệt, còn plugin và hook sót lại vẫn được nạp."
+   },
+   "lesson": "486935"
+  },
+  {
+   "id": "d2-q108",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "The product owner of an online shoe store writes this requirement for a new integration: \"The assistant should handle return requests well.\" The developer needs a version that can guide the design, become test cases in an eval, and be checked at the final review. Which rewrite serves that purpose best?",
+    "vi": "Product owner của một cửa hàng giày trực tuyến viết yêu cầu cho một tích hợp mới: \"Trợ lý cần xử lý tốt các yêu cầu trả hàng.\" Developer cần một phiên bản có thể dẫn dắt thiết kế, trở thành test case trong eval và kiểm tra được ở buổi review cuối. Cách viết lại nào phục vụ mục đích đó tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Every conversation about a return should feel natural, accurate and professional to the customer from start to finish.",
+     "vi": "Mọi hội thoại về trả hàng cần tạo cảm giác tự nhiên, chính xác và chuyên nghiệp cho khách từ đầu tới cuối."
+    },
+    {
+     "en": "The assistant should run on the strongest model available, so that answers about returns are as good as possible.",
+     "vi": "Trợ lý nên chạy trên model mạnh nhất hiện có, để câu trả lời về trả hàng tốt nhất có thể."
+    },
+    {
+     "en": "Label each request accept, reject or review, quote the return rule used, and send nothing without staff approval.",
+     "vi": "Gắn nhãn mỗi yêu cầu là chấp nhận, từ chối hoặc xem xét, trích quy định đã dùng, và không gửi gì khi nhân viên chưa duyệt."
+    },
+    {
+     "en": "The assistant should clearly reduce the workload of the returns team during the first few months after its launch.",
+     "vi": "Trợ lý cần giảm rõ rệt khối lượng việc của nhóm trả hàng trong vài tháng đầu sau khi ra mắt."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: a functional requirement states observable behavior. Each part of this version can be tested: the label is one of three, the rule is quoted or not, and nothing goes out unapproved. <b>A</b> lists qualities on which two reviewers could disagree. <b>B</b> picks a solution instead of describing behavior; the model belongs to the design phase. <b>D</b> is a business goal: it says why the project exists, not what the system must do with a request.",
+    "vi": "<b>C</b> đúng: yêu cầu chức năng nêu hành vi quan sát được. Mỗi phần của phiên bản này đều kiểm tra được: nhãn là một trong ba, quy định có được trích hay không, và không gì được gửi khi chưa duyệt. <b>A</b> liệt kê các phẩm chất mà hai người review có thể bất đồng. <b>B</b> chọn giải pháp thay vì mô tả hành vi; việc chọn model thuộc giai đoạn thiết kế. <b>D</b> là mục tiêu kinh doanh: nó nói vì sao có dự án, không nói hệ thống phải làm gì với một yêu cầu."
+   },
+   "lesson": "486746-s07a"
+  },
+  {
+   "id": "d2-q109",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A legal archive sends short questions and, once a day, one very large request that asks for a full analysis of a 300-page bundle. The short calls succeed. The large one ends in a client timeout, and the wrapper retries it six times with exponential backoff; every attempt times out after the same wait. This has happened five days in a row. What should the developer do next?",
+    "vi": "Một kho lưu trữ pháp lý gửi các câu hỏi ngắn và, mỗi ngày một lần, một request rất lớn yêu cầu phân tích đầy đủ bộ hồ sơ 300 trang. Các lệnh gọi ngắn thành công. Request lớn kết thúc bằng timeout phía client, và lớp bọc retry sáu lần với exponential backoff; lần nào cũng timeout sau cùng khoảng chờ. Chuyện này lặp lại năm ngày liền. Developer nên làm gì tiếp theo?"
+   },
+   "options": [
+    {
+     "en": "Raise the cap to twelve attempts and double the waiting time between them.",
+     "vi": "Nâng giới hạn lên mười hai lần thử và tăng gấp đôi thời gian chờ giữa các lần."
+    },
+    {
+     "en": "Rotate the API key, because repeated timeouts show that the credential is about to expire.",
+     "vi": "Đổi API key, vì timeout lặp lại cho thấy credential sắp hết hạn."
+    },
+    {
+     "en": "Change the request itself, for example by splitting the bundle into parts.",
+     "vi": "Thay đổi chính request đó, ví dụ chia bộ hồ sơ thành nhiều phần."
+    },
+    {
+     "en": "Handle it like a 429 and read <code>retry-after</code> before each new attempt.",
+     "vi": "Xử lý như lỗi 429 và đọc <code>retry-after</code> trước mỗi lần thử mới."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct: a single timeout is worth retrying, but the same expensive request timing out every time shows that the work does not fit the time allowed. Making the request smaller treats the cause. <b>A</b> spends more time and budget on an outcome that has not changed in five days. <b>B</b> is wrong: a bad credential gives an authentication error at once, and the short calls use the same key. <b>D</b> confuses a slow request with a rate limit; no 429 was returned, so there is no such header to honor.",
+    "vi": "<b>C</b> đúng: một lần timeout thì đáng retry, nhưng cùng một request nặng lần nào cũng timeout cho thấy khối lượng việc không vừa thời gian cho phép. Làm request nhỏ lại là xử lý nguyên nhân. <b>A</b> tốn thêm thời gian và ngân sách cho một kết quả không đổi suốt năm ngày. <b>B</b> sai: credential hỏng sẽ gây lỗi xác thực ngay, và các lệnh gọi ngắn dùng cùng key đó. <b>D</b> nhầm request chậm với giới hạn tốc độ; không có lỗi 429 nào, nên cũng không có header đó để tuân theo."
+   },
+   "lesson": "486745-s08"
+  },
+  {
+   "id": "d2-q110",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A warehouse assistant streams replies on handheld scanners. When a scanner loses its connection and the worker taps Retry, the API sometimes rejects the new request with a validation error. The error names a <code>tool_use</code> block in an earlier assistant turn whose input is cut-off JSON. The tool's schema has not changed, and sessions without a dropped connection never fail. Where should the developer fix the problem?",
+    "vi": "Một trợ lý kho hàng stream câu trả lời trên máy quét cầm tay. Khi máy quét mất kết nối và nhân viên bấm Thử lại, API đôi khi từ chối request mới với lỗi validate. Lỗi nêu tên một block <code>tool_use</code> trong lượt assistant trước đó có input là JSON bị cắt cụt. Schema của tool không đổi, và các phiên không bị rớt kết nối thì không bao giờ lỗi. Developer nên sửa ở đâu?"
+   },
+   "options": [
+    {
+     "en": "In the tool's input schema, by making every field optional so that partial inputs are accepted.",
+     "vi": "Ở input schema của tool, cho mọi trường thành tùy chọn để chấp nhận input dở dang."
+    },
+    {
+     "en": "In the Retry button, by adding a backoff so that the API has time to accept the request.",
+     "vi": "Ở nút Thử lại, thêm backoff để API có thời gian chấp nhận request."
+    },
+    {
+     "en": "In the system prompt, by asking Claude to repair any broken tool call it finds in the history.",
+     "vi": "Ở system prompt, yêu cầu Claude sửa mọi lệnh gọi tool hỏng mà nó thấy trong lịch sử."
+    },
+    {
+     "en": "In the stream handler, by saving a turn only after <code>message_stop</code>.",
+     "vi": "Ở stream handler, chỉ lưu lượt trả lời sau khi có <code>message_stop</code>."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct: the error appears on the retry, but the damage was done earlier, when the handler stored a turn whose stream had stopped halfway. Saving only completed turns, and dropping the partial one, lets the retry start from sound history. <b>A</b> changes a schema that is not at fault, and cut-off JSON is not valid JSON under any schema. <b>B</b> resends the same broken history, which fails every time. <b>C</b> cannot help, because the request is rejected before Claude reads anything.",
+    "vi": "<b>D</b> đúng: lỗi hiện ra ở lần thử lại, nhưng hư hại xảy ra trước đó, khi handler lưu một lượt mà stream dừng giữa chừng. Chỉ lưu các lượt đã hoàn tất và bỏ lượt dở dang giúp lần thử lại bắt đầu từ lịch sử lành lặn. <b>A</b> sửa một schema không có lỗi, và JSON bị cắt cụt không hợp lệ với bất kỳ schema nào. <b>B</b> gửi lại cùng lịch sử hỏng nên lần nào cũng thất bại. <b>C</b> không giúp được, vì request bị từ chối trước khi Claude đọc bất cứ thứ gì."
+   },
+   "lesson": "486743-s11"
+  }
+ ]
+}

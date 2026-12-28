@@ -1,0 +1,1163 @@
+{
+ "tagline": {
+  "en": "Send the right request, guard the boundary, pin what ships, and sort every failure before you retry.",
+  "vi": "Gửi đúng request, giữ ranh giới, ghim thứ được phát hành, và phân loại mọi lỗi trước khi retry."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>PACK</b>: <b>P</b>air every tool call and close every block → <b>A</b>pp owns memory and limits → <b>C</b>onfig is pinned, versioned and gated → <b>K</b>now the failure before you retry.",
+   "vi": "<b>PACK</b>: <b>P</b>air (ghép cặp) mọi lệnh gọi tool và chờ block đóng → <b>A</b>pp giữ bộ nhớ và giới hạn → <b>C</b>onfig được ghim, có version và qua cổng → <b>K</b>now (biết) loại lỗi rồi mới retry."
+  },
+  "analogy": {
+   "en": "Think of a restaurant kitchen. The ticket holds everything the cook knows (the request), a dish leaves only when the pass calls it complete (<code>message_stop</code>), the recipe card has a version number (pinned model and prompt), and a burnt dish is handled differently from a busy stove: one needs a new recipe, the other a short wait.",
+   "vi": "Hãy hình dung một căn bếp nhà hàng. Phiếu gọi món chứa tất cả những gì đầu bếp biết (request), món chỉ ra khỏi bếp khi quầy báo đã xong (<code>message_stop</code>), thẻ công thức có số phiên bản (model và prompt đã ghim), và món cháy được xử lý khác với bếp đang bận: một bên cần công thức mới, bên kia chỉ cần chờ một lát."
+  },
+  "goldenRules": [
+   {
+    "en": "Read <code>stop_reason</code> first; run tools only on <code>tool_use</code>.",
+    "vi": "Đọc <code>stop_reason</code> trước; chỉ chạy tool khi là <code>tool_use</code>."
+   },
+   {
+    "en": "A streamed turn enters history only after <code>message_stop</code>.",
+    "vi": "Lượt được stream chỉ vào lịch sử sau <code>message_stop</code>."
+   },
+   {
+    "en": "What you do not send, Claude does not know; what you send has left your app.",
+    "vi": "Thứ bạn không gửi thì Claude không biết; thứ đã gửi thì đã rời ứng dụng của bạn."
+   },
+   {
+    "en": "Hard limits live in code, hooks and deny rules, not in prompts.",
+    "vi": "Giới hạn cứng nằm trong code, hook và deny rule, không nằm trong prompt."
+   },
+   {
+    "en": "Pin the model ID, version the prompt, keep the old pair for rollback.",
+    "vi": "Ghim model ID, đánh version prompt, giữ cặp cũ để rollback."
+   },
+   {
+    "en": "Residency first, then latency from the customer's region, then total cost per call.",
+    "vi": "Residency trước, rồi độ trễ từ khu vực của khách hàng, rồi tổng chi phí mỗi lệnh gọi."
+   },
+   {
+    "en": "Back off on 429 and 529; fix the request on 400; keep one retry layer.",
+    "vi": "Backoff với 429 và 529; sửa request khi gặp 400; chỉ giữ một lớp retry."
+   },
+   {
+    "en": "An asset is finished when another team can configure and verify it.",
+    "vi": "Một tài sản chỉ hoàn thành khi nhóm khác cấu hình và kiểm chứng được."
+   }
+  ]
+ },
+ "skills": {
+  "d2s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "SDK, REST and the async client",
+      "vi": "SDK, REST và client async"
+     },
+     "body": {
+      "en": "The official SDKs wrap the same REST API: they handle keys, request building, retries and parsing, but they reach the same models. In Python, the ordinary client blocks its thread while it waits; <code>AsyncAnthropic</code> with <code>await</code> lets one process serve other users in the meantime, and each reply still comes back in real time. The TypeScript client is Promise-based, so it needs no separate async class.",
+      "vi": "SDK chính thức bọc cùng một REST API: chúng lo key, dựng request, retry và parse, nhưng vẫn tới cùng các model. Trong Python, client thông thường chặn thread khi chờ; <code>AsyncAnthropic</code> với <code>await</code> cho phép một tiến trình phục vụ người dùng khác trong lúc đó, và mỗi câu trả lời vẫn về theo thời gian thực. Client TypeScript dựa trên Promise nên không cần class async riêng."
+     },
+     "lesson": "486742-s05"
+    },
+    {
+     "term": {
+      "en": "Request fields and response blocks",
+      "vi": "Trường của request và block của response"
+     },
+     "body": {
+      "en": "A call to <code>messages.create</code> names a <code>model</code>, a <code>max_tokens</code> cap and a list of <code>messages</code>; <code>system</code> carries the role and rules. The response <code>content</code> is a list, not a string: it can mix <code>text</code>, <code>tool_use</code> and <code>thinking</code> blocks. Loop over it and check each block's <code>type</code>. Code that reads only the first block breaks as soon as another type comes first.",
+      "vi": "Lệnh gọi <code>messages.create</code> nêu <code>model</code>, giới hạn <code>max_tokens</code> và danh sách <code>messages</code>; <code>system</code> mang vai trò và quy tắc. <code>content</code> của response là một danh sách, không phải chuỗi: nó có thể trộn block <code>text</code>, <code>tool_use</code> và <code>thinking</code>. Hãy duyệt và kiểm tra <code>type</code> của từng block. Code chỉ đọc block đầu tiên sẽ hỏng ngay khi một loại khác đứng trước."
+     },
+     "lesson": "486251"
+    },
+    {
+     "term": {
+      "en": "Read stop_reason before the content",
+      "vi": "Đọc stop_reason trước nội dung"
+     },
+     "body": {
+      "en": "<ul><li><code>end_turn</code>: finished, use the answer</li><li><code>tool_use</code>: the calls are complete, run them</li><li><code>max_tokens</code>: your output cap cut the reply</li><li><code>model_context_window_exceeded</code>: input plus output filled the window, so the reply is cut too; shrink or split the input</li><li><code>refusal</code>: Claude declined</li></ul>Only <code>tool_use</code> continues a tool loop. If the loop just repeats after a cut-off reply, it pays for the same request again; raise the cap first, and never run a half-written call.",
+      "vi": "<ul><li><code>end_turn</code>: đã xong, dùng câu trả lời</li><li><code>tool_use</code>: lệnh gọi đã đầy đủ, hãy chạy</li><li><code>max_tokens</code>: giới hạn output của bạn đã cắt câu trả lời</li><li><code>model_context_window_exceeded</code>: input cộng output đầy window nên câu trả lời cũng bị cắt; thu nhỏ hoặc chia input</li><li><code>refusal</code>: Claude từ chối</li></ul>Chỉ <code>tool_use</code> mới tiếp tục vòng lặp tool. Nếu vòng lặp cứ chạy lại sau một câu trả lời bị cắt, bạn trả tiền lần nữa cho cùng request; hãy tăng giới hạn trước, và không bao giờ chạy lệnh gọi viết dở."
+     },
+     "lesson": "486254"
+    },
+    {
+     "term": {
+      "en": "Every tool_use needs its tool_result",
+      "vi": "Mỗi tool_use cần một tool_result"
+     },
+     "body": {
+      "en": "Your code runs the tools, not Claude. Append the assistant turn with all of its blocks, then send one user turn that answers every <code>tool_use</code> with a <code>tool_result</code> carrying the same id. Parallel calls are answered together in that single turn. A missing, late or mismatched result fails validation, and no prompt change can repair it. A user turn that holds only text after a tool call breaks the same rule.",
+      "vi": "Code của bạn chạy tool, không phải Claude. Nối lượt assistant với đủ các block, rồi gửi một lượt user trả lời mọi <code>tool_use</code> bằng <code>tool_result</code> mang cùng id. Các lệnh gọi song song được trả lời chung trong một lượt đó. Kết quả thiếu, đến muộn hoặc sai id sẽ trượt validate, và không thay đổi prompt nào sửa được. Lượt user chỉ có text ngay sau lệnh gọi tool cũng phạm quy tắc này."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Streaming: assemble, then act",
+      "vi": "Streaming: ghép xong rồi mới dùng"
+     },
+     "body": {
+      "en": "Events arrive in order: <code>message_start</code>, then for each block <code>content_block_start</code>, deltas and <code>content_block_stop</code>, then <code>message_delta</code> with the stop reason, and last <code>message_stop</code>. Tool input comes as fragments of a JSON string. Collect them per block index and parse once, when that block has closed; parsing a single fragment fails. Streaming helps when a person is watching. A short backend job is simpler without it.",
+      "vi": "Event tới theo thứ tự: <code>message_start</code>, rồi với từng block là <code>content_block_start</code>, các delta và <code>content_block_stop</code>, sau đó <code>message_delta</code> mang stop reason, và cuối cùng <code>message_stop</code>. Input của tool tới dưới dạng các mảnh của một chuỗi JSON. Gom chúng theo index của block và parse một lần khi block đã đóng; parse từng mảnh sẽ lỗi. Streaming có ích khi có người đang xem. Việc backend ngắn thì không stream sẽ đơn giản hơn."
+     },
+     "lesson": "486743-s10"
+    },
+    {
+     "term": {
+      "en": "Return thinking blocks untouched",
+      "vi": "Gửi trả block thinking nguyên vẹn"
+     },
+     "body": {
+      "en": "In a tool loop with thinking on, each <code>thinking</code> block carries a signature that covers its content. Send every block back as it came, including <code>redacted_thinking</code> that you cannot read. Summarizing, editing or removing one makes the next request fail. To save context, use compaction or trim old tool output instead.",
+      "vi": "Trong vòng lặp tool có bật thinking, mỗi block <code>thinking</code> mang một chữ ký gắn với nội dung của nó. Gửi lại mọi block đúng như khi nhận, kể cả <code>redacted_thinking</code> mà bạn không đọc được. Tóm tắt, sửa hoặc bỏ một block sẽ làm request kế tiếp thất bại. Muốn tiết kiệm context, hãy dùng compaction hoặc cắt bớt output tool cũ."
+     },
+     "lesson": "486743-s05"
+    },
+    {
+     "term": {
+      "en": "Adaptive thinking and effort",
+      "vi": "Adaptive thinking và effort"
+     },
+     "body": {
+      "en": "On current models Claude decides when and how much to think. You steer depth with <code>effort</code>, which sits inside <code>output_config</code>, not next to the <code>thinking</code> settings; a fixed <code>budget_tokens</code> is the old control and newest models reject it. Deeper thinking pays off for multi-step logic, debugging and trade-offs. For classification or simple extraction it mostly adds cost and delay.",
+      "vi": "Trên các model hiện nay, Claude tự quyết định khi nào và nghĩ bao nhiêu. Bạn điều chỉnh độ sâu bằng <code>effort</code>, nằm trong <code>output_config</code> chứ không cạnh phần <code>thinking</code>; <code>budget_tokens</code> cố định là cách cũ và các model mới nhất từ chối nó. Nghĩ sâu hơn có lợi cho logic nhiều bước, debug và cân nhắc đánh đổi. Với phân loại hay trích xuất đơn giản, nó chủ yếu làm tăng chi phí và độ trễ."
+     },
+     "lesson": "486256"
+    },
+    {
+     "term": {
+      "en": "Structured outputs: two switches",
+      "vi": "Structured outputs: hai công tắc"
+     },
+     "body": {
+      "en": "<code>output_config.format</code> with a JSON schema constrains the final answer; <code>strict: true</code> on a tool constrains the arguments of its calls. One does not cover the other. Generation is limited to tokens that fit the schema, which a prompt instruction or a few examples cannot promise. Two cases still escape: a refusal and a reply cut by <code>max_tokens</code>, so check <code>stop_reason</code> before parsing and size the cap for the longest output. JSON outputs do not work together with prefill.",
+      "vi": "<code>output_config.format</code> với JSON schema ràng buộc câu trả lời cuối; <code>strict: true</code> trên tool ràng buộc tham số của lệnh gọi. Cái này không bao trùm cái kia. Việc sinh bị giới hạn vào các token hợp schema, điều mà chỉ dẫn trong prompt hay vài ví dụ không hứa được. Vẫn có hai trường hợp lọt: refusal và câu trả lời bị <code>max_tokens</code> cắt, nên kiểm tra <code>stop_reason</code> trước khi parse và đặt giới hạn đủ cho output dài nhất. JSON outputs không dùng chung được với prefill."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Image cost follows the area",
+      "vi": "Chi phí ảnh đi theo diện tích"
+     },
+     "body": {
+      "en": "Claude counts an image in 28 × 28-pixel patches: round width/28 up, round height/28 up, and multiply. A 560 × 420 picture is 20 × 15 = 300 visual tokens. Halving both sides therefore cuts the cost to about a quarter, while file size in bytes plays no part. Only images above the model's native limits are scaled down first. Measure a typical production image before you write the pipeline.",
+      "vi": "Claude tính ảnh theo ô 28 × 28 pixel: làm tròn lên chiều rộng/28, làm tròn lên chiều cao/28, rồi nhân. Ảnh 560 × 420 là 20 × 15 = 300 visual token. Vì thế giảm một nửa cả hai cạnh sẽ đưa chi phí về khoảng một phần tư, còn dung lượng file theo byte không ảnh hưởng. Chỉ ảnh vượt giới hạn gốc của model mới bị thu nhỏ trước. Hãy đo một ảnh production điển hình trước khi viết pipeline."
+     },
+     "lesson": "486743-s24"
+    },
+    {
+     "term": {
+      "en": "base64, URL or file_id",
+      "vi": "base64, URL hay file_id"
+     },
+     "body": {
+      "en": "<ul><li><code>base64</code>: bytes travel in every request; good for a one-off image</li><li><code>url</code>: nothing to carry, but the link must be public and alive when the request runs</li><li><code>file_id</code>: upload once with the Files API, then send a short reference; best for large or reused files</li></ul>In a long conversation the history is resent each turn, so inline images pile up while a <code>file_id</code> stays tiny. Check that the Files API exists on your deployment platform.",
+      "vi": "<ul><li><code>base64</code>: các byte đi theo mọi request; hợp với ảnh dùng một lần</li><li><code>url</code>: không phải mang dữ liệu, nhưng link phải công khai và còn sống khi request chạy</li><li><code>file_id</code>: upload một lần qua Files API rồi gửi tham chiếu ngắn; tốt nhất cho file lớn hoặc dùng lại</li></ul>Trong hội thoại dài, lịch sử được gửi lại ở mỗi lượt, nên ảnh nhúng trực tiếp sẽ dồn lên còn <code>file_id</code> vẫn rất nhỏ. Kiểm tra nền tảng triển khai của bạn có Files API không."
+     },
+     "lesson": "486743-s24"
+    },
+    {
+     "term": {
+      "en": "Prompt caching needs an identical prefix",
+      "vi": "Prompt caching cần prefix giống hệt"
+     },
+     "body": {
+      "en": "A cache hit requires every token before the breakpoint to match an earlier request. A timestamp at the top, tools emitted in random order or a name inside a tool description changes the prefix, so put varying content after the breakpoint and keep tool definitions fixed. The prefix must also repeat within the cache lifetime and exceed a minimum length that depends on the model; a shorter one simply is not cached. More breakpoints or a longer lifetime cannot rescue a prefix that changes.",
+      "vi": "Cache hit đòi hỏi mọi token trước breakpoint khớp với một request trước đó. Timestamp ở đầu, tool xuất ra theo thứ tự ngẫu nhiên hay một cái tên trong mô tả tool đều làm đổi prefix, nên đặt nội dung thay đổi sau breakpoint và giữ cố định định nghĩa tool. Prefix còn phải lặp lại trong thời gian sống của cache và dài hơn mức tối thiểu tùy model; ngắn hơn thì đơn giản là không được cache. Thêm breakpoint hay kéo dài thời gian sống không cứu được một prefix hay thay đổi."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "Batch is a different submission model",
+      "vi": "Batch là một cách gửi khác"
+     },
+     "body": {
+      "en": "The Message Batches API takes many requests in one submission, works through them within up to 24 hours and costs less per token. Looping over a list, even in chunks, is still one synchronous call per item and still hits rate limits. Results return in any order, so give each request a <code>custom_id</code> and match on it; you can then resend only the items that failed, after fixing their cause. Never put a batch where a user is waiting.",
+      "vi": "Message Batches API nhận nhiều request trong một lần gửi, xử lý trong tối đa 24 giờ và rẻ hơn trên mỗi token. Lặp qua danh sách, dù chia khúc, vẫn là một lệnh gọi đồng bộ cho mỗi mục và vẫn chạm rate limit. Kết quả về theo thứ tự bất kỳ, nên gắn <code>custom_id</code> cho mỗi request và khớp theo đó; nhờ vậy có thể chỉ gửi lại các mục lỗi sau khi sửa nguyên nhân. Đừng bao giờ dùng batch ở nơi người dùng đang chờ."
+     },
+     "lesson": "486743-s25"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "stop_reason before content",
+     "vi": "stop_reason trước nội dung"
+    },
+    {
+     "en": "One tool_result per tool_use",
+     "vi": "Mỗi tool_use một tool_result"
+    },
+    {
+     "en": "Parse after the block closes",
+     "vi": "Parse sau khi block đóng"
+    },
+    {
+     "en": "Thinking blocks go back unchanged",
+     "vi": "Trả lại thinking nguyên vẹn"
+    },
+    {
+     "en": "format for answers, strict for tools",
+     "vi": "format cho câu trả lời, strict cho tool"
+    },
+    {
+     "en": "Image tokens follow area",
+     "vi": "Token ảnh theo diện tích"
+    },
+    {
+     "en": "Cache an identical prefix",
+     "vi": "Cache prefix giống hệt"
+    },
+    {
+     "en": "Batch when nobody waits",
+     "vi": "Batch khi không ai chờ"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Chunking a loop is not batching; each item is still a synchronous call.",
+     "vi": "Chia khúc vòng lặp không phải batch; mỗi mục vẫn là một lệnh gọi đồng bộ."
+    },
+    {
+     "en": "A valid schema does not protect you from <code>refusal</code> or <code>max_tokens</code>.",
+     "vi": "Schema hợp lệ không bảo vệ bạn khỏi <code>refusal</code> hay <code>max_tokens</code>."
+    },
+    {
+     "en": "A longer cache lifetime does not fix a prefix that changes each time.",
+     "vi": "Cache sống lâu hơn không sửa được prefix lần nào cũng đổi."
+    },
+    {
+     "en": "Batch results are not in submission order; use <code>custom_id</code>.",
+     "vi": "Kết quả batch không theo thứ tự gửi; dùng <code>custom_id</code>."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Need",
+      "vi": "Nhu cầu"
+     },
+     {
+      "en": "Use",
+      "vi": "Dùng"
+     },
+     {
+      "en": "Why",
+      "vi": "Vì sao"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Short reply or backend job",
+       "vi": "Trả lời ngắn hoặc việc backend"
+      },
+      {
+       "en": "Plain synchronous call",
+       "vi": "Lệnh gọi đồng bộ"
+      },
+      {
+       "en": "Simplest, no partial state",
+       "vi": "Đơn giản nhất, không có trạng thái dở dang"
+      }
+     ],
+     [
+      {
+       "en": "User watches a long answer",
+       "vi": "Người dùng xem câu trả lời dài"
+      },
+      {
+       "en": "Streaming",
+       "vi": "Streaming"
+      },
+      {
+       "en": "Text appears at once; you assemble it",
+       "vi": "Chữ hiện ngay; bạn tự ghép"
+      }
+     ],
+     [
+      {
+       "en": "Many users in one process",
+       "vi": "Nhiều người dùng trong một tiến trình"
+      },
+      {
+       "en": "<code>AsyncAnthropic</code>",
+       "vi": "<code>AsyncAnthropic</code>"
+      },
+      {
+       "en": "Waiting does not block others",
+       "vi": "Chờ mà không chặn người khác"
+      }
+     ],
+     [
+      {
+       "en": "Thousands of items overnight",
+       "vi": "Hàng nghìn mục qua đêm"
+      },
+      {
+       "en": "Message Batches API",
+       "vi": "Message Batches API"
+      },
+      {
+       "en": "Cheaper; may take hours",
+       "vi": "Rẻ hơn; có thể mất nhiều giờ"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  },
+  "d2s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Only the request reaches Claude",
+      "vi": "Chỉ request mới tới được Claude"
+     },
+     "body": {
+      "en": "System prompt, history, tool definitions, tool results and attached files are everything Claude sees, and all of it leaves your application. A prompt that says \"never mention this field\" controls the answer, not what was sent. Remove secrets and unneeded fields in your own code, before you build the request or the <code>tool_result</code>. Caching or hiding thinking does not take back data that has already been sent. A <code>url</code> image is fetched only when the request runs, so an expired link delivers nothing.",
+      "vi": "System prompt, lịch sử, định nghĩa tool, kết quả tool và file đính kèm là tất cả những gì Claude thấy, và tất cả đều rời khỏi ứng dụng của bạn. Prompt nói \"đừng bao giờ nhắc trường này\" chỉ kiểm soát câu trả lời, không kiểm soát thứ đã gửi. Hãy loại secret và trường không cần thiết ngay trong code, trước khi dựng request hoặc <code>tool_result</code>. Cache hay ẩn thinking không thu hồi được dữ liệu đã gửi. Ảnh <code>url</code> chỉ được tải khi request chạy, nên link hết hạn sẽ không đem lại gì."
+     },
+     "lesson": "486261"
+    },
+    {
+     "term": {
+      "en": "Your app carries the conversation",
+      "vi": "Ứng dụng của bạn mang hội thoại"
+     },
+     "body": {
+      "en": "Claude does not remember the previous call. The application resends earlier turns, or a summary of them, with each request. Full history keeps every detail but costs more each turn; a summary is cheaper and loses whatever it left out; external storage lets state survive a new session. Prompt caching speeds up a prefix you resend and is not a memory. A self-contained job can run with no memory at all.",
+      "vi": "Claude không nhớ lần gọi trước. Ứng dụng phải gửi lại các lượt trước, hoặc bản tóm tắt của chúng, trong mỗi request. Lịch sử đầy đủ giữ mọi chi tiết nhưng mỗi lượt tốn hơn; bản tóm tắt rẻ hơn và mất những gì nó bỏ qua; kho lưu ngoài giúp trạng thái sống qua phiên mới. Prompt caching tăng tốc phần prefix bạn gửi lại chứ không phải bộ nhớ. Việc khép kín có thể chạy hoàn toàn không cần bộ nhớ."
+     },
+     "lesson": "486743-s19"
+    },
+    {
+     "term": {
+      "en": "The same file, a different surface",
+      "vi": "Cùng một file, khác bề mặt"
+     },
+     "body": {
+      "en": "Claude Code reads <code>CLAUDE.md</code>, settings and skills from the project folder. A plain Messages API call reads none of these, so a service must send its rules itself, for example in <code>system</code>. A skill attached to an API request runs in Anthropic's code execution container, without your local programs or files. The Agent SDK loads such files only from the sources named in <code>settingSources</code>. Before you move a prompt or skill, ask what the old surface was quietly providing.",
+      "vi": "Claude Code đọc <code>CLAUDE.md</code>, settings và skill từ thư mục dự án. Lệnh gọi Messages API thuần không đọc gì trong số đó, nên dịch vụ phải tự gửi quy tắc, ví dụ trong <code>system</code>. Skill gắn vào request API chạy trong container code execution của Anthropic, không có chương trình hay file cục bộ của bạn. Agent SDK chỉ nạp các file đó từ những nguồn nêu trong <code>settingSources</code>. Trước khi chuyển một prompt hay skill, hãy hỏi bề mặt cũ đã âm thầm cung cấp những gì."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "Server tools run at Anthropic",
+      "vi": "Server tool chạy phía Anthropic"
+     },
+     "body": {
+      "en": "Web search, web fetch and code execution are declared in <code>tools</code> but executed by Anthropic; the result is already in the same response, with no loop on your side. That traffic never crosses your network, so your proxy cannot log or filter it. A client tool runs where your code runs. Use one when the call must pass through your own controls, and accept that you now run and maintain it.",
+      "vi": "Web search, web fetch và code execution được khai báo trong <code>tools</code> nhưng do Anthropic thực thi; kết quả có sẵn trong cùng response, bạn không cần vòng lặp. Traffic đó không đi qua mạng của bạn, nên proxy của bạn không log hay lọc được. Client tool chạy ở nơi code của bạn chạy. Dùng nó khi lệnh gọi phải đi qua lớp kiểm soát của bạn, và chấp nhận rằng bạn phải tự chạy và bảo trì nó."
+     },
+     "lesson": "486258"
+    },
+    {
+     "term": {
+      "en": "Fetched content is data, not orders",
+      "vi": "Nội dung lấy về là dữ liệu, không phải mệnh lệnh"
+     },
+     "body": {
+      "en": "Claude reads one stream of text, with no built-in marker for what you wrote and what a web page wrote. Keep your instructions in <code>system</code> and return pages, emails and records as delimited data or <code>tool_result</code> blocks; never paste them into the system prompt. This lowers the risk but does not remove it, and the hostile line may be plain visible text. No model is immune, so also limit what the agent can do.",
+      "vi": "Claude đọc một dòng văn bản duy nhất, không có dấu hiệu sẵn có nào phân biệt điều bạn viết với điều trang web viết. Giữ chỉ dẫn của bạn trong <code>system</code> và trả trang web, email, bản ghi dưới dạng dữ liệu có phân tách hoặc block <code>tool_result</code>; đừng bao giờ dán vào system prompt. Cách này giảm rủi ro chứ không xóa hết, và dòng độc hại có thể là văn bản hiển thị bình thường. Không model nào miễn nhiễm, nên hãy giới hạn cả những gì agent làm được."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "\"Must never\" belongs in code",
+      "vi": "\"Không bao giờ được\" phải nằm trong code"
+     },
+     "body": {
+      "en": "A prompt rule works most of the time, which is not enough for a hard limit on money, recipients or deletions. Put the check where the action happens: the tool rejects a value above the limit, or the send function accepts only the verified address, whatever Claude asks for. Return a clear error so that Claude can explain it. Keep the prompt rule as guidance; it reduces blocked attempts.",
+      "vi": "Quy tắc trong prompt đúng phần lớn thời gian, nhưng chưa đủ cho giới hạn cứng về tiền, người nhận hay thao tác xóa. Đặt kiểm tra ở nơi hành động xảy ra: tool từ chối giá trị vượt mức, hoặc hàm gửi chỉ nhận địa chỉ đã xác minh, dù Claude yêu cầu gì. Trả về lỗi rõ ràng để Claude giải thích được. Vẫn giữ quy tắc trong prompt làm hướng dẫn; nó giúp giảm số lần bị chặn."
+     },
+     "lesson": "486745-s14"
+    },
+    {
+     "term": {
+      "en": "Let the schema say \"not there\"",
+      "vi": "Để schema nói được \"không có\""
+     },
+     "body": {
+      "en": "A field marked required must be filled on every call, so Claude makes up a value when the source has none. Require only what the task cannot do without, leave the rest optional, and give a closed list a catch-all such as <code>other</code>. Raising effort or adding \"never guess\" to the prompt does not help while the schema still demands an answer.",
+      "vi": "Trường được đánh dấu bắt buộc phải có giá trị ở mọi lần gọi, nên Claude sẽ bịa khi nguồn không có. Chỉ bắt buộc những gì tác vụ không thể thiếu, để phần còn lại tùy chọn, và cho danh sách đóng một giá trị bao quát như <code>other</code>. Tăng effort hay thêm \"đừng đoán\" vào prompt không giúp được khi schema vẫn đòi câu trả lời."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Showing the reasoning is opt-in",
+      "vi": "Muốn hiện phần suy luận phải yêu cầu"
+     },
+     "body": {
+      "en": "On the newest models, <code>thinking</code> blocks still arrive but their text is hidden by default. Set <code>display: \"summarized\"</code> beside <code>type: \"adaptive\"</code> if your interface shows a summary. More effort changes how much Claude thinks, not what is displayed, and the signature is a tamper check rather than readable text.",
+      "vi": "Trên các model mới nhất, block <code>thinking</code> vẫn tới nhưng phần text mặc định bị ẩn. Đặt <code>display: \"summarized\"</code> cạnh <code>type: \"adaptive\"</code> nếu giao diện của bạn hiển thị bản tóm tắt. Tăng effort thay đổi mức độ suy nghĩ, không thay đổi thứ được hiển thị, và chữ ký chỉ để chống sửa đổi chứ không phải văn bản đọc được."
+     },
+     "lesson": "486256"
+    },
+    {
+     "term": {
+      "en": "Record what the model really saw",
+      "vi": "Ghi lại đúng thứ model đã thấy"
+     },
+     "body": {
+      "en": "To explain an answer later, keep the whole run: system prompt, tools, messages, tool results, model ID, prompt version, stop reason and output, plus the timing of each step. The user's question alone omits the data that shaped the answer. A summary written by Claude is another model output, not evidence. Protect these records like the data they contain.",
+      "vi": "Để giải thích một câu trả lời về sau, hãy giữ toàn bộ lần chạy: system prompt, tool, message, kết quả tool, model ID, phiên bản prompt, stop reason và output, kèm thời gian của từng bước. Chỉ câu hỏi của người dùng thì thiếu dữ liệu đã định hình câu trả lời. Bản tóm tắt do Claude viết là một output khác của model, không phải bằng chứng. Bảo vệ các bản ghi này như chính dữ liệu bên trong."
+     },
+     "lesson": "486745-s05"
+    },
+    {
+     "term": {
+      "en": "The customer's cloud picks the platform",
+      "vi": "Cloud của khách hàng chọn nền tảng"
+     },
+     "body": {
+      "en": "<ul><li>First-party Claude API: run under Anthropic's own identity and terms; new features come first</li><li>Claude Platform on AWS: reached through an AWS account, but Anthropic runs inference outside the AWS boundary</li><li>Claude in Amazon Bedrock: AWS identity, data inside the AWS boundary, Messages API requests</li><li>Google Vertex AI: Google Cloud identity and boundary</li></ul>In Microsoft Foundry the hosting differs per model, so confirm it. An AWS account alone therefore does not prove that data stays in AWS.",
+      "vi": "<ul><li>Claude API trực tiếp: danh tính và điều khoản của Anthropic, có tính năng mới trước</li><li>Claude Platform on AWS: truy cập qua tài khoản AWS, nhưng Anthropic chạy inference ngoài ranh giới AWS</li><li>Claude in Amazon Bedrock: danh tính AWS, dữ liệu trong ranh giới AWS, request kiểu Messages API</li><li>Google Vertex AI: danh tính và ranh giới của Google Cloud</li></ul>Trong Microsoft Foundry, nơi host khác nhau theo từng model nên cần xác nhận. Vì vậy chỉ có tài khoản AWS chưa chứng minh dữ liệu ở lại trong AWS."
+     },
+     "lesson": "486746-s08"
+    },
+    {
+     "term": {
+      "en": "Residency is pass or fail",
+      "vi": "Residency là đạt hoặc không đạt"
+     },
+     "body": {
+      "en": "For a regulated customer, where data is processed is a filter to apply first, not one score among several. Ask during scoping: a check then costs a conversation, while a failure at the final review costs a rebuild. A platform your team knows well can still be one the customer may not use. No prompt changes where inference runs.",
+      "vi": "Với khách hàng bị quản lý chặt, nơi xử lý dữ liệu là bộ lọc phải áp dụng trước, không phải một điểm số trong nhiều điểm. Hãy hỏi khi xác định phạm vi: kiểm tra lúc đó tốn một cuộc trao đổi, còn trượt ở buổi review cuối tốn cả lần làm lại. Nền tảng nhóm bạn rành vẫn có thể là nền tảng khách hàng không được dùng. Không prompt nào đổi được nơi chạy inference."
+     },
+     "lesson": "486746-s12"
+    },
+    {
+     "term": {
+      "en": "Measure latency and full cost",
+      "vi": "Đo độ trễ và chi phí đầy đủ"
+     },
+     "body": {
+      "en": "Test latency from the customer's own region with real payloads; a tiny prompt from a developer's laptop measures another route. Compare cost as the total per call: tokens, data transfer, platform fees and the work to integrate. Token prices are often close, so the other items can reverse the ranking. If a compliance rule already leaves one platform, skip the full comparison.",
+      "vi": "Đo độ trễ từ chính khu vực của khách hàng với payload thật; một prompt nhỏ xíu từ laptop của developer đo một tuyến đường khác. So sánh chi phí theo tổng trên mỗi lệnh gọi: token, truyền dữ liệu, phí nền tảng và công tích hợp. Giá token thường gần nhau, nên các khoản khác có thể đảo thứ hạng. Nếu quy định tuân thủ chỉ còn cho phép một nền tảng, bỏ qua phép so sánh đầy đủ."
+     },
+     "lesson": "486746-s11"
+    },
+    {
+     "term": {
+      "en": "Every seam is a trust boundary",
+      "vi": "Mỗi mối nối là một ranh giới tin cậy"
+     },
+     "body": {
+      "en": "When an API call, a Claude Code task and an MCP server work together, list each point where data or access passes between them and put a control there. The widest permission sets the exposure of the whole app, so one administrator account undoes the narrow scopes elsewhere. Give each part only the actions it uses and log them. Parts that pass their own tests prove nothing about the seam; if a seam cannot be secured, take it to an owner instead of shipping.",
+      "vi": "Khi một lệnh gọi API, một tác vụ Claude Code và một MCP server phối hợp, hãy liệt kê từng điểm mà dữ liệu hoặc quyền đi qua giữa chúng và đặt kiểm soát ở đó. Quyền rộng nhất quyết định mức phơi nhiễm của cả ứng dụng, nên một tài khoản quản trị làm mất tác dụng các phạm vi hẹp ở nơi khác. Chỉ cho mỗi phần các thao tác nó dùng và ghi log. Từng phần qua test riêng không chứng minh gì cho mối nối; nếu không bảo vệ được một mối nối, hãy đưa cho người chịu trách nhiệm thay vì cứ phát hành."
+     },
+     "lesson": "486746-s14"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Request = everything Claude sees",
+     "vi": "Request = tất cả Claude thấy"
+    },
+    {
+     "en": "App resends the history",
+     "vi": "Ứng dụng gửi lại lịch sử"
+    },
+    {
+     "en": "CLAUDE.md is Claude Code only",
+     "vi": "CLAUDE.md chỉ cho Claude Code"
+    },
+    {
+     "en": "Server tools bypass your proxy",
+     "vi": "Server tool không qua proxy của bạn"
+    },
+    {
+     "en": "Fetched text is data",
+     "vi": "Văn bản lấy về là dữ liệu"
+    },
+    {
+     "en": "Optional fields beat invented values",
+     "vi": "Trường tùy chọn hơn giá trị bịa"
+    },
+    {
+     "en": "Residency: pass or fail",
+     "vi": "Residency: đạt hoặc không"
+    },
+    {
+     "en": "Widest permission sets the risk",
+     "vi": "Quyền rộng nhất quyết định rủi ro"
+    }
+   ],
+   "traps": [
+    {
+     "en": "\"Never reveal it\" does not stop the data from being sent.",
+     "vi": "\"Đừng tiết lộ\" không ngăn dữ liệu bị gửi đi."
+    },
+    {
+     "en": "An AWS account alone does not keep inference inside AWS.",
+     "vi": "Chỉ có tài khoản AWS không giữ inference bên trong AWS."
+    },
+    {
+     "en": "The platform your team knows may fail the customer's residency rule.",
+     "vi": "Nền tảng nhóm bạn rành có thể trượt quy định residency của khách hàng."
+    },
+    {
+     "en": "The lowest token price is not always the lowest bill.",
+     "vi": "Giá token thấp nhất chưa chắc là hóa đơn thấp nhất."
+    },
+    {
+     "en": "Parts that pass alone can still fail where they join.",
+     "vi": "Từng phần chạy tốt vẫn có thể hỏng ở chỗ nối."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Platform",
+      "vi": "Nền tảng"
+     },
+     {
+      "en": "Identity and inference",
+      "vi": "Danh tính và inference"
+     },
+     {
+      "en": "Choose it when",
+      "vi": "Chọn khi"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "First-party Claude API",
+       "vi": "Claude API trực tiếp"
+      },
+      {
+       "en": "Anthropic",
+       "vi": "Anthropic"
+      },
+      {
+       "en": "No cloud or residency limit; newest features",
+       "vi": "Không bị ràng buộc cloud hay residency; cần tính năng mới nhất"
+      }
+     ],
+     [
+      {
+       "en": "Claude Platform on AWS",
+       "vi": "Claude Platform on AWS"
+      },
+      {
+       "en": "AWS account access; inference run by Anthropic",
+       "vi": "Truy cập qua tài khoản AWS; Anthropic chạy inference"
+      },
+      {
+       "en": "On AWS, but wants first-party features",
+       "vi": "Dùng AWS nhưng muốn tính năng như API trực tiếp"
+      }
+     ],
+     [
+      {
+       "en": "Claude in Amazon Bedrock",
+       "vi": "Claude in Amazon Bedrock"
+      },
+      {
+       "en": "AWS identity; data in the AWS boundary",
+       "vi": "Danh tính AWS; dữ liệu trong ranh giới AWS"
+      },
+      {
+       "en": "Compliance approval already on AWS",
+       "vi": "Đã có phê duyệt tuân thủ trên AWS"
+      }
+     ],
+     [
+      {
+       "en": "Google Vertex AI",
+       "vi": "Google Vertex AI"
+      },
+      {
+       "en": "Google Cloud identity and boundary",
+       "vi": "Danh tính và ranh giới Google Cloud"
+      },
+      {
+       "en": "Compliance approval on Google Cloud",
+       "vi": "Đã có phê duyệt tuân thủ trên Google Cloud"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Instruction placement"
+   ]
+  },
+  "d2s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "CLAUDE.md: guidance in four places",
+      "vi": "CLAUDE.md: hướng dẫn ở bốn nơi"
+     },
+     "body": {
+      "en": "Claude Code loads and stacks four levels: managed policy, your own <code>~/.claude/CLAUDE.md</code>, the committed project file, and <code>CLAUDE.local.md</code> for private notes on one repository (add it to <code>.gitignore</code>). A personal sandbox address in the project file reaches every teammate and CI job. All of it is advice rather than enforcement, and a longer file is followed less reliably. Imports with <code>@path</code> tidy the file but still load at the start.",
+      "vi": "Claude Code nạp và cộng dồn bốn cấp: chính sách managed, <code>~/.claude/CLAUDE.md</code> của riêng bạn, file dự án đã commit, và <code>CLAUDE.local.md</code> cho ghi chú riêng trên một repository (thêm vào <code>.gitignore</code>). Địa chỉ sandbox cá nhân đặt trong file dự án sẽ tới mọi đồng đội và job CI. Tất cả chỉ là lời khuyên chứ không cưỡng chế, và file càng dài càng kém được tuân theo. Import bằng <code>@path</code> giúp gọn file nhưng vẫn được nạp ngay từ đầu."
+     },
+     "lesson": "486929"
+    },
+    {
+     "term": {
+      "en": "Which settings file affects whom",
+      "vi": "File settings nào ảnh hưởng tới ai"
+     },
+     "body": {
+      "en": "<ul><li><code>~/.claude/settings.json</code>: you, in every project</li><li><code>.claude/settings.json</code>: everyone who clones the repository</li><li><code>.claude/settings.local.json</code>: you, in this project only, and not committed</li><li><code>managed-settings.json</code>: the whole organization, not overridable</li></ul>A local value overrides the shared project value on your machine, which suits a personal model choice. Editing the committed file for one person's taste changes it for the whole team.",
+      "vi": "<ul><li><code>~/.claude/settings.json</code>: bạn, trong mọi dự án</li><li><code>.claude/settings.json</code>: mọi người clone repository</li><li><code>.claude/settings.local.json</code>: bạn, chỉ trong dự án này, và không commit</li><li><code>managed-settings.json</code>: cả tổ chức, không ghi đè được</li></ul>Giá trị local ghi đè giá trị dự án dùng chung trên máy của bạn, hợp với lựa chọn model cá nhân. Sửa file đã commit theo ý một người sẽ đổi cho cả nhóm."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Deny rules and hooks enforce",
+      "vi": "Deny rule và hook mới cưỡng chế"
+     },
+     "body": {
+      "en": "If a command must be impossible, a sentence in <code>CLAUDE.md</code> is not enough, however loudly it is written. A deny rule beats any allow rule in every mode, and a <code>PreToolUse</code> hook can block the call before it runs. Commit the rule so that it covers everyone who uses the repository; put it in managed settings when nobody may remove it.",
+      "vi": "Nếu một lệnh phải bất khả thi, một câu trong <code>CLAUDE.md</code> là chưa đủ, dù viết nhấn mạnh tới đâu. Deny rule thắng mọi allow rule ở mọi chế độ, và hook <code>PreToolUse</code> có thể chặn lệnh gọi trước khi nó chạy. Commit rule đó để bao trùm mọi người dùng repository; đặt vào managed settings khi không ai được phép gỡ."
+     },
+     "lesson": "486744-s02"
+    },
+    {
+     "term": {
+      "en": "Pin the model, not the alias",
+      "vi": "Ghim model, không dùng alias"
+     },
+     "body": {
+      "en": "An alias such as <code>opus</code> points to whatever version is currently recommended, so output can shift with no change on your side. A full model ID names one fixed snapshot. Set it on purpose in every environment, and keep the previous ID ready: without it there is nothing to roll back to. Following the alias is fine for a throwaway prototype.",
+      "vi": "Alias như <code>opus</code> trỏ tới phiên bản đang được khuyến nghị, nên output có thể đổi dù bạn không sửa gì. Model ID đầy đủ chỉ đúng một snapshot cố định. Hãy đặt nó có chủ đích ở mọi môi trường, và giữ sẵn ID trước đó: thiếu nó thì không có gì để rollback. Dùng alias vẫn ổn với một prototype làm xong rồi bỏ."
+     },
+     "lesson": "486746-s08"
+    },
+    {
+     "term": {
+      "en": "Version prompt, model and code together",
+      "vi": "Version prompt, model và code cùng nhau"
+     },
+     "body": {
+      "en": "Keep the prompt as a versioned file next to the code, with the model ID in the same configuration, and move that set unchanged from staging to production. If staging and production run different models, a passing eval says nothing about what users get. Log the prompt version with each request so that you can trace a bad answer to its wording and return to the previous one. A prompt edited in place in a database has no history.",
+      "vi": "Giữ prompt như một file có version cạnh code, cùng model ID trong một cấu hình, và chuyển nguyên bộ đó từ staging sang production. Nếu staging và production chạy model khác nhau, eval đạt không nói gì về thứ người dùng nhận được. Ghi phiên bản prompt cùng mỗi request để truy một câu trả lời tệ về đúng câu chữ và quay lại bản trước. Prompt sửa trực tiếp trong cơ sở dữ liệu thì không có lịch sử."
+     },
+     "lesson": "486746-s08"
+    },
+    {
+     "term": {
+      "en": "The eval gates every upgrade",
+      "vi": "Eval là cổng cho mọi lần nâng cấp"
+     },
+     "body": {
+      "en": "A new model ID or prompt is a change in behavior, even when both versions are pinned. Run the eval suite against the pinned baseline, block the release if the score drops, then send the new version a small share of traffic. Promote it or roll back on the result. Switching all environments at once removes the comparison and the escape route.",
+      "vi": "Model ID hoặc prompt mới là một thay đổi về hành vi, kể cả khi cả hai phiên bản đều đã ghim. Chạy bộ eval so với baseline đã ghim, chặn phát hành nếu điểm giảm, rồi cho phiên bản mới nhận một phần nhỏ traffic. Thăng cấp hoặc rollback theo kết quả. Đổi mọi môi trường cùng lúc sẽ mất cả phép so sánh lẫn đường lui."
+     },
+     "lesson": "486746-s08"
+    },
+    {
+     "term": {
+      "en": "The Claude Code GitHub Action",
+      "vi": "GitHub Action của Claude Code"
+     },
+     "body": {
+      "en": "With a <code>prompt</code> input the action runs as soon as the event fires; without one it waits for an <code>@claude</code> mention. CLI options go in <code>claude_args</code>: <code>--max-turns</code> caps the loop, <code>--model</code> chooses the model and <code>--allowedTools</code> limits the tools. Keep the key in a GitHub secret, never in the YAML. For a cloud provider set <code>use_bedrock</code>, <code>use_vertex</code> or <code>use_foundry</code> and sign in with the cloud account; identity federation avoids storing any secret.",
+      "vi": "Có input <code>prompt</code> thì action chạy ngay khi event xảy ra; không có thì nó chờ ai đó nhắc <code>@claude</code>. Tùy chọn CLI đặt trong <code>claude_args</code>: <code>--max-turns</code> giới hạn vòng lặp, <code>--model</code> chọn model và <code>--allowedTools</code> giới hạn tool. Giữ key trong GitHub secret, không bao giờ trong YAML. Với nhà cung cấp cloud, đặt <code>use_bedrock</code>, <code>use_vertex</code> hoặc <code>use_foundry</code> và đăng nhập bằng tài khoản cloud; identity federation giúp không phải lưu secret nào."
+     },
+     "lesson": "486936"
+    },
+    {
+     "term": {
+      "en": "Headless runs and --bare",
+      "vi": "Chạy headless và --bare"
+     },
+     "body": {
+      "en": "<code>claude -p</code> runs once and pipes like a shell tool, but it still loads the machine's hooks, plugins, skills, MCP servers and <code>CLAUDE.md</code>. Two runners with different leftovers can therefore behave differently. <code>--bare</code> skips that discovery and leaves Bash, file reading and editing, plus what you pass with flags such as <code>--settings</code>; it needs <code>ANTHROPIC_API_KEY</code>. Add <code>--output-format json</code> with <code>--json-schema</code> when a script reads the result, and <code>--resume</code> to continue a session.",
+      "vi": "<code>claude -p</code> chạy một lần và nối pipe như một công cụ shell, nhưng vẫn nạp hook, plugin, skill, MCP server và <code>CLAUDE.md</code> của máy. Vì vậy hai runner còn sót các thứ khác nhau có thể chạy khác nhau. <code>--bare</code> bỏ qua bước tự tìm đó, chỉ còn Bash, đọc và sửa file, cùng những gì bạn truyền bằng flag như <code>--settings</code>; nó cần <code>ANTHROPIC_API_KEY</code>. Thêm <code>--output-format json</code> với <code>--json-schema</code> khi script đọc kết quả, và <code>--resume</code> để tiếp tục một phiên."
+     },
+     "lesson": "486935"
+    },
+    {
+     "term": {
+      "en": "OAuth is set up per environment",
+      "vi": "OAuth được thiết lập theo từng môi trường"
+     },
+     "body": {
+      "en": "An OAuth provider sends users back only to addresses that were registered. A new host therefore fails with a redirect URI mismatch although the code worked in staging. Add the production address before the cutover, and ask whether the customer wants a separate app registration per environment. Put this step in the deployment checklist; retries and longer token lifetimes do not help.",
+      "vi": "Nhà cung cấp OAuth chỉ đưa người dùng về các địa chỉ đã đăng ký. Vì vậy một host mới sẽ báo lỗi redirect URI không khớp dù code chạy tốt ở staging. Hãy thêm địa chỉ production trước khi chuyển, và hỏi khách hàng có muốn đăng ký ứng dụng riêng cho từng môi trường không. Đưa bước này vào checklist triển khai; retry hay token sống lâu hơn không giúp được."
+     },
+     "lesson": "486744-s16"
+    },
+    {
+     "term": {
+      "en": "Package a build so others configure it",
+      "vi": "Đóng gói để người khác chỉ cần cấu hình"
+     },
+     "body": {
+      "en": "<ul><li>Agent template: prompts, tool schemas and loop, with customer values as parameters</li><li>MCP server package: documented inputs, and scope chosen by the installing team</li><li>Eval suite: dataset, rubric and baseline together</li></ul>Copying a repository and editing it makes versions that drift apart. Ship three more things: the assumptions about inputs and environment, an eval that proves it works in a new setting, and the audit log. A true one-off does not need this work.",
+      "vi": "<ul><li>Agent template: prompt, schema của tool và vòng lặp, với giá trị khách hàng là tham số</li><li>Gói MCP server: input có tài liệu, và phạm vi do nhóm cài đặt chọn</li><li>Bộ eval: dataset, rubric và baseline đi cùng nhau</li></ul>Chép repository rồi sửa sẽ tạo ra các bản lệch nhau. Kèm thêm ba thứ: giả định về input và môi trường, eval chứng minh nó chạy tốt ở bối cảnh mới, và audit log. Sản phẩm thật sự chỉ dùng một lần thì không cần công sức này."
+     },
+     "lesson": "486746-s02"
+    },
+    {
+     "term": {
+      "en": "Contributing back: rights, channel, proof",
+      "vi": "Đóng góp lại: quyền, kênh, bằng chứng"
+     },
+     "body": {
+      "en": "First confirm that you may share the code; work from a customer project can carry limits, and a question you cannot clear goes to the owner, not into a pull request. Then match the channel: the Claude Cookbook takes one focused, runnable pattern, while a fix for a server goes to that server's repository. Finally, let the maintainer verify it: code that does one thing, an example, a test and a note of assumptions. Working for you is not proof for them.",
+      "vi": "Trước hết xác nhận bạn được phép chia sẻ code; sản phẩm từ dự án của khách hàng có thể bị ràng buộc, và câu hỏi không làm rõ được phải đưa tới bên sở hữu, không đưa vào pull request. Sau đó chọn đúng kênh: Claude Cookbook nhận một mẫu có trọng tâm chạy được, còn bản sửa cho một server thì gửi tới repository của server đó. Cuối cùng, giúp maintainer kiểm chứng: code làm một việc, ví dụ, test và ghi chú giả định. Chạy được với bạn chưa phải bằng chứng với họ."
+     },
+     "lesson": "486746-s05"
+    },
+    {
+     "term": {
+      "en": "Two kinds of requirements",
+      "vi": "Hai loại yêu cầu"
+     },
+     "body": {
+      "en": "A functional requirement states behavior that someone can check, such as the allowed labels or \"no reply is sent without approval\"; it later becomes an eval case. \"Handle it well\" cannot be tested. Infrastructure requirements limit the deployment: latency, scale at peak, data residency and identity. The business request rarely states them, so ask before choosing a platform, and write down the rule behind each one. A throwaway prototype needs only light notes.",
+      "vi": "Yêu cầu chức năng nêu hành vi mà ai đó kiểm tra được, như các nhãn được phép hay \"không gửi trả lời khi chưa duyệt\"; sau này nó trở thành một ca eval. \"Xử lý cho tốt\" thì không test được. Yêu cầu hạ tầng giới hạn việc triển khai: độ trễ, quy mô lúc cao điểm, nơi xử lý dữ liệu và danh tính. Yêu cầu nghiệp vụ hiếm khi nói ra, nên hãy hỏi trước khi chọn nền tảng và ghi lại quy định đứng sau từng mục. Prototype dùng xong bỏ chỉ cần ghi chú gọn."
+     },
+     "lesson": "486746-s07a"
+    },
+    {
+     "term": {
+      "en": "Lifecycle phases and gates",
+      "vi": "Các giai đoạn vòng đời và cổng"
+     },
+     "body": {
+      "en": "Work moves through requirements, design, build, test, deploy, operate and iterate. Platform, model and trust boundaries are design choices; evals belong to testing; pinning and promotion belong to deployment; cost, latency and errors are watched in operation, and what you learn feeds new requirements. A gate is an explicit decision to move on: no build before the platform meets residency, no full rollout before the eval clears the baseline. An experiment may merge phases, a regulated release may not.",
+      "vi": "Công việc đi qua yêu cầu, thiết kế, xây dựng, kiểm thử, triển khai, vận hành và lặp lại. Nền tảng, model và ranh giới tin cậy là lựa chọn khi thiết kế; eval thuộc kiểm thử; ghim và thăng cấp thuộc triển khai; chi phí, độ trễ và lỗi được theo dõi khi vận hành, và điều học được tạo ra yêu cầu mới. Cổng là quyết định rõ ràng để đi tiếp: chưa xây khi nền tảng chưa đạt residency, chưa mở rộng toàn bộ khi eval chưa vượt baseline. Thử nghiệm có thể gộp giai đoạn, bản phát hành bị quản lý chặt thì không."
+     },
+     "lesson": "486746-s07c"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Local file: only you",
+     "vi": "File local: chỉ mình bạn"
+    },
+    {
+     "en": "Committed file: the whole team",
+     "vi": "File đã commit: cả nhóm"
+    },
+    {
+     "en": "Deny rule or hook enforces",
+     "vi": "Deny rule hoặc hook cưỡng chế"
+    },
+    {
+     "en": "Full model ID, not alias",
+     "vi": "Model ID đầy đủ, không alias"
+    },
+    {
+     "en": "Eval gates each upgrade",
+     "vi": "Eval chặn cổng mỗi lần nâng cấp"
+    },
+    {
+     "en": "--bare for repeatable CI",
+     "vi": "--bare cho CI ổn định"
+    },
+    {
+     "en": "Package: parameters, assumptions, eval, log",
+     "vi": "Đóng gói: tham số, giả định, eval, log"
+    },
+    {
+     "en": "Contribute: rights before review",
+     "vi": "Đóng góp: quyền trước review"
+    },
+    {
+     "en": "Requirements before platform",
+     "vi": "Yêu cầu trước nền tảng"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Two pinned versions still behave differently; run the eval.",
+     "vi": "Hai phiên bản đã ghim vẫn chạy khác nhau; hãy chạy eval."
+    },
+    {
+     "en": "OAuth that works in staging is not registered for production.",
+     "vi": "OAuth chạy ở staging chưa được đăng ký cho production."
+    },
+    {
+     "en": "An action without <code>prompt</code> only waits for a mention.",
+     "vi": "Action không có <code>prompt</code> chỉ ngồi chờ được nhắc tới."
+    },
+    {
+     "en": "A template that runs is not yet a template others can reuse.",
+     "vi": "Template chạy được chưa phải template người khác dùng lại được."
+    },
+    {
+     "en": "A whole application does not belong in the Cookbook.",
+     "vi": "Cả một ứng dụng không thuộc về Cookbook."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Asset",
+      "vi": "Tài sản"
+     },
+     {
+      "en": "Make configurable",
+      "vi": "Cho cấu hình"
+     },
+     {
+      "en": "Ship with it",
+      "vi": "Kèm theo"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Agent template",
+       "vi": "Agent template"
+      },
+      {
+       "en": "Prompts, paths, thresholds, credential references",
+       "vi": "Prompt, đường dẫn, ngưỡng, tham chiếu credential"
+      },
+      {
+       "en": "Assumptions, known failures, eval",
+       "vi": "Giả định, lỗi đã biết, eval"
+      }
+     ],
+     [
+      {
+       "en": "MCP server package",
+       "vi": "Gói MCP server"
+      },
+      {
+       "en": "Scopes, paths, credential references",
+       "vi": "Phạm vi, đường dẫn, tham chiếu credential"
+      },
+      {
+       "en": "Input documentation, scope limits",
+       "vi": "Tài liệu input, giới hạn phạm vi"
+      }
+     ],
+     [
+      {
+       "en": "Eval suite",
+       "vi": "Bộ eval"
+      },
+      {
+       "en": "Thresholds, dataset paths",
+       "vi": "Ngưỡng, đường dẫn dataset"
+      },
+      {
+       "en": "Rubric, meaning of scores, baseline",
+       "vi": "Rubric, ý nghĩa điểm, baseline"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Model version pinning",
+    "Prompt versioning",
+    "CI integration"
+   ]
+  },
+  "d2s4": {
+   "theory": [
+    {
+     "term": {
+      "en": "Would waiting fix it?",
+      "vi": "Chờ đợi có giải quyết được không?"
+     },
+     "body": {
+      "en": "Sort each failure before you react. Retriable: 429, 529, other 5xx errors and most timeouts, because the cause passes. Terminal: 400, 401, 403 and 404, because the same request fails the same way until you change it. A 400 that mentions a missing <code>tool_result</code> is a defect in your history, not a busy server. When unsure, treat the error as terminal and raise it: a loud failure gets fixed, a hidden one burns retries.",
+      "vi": "Phân loại từng lỗi trước khi phản ứng. Có thể retry: 429, 529, các lỗi 5xx khác và phần lớn timeout, vì nguyên nhân sẽ qua đi. Không thể retry: 400, 401, 403 và 404, vì cùng request sẽ hỏng y hệt cho tới khi bạn sửa. Lỗi 400 nhắc tới <code>tool_result</code> bị thiếu là khiếm khuyết trong lịch sử của bạn, không phải do server bận. Khi chưa chắc, coi là không thể retry và báo lỗi ra: lỗi ồn ào sẽ được sửa, lỗi bị giấu chỉ đốt lượt retry."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Handling a 429 without making it worse",
+      "vi": "Xử lý 429 mà không làm nặng thêm"
+     },
+     "body": {
+      "en": "Wait as long as <code>retry-after</code> says. If the header is absent, use exponential backoff with jitter, and cap the attempts. Instant or fixed short retries count against the same limit and deepen it. After the cap, return a clean error or a simpler cached result. Low development traffic rarely triggers this error, so write the path before launch.",
+      "vi": "Chờ đúng thời gian <code>retry-after</code> nêu. Nếu không có header này, dùng exponential backoff có jitter và giới hạn số lần thử. Retry ngay lập tức hoặc theo khoảng ngắn cố định vẫn tính vào cùng giới hạn và làm nặng thêm. Hết số lần, trả về lỗi rõ ràng hoặc một kết quả đơn giản đã cache. Traffic thấp khi phát triển hiếm khi gây lỗi này, nên hãy viết nhánh xử lý trước khi ra mắt."
+     },
+     "lesson": "486745-s09"
+    },
+    {
+     "term": {
+      "en": "529 is not your quota",
+      "vi": "529 không phải hạn mức của bạn"
+     },
+     "body": {
+      "en": "A 529 says that the service is overloaded; it does not say that you used up your allowance, so a higher rate limit would not prevent it. Back off with jitter and, if it lasts, switch to a fallback path or degrade gracefully. It is also neither a permanent error nor a sign that the request is too large.",
+      "vi": "Lỗi 529 cho biết dịch vụ đang quá tải; nó không nói rằng bạn đã dùng hết hạn mức, nên nâng rate limit không ngăn được. Hãy backoff có jitter và nếu kéo dài thì chuyển sang đường dự phòng hoặc giảm cấp dịch vụ êm ái. Đây cũng không phải lỗi vĩnh viễn hay dấu hiệu request quá lớn."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Keep a single retry layer",
+      "vi": "Chỉ giữ một lớp retry"
+     },
+     "body": {
+      "en": "The SDKs already retry transient failures. If you wrap them in your own loop, the attempts multiply: five outer tries around three inner ones make fifteen calls during an overload. Either let the SDK retry and keep your code for fallbacks, or turn SDK retries off (<code>max_retries=0</code>) and own the whole path.",
+      "vi": "SDK đã tự retry các lỗi tạm thời. Nếu bạn bọc thêm vòng lặp của mình, số lần thử nhân lên: năm lần ngoài bọc ba lần trong thành mười lăm lệnh gọi ngay lúc quá tải. Hoặc để SDK retry và dành code của bạn cho fallback, hoặc tắt retry của SDK (<code>max_retries=0</code>) và tự làm toàn bộ."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Repeated timeouts point at the request",
+      "vi": "Timeout lặp lại là do request"
+     },
+     "body": {
+      "en": "One timeout may be bad luck, so a retry is reasonable. If the same heavy request times out every time while others succeed, the work does not fit the time allowed. Split the input or reduce what you ask for instead of raising the retry count.",
+      "vi": "Một lần timeout có thể do xui, nên retry là hợp lý. Nếu cùng một request nặng lần nào cũng timeout trong khi request khác thành công, khối lượng việc không vừa thời gian cho phép. Hãy chia nhỏ input hoặc giảm yêu cầu thay vì tăng số lần retry."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Fallback only for capacity problems",
+      "vi": "Fallback chỉ dành cho lỗi quá tải"
+     },
+     "body": {
+      "en": "Another model can help when capacity is the problem, such as a 529 that survives backoff. It cannot repair a malformed body or a revoked key, so catching every exception and switching models doubles the failure and hides its cause. Raise 400 and 401 at once, and log every fallback so that a change in quality can be explained.",
+      "vi": "Model khác giúp được khi vấn đề là năng lực phục vụ, như lỗi 529 vẫn còn sau backoff. Nó không sửa được body sai hay key đã bị thu hồi, nên bắt mọi exception rồi đổi model chỉ nhân đôi lỗi và che nguyên nhân. Báo 400 và 401 ngay, và ghi log mỗi lần fallback để giải thích được khi chất lượng thay đổi."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Report failed tools to Claude",
+      "vi": "Báo tool lỗi cho Claude"
+     },
+     "body": {
+      "en": "When a tool fails, still answer its <code>tool_use</code> id: send a <code>tool_result</code> with <code>is_error: true</code> and a short reason. Claude can then retry, choose another path or tell the user. Omitting the result fails validation. An empty result without the flag is worse in practice: Claude takes it as real data and builds a confident wrong answer.",
+      "vi": "Khi tool lỗi, vẫn phải trả lời id <code>tool_use</code> của nó: gửi <code>tool_result</code> với <code>is_error: true</code> và lý do ngắn. Nhờ đó Claude có thể thử lại, chọn cách khác hoặc báo người dùng. Bỏ qua kết quả sẽ trượt validate. Kết quả rỗng không có cờ còn tệ hơn trong thực tế: Claude coi đó là dữ liệu thật và dựng nên câu trả lời sai đầy tự tin."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "A refusal looks like success",
+      "vi": "Refusal trông như thành công"
+     },
+     "body": {
+      "en": "A refusal returns HTTP 200 with <code>stop_reason: \"refusal\"</code>, so neither an exception handler nor a list of status codes catches it. Check for it on the success path, log it and tell the caller. Do not resend the same request: Claude made a decision about content, not a passing mistake.",
+      "vi": "Refusal trả về HTTP 200 với <code>stop_reason: \"refusal\"</code>, nên khối bắt exception hay danh sách status code đều không thấy. Kiểm tra nó ở nhánh thành công, ghi log và báo cho bên gọi. Đừng gửi lại cùng request: Claude đã đưa ra quyết định về nội dung, không phải lỗi thoáng qua."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "No message_stop, no message",
+      "vi": "Chưa có message_stop thì chưa có message"
+     },
+     "body": {
+      "en": "A read loop can end because the connection dropped, sometimes without an exception, and the opening status was already 200. Treat everything collected as provisional until <code>message_stop</code>. If it never comes, or an error such as an overload arrives mid-stream, discard the partial turn and retry from the last complete one, with backoff. A closed block or a sentence with a full stop is not proof that the message is whole.",
+      "vi": "Vòng đọc có thể kết thúc vì mất kết nối, đôi khi không có exception, và status lúc mở vốn đã là 200. Coi mọi thứ thu được là tạm cho tới khi có <code>message_stop</code>. Nếu nó không tới, hoặc một lỗi như quá tải xuất hiện giữa stream, hãy bỏ lượt dở dang và retry từ lượt hoàn chỉnh gần nhất, có backoff. Một block đã đóng hay một câu có dấu chấm không chứng minh message đã trọn vẹn."
+     },
+     "lesson": "486743-s10"
+    },
+    {
+     "term": {
+      "en": "The error may point downstream",
+      "vi": "Lỗi có thể hiện ra ở phía sau"
+     },
+     "body": {
+      "en": "If a dropped stream leaves a half-written <code>tool_use</code> in the history, nothing fails until the next request, and that error names the damaged block rather than the stream. When a retry is rejected over a tool call, first check how the earlier turn was saved. Changing the schema or adding backoff treats the wrong place.",
+      "vi": "Nếu stream bị ngắt để lại một <code>tool_use</code> viết dở trong lịch sử, chưa có gì lỗi cho tới request kế tiếp, và lỗi đó nêu block bị hỏng chứ không nêu stream. Khi lần thử lại bị từ chối vì một lệnh gọi tool, trước hết hãy kiểm tra lượt trước đã được lưu thế nào. Sửa schema hay thêm backoff là chữa sai chỗ."
+     },
+     "lesson": "486743-s11"
+    },
+    {
+     "term": {
+      "en": "Route deltas by block type",
+      "vi": "Định tuyến delta theo loại block"
+     },
+     "body": {
+      "en": "Each block announces its type and index in <code>content_block_start</code>. When Claude thinks, a thinking block may come before the text, so index 0 is not always the answer. Remember the type per index: show text, collect tool input until the block closes, and handle thinking separately. Code that assumes a position works only until the model behaves differently.",
+      "vi": "Mỗi block báo loại và index trong <code>content_block_start</code>. Khi Claude suy nghĩ, block thinking có thể tới trước text, nên index 0 không phải lúc nào cũng là câu trả lời. Hãy nhớ loại theo từng index: hiển thị text, gom input của tool tới khi block đóng, và xử lý thinking riêng. Code giả định vị trí chỉ chạy được tới khi model hành xử khác đi."
+     },
+     "lesson": "486743-s10"
+    },
+    {
+     "term": {
+      "en": "Match the block to the file",
+      "vi": "Chọn block đúng với file"
+     },
+     "body": {
+      "en": "PDFs go in a <code>document</code> block and pictures in an <code>image</code> block; both accept <code>base64</code>, a URL or a <code>file_id</code>. The wrong pairing is a request error, so retrying cannot help. If many inline files make the request too large, upload them once and send references, then split the set when it still does not fit the context window. A <code>file_id</code> shrinks the payload, not the tokens.",
+      "vi": "PDF đi vào block <code>document</code>, hình ảnh vào block <code>image</code>; cả hai nhận <code>base64</code>, URL hoặc <code>file_id</code>. Ghép sai là lỗi của request, nên retry không giúp được. Nếu nhiều file nhúng trực tiếp làm request quá lớn, hãy upload một lần rồi gửi tham chiếu, và chia bộ tài liệu khi vẫn không vừa context window. <code>file_id</code> làm nhỏ payload, không làm giảm token."
+     },
+     "lesson": "486743-s24"
+    },
+    {
+     "term": {
+      "en": "Find the step that failed",
+      "vi": "Tìm bước bị lỗi"
+     },
+     "body": {
+      "en": "A trace lists each step with its input, output and time, so a failed run points to one step instead of the whole flow. Unit tests check one function, functional tests check one Claude call, and integration tests check the handoff between two parts, where quiet failures tend to hide. End-to-end tests show that something broke but rarely where. Fix the step that the trace names before you touch the prompt.",
+      "vi": "Trace liệt kê từng bước với input, output và thời gian, nên một lần chạy lỗi chỉ ra một bước thay vì cả quy trình. Unit test kiểm tra một hàm, functional test kiểm tra một lệnh gọi Claude, và integration test kiểm tra chỗ bàn giao giữa hai phần, nơi lỗi âm thầm hay ẩn náu. End-to-end test cho biết có gì đó hỏng nhưng hiếm khi chỉ ra ở đâu. Hãy sửa đúng bước mà trace nêu trước khi đụng tới prompt."
+     },
+     "lesson": "486745-s05"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "429, 529, 5xx: back off",
+     "vi": "429, 529, 5xx: backoff"
+    },
+    {
+     "en": "400, 401, 403, 404: fix it",
+     "vi": "400, 401, 403, 404: phải sửa"
+    },
+    {
+     "en": "retry-after beats guessing",
+     "vi": "retry-after hơn phỏng đoán"
+    },
+    {
+     "en": "One retry layer",
+     "vi": "Một lớp retry"
+    },
+    {
+     "en": "Fallback for capacity only",
+     "vi": "Fallback chỉ khi quá tải"
+    },
+    {
+     "en": "is_error, never silence",
+     "vi": "is_error, không im lặng"
+    },
+    {
+     "en": "Refusal hides in a 200",
+     "vi": "Refusal ẩn trong 200"
+    },
+    {
+     "en": "Discard the half-built turn",
+     "vi": "Bỏ lượt dở dang"
+    },
+    {
+     "en": "PDF: document; photo: image",
+     "vi": "PDF: document; ảnh: image"
+    }
+   ],
+   "traps": [
+    {
+     "en": "The end of the read loop is not the end of the message.",
+     "vi": "Hết vòng đọc chưa phải hết message."
+    },
+    {
+     "en": "A model fallback cannot repair a malformed request.",
+     "vi": "Đổi model không sửa được request sai."
+    },
+    {
+     "en": "Your retry loop may already sit on top of the SDK's.",
+     "vi": "Vòng retry của bạn có thể đang chồng lên vòng của SDK."
+    },
+    {
+     "en": "An empty tool result reads as real data.",
+     "vi": "Kết quả tool rỗng bị hiểu là dữ liệu thật."
+    },
+    {
+     "en": "The request that fails is not always the one that caused it.",
+     "vi": "Request báo lỗi không phải lúc nào cũng là request gây lỗi."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Signal",
+      "vi": "Tín hiệu"
+     },
+     {
+      "en": "Retry?",
+      "vi": "Retry?"
+     },
+     {
+      "en": "Next step",
+      "vi": "Bước tiếp theo"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "429",
+       "vi": "429"
+      },
+      {
+       "en": "Yes, capped",
+       "vi": "Có, có giới hạn"
+      },
+      {
+       "en": "Honor <code>retry-after</code>, else backoff with jitter",
+       "vi": "Theo <code>retry-after</code>, nếu không có thì backoff kèm jitter"
+      }
+     ],
+     [
+      {
+       "en": "529 or 5xx",
+       "vi": "529 hoặc 5xx"
+      },
+      {
+       "en": "Yes, capped",
+       "vi": "Có, có giới hạn"
+      },
+      {
+       "en": "Backoff, then fallback path",
+       "vi": "Backoff, rồi đường dự phòng"
+      }
+     ],
+     [
+      {
+       "en": "400, 401, 403, 404",
+       "vi": "400, 401, 403, 404"
+      },
+      {
+       "en": "No",
+       "vi": "Không"
+      },
+      {
+       "en": "Raise it; fix request or access",
+       "vi": "Báo lỗi; sửa request hoặc quyền"
+      }
+     ],
+     [
+      {
+       "en": "200 with <code>refusal</code>",
+       "vi": "200 kèm <code>refusal</code>"
+      },
+      {
+       "en": "No",
+       "vi": "Không"
+      },
+      {
+       "en": "Log it and tell the caller",
+       "vi": "Ghi log và báo bên gọi"
+      }
+     ],
+     [
+      {
+       "en": "No <code>message_stop</code>",
+       "vi": "Không có <code>message_stop</code>"
+      },
+      {
+       "en": "Yes, whole request",
+       "vi": "Có, cả request"
+      },
+      {
+       "en": "Discard the partial turn first",
+       "vi": "Bỏ lượt dở dang trước"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  }
+ }
+}

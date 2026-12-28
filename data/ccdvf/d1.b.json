@@ -48,8 +48,8 @@
       },
       "options": [
         {
-          "en": "Set <code>maxTurns</code> and <code>maxBudgetUsd</code>, and handle the <code>error_max_turns</code> / <code>error_max_budget_usd</code> subtypes",
-          "vi": "Đặt <code>maxTurns</code> và <code>maxBudgetUsd</code>, đồng thời xử lý các result subtype <code>error_max_turns</code> và <code>error_max_budget_usd</code>"
+          "en": "Set an explicit cap on turns, and have the app report a run that hits it as unfinished",
+          "vi": "Đặt giới hạn số turn rõ ràng, và cho app báo lần chạy chạm giới hạn là chưa hoàn thành"
         },
         {
           "en": "Switch the agent to a larger model tier so it notices the repetition on its own",
@@ -73,8 +73,8 @@
         3
       ],
       "explanation": {
-        "en": "A and D. D fixes the cause: an opaque \"OK\" with no results gives Claude nothing to correct, so it retries the same input; a clear error naming the bad date lets it change course. A adds the missing termination guard so any future loop stops at a known cost, with code that reads the error subtypes. B hopes a model change fixes a tool contract problem. C shrinks history but does not stop the loop or explain the failure. E repeats the same invalid query and hides the reason.",
-        "vi": "A và D. D sửa nguyên nhân: \"OK\" mơ hồ, không có kết quả, khiến Claude không biết sửa gì nên lặp lại cùng input; một lỗi rõ ràng nêu ngày sai giúp nó đổi hướng. A bổ sung chốt kết thúc còn thiếu để mọi vòng lặp sau này dừng ở mức chi phí biết trước, kèm code đọc các subtype lỗi. B trông chờ đổi model sẽ sửa vấn đề nằm ở hợp đồng của tool. C chỉ thu gọn lịch sử, không dừng vòng lặp hay giải thích lỗi. E lặp lại đúng truy vấn sai và che mất lý do."
+        "en": "A and D. D fixes the cause: an opaque \"OK\" with no results gives Claude nothing to correct, so it retries the same input; a clear error naming the bad date lets it change course. A adds the missing termination guard so any future loop stops at a known cost, and a capped run is never mistaken for a finished one. B hopes a model change fixes a tool contract problem. C shrinks history but does not stop the loop or explain the failure. E repeats the same invalid query and hides the reason.",
+        "vi": "A và D. D sửa nguyên nhân: \"OK\" mơ hồ, không có kết quả, khiến Claude không biết sửa gì nên lặp lại cùng input; một lỗi rõ ràng nêu ngày sai giúp nó đổi hướng. A bổ sung chốt kết thúc còn thiếu để mọi vòng lặp sau này dừng ở mức chi phí biết trước, và lần chạy bị cắt không bị nhầm là đã xong. B trông chờ đổi model sẽ sửa vấn đề nằm ở hợp đồng của tool. C chỉ thu gọn lịch sử, không dừng vòng lặp hay giải thích lỗi. E lặp lại đúng truy vấn sai và che mất lý do."
       }
     },
     {
@@ -174,7 +174,7 @@
         },
         {
           "en": "Enable strict tool schemas so the model can never emit a partial input object, even when it runs out of tokens",
-          "vi": "Bật strict tool schema để model không bao giờ tạo input object dở dang, kể cả khi hết token"
+          "vi": "Bật strict tool schema để model không bao giờ có thể tạo ra input object dở dang, kể cả khi hết token"
         }
       ],
       "answer": [
@@ -233,8 +233,8 @@
       "select": 2,
       "difficulty": 3,
       "stem": {
-        "en": "A fintech reconciliation agent asks for three tools in one response: <code>get_ledger</code>, <code>get_bank_feed</code>, <code>get_fx_rate</code>. The harness runs them in parallel, then sends <code>{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Here are the results:\"}, &lt;tool_result for get_ledger&gt;]}</code>, planning to send the other two later. The API returns a 400. Which TWO corrections are needed? (Choose TWO.)",
-        "vi": "Một agent đối soát fintech yêu cầu ba tool trong cùng một response: <code>get_ledger</code>, <code>get_bank_feed</code>, <code>get_fx_rate</code>. Harness chạy song song, rồi gửi <code>{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Đây là kết quả:\"}, &lt;tool_result của get_ledger&gt;]}</code>, định gửi hai kết quả còn lại sau. API trả về lỗi 400. HAI chỉnh sửa nào là cần thiết? (Chọn HAI.)"
+        "en": "A fintech reconciliation agent asks for three tools in one response: <code>get_ledger</code>, <code>get_bank_feed</code>, <code>get_fx_rate</code>. The harness runs them in parallel, then sends <code>{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"get_ledger\",\"content\":\"…\"}]}</code>, planning to send the other two later. The API returns a 400. Which TWO corrections are needed? (Choose TWO.)",
+        "vi": "Một agent đối soát fintech yêu cầu ba tool trong cùng một response: <code>get_ledger</code>, <code>get_bank_feed</code>, <code>get_fx_rate</code>. Harness chạy song song, rồi gửi <code>{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"get_ledger\",\"content\":\"…\"}]}</code>, định gửi hai kết quả còn lại sau. API trả về lỗi 400. HAI chỉnh sửa nào là cần thiết? (Chọn HAI.)"
       },
       "options": [
         {
@@ -246,8 +246,8 @@
           "vi": "Đặt <code>disable_parallel_tool_use</code> để Claude chỉ được yêu cầu một tool mỗi response"
         },
         {
-          "en": "Put no text before the <code>tool_result</code> blocks; the user message should hold only the results",
-          "vi": "Không đặt text trước các <code>tool_result</code>; user message chỉ nên chứa các kết quả"
+          "en": "Set each <code>tool_use_id</code> to the id of the <code>tool_use</code> block it answers, not the tool name",
+          "vi": "Đặt mỗi <code>tool_use_id</code> bằng id của block <code>tool_use</code> mà nó trả lời, không phải tên tool"
         },
         {
           "en": "Send each result in its own user message, in the order the tools finished running",
@@ -263,8 +263,8 @@
         2
       ],
       "explanation": {
-        "en": "A and C. Each <code>tool_use</code> id must have its <code>tool_result</code> immediately after, in the next user message, and that message should contain the result blocks without leading text. B removes useful parallelism instead of fixing the message format. D splits results across messages, leaving ids unanswered in the message right after the tool call. E misdiagnoses the cause: how the harness runs the tools does not matter as long as each result carries the right <code>tool_use_id</code>.",
-        "vi": "A và C. Mỗi <code>tool_use</code> id phải có <code>tool_result</code> ngay sau, trong user message kế tiếp, và message đó chỉ nên chứa các block kết quả, không có text đứng trước. B bỏ đi khả năng chạy song song có ích thay vì sửa định dạng message. D chia kết quả ra nhiều message, để các id chưa được trả lời ngay sau tool call. E chẩn đoán sai: harness chạy tool kiểu gì không quan trọng, miễn mỗi kết quả mang đúng <code>tool_use_id</code>."
+        "en": "A and C. Each <code>tool_use</code> id must have its <code>tool_result</code> immediately after, in the next user message, and the id must be the one Claude issued, because it is what links a result to its call. B removes useful parallelism instead of fixing the message format. D splits results across messages, leaving ids unanswered in the message right after the tool call. E misdiagnoses the cause: how the harness runs the tools does not matter as long as each result carries the right <code>tool_use_id</code>.",
+        "vi": "A và C. Mỗi <code>tool_use</code> id phải có <code>tool_result</code> ngay sau, trong user message kế tiếp, và id phải đúng là id Claude đã cấp, vì nó nối kết quả với lần gọi. B bỏ đi khả năng chạy song song có ích thay vì sửa định dạng message. D chia kết quả ra nhiều message, để các id chưa được trả lời ngay sau tool call. E chẩn đoán sai: harness chạy tool kiểu gì không quan trọng, miễn mỗi kết quả mang đúng <code>tool_use_id</code>."
       }
     },
     {
@@ -395,8 +395,8 @@
           "vi": "Agent cha đã chia sẻ context; đánh dấu subagent là fork để nó thừa hưởng quy tắc an toàn hơn"
         },
         {
-          "en": "Omitting <code>tools</code> inherits every available tool; set <code>tools: [\"Read\", \"Grep\", \"Glob\"]</code>",
-          "vi": "Bỏ trống <code>tools</code> là thừa hưởng mọi tool có sẵn; đặt <code>tools: [\"Read\", \"Grep\", \"Glob\"]</code>"
+          "en": "The reviewer was never limited to read-only tools; set <code>tools: [\"Read\", \"Grep\", \"Glob\"]</code>",
+          "vi": "Reviewer chưa hề bị giới hạn ở tool chỉ đọc; đặt <code>tools: [\"Read\", \"Grep\", \"Glob\"]</code>"
         },
         {
           "en": "The model is too eager; set the subagent's <code>model</code> to a smaller, more literal tier that follows instructions closely",
@@ -407,8 +407,8 @@
         2
       ],
       "explanation": {
-        "en": "C is correct: when <code>tools</code> is omitted, the subagent gets every tool available to subagents, including Edit and Write; scoping it to read-only tools makes modification impossible regardless of wording. A relies on prompt wording for something that must never happen. B is backwards: a fork copies the parent conversation and does not restrict tools. D changes model behavior without removing the capability, so edits remain possible.",
-        "vi": "C đúng: khi bỏ trống <code>tools</code>, subagent nhận mọi tool dành cho subagent, gồm cả Edit và Write; giới hạn ở các tool chỉ đọc khiến việc sửa file không thể xảy ra dù prompt viết thế nào. A dựa vào câu chữ trong prompt cho điều tuyệt đối không được xảy ra. B ngược lại: fork sao chép hội thoại của agent cha và không giới hạn tool. D thay đổi hành vi model nhưng không gỡ bỏ khả năng, nên vẫn có thể sửa file."
+        "en": "C is correct: nothing in the definition kept Edit and Write away from the subagent; scoping it to read-only tools makes modification impossible regardless of wording. A relies on prompt wording for something that must never happen. B is backwards: a fork copies the parent conversation and does not restrict tools. D changes model behavior without removing the capability, so edits remain possible.",
+        "vi": "C đúng: định nghĩa không có gì ngăn subagent dùng Edit và Write; giới hạn ở các tool chỉ đọc khiến việc sửa file không thể xảy ra dù prompt viết thế nào. A dựa vào câu chữ trong prompt cho điều tuyệt đối không được xảy ra. B ngược lại: fork sao chép hội thoại của agent cha và không giới hạn tool. D thay đổi hành vi model nhưng không gỡ bỏ khả năng, nên vẫn có thể sửa file."
       }
     },
     {
@@ -545,7 +545,7 @@
         },
         {
           "en": "Prompt caching is off, so earlier turns expire from the server-side session after each call",
-          "vi": "Prompt caching đang tắt, nên các lượt trước hết hạn khỏi session phía server sau mỗi lần gọi"
+          "vi": "Prompt caching đang tắt, nên các lượt trò chuyện trước hết hạn khỏi session phía server sau mỗi lần gọi"
         },
         {
           "en": "The system prompt lacks an instruction telling Claude to remember earlier parts of the conversation",
@@ -694,8 +694,8 @@
           "vi": "Tắt memory tool và chỉ dựa vào auto compaction trong mỗi session để giữ lại phần quan trọng"
         },
         {
-          "en": "Have Claude keep only condensed, organized facts; cap file size and <code>view</code> output so it pages with <code>view_range</code>",
-          "vi": "Hướng dẫn Claude chỉ lưu dữ kiện cô đọng, có tổ chức; giới hạn kích thước file và output <code>view</code> để nó đọc theo trang bằng <code>view_range</code>"
+          "en": "Have Claude store only condensed facts, and load just the part each session needs",
+          "vi": "Hướng dẫn Claude chỉ lưu dữ kiện cô đọng, và chỉ nạp phần mà mỗi session cần"
         },
         {
           "en": "Cache <code>notes.md</code> with a prompt-caching breakpoint so the big read costs less at every session start",
@@ -710,8 +710,8 @@
         1
       ],
       "explanation": {
-        "en": "B is correct: memory is for just-in-time retrieval of what matters; the documentation recommends guiding what Claude writes, keeping the folder organized, and capping file size and <code>view</code> output. A throws away cross-session learning, which was working. C may lower price but still floods the context with noise and keeps answers unfocused. D makes the bloat permanent and loads it on every request.",
-        "vi": "B đúng: memory dùng để truy xuất đúng lúc những gì quan trọng; tài liệu khuyên hướng dẫn Claude nên ghi gì, giữ thư mục gọn gàng, và giới hạn kích thước file cũng như output của <code>view</code>. A vứt bỏ khả năng học xuyên session vốn đang hoạt động. C có thể giảm giá nhưng vẫn nhồi nhiễu vào context, câu trả lời vẫn kém tập trung. D biến phần phình to thành vĩnh viễn và nạp nó ở mọi request."
+        "en": "B is correct: stored state should be condensed, and a session should start with only the relevant subset, so the window is left for the work. A throws away cross-session learning, which was working. C may lower price but still floods the context with noise and keeps answers unfocused. D makes the bloat permanent and loads it on every request.",
+        "vi": "B đúng: trạng thái lưu lại nên cô đọng, và session chỉ nên bắt đầu với phần liên quan, để dành context window cho công việc. A vứt bỏ khả năng học xuyên session vốn đang hoạt động. C có thể giảm giá nhưng vẫn nhồi nhiễu vào context, câu trả lời vẫn kém tập trung. D biến phần phình to thành vĩnh viễn và nạp nó ở mọi request."
       }
     },
     {
@@ -738,16 +738,16 @@
           "vi": "Trong hook <code>PreCompact</code> lưu trữ transcript trước khi nó bị tóm tắt"
         },
         {
-          "en": "In the project CLAUDE.md loaded via <code>settingSources</code>, which is re-injected on every request",
-          "vi": "Trong CLAUDE.md của dự án được nạp qua <code>settingSources</code>, vốn được đưa lại vào mọi request"
+          "en": "In the project CLAUDE.md, with <code>settingSources</code> set so that the file is loaded",
+          "vi": "Trong CLAUDE.md của dự án, với <code>settingSources</code> được đặt để file này được nạp"
         }
       ],
       "answer": [
         3
       ],
       "explanation": {
-        "en": "D is correct: compaction replaces older messages with a summary, so early instructions can be lost; persistent rules belong in CLAUDE.md, which the SDK includes in every request. A depends on a human noticing each compaction. B keeps the rule in the very part of the history that gets summarized. C preserves a copy outside the context for auditing, but the agent still cannot see the rule after compaction.",
-        "vi": "D đúng: compaction thay các message cũ bằng một bản tóm tắt, nên chỉ dẫn ban đầu có thể bị mất; quy tắc lâu dài nên nằm trong CLAUDE.md, thứ SDK đưa vào mọi request. A phụ thuộc vào việc con người phát hiện từng lần compaction. B giữ quy tắc ngay trong phần lịch sử sẽ bị tóm tắt. C giữ một bản sao bên ngoài context để kiểm tra lại, nhưng agent vẫn không thấy quy tắc sau compaction."
+        "en": "D is correct: compaction replaces older messages with a summary, so early instructions can be lost; persistent rules belong in CLAUDE.md, which is loaded as standing project context rather than as one early chat message. A depends on a human noticing each compaction. B keeps the rule in the very part of the history that gets summarized. C preserves a copy outside the context for auditing, but the agent still cannot see the rule after compaction.",
+        "vi": "D đúng: compaction thay các message cũ bằng một bản tóm tắt, nên chỉ dẫn ban đầu có thể bị mất; quy tắc lâu dài nên nằm trong CLAUDE.md, thứ được nạp như context thường trực của dự án chứ không phải một message đầu phiên. A phụ thuộc vào việc con người phát hiện từng lần compaction. B giữ quy tắc ngay trong phần lịch sử sẽ bị tóm tắt. C giữ một bản sao bên ngoài context để kiểm tra lại, nhưng agent vẫn không thấy quy tắc sau compaction."
       }
     },
     {
@@ -843,7 +843,7 @@
         },
         {
           "en": "A system prompt instruction asking Claude to carefully remember which records it has already verified",
-          "vi": "Một chỉ dẫn trong system prompt yêu cầu Claude ghi nhớ cẩn thận các hồ sơ đã xác minh"
+          "vi": "Một chỉ dẫn trong system prompt yêu cầu Claude ghi nhớ thật cẩn thận những hồ sơ nào nó đã xác minh"
         },
         {
           "en": "A larger <code>max_tokens</code>, so Claude can list all verified IDs in each of its responses",
@@ -854,8 +854,8 @@
         1
       ],
       "explanation": {
-        "en": "B is correct: context editing and the memory tool are designed to work together; Claude saves important state to memory files, and the API warns it as context nears the clearing threshold, so progress survives clearing. A defeats the purpose of clearing and would overflow the context. C asks Claude to remember information that has been removed from what it can see. D spends output tokens restating a growing list every turn, which grows the context it was meant to shrink.",
-        "vi": "B đúng: context editing và memory tool được thiết kế để dùng cùng nhau; Claude lưu trạng thái quan trọng vào file memory, và API cảnh báo nó khi context gần tới ngưỡng xóa, nên tiến độ được giữ qua các lần xóa. A làm mất ý nghĩa của việc xóa và sẽ tràn context. C bắt Claude nhớ thông tin đã bị xóa khỏi tầm nhìn của nó. D tốn output token để nhắc lại một danh sách ngày càng dài ở mỗi lượt, làm phình chính context mà ta muốn thu gọn."
+        "en": "B is correct: the memory tool gives Claude a place outside the window for running notes, so the list of verified IDs is still readable after the old results are gone. A defeats the purpose of clearing and would overflow the context. C asks Claude to remember information that has been removed from what it can see. D spends output tokens restating a growing list every turn, which grows the context it was meant to shrink.",
+        "vi": "B đúng: memory tool cho Claude một chỗ ghi chú nằm ngoài context window, nên danh sách ID đã xác minh vẫn đọc lại được sau khi kết quả cũ bị xóa. A làm mất ý nghĩa của việc xóa và sẽ tràn context. C bắt Claude nhớ thông tin đã bị xóa khỏi tầm nhìn của nó. D tốn output token để nhắc lại một danh sách ngày càng dài ở mỗi lượt, làm phình chính context mà ta muốn thu gọn."
       }
     },
     {
@@ -948,7 +948,7 @@
       "options": [
         {
           "en": "Merge all nine servers into one MCP server so there is only a single connection and tool list to load",
-          "vi": "Gộp cả chín server thành một MCP server để chỉ có một kết nối và một danh sách tool cần nạp"
+          "vi": "Gộp cả chín server thành một MCP server duy nhất để chỉ còn một kết nối và một danh sách tool cần nạp"
         },
         {
           "en": "Enable automatic compaction earlier so the tool definitions are summarized after the first turn",

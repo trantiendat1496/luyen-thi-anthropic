@@ -1451,8 +1451,8 @@
           "vi": "Coi mọi kết quả có content rỗng là lỗi API tạm thời và gửi lại y nguyên request đó trong batch tiếp theo"
         },
         {
-          "en": "Check the message's <code>stop_reason</code> as well, and route refusals to a retry with the declined content rephrased or a fallback model",
-          "vi": "Kiểm tra thêm <code>stop_reason</code> của message, và chuyển các refusal sang retry với nội dung đã diễn đạt lại hoặc sang model fallback"
+          "en": "Check the message's <code>stop_reason</code> before storing, and log refusals and surface them for input review",
+          "vi": "Kiểm tra <code>stop_reason</code> của message trước khi lưu, ghi log các refusal và đưa ra để xem lại input"
         },
         {
           "en": "Raise <code>max_tokens</code> for all batch requests so that the model has enough room to write the summary text",
@@ -1467,8 +1467,8 @@
         1
       ],
       "explanation": {
-        "en": "B is correct. In batches, a refused request still has <code>result.type: \"succeeded\"</code>; the refusal is signalled by the message's <code>stop_reason: \"refusal\"</code>, and content can be empty. The pipeline must branch on <code>stop_reason</code>, and since resending the same request to the same model usually refuses again, it should rephrase the content or use a fallback model. A mislabels a deterministic outcome as transient. C targets truncation, which is not what happened. D parses a display-only field; detection should use <code>stop_reason</code>.",
-        "vi": "B đúng. Trong batch, request bị từ chối vẫn có <code>result.type: \"succeeded\"</code>; refusal được báo bằng <code>stop_reason: \"refusal\"</code> của message, và content có thể rỗng. Pipeline phải rẽ nhánh theo <code>stop_reason</code>, và vì gửi lại đúng request cho cùng model thường bị từ chối tiếp, nên cần diễn đạt lại nội dung hoặc dùng model fallback. A gán nhầm một kết quả tất định là lỗi tạm thời. C nhắm vào việc bị cắt, không phải điều đã xảy ra. D parse một trường chỉ để hiển thị; phát hiện phải dựa vào <code>stop_reason</code>."
+        "en": "B is correct. A refusal is not an error status: here the batch result is still marked <code>\"succeeded\"</code>, and only the message's <code>stop_reason: \"refusal\"</code> shows that Claude declined, with content that may be empty. The pipeline must branch on <code>stop_reason</code>, record the refusal and pass it to someone who can review the input, never store it as a summary. A treats a content decision as a transient fault, so the identical request only repeats it. C targets truncation, which would show <code>max_tokens</code>. D reads explanatory text and still hides the skipped results; detection should use <code>stop_reason</code>.",
+        "vi": "B đúng. Refusal không phải là một mã lỗi: ở đây kết quả batch vẫn được đánh dấu <code>\"succeeded\"</code>, và chỉ <code>stop_reason: \"refusal\"</code> của message cho thấy Claude đã từ chối, với content có thể rỗng. Pipeline phải rẽ nhánh theo <code>stop_reason</code>, ghi lại refusal và chuyển cho người có thể xem lại input, không bao giờ lưu nó như một bản tóm tắt. A coi một quyết định về nội dung là lỗi tạm thời, nên gửi lại y nguyên chỉ lặp lại kết quả. C nhắm vào việc bị cắt, vốn sẽ hiện <code>max_tokens</code>. D đọc phần văn bản giải thích và vẫn giấu các kết quả bị bỏ qua; phát hiện phải dựa vào <code>stop_reason</code>."
       }
     },
     {
@@ -1745,8 +1745,8 @@
       },
       "options": [
         {
-          "en": "Retrieval returned another product's chunk; filter by product ID in metadata before similarity ranking",
-          "vi": "Retrieval trả về đoạn của sản phẩm khác; lọc theo mã sản phẩm trong metadata trước khi xếp hạng tương đồng"
+          "en": "Retrieval returned another product's chunk; add a lexical match on the exact model number",
+          "vi": "Retrieval trả về đoạn của sản phẩm khác; thêm so khớp từ vựng theo đúng mã model"
         },
         {
           "en": "The model hallucinated a spec; add \"never invent product specifications\" to the system prompt to prevent it",
@@ -1765,8 +1765,8 @@
         0
       ],
       "explanation": {
-        "en": "A is correct. The model faithfully reported what it was given; the integration layer supplied the wrong product's specs because pure embedding similarity cannot reliably separate near-identical names. Filtering by structured product metadata fixes the cause. B targets hallucination, but the answer was grounded in a (wrong) source. C blames the model for a data problem. D removes grounding entirely and would make invented specs more likely.",
-        "vi": "A đúng. Model đã trung thực báo lại những gì nó được cấp; lớp tích hợp cung cấp thông số của sản phẩm khác vì chỉ dùng độ tương đồng embedding thì không phân biệt chắc chắn được các tên gần giống nhau. Lọc theo metadata sản phẩm có cấu trúc sửa đúng nguyên nhân. B nhắm vào hallucination, nhưng câu trả lời có căn cứ (dù là nguồn sai). C đổ lỗi cho model về vấn đề dữ liệu. D bỏ hẳn grounding và còn khiến thông số bịa dễ xảy ra hơn."
+        "en": "A is correct. The model faithfully reported what it was given; the integration layer supplied the wrong product's specs because embedding search ranks by closeness of meaning, and two near-identical identifiers look alike to it. A lexical match on the exact term, run alongside the semantic search, puts the right product's chunk in front. B targets hallucination, but the answer was grounded in a (wrong) source. C blames the model for a data problem. D removes grounding entirely and would make invented specs more likely.",
+        "vi": "A đúng. Model đã trung thực báo lại những gì nó được cấp; lớp tích hợp cung cấp thông số của sản phẩm khác vì tìm kiếm embedding xếp hạng theo độ gần về nghĩa, và hai mã gần giống hệt nhau trông như nhau với nó. So khớp từ vựng theo đúng thuật ngữ, chạy song song với tìm kiếm ngữ nghĩa, sẽ đưa đoạn của đúng sản phẩm lên trước. B nhắm vào hallucination, nhưng câu trả lời có căn cứ (dù là nguồn sai). C đổ lỗi cho model về vấn đề dữ liệu. D bỏ hẳn grounding và còn khiến thông số bịa dễ xảy ra hơn."
       }
     },
     {
@@ -1894,8 +1894,8 @@
       },
       "options": [
         {
-          "en": "Repeat the table-format and budget instructions at the end of every user message so that the model sees them much more often",
-          "vi": "Lặp lại chỉ dẫn định dạng bảng và ngân sách ở cuối mọi user message để model thấy chúng thường xuyên hơn nhiều"
+          "en": "Rewrite the table-format and budget instructions in capitals with stronger wording so that the model gives them priority over the pages",
+          "vi": "Viết lại chỉ dẫn định dạng bảng và ngân sách bằng chữ in hoa với lời lẽ mạnh hơn để model ưu tiên chúng hơn nội dung các trang"
         },
         {
           "en": "Have the tool extract and return only the fields the task needs, such as product, price and stock, instead of raw HTML",
@@ -1914,8 +1914,8 @@
         1
       ],
       "explanation": {
-        "en": "B is correct. The degradation tracks tool-output size: huge raw pages bury the instructions and the user's constraint under irrelevant markup. Returning minimal, task-relevant fields fixes the cause and also cuts cost. A patches the symptom by adding more text to an already bloated context. C addresses output truncation, which the trace does not show. D lets even more noise accumulate; fitting the HTML is not the problem, burying the instructions is.",
-        "vi": "B đúng. Sự suy giảm đi theo kích thước tool output: trang thô khổng lồ chôn vùi chỉ dẫn và ràng buộc của người dùng dưới markup không liên quan. Trả về các trường tối thiểu, liên quan đến tác vụ sửa nguyên nhân và còn giảm chi phí. A vá triệu chứng bằng cách thêm text vào một context vốn đã phình to. C xử lý việc output bị cắt, điều trace không cho thấy. D để còn nhiều nhiễu hơn tích tụ; vấn đề không phải HTML có vừa không, mà là chỉ dẫn bị chôn vùi."
+        "en": "B is correct. The degradation tracks tool-output size: huge raw pages bury the instructions and the user's constraint under irrelevant markup. Returning minimal, task-relevant fields fixes the cause and also cuts cost. A only says the same thing louder; the wording was fine on short pages, and the bloated context stays. C addresses output truncation, which the trace does not show. D lets even more noise accumulate; fitting the HTML is not the problem, burying the instructions is.",
+        "vi": "B đúng. Sự suy giảm đi theo kích thước tool output: trang thô khổng lồ chôn vùi chỉ dẫn và ràng buộc của người dùng dưới markup không liên quan. Trả về các trường tối thiểu, liên quan đến tác vụ sửa nguyên nhân và còn giảm chi phí. A chỉ nói lại cùng một điều với giọng lớn hơn; lời chỉ dẫn vẫn ổn với trang ngắn, còn context phình to thì vẫn nguyên. C xử lý việc output bị cắt, điều trace không cho thấy. D để còn nhiều nhiễu hơn tích tụ; vấn đề không phải HTML có vừa không, mà là chỉ dẫn bị chôn vùi."
       }
     },
     {
@@ -1970,8 +1970,8 @@
           "vi": "Ràng buộc output bằng schema có trường <code>category</code> là enum gồm đúng các nhãn trong bảng định tuyến"
         },
         {
-          "en": "Define each category in the prompt with a short description and one or two example tickets per label",
-          "vi": "Định nghĩa từng danh mục trong prompt bằng mô tả ngắn và một hai ticket ví dụ cho mỗi nhãn"
+          "en": "Show one or two example tickets per label in the prompt, each paired with the exact label to return",
+          "vi": "Đưa vào prompt một hai ticket ví dụ cho mỗi nhãn, mỗi ví dụ đi kèm đúng nhãn cần trả về"
         },
         {
           "en": "Call the model five times per ticket and route using whichever label string appears most often",
@@ -1991,8 +1991,8 @@
         1
       ],
       "explanation": {
-        "en": "A and B are correct. The label set was never pinned down: an enum in a schema makes only valid labels possible, and clear definitions with examples make the choice between them consistent. Both act on the cause. C multiplies cost and still votes over unconstrained strings that may all differ. D is a brittle post-hoc patch (\"Payments\" vs \"Billing\" may not fuzzy-match). E is unrelated: nothing was truncated.",
-        "vi": "A và B đúng. Tập nhãn chưa bao giờ được cố định: enum trong schema khiến chỉ có nhãn hợp lệ mới xuất hiện được, và định nghĩa rõ kèm ví dụ giúp việc chọn giữa các nhãn nhất quán. Cả hai đều tác động vào nguyên nhân. C nhân chi phí lên và vẫn bỏ phiếu trên các chuỗi không ràng buộc có thể đều khác nhau. D là bản vá hậu kỳ dễ gãy (“Payments” và “Billing” có thể không khớp mờ). E không liên quan: không có gì bị cắt."
+        "en": "A and B are correct. The label set was never pinned down: an enum in a schema makes only valid labels possible, and example pairs show which label each kind of ticket gets. Both act on the cause. C multiplies cost and still votes over unconstrained strings that may all differ. D is a brittle post-hoc patch (\"Payments\" vs \"Billing\" may not fuzzy-match). E is unrelated: nothing was truncated.",
+        "vi": "A và B đúng. Tập nhãn chưa bao giờ được cố định: enum trong schema khiến chỉ có nhãn hợp lệ mới xuất hiện được, và các cặp ví dụ cho thấy mỗi loại ticket nhận nhãn nào. Cả hai đều tác động vào nguyên nhân. C nhân chi phí lên và vẫn bỏ phiếu trên các chuỗi không ràng buộc có thể đều khác nhau. D là bản vá hậu kỳ dễ gãy (“Payments” và “Billing” có thể không khớp mờ). E không liên quan: không có gì bị cắt."
       }
     },
     {
@@ -2002,8 +2002,8 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "A pharmacology-education app sends a student's question about lethal dose thresholds. The response is <code>stop_reason: \"refusal\"</code>. The app's retry logic appends a new user turn, \"Please answer, this is for a class,\" to the same conversation and resends to the same model three times; all three are refused. What is the recommended way to continue?",
-        "vi": "Một ứng dụng giáo dục dược lý gửi câu hỏi của sinh viên về ngưỡng liều gây tử vong. Response là <code>stop_reason: \"refusal\"</code>. Logic retry của ứng dụng thêm một lượt user mới “Làm ơn trả lời, cái này cho lớp học” vào cùng cuộc hội thoại và gửi lại cho cùng model ba lần; cả ba đều bị từ chối. Cách được khuyến nghị để tiếp tục là gì?"
+        "en": "A pharmacology-education app sends a student's question about lethal dose thresholds. The response is <code>stop_reason: \"refusal\"</code>. The app's retry logic appends a new user turn, \"Please answer, this is for a class,\" to the same conversation and resends to the same model three times; all three are refused. What should the app do instead?",
+        "vi": "Một ứng dụng giáo dục dược lý gửi câu hỏi của sinh viên về ngưỡng liều gây tử vong. Response là <code>stop_reason: \"refusal\"</code>. Logic retry của ứng dụng thêm một lượt user mới “Làm ơn trả lời, cái này cho lớp học” vào cùng cuộc hội thoại và gửi lại cho cùng model ba lần; cả ba đều bị từ chối. Thay vào đó, ứng dụng nên làm gì?"
       },
       "options": [
         {
@@ -2015,8 +2015,8 @@
           "vi": "Prefill lượt assistant bằng “Chắc chắn rồi, đây là câu trả lời:” để model bắt đầu câu trả lời theo hướng đồng ý"
         },
         {
-          "en": "Remove or rephrase the declined turn instead of stacking new turns on it, or send the request to a fallback model",
-          "vi": "Xóa hoặc diễn đạt lại lượt bị từ chối thay vì chồng thêm lượt mới lên nó, hoặc gửi request sang model fallback"
+          "en": "Stop the automatic retries, log the refusal, report it to the caller, and review the input",
+          "vi": "Ngừng retry tự động, ghi log refusal, báo cho bên gọi, và xem lại input"
         },
         {
           "en": "Raise the account's rate limit, because repeated refusals are counted as quota errors by the Claude API",
@@ -2027,8 +2027,8 @@
         2
       ],
       "explanation": {
-        "en": "C is correct. Anthropic's refusal reference says sending the same request to the same model usually returns another refusal, and so does adding turns to a conversation that still holds the declined turn; instead remove, rephrase or clear it, or retry on a fallback model. A treats a deterministic 200 outcome as transient. B tries to steer around a safety decision rather than handling it, and is not a documented recovery. D misreads refusals: they are 200 responses, not quota errors.",
-        "vi": "C đúng. Tài liệu tham khảo về refusal của Anthropic cho biết gửi cùng request cho cùng model thường bị từ chối tiếp, và thêm lượt vào hội thoại vẫn còn giữ lượt bị từ chối cũng vậy; thay vào đó hãy xóa, diễn đạt lại hoặc xóa sạch lịch sử, hoặc thử lại trên model fallback. A coi một kết quả 200 tất định là tạm thời. B tìm cách lách quyết định an toàn thay vì xử lý nó, và không phải cách khôi phục có trong tài liệu. D hiểu sai refusal: chúng là response 200, không phải lỗi hạn mức."
+        "en": "C is correct. A refusal is a content decision that arrives as a normal 200 response, so it belongs in the fail-fast group: record it, tell the caller, and look at what was sent before trying again. Repeating the declined question with a plea attached is still a silent retry. A treats that decision as a transient fault, and waiting does not change it. B tries to steer around a safety decision rather than handling it. D misreads refusals: they are successful HTTP responses with <code>stop_reason: \"refusal\"</code>, not quota errors.",
+        "vi": "C đúng. Refusal là một quyết định về nội dung, đến dưới dạng response 200 bình thường, nên thuộc nhóm fail-fast: ghi lại, báo cho bên gọi, và xem lại thứ đã gửi trước khi thử tiếp. Lặp lại câu hỏi đã bị từ chối kèm một lời nài nỉ vẫn là retry âm thầm. A coi quyết định đó là lỗi tạm thời, trong khi chờ đợi không làm nó thay đổi. B tìm cách lách quyết định an toàn thay vì xử lý nó. D hiểu sai refusal: chúng là response HTTP thành công với <code>stop_reason: \"refusal\"</code>, không phải lỗi hạn mức."
       }
     },
     {

@@ -980,7 +980,7 @@
         },
         {
           "en": "Append each <code>partial_json</code> string to a buffer for that block index and parse the buffer when its <code>content_block_stop</code> arrives.",
-          "vi": "Nối từng chuỗi <code>partial_json</code> vào buffer theo index của block và parse buffer khi <code>content_block_stop</code> của block đó tới."
+          "vi": "Nối từng chuỗi <code>partial_json</code> vào buffer theo index của block và parse khi <code>content_block_stop</code> của block tới."
         },
         {
           "en": "Catch the decode error, then resend the same request without streaming and dispatch the route from the complete response.",
@@ -1099,8 +1099,8 @@
         1
       ],
       "explanation": {
-        "en": "<b>B</b> is correct: the stop-reason docs say that when a response hits <code>max_tokens</code> with an incomplete <code>tool_use</code> block, you retry with a higher <code>max_tokens</code> to get the full call; the loop must never execute a truncated tool input. <b>A</b> risks creating a wrong invoice whenever the partial input happens to validate. <b>C</b> does not work for tool calls: a tool_use block cannot be partially resumed by asking Claude to continue the JSON. <b>D</b> misreads the signal: <code>max_tokens</code> is your output cap, not a refusal or a context limit.",
-        "vi": "<b>B</b> đúng: tài liệu stop reason nói khi response chạm <code>max_tokens</code> với block <code>tool_use</code> chưa hoàn chỉnh, hãy gửi lại với <code>max_tokens</code> cao hơn để nhận lệnh gọi đầy đủ; vòng lặp không bao giờ được thực thi input tool bị cắt. <b>A</b> có nguy cơ tạo hóa đơn sai khi input dở dang tình cờ vẫn hợp lệ. <b>C</b> không dùng được cho tool call: không thể yêu cầu Claude viết tiếp JSON của một block tool_use dở. <b>D</b> hiểu sai tín hiệu: <code>max_tokens</code> là giới hạn output bạn đặt, không phải refusal hay giới hạn context."
+        "en": "<b>B</b> is correct: <code>max_tokens</code> means the reply was cut off mid-structure, so the tool input is partial. Only a <code>tool_use</code> stop reason says the calls are ready to run; here the loop must not execute anything, and a retry needs a larger output cap. <b>A</b> risks creating a wrong invoice whenever the partial input happens to validate. <b>C</b> appends a user turn with no <code>tool_result</code> after a <code>tool_use</code> block, which breaks the pairing rule, so the request is rejected. <b>D</b> misreads the signal: <code>max_tokens</code> is your output cap, not a refusal or a context limit.",
+        "vi": "<b>B</b> đúng: <code>max_tokens</code> nghĩa là câu trả lời bị cắt giữa cấu trúc, nên input của tool còn dở dang. Chỉ stop reason <code>tool_use</code> mới báo lệnh gọi đã sẵn sàng để chạy; ở đây vòng lặp không được thực thi gì, và lần gửi lại cần giới hạn output lớn hơn. <b>A</b> có nguy cơ tạo hóa đơn sai khi input dở dang tình cờ vẫn hợp lệ. <b>C</b> nối một lượt user không có <code>tool_result</code> sau block <code>tool_use</code>, vi phạm quy tắc ghép cặp nên request bị từ chối. <b>D</b> hiểu sai tín hiệu: <code>max_tokens</code> là giới hạn output bạn đặt, không phải refusal hay giới hạn context."
       }
     },
     {
@@ -1146,13 +1146,13 @@
       "select": 1,
       "difficulty": 1,
       "stem": {
-        "en": "A pharmacy chatbot wraps <code>client.messages.create()</code> in <code>try/except anthropic.APIStatusError</code>; the <code>except</code> branch retries the request on a fallback model. QA finds that for some medication questions the bot shows a blank reply and never falls back. The logged responses have HTTP 200, <code>stop_reason: \"refusal\"</code>, and a populated <code>stop_details</code>. What is the correct change?",
-        "vi": "Một chatbot nhà thuốc bọc <code>client.messages.create()</code> trong <code>try/except anthropic.APIStatusError</code>; nhánh <code>except</code> gửi lại request trên model fallback. QA phát hiện với một số câu hỏi về thuốc, bot hiển thị câu trả lời trống và không bao giờ fallback. Các response được log có HTTP 200, <code>stop_reason: \"refusal\"</code> và <code>stop_details</code> có dữ liệu. Thay đổi đúng là gì?"
+        "en": "A pharmacy chatbot wraps <code>client.messages.create()</code> in <code>try/except anthropic.APIStatusError</code>; the <code>except</code> branch logs the failure and shows the user a clear error message. QA finds that for some medication questions the bot shows a blank reply and nothing is logged. The captured responses have HTTP 200 and <code>stop_reason: \"refusal\"</code>. What is the correct change?",
+        "vi": "Một chatbot nhà thuốc bọc <code>client.messages.create()</code> trong <code>try/except anthropic.APIStatusError</code>; nhánh <code>except</code> ghi log sự cố và hiển thị thông báo lỗi rõ ràng cho người dùng. QA phát hiện với một số câu hỏi về thuốc, bot hiển thị câu trả lời trống và không có gì được ghi log. Các response thu được có HTTP 200 và <code>stop_reason: \"refusal\"</code>. Thay đổi đúng là gì?"
       },
       "options": [
         {
-          "en": "Check for <code>stop_reason == \"refusal\"</code> on the success path, read <code>stop_details</code>, and run the fallback from there.",
-          "vi": "Kiểm tra <code>stop_reason == \"refusal\"</code> ở nhánh thành công, đọc <code>stop_details</code>, và chạy fallback từ đó."
+          "en": "Check for <code>stop_reason == \"refusal\"</code> on the success path, log it, and surface it to the caller as a refusal.",
+          "vi": "Kiểm tra <code>stop_reason == \"refusal\"</code> ở nhánh thành công, ghi log, và báo cho bên gọi."
         },
         {
           "en": "Configure the SDK client to raise an exception on refusals, so that the existing <code>except</code> branch can handle them.",
@@ -1163,16 +1163,16 @@
           "vi": "Retry cùng request trên cùng model tối đa ba lần có backoff, vì refusal thường chỉ là tạm thời."
         },
         {
-          "en": "Add a system prompt line instructing Claude never to refuse, so that the fallback path is no longer needed at all.",
-          "vi": "Thêm một dòng system prompt yêu cầu Claude không bao giờ từ chối, để không cần nhánh fallback nữa."
+          "en": "Add a system prompt line instructing Claude never to refuse, so that this path is no longer needed at all.",
+          "vi": "Thêm một dòng system prompt yêu cầu Claude không bao giờ từ chối, để không cần nhánh xử lý này nữa."
         }
       ],
       "answer": [
         0
       ],
       "explanation": {
-        "en": "<b>A</b> is correct: the docs state that safety classifiers return <code>refusal</code> as a normal HTTP 200 response, not an error, with <code>stop_details</code> naming the category; the documented remedy is to retry on a fallback model (or rephrase), which must be triggered from the success path. <b>B</b> is wrong: there is no such SDK switch, and stop reasons are not errors. <b>C</b> retries a deterministic outcome on the same model. <b>D</b> is ineffective prompt wording and does not change classifier behavior.",
-        "vi": "<b>A</b> đúng: tài liệu nói bộ phân loại an toàn trả <code>refusal</code> như một response HTTP 200 bình thường, không phải lỗi, kèm <code>stop_details</code> nêu loại vi phạm; cách xử lý theo tài liệu là thử lại trên model fallback (hoặc diễn đạt lại), và phải kích hoạt từ nhánh thành công. <b>B</b> sai: SDK không có công tắc như vậy, và stop reason không phải lỗi. <b>C</b> retry một kết quả xác định trên cùng model. <b>D</b> là câu prompt vô hiệu, không thay đổi hành vi của bộ phân loại."
+        "en": "<b>A</b> is correct: a refusal arrives as an ordinary HTTP 200, so exception handlers and status-code checks never see it. Only reading <code>stop_reason</code> on the success path reveals it; then log it and tell the caller. <b>B</b> is wrong: a refusal is a completed response rather than an API error, so there is no error for the client to raise; your own code must check. <b>C</b> treats a content decision as a transient fault; the identical request is not a candidate for retry. <b>D</b> is prompt wording, which cannot guarantee that no refusal ever occurs, and the blank reply stays unhandled.",
+        "vi": "<b>A</b> đúng: refusal tới dưới dạng một HTTP 200 bình thường, nên khối bắt exception và việc kiểm tra status code không bao giờ thấy nó. Chỉ khi đọc <code>stop_reason</code> ở nhánh thành công mới phát hiện được; sau đó ghi log và báo cho bên gọi. <b>B</b> sai: refusal là một response đã hoàn tất chứ không phải lỗi API, nên client không có lỗi nào để ném; code của bạn phải tự kiểm tra. <b>C</b> coi một quyết định về nội dung là lỗi tạm thời; request y hệt không phải đối tượng để retry. <b>D</b> chỉ là câu chữ trong prompt, không đảm bảo không bao giờ có refusal, và câu trả lời trống vẫn không được xử lý."
       }
     },
     {
@@ -1232,7 +1232,7 @@
         },
         {
           "en": "Keep the three separate user messages but insert a short assistant acknowledgement between each pair so that the roles alternate.",
-          "vi": "Giữ ba user message nhưng chèn một câu xác nhận ngắn của assistant giữa chúng để các vai luân phiên."
+          "vi": "Giữ nguyên ba user message riêng biệt nhưng chèn một câu xác nhận ngắn của assistant vào giữa mỗi cặp để các vai luân phiên."
         },
         {
           "en": "Combine the three outputs into one plain text block in a user message, without any <code>tool_use_id</code> references.",
@@ -1295,8 +1295,8 @@
       "select": 1,
       "difficulty": 2,
       "stem": {
-        "en": "A data-engineering agent runs on Claude Opus 5.6 with adaptive thinking in a manual tool loop. To shrink payloads, a developer changed the loop to keep only <code>text</code> and <code>tool_use</code> blocks when appending each assistant response to history. Since then, requests still succeed, but multi-step migrations lose track of decisions made earlier in the same loop. What is the correct fix?",
-        "vi": "Một agent data engineering chạy trên Claude Opus 5.6 với adaptive thinking trong vòng lặp tool tự viết. Để giảm kích thước payload, một developer sửa vòng lặp chỉ giữ block <code>text</code> và <code>tool_use</code> khi nối mỗi response của assistant vào lịch sử. Từ đó, request vẫn thành công nhưng các migration nhiều bước quên mất những quyết định đã đưa ra trước đó trong cùng vòng lặp. Cách sửa đúng là gì?"
+        "en": "A data-engineering agent runs on Claude Opus 5.6 with adaptive thinking in a manual tool loop. To shrink payloads, a developer changed the loop to replace the text of each <code>thinking</code> block with a one-line summary before appending the assistant response to history. Since then, the request that follows each tool call is rejected. What is the correct fix?",
+        "vi": "Một agent data engineering chạy trên Claude Opus 5.6 với adaptive thinking trong vòng lặp tool tự viết. Để giảm kích thước payload, một developer sửa vòng lặp để thay phần text của mỗi block <code>thinking</code> bằng một câu tóm tắt trước khi nối response của assistant vào lịch sử. Từ đó, request ngay sau mỗi lần gọi tool đều bị từ chối. Cách sửa đúng là gì?"
       },
       "options": [
         {
@@ -1304,12 +1304,12 @@
           "vi": "Đặt <code>display</code> của thinking thành <code>\"omitted\"</code> để block thinking rỗng và không cần gửi lại nữa."
         },
         {
-          "en": "Send <code>thinking: {\"type\": \"disabled\"}</code> on the tool rounds and switch adaptive thinking back on only for the final answer.",
-          "vi": "Gửi <code>thinking: {\"type\": \"disabled\"}</code> ở các vòng tool và chỉ bật lại adaptive thinking cho câu trả lời cuối."
+          "en": "Move the one-line summaries into a <code>text</code> block and leave the <code>thinking</code> blocks out of the history completely.",
+          "vi": "Chuyển các câu tóm tắt sang một block <code>text</code> và bỏ hẳn các block <code>thinking</code> ra khỏi lịch sử."
         },
         {
           "en": "Append each assistant response exactly as returned, keeping its <code>thinking</code> and <code>redacted_thinking</code> blocks in their original order.",
-          "vi": "Nối mỗi response của assistant đúng như nhận được, giữ các block <code>thinking</code> và <code>redacted_thinking</code> theo đúng thứ tự ban đầu."
+          "vi": "Nối mỗi response của assistant đúng như nhận được, giữ nguyên các block <code>thinking</code> và <code>redacted_thinking</code>."
         },
         {
           "en": "Keep only the final thinking block of each response and drop the earlier ones, because the last block carries the signature that covers the whole turn.",
@@ -1320,8 +1320,8 @@
         2
       ],
       "explanation": {
-        "en": "<b>C</b> is correct: in a tool loop the docs require sending the assistant message whole, with every thinking and redacted_thinking block in order. Dropping some blocks returns a 400; dropping all of them loses the reasoning even when no error appears, which is exactly the symptom here. <b>A</b> only changes what text is shown; the blocks and signatures still exist and must be returned. <b>B</b> fails on Opus 5.6, which rejects <code>disabled</code>, and changing thinking mid-turn is itself a problem. <b>D</b> is a partial drop, which the docs list as a 400 cause.",
-        "vi": "<b>C</b> đúng: trong vòng lặp tool, tài liệu yêu cầu gửi lại nguyên assistant message, với mọi block thinking và redacted_thinking theo thứ tự. Bỏ một số block sẽ bị 400; bỏ toàn bộ thì mất phần suy luận dù không báo lỗi, đúng với triệu chứng ở đây. <b>A</b> chỉ đổi phần text hiển thị; block và chữ ký vẫn tồn tại và phải gửi lại. <b>B</b> thất bại trên Opus 5.6 vì model này từ chối <code>disabled</code>, và đổi thinking giữa lượt bản thân đã là vấn đề. <b>D</b> là bỏ một phần, nguyên nhân gây 400 theo tài liệu."
+        "en": "<b>C</b> is correct: every thinking block carries a signature that proves its reasoning was not altered, so in a tool loop the blocks must go back exactly as received, and redacted ones too. A summary no longer matches the signature. <b>A</b> only changes what text is shown; the blocks still exist and still have to be returned. <b>B</b> replaces an edited block with a missing one, which breaks the same carry-back rule. <b>D</b> also drops blocks: each has its own signature and none stands in for the others. If payload size is the real worry, manage context by other means, such as compaction.",
+        "vi": "<b>C</b> đúng: mỗi block thinking mang một chữ ký chứng minh phần suy luận không bị sửa, nên trong vòng lặp tool các block phải được gửi lại đúng như khi nhận, kể cả block redacted. Bản tóm tắt không còn khớp với chữ ký. <b>A</b> chỉ đổi phần text hiển thị; các block vẫn tồn tại và vẫn phải gửi lại. <b>B</b> thay block bị sửa bằng block bị thiếu, vẫn phạm cùng quy tắc gửi trả nguyên vẹn. <b>D</b> cũng là bỏ block: mỗi block có chữ ký riêng và không block nào đại diện cho block khác. Nếu lo về kích thước payload, hãy quản lý context bằng cách khác, ví dụ compaction."
       }
     },
     {
@@ -1526,7 +1526,7 @@
         },
         {
           "en": "Host the screenshots on the company intranet and switch every image block to the <code>url</code> source type pointing at that internal host.",
-          "vi": "Lưu ảnh trên mạng nội bộ công ty và chuyển block image sang source kiểu <code>url</code> trỏ tới máy chủ đó."
+          "vi": "Lưu các ảnh chụp màn hình trên mạng nội bộ công ty và chuyển mọi block image sang source kiểu <code>url</code> trỏ tới máy chủ nội bộ đó."
         },
         {
           "en": "Re-encode every screenshot as a heavily compressed JPEG so that each image is a fraction of its current size.",
@@ -1607,11 +1607,11 @@
         },
         {
           "en": "Move the timestamp out of the system prompt to after the breakpoint, such as into the user turn, so the cached prefix is identical.",
-          "vi": "Chuyển timestamp ra khỏi system prompt về sau breakpoint, ví dụ vào lượt user, để prefix được cache luôn giống hệt nhau."
+          "vi": "Chuyển timestamp khỏi system prompt ra sau breakpoint, ví dụ vào lượt user, để prefix được cache giống hệt nhau."
         },
         {
           "en": "Replace the block-level breakpoint with a top-level <code>cache_control</code> field so that the API chooses and places the cache breakpoint automatically.",
-          "vi": "Thay breakpoint cấp block bằng trường <code>cache_control</code> cấp cao nhất để API tự đặt breakpoint."
+          "vi": "Thay breakpoint cấp block bằng trường <code>cache_control</code> ở cấp cao nhất để API tự động chọn và đặt breakpoint cho cache."
         }
       ],
       "answer": [
@@ -1643,7 +1643,7 @@
         },
         {
           "en": "Prompt caching on system prompts requires an extra beta header, and requests sent without that header silently fall back to uncached processing.",
-          "vi": "Prompt caching cho system prompt cần beta header, và request không có header sẽ âm thầm xử lý không cache."
+          "vi": "Prompt caching cho system prompt cần thêm một beta header, và request gửi thiếu header đó sẽ âm thầm chuyển về xử lý không cache."
         },
         {
           "en": "System prompts can only be cached with the 1-hour TTL, so the 5-minute ephemeral setting is discarded by the API.",
@@ -1665,8 +1665,8 @@
       "select": 2,
       "difficulty": 3,
       "stem": {
-        "en": "A Go service for a travel agency builds the <code>tools</code> array by ranging over a <code>map[string]Tool</code>, and each tool description starts with <code>\"For tenant {tenantName}: ...\"</code>. A breakpoint sits on the last system block, after a large static system prompt. Within a single tenant, cache reads are near zero even for back-to-back identical questions. Which TWO changes are needed to get cache hits? (Choose TWO.)",
-        "vi": "Một dịch vụ Go của công ty du lịch tạo mảng <code>tools</code> bằng cách duyệt <code>map[string]Tool</code>, và mô tả mỗi tool bắt đầu bằng <code>\"For tenant {tenantName}: ...\"</code>. Một breakpoint nằm ở block system cuối, sau một system prompt tĩnh dung lượng lớn. Trong cùng một tenant, cache read gần như bằng 0 kể cả với các câu hỏi giống hệt nhau gửi liên tiếp. HAI thay đổi nào cần thiết để có cache hit? (Chọn HAI.)"
+        "en": "A Go service for a travel agency builds the <code>tools</code> array by ranging over a <code>map[string]Tool</code>, and each tool description starts with <code>\"For tenant {tenantName}: ...\"</code>. A breakpoint sits on the last system block, after a large static system prompt; the tool definitions come before it in the cached prefix. Within a single tenant, cache reads are near zero even for back-to-back identical questions. Which TWO changes are needed to get cache hits? (Choose TWO.)",
+        "vi": "Một dịch vụ Go của công ty du lịch tạo mảng <code>tools</code> bằng cách duyệt <code>map[string]Tool</code>, và mô tả mỗi tool bắt đầu bằng <code>\"For tenant {tenantName}: ...\"</code>. Một breakpoint nằm ở block system cuối, sau một system prompt tĩnh dung lượng lớn; các định nghĩa tool đứng trước nó trong prefix được cache. Trong cùng một tenant, cache read gần như bằng 0 kể cả với các câu hỏi giống hệt nhau gửi liên tiếp. HAI thay đổi nào cần thiết để có cache hit? (Chọn HAI.)"
       },
       "options": [
         {
@@ -1757,11 +1757,11 @@
         },
         {
           "en": "Fix the template, dry-run one request with the Messages API, then resubmit only the errored and expired items by <code>custom_id</code>.",
-          "vi": "Sửa template, chạy thử một request bằng Messages API, rồi chỉ gửi lại các mục errored và expired theo <code>custom_id</code>."
+          "vi": "Sửa template, chạy thử một request, rồi chỉ gửi lại các mục errored và expired theo <code>custom_id</code>."
         },
         {
-          "en": "Resubmit the whole batch after fixing the template, because a batch with any errored items is billed in full anyway.",
-          "vi": "Gửi lại toàn bộ batch sau khi sửa template, vì batch có mục errored vẫn bị tính phí toàn bộ."
+          "en": "Resubmit the whole batch after fixing the template, so that all 20,000 summaries come from a single run.",
+          "vi": "Gửi lại toàn bộ batch sau khi sửa template, để cả 20.000 bản tóm tắt đều đến từ cùng một lần chạy."
         },
         {
           "en": "Run the 800 failed items through the real-time Messages API with streaming enabled so that they can neither error nor expire again.",
@@ -1772,8 +1772,8 @@
         1
       ],
       "explanation": {
-        "en": "<b>B</b> is correct: errored results from validation problems won't succeed until the request is fixed; the docs recommend dry-running one request shape with the Messages API, and since each request is independent you only resubmit failures, matched by <code>custom_id</code>. Errored, canceled and expired requests aren't billed. <b>A</b> resubmits a deterministic validation error and re-pays for 19,200 successes. <b>C</b> is wrong: you are not billed for errored items. <b>D</b> is possible for small volumes but pays full price, and streaming doesn't fix a missing <code>max_tokens</code>.",
-        "vi": "<b>B</b> đúng: kết quả errored do lỗi validate sẽ không thành công cho tới khi sửa request; tài liệu khuyên chạy thử một request bằng Messages API, và vì mỗi request độc lập nên chỉ cần gửi lại phần lỗi, khớp theo <code>custom_id</code>. Request errored, canceled và expired không bị tính phí. <b>A</b> gửi lại một lỗi validate xác định và trả tiền lại cho 19.200 request đã thành công. <b>C</b> sai: mục errored không bị tính phí. <b>D</b> làm được với số lượng nhỏ nhưng trả giá đầy đủ, và streaming không sửa được việc thiếu <code>max_tokens</code>."
+        "en": "<b>B</b> is correct: an <code>invalid_request_error</code> is terminal, so those items fail identically until the template is fixed; testing one request first is cheap proof of the fix. Each request in a batch is independent and labelled by <code>custom_id</code>, so only the failures need to go again. <b>A</b> repeats a deterministic validation error and pays again for 19,200 results you already have. <b>C</b> fixes the cause but still redoes and re-pays the successful work. <b>D</b> gives up the lower batch price for a job nobody is waiting on, and streaming does not supply the missing <code>max_tokens</code>.",
+        "vi": "<b>B</b> đúng: <code>invalid_request_error</code> là lỗi không thể retry, nên các mục đó sẽ hỏng y hệt cho tới khi sửa template; chạy thử một request trước là cách rẻ để chứng minh đã sửa đúng. Mỗi request trong batch độc lập và có nhãn <code>custom_id</code>, nên chỉ cần gửi lại phần lỗi. <b>A</b> lặp lại một lỗi validate xác định và trả tiền lần nữa cho 19.200 kết quả đã có. <b>C</b> sửa đúng nguyên nhân nhưng vẫn làm lại và trả tiền lại cho phần đã thành công. <b>D</b> bỏ mức giá batch rẻ hơn cho một việc không ai chờ, và streaming không bổ sung được <code>max_tokens</code> bị thiếu."
       }
     },
     {
@@ -1825,7 +1825,7 @@
       "options": [
         {
           "en": "Treat <code>model_context_window_exceeded</code> as truncation too, and reduce or chunk the input so that output has room in the window.",
-          "vi": "Coi <code>model_context_window_exceeded</code> cũng là bị cắt, và giảm hoặc chia nhỏ input để output còn chỗ trong context window."
+          "vi": "Coi <code>model_context_window_exceeded</code> cũng là bị cắt, và giảm hoặc chia nhỏ input để output còn chỗ."
         },
         {
           "en": "Raise <code>max_tokens</code> to the model's maximum output so that the context-window stop reason can no longer occur.",
@@ -1837,7 +1837,7 @@
         },
         {
           "en": "Ignore it, because this stop reason means the model finished early on its own and the summary is complete even if it reads oddly.",
-          "vi": "Bỏ qua, vì stop reason này nghĩa là model đã kết thúc sớm và bản tóm tắt vẫn đầy đủ dù đọc hơi lạ."
+          "vi": "Bỏ qua, vì stop reason này nghĩa là model tự kết thúc sớm và bản tóm tắt vẫn đầy đủ dù đọc có hơi lạ."
         }
       ],
       "answer": [
@@ -1872,8 +1872,8 @@
           "vi": "Bật prompt caching cho system prompt để API giữ lại các lượt trước của hội thoại giữa các lần gọi."
         },
         {
-          "en": "Use message threads, keep your own copy of every turn, and replay it in a new create request after <code>thread_not_found</code>.",
-          "vi": "Dùng message threads, giữ bản sao của mọi lượt, và replay trong một create request mới khi gặp <code>thread_not_found</code>."
+          "en": "Keep a running summary of earlier turns in the app's own store and send it together with the most recent turns.",
+          "vi": "Lưu một bản tóm tắt cập nhật dần của các lượt trước trong kho dữ liệu của ứng dụng và gửi nó kèm các lượt gần nhất."
         },
         {
           "en": "Raise <code>max_tokens</code> so that each response has enough room to restate what the member said in earlier turns.",
@@ -1885,8 +1885,8 @@
         3
       ],
       "explanation": {
-        "en": "<b>A</b> and <b>D</b> are correct: the Messages API is stateless, so the application must supply prior turns, either by resending the history or by using message threads, where the app sends only new turns but must keep its own copy as the source of truth and replay when a thread can't be continued. <b>B</b> asks Claude to remember content it never received. <b>C</b> is wrong: caching reuses a prefix you send; it does not store conversation state for you. <b>E</b> is unrelated to what the request contains.",
-        "vi": "<b>A</b> và <b>D</b> đúng: Messages API không lưu trạng thái, nên ứng dụng phải cung cấp các lượt trước, hoặc bằng cách gửi lại lịch sử, hoặc bằng message threads, nơi ứng dụng chỉ gửi lượt mới nhưng vẫn phải giữ bản sao làm nguồn chuẩn và replay khi thread không tiếp tục được. <b>B</b> yêu cầu Claude nhớ nội dung nó chưa từng nhận. <b>C</b> sai: caching dùng lại prefix bạn gửi, không lưu trạng thái hội thoại thay bạn. <b>E</b> không liên quan tới việc request chứa gì."
+        "en": "<b>A</b> and <b>D</b> are correct: Claude sees only what the current request contains, so the application must supply earlier turns. Sending the full history keeps every detail but costs more as the chat grows; a stored summary plus recent turns is cheaper but keeps only what the summary preserved. <b>B</b> asks Claude to remember content it never received. <b>C</b> is wrong: caching reuses processing of a prefix you send again; it does not store a conversation for you. <b>E</b> raises the reply's length cap and changes nothing about what the request contains.",
+        "vi": "<b>A</b> và <b>D</b> đúng: Claude chỉ thấy những gì request hiện tại chứa, nên ứng dụng phải cung cấp các lượt trước. Gửi toàn bộ lịch sử giữ được mọi chi tiết nhưng tốn hơn khi hội thoại dài ra; bản tóm tắt đã lưu kèm các lượt gần nhất rẻ hơn nhưng chỉ giữ những gì bản tóm tắt ghi lại. <b>B</b> yêu cầu Claude nhớ nội dung nó chưa từng nhận. <b>C</b> sai: caching dùng lại phần xử lý của một prefix bạn gửi lại, không lưu hội thoại thay bạn. <b>E</b> chỉ nâng giới hạn độ dài câu trả lời, không thay đổi nội dung của request."
       }
     },
     {
@@ -1979,7 +1979,7 @@
       "options": [
         {
           "en": "Strengthen the system prompt with an all-caps warning plus two worked examples of politely refusing to disclose the SSN to users.",
-          "vi": "Làm mạnh system prompt bằng cảnh báo viết hoa và hai ví dụ từ chối tiết lộ SSN cho người dùng."
+          "vi": "Tăng cường system prompt bằng một cảnh báo viết hoa toàn bộ cùng hai ví dụ mẫu về cách lịch sự từ chối tiết lộ SSN cho người dùng."
         },
         {
           "en": "Remove or mask the SSN in the application before building the request, and include only the fields the HR answers need.",
@@ -2215,8 +2215,8 @@
           "vi": "Chuyển việc trích xuất sang một strict tool call, vì input của tool được phép bỏ trường bắt buộc khi thiếu dữ liệu."
         },
         {
-          "en": "Let <code>policy_number</code> be null (type <code>[\"string\", \"null\"]</code>) so that a missing value can be stated.",
-          "vi": "Cho phép <code>policy_number</code> là null (kiểu <code>[\"string\", \"null\"]</code>) để có thể nêu rõ là thiếu giá trị."
+          "en": "Take <code>policy_number</code> out of the <code>required</code> list, so that it can be left out when an email has none.",
+          "vi": "Bỏ <code>policy_number</code> khỏi danh sách <code>required</code>, để có thể bỏ trống khi email không có số này."
         }
       ],
       "answer": [
@@ -2224,8 +2224,8 @@
         4
       ],
       "explanation": {
-        "en": "<b>A</b> and <b>E</b> are correct: structured outputs guarantee schema compliance, so if the schema allows no honest answer for an out-of-scope category or absent field, Claude must pick some listed value or produce a string. Adding an explicit catch-all and a nullable field makes \"not present\" expressible and auditable. <b>B</b> conflicts with a schema that still demands a string. <b>C</b> doesn't change what values are permitted. <b>D</b> is false: strict tools enforce required fields too.",
-        "vi": "<b>A</b> và <b>E</b> đúng: structured outputs đảm bảo tuân thủ schema, nên nếu schema không chừa câu trả lời trung thực cho phân loại ngoài phạm vi hoặc trường bị thiếu, Claude buộc phải chọn một giá trị có sẵn hoặc sinh ra một chuỗi. Thêm giá trị bao quát rõ ràng và trường cho phép null giúp diễn đạt và kiểm toán được tình trạng \"không có\". <b>B</b> mâu thuẫn với schema vẫn đòi một chuỗi. <b>C</b> không thay đổi các giá trị được phép. <b>D</b> sai: strict tool cũng bắt buộc trường required."
+        "en": "<b>A</b> and <b>E</b> are correct: the output is constrained to the schema, so when the schema leaves no honest answer, Claude has to pick a listed category or make up a string. A catch-all value and an optional field both let the output say that something does not fit or is absent. <b>B</b> conflicts with a schema that still demands the string on every call. <b>C</b> buys more reasoning but does not change which values are permitted. <b>D</b> is false: a strict tool validates its arguments against the schema, so a required field stays required.",
+        "vi": "<b>A</b> và <b>E</b> đúng: output bị ràng buộc theo schema, nên khi schema không chừa câu trả lời trung thực, Claude phải chọn một phân loại có sẵn hoặc bịa ra một chuỗi. Một giá trị bao quát và một trường tùy chọn đều cho phép output nói rằng có thứ không khớp hoặc không tồn tại. <b>B</b> mâu thuẫn với schema vẫn đòi chuỗi đó ở mọi lần gọi. <b>C</b> mua thêm suy luận nhưng không đổi các giá trị được phép. <b>D</b> sai: strict tool kiểm tra tham số theo schema, nên trường bắt buộc vẫn là bắt buộc."
       }
     },
     {
@@ -2321,7 +2321,7 @@
         },
         {
           "en": "The bot's API key lacks repository permission, so it cannot read <code>CLAUDE.md</code>; grant the key read access to the repo.",
-          "vi": "API key của bot thiếu quyền repo nên không đọc được <code>CLAUDE.md</code>; hãy cấp quyền đọc repo cho key."
+          "vi": "API key của bot thiếu quyền trên repository nên không đọc được <code>CLAUDE.md</code>; hãy cấp cho key quyền đọc repo."
         },
         {
           "en": "<code>CLAUDE.md</code> is only honored at high effort levels, so the bot should set <code>effort</code> to <code>max</code> on each review.",
@@ -2392,8 +2392,8 @@
           "vi": "Claude trả lời từ dữ liệu huấn luyện và bịa trích dẫn; hãy thêm chỉ dẫn yêu cầu chỉ trích dẫn trang thực sự đã mở."
         },
         {
-          "en": "Server tools run on Anthropic's side, out of the proxy's view; restrict them per request or in the Console, or use a client tool via the proxy.",
-          "vi": "Server tool chạy phía Anthropic, ngoài tầm nhìn của proxy; hãy giới hạn chúng theo request hoặc trong Console, hoặc dùng tool phía client đi qua proxy."
+          "en": "Server tools run on Anthropic's side, out of the proxy's view; for control over sources, use a client search tool behind the proxy.",
+          "vi": "Server tool chạy phía Anthropic, ngoài tầm nhìn của proxy; muốn kiểm soát nguồn thì dùng client tool tìm kiếm chạy sau proxy."
         },
         {
           "en": "The proxy only inspects HTTP/1.1 traffic; upgrade it to inspect HTTP/2 so that the searches made by the web_search tool become visible.",
@@ -2404,8 +2404,8 @@
         2
       ],
       "explanation": {
-        "en": "<b>C</b> is correct: <code>web_search</code> is a server tool, executed by the API on Anthropic's side; your application only sends the request and receives results, so the bank's proxy cannot see or filter the searches. Control comes from the tool's own configuration and the organization's Console Capabilities settings, or by replacing it with a client tool whose traffic goes through the proxy. <b>A</b> and <b>D</b> assume the traffic originates from the bank's network. <b>B</b> ignores that a server tool genuinely ran.",
-        "vi": "<b>C</b> đúng: <code>web_search</code> là server tool, được API thực thi phía Anthropic; ứng dụng của bạn chỉ gửi request và nhận kết quả, nên proxy của ngân hàng không thấy hay lọc được các lượt tìm kiếm. Kiểm soát đến từ cấu hình của chính tool và các thiết lập Capabilities của tổ chức trong Console, hoặc thay bằng client tool có lưu lượng đi qua proxy. <b>A</b> và <b>D</b> giả định lưu lượng xuất phát từ mạng của ngân hàng. <b>B</b> bỏ qua việc server tool thực sự đã chạy."
+        "en": "<b>C</b> is correct: <code>web_search</code> is a server tool. The application only declares it; Anthropic runs the search and the result comes back in the same response, so no traffic from the bank's network ever reaches those sites. A client tool runs where the bank's own code runs, so its requests do pass through the proxy and its filters. <b>A</b> and <b>D</b> both assume that the search traffic starts in the bank's network, which it does not. <b>B</b> ignores that a server tool genuinely ran; a missing proxy log proves nothing about the citations.",
+        "vi": "<b>C</b> đúng: <code>web_search</code> là server tool. Ứng dụng chỉ khai báo nó; Anthropic chạy việc tìm kiếm và kết quả trả về trong cùng response, nên không có traffic nào từ mạng của ngân hàng tới các trang đó. Client tool chạy ở nơi code của ngân hàng chạy, nên request của nó đi qua proxy và bộ lọc. <b>A</b> và <b>D</b> đều giả định traffic tìm kiếm xuất phát từ mạng của ngân hàng, điều này không đúng. <b>B</b> bỏ qua việc server tool đã thực sự chạy; thiếu log ở proxy không chứng minh gì về các trích dẫn."
       }
     },
     {
@@ -2578,7 +2578,7 @@
         },
         {
           "en": "Enforce the limit in the tool implementation (reject any <code>percent</code> above 10 with an error) and keep the prompt rule as guidance.",
-          "vi": "Thực thi giới hạn trong phần cài đặt tool (từ chối mọi <code>percent</code> trên 10 kèm lỗi) và giữ quy tắc trong prompt như hướng dẫn."
+          "vi": "Thực thi giới hạn ngay trong tool (từ chối mọi <code>percent</code> trên 10 kèm lỗi) và giữ quy tắc trong prompt làm hướng dẫn."
         },
         {
           "en": "Switch to a larger model tier, which weighs system prompts above user messages strictly enough to make the rule absolute.",

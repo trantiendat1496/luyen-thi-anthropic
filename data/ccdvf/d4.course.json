@@ -1,0 +1,463 @@
+{
+ "questions": [
+  {
+   "id": "d4-q50",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum's audio-guide app calls <code>load_exhibit()</code>, passes the result to <code>compose_prompt()</code>, then asks Claude for a script. Unit tests of both functions pass on hand-made inputs, and a functional test confirms that one Claude call returns the right fields. After release, scripts contain only general art history. The trace shows that <code>load_exhibit()</code> returns a list of objects while <code>compose_prompt()</code> expects plain text, so the exhibit notes reach Claude garbled. Which test would have exposed this before release?",
+    "vi": "Ứng dụng thuyết minh của một bảo tàng gọi <code>load_exhibit()</code>, chuyển kết quả cho <code>compose_prompt()</code>, rồi nhờ Claude viết kịch bản. Unit test của cả hai hàm đều đạt với input tự soạn, và một functional test xác nhận một lần gọi Claude trả về đúng các trường. Sau khi phát hành, kịch bản chỉ toàn kiến thức mỹ thuật chung chung. Trace cho thấy <code>load_exhibit()</code> trả về một danh sách object trong khi <code>compose_prompt()</code> chờ văn bản thuần, nên ghi chú hiện vật đến Claude bị méo mó. Test nào đã có thể phát hiện lỗi này trước khi phát hành?"
+   },
+   "options": [
+    {
+     "en": "More unit cases for <code>load_exhibit()</code>, covering empty, very long and unusual exhibit records",
+     "vi": "Thêm unit case cho <code>load_exhibit()</code>, gồm hồ sơ hiện vật rỗng, rất dài và bất thường"
+    },
+    {
+     "en": "A functional test that sends Claude a clean, hand-written prompt and checks for <code>title</code> and <code>script</code>",
+     "vi": "Một functional test gửi Claude prompt sạch viết tay rồi kiểm tra có <code>title</code> và <code>script</code>"
+    },
+    {
+     "en": "An integration test that sends real <code>load_exhibit()</code> output through to the model call",
+     "vi": "Một integration test đưa output thật của <code>load_exhibit()</code> đi qua tới lần gọi model"
+    },
+    {
+     "en": "An end-to-end check that the app returns some non-empty script for every exhibit in the catalogue",
+     "vi": "Một kiểm tra end-to-end rằng ứng dụng trả về kịch bản không rỗng cho mọi hiện vật trong danh mục"
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Each part works alone; the defect sits where one hands its result to the other, and only a test that drives both together with real data exercises that contract. A examines one function more deeply, yet that function already does what it was written to do. B bypasses the faulty step by supplying a well-formed prompt, so it keeps passing. D runs the whole flow but asserts too little: the generic scripts were not empty, so it would have stayed green.",
+    "vi": "C đúng. Từng phần chạy riêng đều ổn; lỗi nằm ở chỗ phần này giao kết quả cho phần kia, và chỉ test chạy cả hai cùng nhau với dữ liệu thật mới kiểm tra được giao ước đó. A soi kỹ hơn một hàm, nhưng hàm ấy vốn đã làm đúng điều nó được viết để làm. B bỏ qua bước lỗi vì cung cấp sẵn prompt đúng dạng, nên vẫn luôn đạt. D chạy toàn bộ luồng nhưng kiểm tra quá ít: các kịch bản chung chung không hề rỗng, nên nó vẫn xanh."
+   },
+   "lesson": "486745-s06"
+  },
+  {
+   "id": "d4-q51",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A winery's tasting-note generator scores 6.1 on its eval. In one commit a developer rewrites the prompt, adds four examples and moves to a higher model tier. The score rises to 7.4, but each note now costs far more. The product owner asks which of the three changes earned the gain, so the others can be dropped. What should the developer do?",
+    "vi": "Công cụ viết ghi chú nếm rượu của một hãng vang đạt 6,1 điểm trên bộ eval. Trong một commit, lập trình viên viết lại prompt, thêm bốn ví dụ và chuyển lên tier model cao hơn. Điểm tăng lên 7,4, nhưng mỗi ghi chú giờ tốn hơn nhiều. Product owner hỏi thay đổi nào trong ba thay đổi tạo ra phần tăng, để bỏ những thay đổi còn lại. Lập trình viên nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Keep all three changes, because the average went up and the combination is now proven to work",
+     "vi": "Giữ cả ba thay đổi, vì điểm trung bình đã tăng và tổ hợp này đã được chứng minh là hiệu quả"
+    },
+    {
+     "en": "Keep the new model tier and drop the rest, since the tier usually has the largest effect on scores",
+     "vi": "Giữ tier model mới và bỏ phần còn lại, vì tier thường ảnh hưởng lớn nhất đến điểm"
+    },
+    {
+     "en": "Run the combined version on more cases, so the size of the gain is known with greater certainty",
+     "vi": "Chạy phiên bản gộp trên nhiều case hơn để biết chắc hơn mức tăng là bao nhiêu"
+    },
+    {
+     "en": "Return to the baseline, apply the changes one at a time, and re-run the eval after each",
+     "vi": "Quay về baseline, áp dụng từng thay đổi một, và chạy lại eval sau mỗi lần"
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. When several levers move together, the score says that something helped but not what. Isolating each change against the same cases attributes the gain, and shows whether the expensive tier is needed at all. A answers a different question and keeps paying for changes that may add nothing. B guesses instead of measuring. C gives a firmer figure for the bundle, yet still cannot split it into its parts.",
+    "vi": "D đúng. Khi nhiều đòn bẩy cùng thay đổi, điểm số cho biết có gì đó giúp ích nhưng không cho biết là gì. Tách riêng từng thay đổi trên cùng bộ case sẽ quy được phần tăng, và cho thấy tier đắt tiền có thật sự cần không. A trả lời một câu hỏi khác và tiếp tục trả tiền cho những thay đổi có thể vô ích. B đoán thay vì đo. C cho con số chắc hơn về cả gói, nhưng vẫn không tách được thành từng phần."
+   },
+   "lesson": "486745-s02"
+  },
+  {
+   "id": "d4-q52",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A parcel-locker company edits the prompt of its help assistant so that it handles missing pickup codes better. On the 120-case eval the average is 8.2 before the edit and 8.2 after it. The pull request says: \"No change in quality, safe to merge.\" What should the reviewer look at first?",
+    "vi": "Một công ty tủ nhận bưu kiện sửa prompt của trợ lý hỗ trợ để xử lý tốt hơn trường hợp thiếu mã nhận hàng. Trên bộ eval 120 case, điểm trung bình là 8,2 trước khi sửa và 8,2 sau khi sửa. Pull request ghi: “Chất lượng không đổi, merge an toàn.” Người review nên xem gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "The result of each case before and after, to see if gains on some hide breaks on others",
+     "vi": "Kết quả từng case trước và sau, để xem phần cải thiện có che mất những case bị hỏng không"
+    },
+    {
+     "en": "The average at two more decimal places, to see which of the two prompt versions is really ahead",
+     "vi": "Điểm trung bình với thêm hai chữ số thập phân, để xem phiên bản prompt nào thực sự nhỉnh hơn"
+    },
+    {
+     "en": "The length of the new prompt, since a prompt that grows without a higher score should be rejected",
+     "vi": "Độ dài của prompt mới, vì prompt dài ra mà điểm không tăng thì nên bị từ chối"
+    },
+    {
+     "en": "The judge's rubric, since an identical average proves that the judge cannot tell the versions apart",
+     "vi": "Rubric của judge, vì điểm trung bình giống hệt chứng tỏ judge không phân biệt được hai phiên bản"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. An average can stay flat while its contents move: a few cases fixed and a few others newly broken cancel out. Comparing case by case reveals that at once and shows which behavior regressed. B reads more precision into the very number that hides the problem. C looks at prompt size, which does not say whether customers get worse answers. D jumps to a conclusion the flat average does not support; the judge may have scored every case correctly.",
+    "vi": "A đúng. Điểm trung bình có thể đứng yên trong khi bên trong thay đổi: vài case được sửa và vài case khác mới hỏng triệt tiêu lẫn nhau. So từng case sẽ lộ ra ngay điều đó và cho thấy hành vi nào bị thụt lùi. B đọc thêm độ chính xác từ chính con số đang che giấu vấn đề. C nhìn vào độ dài prompt, thứ không cho biết khách có nhận câu trả lời tệ hơn không. D kết luận vội điều mà điểm trung bình đứng yên không chứng minh được; judge có thể đã chấm đúng mọi case."
+   },
+   "lesson": "486745-s02"
+  },
+  {
+   "id": "d4-q53",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A restaurant-booking assistant has this CI test: <code>assert reply == \"Your table for 4 is confirmed for 19:00.\"</code>. It fails on roughly one run in three, yet every failing reply is right, for example \"All set: 19:00, party of 4.\" The team wants a test that stays green for correct replies and still catches wrong bookings. What should they change?",
+    "vi": "Một trợ lý đặt bàn nhà hàng có test CI sau: <code>assert reply == \"Your table for 4 is confirmed for 19:00.\"</code>. Cứ khoảng ba lần chạy thì một lần fail, nhưng mọi câu trả lời bị fail đều đúng, ví dụ “All set: 19:00, party of 4.” Nhóm muốn một test luôn xanh với câu trả lời đúng mà vẫn bắt được đặt bàn sai. Họ nên đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Set <code>temperature</code> to 0, so that the assistant returns the same sentence on every run",
+     "vi": "Đặt <code>temperature</code> bằng 0 để trợ lý trả về cùng một câu ở mọi lần chạy"
+    },
+    {
+     "en": "Assert on the facts that must hold: the reply carries the right party size and time",
+     "vi": "Kiểm tra các dữ kiện bắt buộc đúng: câu trả lời có đúng số khách và giờ"
+    },
+    {
+     "en": "Re-run the test up to five times and mark it green as soon as one reply matches the string",
+     "vi": "Chạy lại test tối đa năm lần và đánh dấu xanh ngay khi có một câu trả lời khớp chuỗi"
+    },
+    {
+     "en": "Replace the expected sentence with the wording that the assistant has used most often this month",
+     "vi": "Thay câu mong đợi bằng cách diễn đạt mà trợ lý dùng nhiều nhất trong tháng này"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The model samples its wording, so one right answer can appear in many forms. A test should check the property that has to be true, here the party size and the time, and leave the phrasing free. A does not guarantee identical text even where the setting is accepted, and the newest models reject non-default sampling values. C hides the flakiness and adds calls while still testing the wrong thing. D swaps one fixed sentence for another, so other correct replies still fail.",
+    "vi": "B đúng. Model lấy mẫu cách diễn đạt, nên một câu trả lời đúng có thể xuất hiện dưới nhiều dạng. Test nên kiểm tra tính chất bắt buộc phải đúng, ở đây là số khách và giờ, còn câu chữ thì để tự do. A không bảo đảm văn bản giống hệt ngay cả khi thiết lập đó được chấp nhận, và các model mới nhất từ chối giá trị sampling khác mặc định. C che đi sự chập chờn và tốn thêm lần gọi mà vẫn kiểm tra sai thứ. D đổi một câu cố định lấy một câu cố định khác, nên các câu trả lời đúng khác vẫn fail."
+   },
+   "lesson": "486742-s02"
+  },
+  {
+   "id": "d4-q54",
+   "skill": "d4s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A theatre box office runs a 900-case eval on every commit. One LLM judge scores everything: whether the output is valid JSON, whether the seat count is between 1 and 10, and whether the message to the customer is faithful and polite. Each run is slow and expensive, so developers have begun to skip it. Which TWO changes cut the cost without losing coverage? (Choose TWO.)",
+    "vi": "Phòng vé của một nhà hát chạy bộ eval 900 case ở mỗi commit. Một LLM judge chấm mọi thứ: output có phải JSON hợp lệ không, số ghế có nằm trong khoảng 1 đến 10 không, và tin nhắn gửi khách có trung thực và lịch sự không. Mỗi lần chạy chậm và tốn kém, nên lập trình viên bắt đầu bỏ qua nó. HAI thay đổi nào giảm chi phí mà không mất độ phủ? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Remove the faithfulness and politeness criteria, since only code can grade objectively",
+     "vi": "Bỏ tiêu chí trung thực và lịch sự, vì chỉ có code mới chấm khách quan được"
+    },
+    {
+     "en": "Check the JSON and the seat range with code on every commit",
+     "vi": "Dùng code kiểm tra JSON và khoảng số ghế ở mỗi commit"
+    },
+    {
+     "en": "Grade the customer messages by exact match against one approved reference message per case",
+     "vi": "Chấm tin nhắn gửi khách bằng exact match với một tin nhắn mẫu đã duyệt cho mỗi case"
+    },
+    {
+     "en": "Keep the judge for the open-ended criteria and run it on a schedule",
+     "vi": "Giữ judge cho các tiêu chí mở và chạy nó theo lịch định kỳ"
+    },
+    {
+     "en": "Keep only the cases that pass today, so that each run finishes quickly and stays green",
+     "vi": "Chỉ giữ các case hiện đang đạt, để mỗi lần chạy xong nhanh và luôn xanh"
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "B and D are correct. Validity and a numeric range are rules that code verifies at almost no cost, so they suit every commit. Faithfulness and tone need a judge, which is one more model call per case, so it fits a slower periodic pass. A saves money by no longer measuring what customers read. C fails any good message that is worded differently from the reference. E removes the very cases that could reveal a problem.",
+    "vi": "B và D đúng. Tính hợp lệ và khoảng số là các quy tắc mà code kiểm tra gần như miễn phí, nên hợp với mọi commit. Trung thực và giọng điệu cần judge, tức thêm một lần gọi model cho mỗi case, nên hợp với đợt chạy định kỳ thưa hơn. A tiết kiệm bằng cách không đo nữa thứ khách hàng đọc. C đánh trượt mọi tin nhắn tốt có câu chữ khác mẫu. E loại bỏ đúng những case có thể làm lộ vấn đề."
+   },
+   "lesson": "486745-s02"
+  },
+  {
+   "id": "d4-q55",
+   "skill": "d4s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A payroll team lets Claude Code refactor its overtime module in an overnight job, in auto mode, with nobody watching. In the morning the closing summary reads: \"Refactor complete, all tests pass, no other files touched.\" The branch has several commits and some new files. Which TWO steps best verify the work before it is merged? (Choose TWO.)",
+    "vi": "Một nhóm tính lương để Claude Code refactor module tăng ca trong một job chạy đêm, ở auto mode, không có ai theo dõi. Buổi sáng, phần tổng kết ghi: “Refactor hoàn tất, mọi test đều đạt, không đụng tới file nào khác.” Nhánh có vài commit và một số file mới. HAI bước nào kiểm chứng công việc tốt nhất trước khi merge? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Diff against the commit the run started from, and open the new files",
+     "vi": "Diff so với commit mà lượt chạy bắt đầu, và mở các file mới ra xem"
+    },
+    {
+     "en": "Rely on auto mode, because its classifier has already reviewed the changes for correctness",
+     "vi": "Dựa vào auto mode, vì bộ phân loại của nó đã xem xét tính đúng đắn của các thay đổi"
+    },
+    {
+     "en": "Ask Claude in the same session to confirm that the summary it wrote is accurate and complete",
+     "vi": "Hỏi Claude trong cùng phiên để xác nhận bản tổng kết nó viết là chính xác và đầy đủ"
+    },
+    {
+     "en": "Run plain <code>git diff</code> and merge if it shows nothing outside the overtime module",
+     "vi": "Chạy <code>git diff</code> trơn và merge nếu nó không hiện gì ngoài module tăng ca"
+    },
+    {
+     "en": "Run the tests yourself and check that none of them was weakened",
+     "vi": "Tự chạy test và kiểm tra không có test nào bị nới lỏng"
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "A and E are correct. The less a run was watched, the more its result has to be reconstructed from evidence: the full change since the starting commit, including new files, and a test run you observe, with the tests themselves unchanged in strength. B misreads auto mode, whose classifier looks for dangerous actions and does not judge code. C asks the author to vouch for its own claim; a fresh reviewer would be more useful. D misses work that is already committed as well as untracked files, so an empty diff proves nothing here.",
+    "vi": "A và E đúng. Lượt chạy càng ít được theo dõi thì kết quả càng phải được dựng lại từ bằng chứng: toàn bộ thay đổi kể từ commit xuất phát, gồm cả file mới, và một lần chạy test do bạn quan sát, với bản thân test không bị giảm độ chặt. B hiểu sai auto mode: bộ phân loại tìm hành động nguy hiểm chứ không đánh giá code. C nhờ chính tác giả bảo chứng cho lời của mình; một người review mới sẽ hữu ích hơn. D bỏ sót phần đã commit lẫn file chưa được track, nên diff trống không chứng minh được gì ở đây."
+   },
+   "lesson": "486938"
+  },
+  {
+   "id": "d4-q56",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A coworking operator's assistant tells a member that deposits come back within 10 days. The written policy, which is in the document index, says 30 days. The trace reads:<br><code>1 classify(msg) ok -> \"deposit_question\"</code><br><code>2 retrieve(query) ok -> 0 chunks</code><br><code>3 model.call(prompt) ok -> \"within 10 days\"</code><br><code>4 send(answer) ok</code><br>Which step should the developer investigate first?",
+    "vi": "Trợ lý của một đơn vị cho thuê chỗ làm việc chung nói với thành viên rằng tiền cọc được hoàn trong 10 ngày. Chính sách bằng văn bản, có trong chỉ mục tài liệu, ghi 30 ngày. Trace như sau:<br><code>1 classify(msg) ok -> \"deposit_question\"</code><br><code>2 retrieve(query) ok -> 0 chunks</code><br><code>3 model.call(prompt) ok -> \"within 10 days\"</code><br><code>4 send(answer) ok</code><br>Lập trình viên nên điều tra bước nào trước?"
+   },
+   "options": [
+    {
+     "en": "Step 3, because the wrong number first appears in the model's answer, so the prompt needs a stricter tone",
+     "vi": "Bước 3, vì con số sai xuất hiện lần đầu trong câu trả lời của model, nên prompt cần nghiêm khắc hơn"
+    },
+    {
+     "en": "Step 2, because it returned nothing, which left the model with no policy text to answer from",
+     "vi": "Bước 2, vì nó không trả về gì, khiến model không có văn bản chính sách nào để dựa vào"
+    },
+    {
+     "en": "Step 1, because a wrong category would send the question to a different document index",
+     "vi": "Bước 1, vì phân loại sai sẽ đưa câu hỏi tới một chỉ mục tài liệu khác"
+    },
+    {
+     "en": "None of the steps, because each is marked ok, so the fault must be in the policy document",
+     "vi": "Không bước nào, vì tất cả đều ghi ok, nên lỗi hẳn nằm ở tài liệu chính sách"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A trace is read for intermediate outputs, not only for status. Step 2 finished without an exception but produced zero chunks although the policy is indexed, so it is the first step whose output is wrong; the model then filled the gap from memory. A looks at the place where the error became visible, and a sterner prompt still supplies no policy. C is contradicted by the trace, since the label fits the question. D trusts the ok flag, which only says that the step ran.",
+    "vi": "B đúng. Đọc trace là đọc các output trung gian, không chỉ đọc trạng thái. Bước 2 kết thúc không có exception nhưng cho ra 0 đoạn dù chính sách đã được lập chỉ mục, nên đó là bước đầu tiên có output sai; sau đó model lấp chỗ trống bằng trí nhớ. A nhìn vào nơi lỗi lộ ra, và prompt nghiêm khắc hơn vẫn không cung cấp chính sách. C bị trace bác bỏ, vì nhãn khớp với câu hỏi. D tin vào chữ ok, vốn chỉ cho biết bước đó đã chạy."
+   },
+   "lesson": "486745-s05"
+  },
+  {
+   "id": "d4-q57",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A veterinary clinic's assistant told an owner, \"Your dog has no vaccinations on record.\" The dog has six. The log shows that <code>get_vaccinations</code> timed out during that turn. The tool wrapper contains <code>except Exception: return \"\"</code>, so the <code>tool_result</code> that reached Claude was an empty string. Which change fixes the cause?",
+    "vi": "Trợ lý của một phòng khám thú y nói với chủ nuôi: “Chó của bạn không có mũi tiêm nào trong hồ sơ.” Thực tế con chó có sáu mũi. Log cho thấy <code>get_vaccinations</code> bị timeout trong lượt đó. Wrapper của tool có dòng <code>except Exception: return \"\"</code>, nên <code>tool_result</code> đến Claude là một chuỗi rỗng. Thay đổi nào sửa đúng nguyên nhân?"
+   },
+   "options": [
+    {
+     "en": "Add a system prompt rule telling Claude to double-check the records before it says that none exist",
+     "vi": "Thêm quy tắc trong system prompt bảo Claude kiểm tra kỹ hồ sơ trước khi nói là không có"
+    },
+    {
+     "en": "Return <code>[]</code> instead of an empty string, so that Claude always receives valid JSON from the tool",
+     "vi": "Trả về <code>[]</code> thay cho chuỗi rỗng, để Claude luôn nhận được JSON hợp lệ từ tool"
+    },
+    {
+     "en": "Lengthen the tool description so that it explains what the vaccination list contains and when to use it",
+     "vi": "Viết dài thêm mô tả tool để giải thích danh sách tiêm chủng gồm những gì và khi nào dùng"
+    },
+    {
+     "en": "Return a <code>tool_result</code> with <code>is_error: true</code> and text saying that the lookup timed out",
+     "vi": "Trả về <code>tool_result</code> có <code>is_error: true</code> kèm nội dung cho biết lần tra cứu bị timeout"
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The wrapper swallowed the failure, so Claude read \"nothing\" as a fact about the dog. Marking the result as an error and saying what happened lets Claude try again, ask the owner, or admit that the records are unavailable. A asks Claude to doubt a result that gives no hint of a problem. B is worse: a tidy empty list looks even more like a real answer. C improves when the tool gets called, but the right tool was called; its failure was hidden.",
+    "vi": "D đúng. Wrapper đã nuốt mất lỗi, nên Claude hiểu “không có gì” là một sự thật về con chó. Đánh dấu kết quả là lỗi và nói rõ chuyện gì xảy ra giúp Claude thử lại, hỏi chủ nuôi, hoặc thừa nhận chưa xem được hồ sơ. A bảo Claude nghi ngờ một kết quả không hề có dấu hiệu bất thường. B còn tệ hơn: một danh sách rỗng gọn gàng trông càng giống câu trả lời thật. C cải thiện việc khi nào tool được gọi, nhưng tool đúng đã được gọi; chỉ là lỗi của nó bị giấu đi."
+   },
+   "lesson": "486745-s08"
+  },
+  {
+   "id": "d4-q58",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A freight-claims agent works under a context budget set by the team. In tests its tool results average 600 tokens and all sessions succeed. In production the results include scanned correspondence and average about 4,000 tokens. Turns 1 to 8 are correct; from turn 9 the agent picks wrong tools and skips checks that the system prompt requires. The tool definitions have not changed. Which TWO actions address the likely cause? (Choose TWO.)",
+    "vi": "Một agent xử lý khiếu nại vận tải chạy trong ngân sách context do nhóm đặt ra. Khi test, tool result trung bình 600 token và mọi phiên đều thành công. Ở production, kết quả có kèm thư từ được scan và trung bình khoảng 4.000 token. Lượt 1 đến 8 đúng; từ lượt 9 agent chọn sai tool và bỏ qua các bước kiểm tra mà system prompt yêu cầu. Định nghĩa tool không đổi. HAI hành động nào xử lý nguyên nhân khả dĩ? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Rewrite every tool description to add a sentence that says when the tool must not be called",
+     "vi": "Viết lại mọi mô tả tool để thêm một câu nói khi nào không được gọi tool đó"
+    },
+    {
+     "en": "Count the tokens per turn with the largest real results and compare them with the budget",
+     "vi": "Đếm token mỗi lượt với các kết quả thật lớn nhất và so với ngân sách"
+    },
+    {
+     "en": "Prune tool results once they are used, and compact the history before the budget is hit",
+     "vi": "Cắt bỏ tool result sau khi đã dùng, và compact lịch sử trước khi chạm ngân sách"
+    },
+    {
+     "en": "Force the expected tool with <code>tool_choice</code> from turn 9 onward, so that selection cannot go wrong",
+     "vi": "Ép tool mong đợi bằng <code>tool_choice</code> từ lượt 9 trở đi, để việc chọn tool không thể sai"
+    },
+    {
+     "en": "Add larger test fixtures only after the agent has been stable in production for several weeks",
+     "vi": "Chỉ thêm fixture test lớn hơn sau khi agent đã ổn định ở production vài tuần"
+    }
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": {
+    "en": "B and C are correct. Selection that is right early and degrades after a steady number of turns points at a window filling up: big results crowd out the instructions. Measuring with production-size data confirms it, and pruning plus early compaction removes it. A treats a schema fault, but the same descriptions worked for eight turns. D hides the symptom on one decision while the lost instructions stay lost. E postpones the measurement that should have happened before release.",
+    "vi": "B và C đúng. Việc chọn tool đúng lúc đầu rồi kém đi sau một số lượt đều đặn cho thấy cửa sổ đang đầy dần: kết quả lớn đẩy các chỉ dẫn ra ngoài. Đo bằng dữ liệu cỡ production sẽ xác nhận điều đó, còn cắt tỉa cùng compact sớm sẽ loại bỏ nó. A chữa lỗi schema, nhưng chính các mô tả đó đã chạy tốt suốt tám lượt. D giấu triệu chứng ở một quyết định trong khi chỉ dẫn đã mất vẫn mất. E trì hoãn phép đo đáng lẽ phải làm trước khi phát hành."
+   },
+   "lesson": "486743-s14"
+  },
+  {
+   "id": "d4-q59",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A solar installer's assistant writes quotes in prose. It multiplies panel counts by unit prices, applies a tiered discount and adds tax. Reviewers find that the totals are often off by a small amount, although the trace shows that every input price and quantity reached Claude correctly. The wording is always confident. Which change best removes this error?",
+    "vi": "Trợ lý của một công ty lắp điện mặt trời viết báo giá bằng văn xuôi. Nó nhân số tấm pin với đơn giá, áp chiết khấu theo bậc và cộng thuế. Người kiểm tra thấy tổng tiền thường lệch một chút, dù trace cho thấy mọi đơn giá và số lượng đầu vào đều đến Claude đúng. Câu chữ lúc nào cũng tự tin. Thay đổi nào loại bỏ lỗi này tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Add \"calculate carefully and double-check every total before answering\" to the system prompt",
+     "vi": "Thêm “hãy tính cẩn thận và kiểm tra lại mọi tổng trước khi trả lời” vào system prompt"
+    },
+    {
+     "en": "Ask Claude to state its confidence in each total, and send only the high-confidence quotes to customers",
+     "vi": "Yêu cầu Claude nêu độ tự tin cho từng tổng, và chỉ gửi khách các báo giá có độ tự tin cao"
+    },
+    {
+     "en": "Have code compute the totals, and let Claude write the text around the computed figures",
+     "vi": "Để code tính các tổng, còn Claude viết phần lời quanh những con số đã tính"
+    },
+    {
+     "en": "Load the full price catalogue into the prompt, so that Claude knows more about each panel type",
+     "vi": "Nạp toàn bộ bảng giá vào prompt để Claude hiểu rõ hơn về từng loại tấm pin"
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The inputs were right and the arithmetic was wrong. A language model continues patterns instead of calculating, so exact multi-step sums are a weak spot; code execution or an ordinary function gives the precise result and leaves Claude the writing. A repeats the wish with more force and adds no ability to calculate. B relies on stated confidence, which is only loosely tied to accuracy, and here it was high every time. D supplies more knowledge, but no fact was missing.",
+    "vi": "C đúng. Đầu vào đúng còn phép tính thì sai. Model ngôn ngữ tiếp nối mẫu hình thay vì tính toán, nên các phép tính nhiều bước cần chính xác là điểm yếu; code execution hoặc một hàm thông thường cho kết quả chuẩn và để Claude lo phần viết. A lặp lại mong muốn với giọng mạnh hơn mà không thêm khả năng tính. B dựa vào độ tự tin tự khai, vốn chỉ gắn lỏng lẻo với độ chính xác, và ở đây lúc nào cũng cao. D cung cấp thêm kiến thức, nhưng không thiếu dữ kiện nào cả."
+   },
+   "lesson": "456457"
+  },
+  {
+   "id": "d4-q60",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A charity's grant-writing assistant receives a 60-page guideline pack in each request. One rule, \"never name partner organisations\", appears on page 31. Drafts break this rule often with the full pack and almost never with a 5-page extract that contains it. The logged request confirms that the rule is present and that the input is well inside the context window. What is the best fix?",
+    "vi": "Trợ lý viết hồ sơ xin tài trợ của một tổ chức từ thiện nhận bộ hướng dẫn 60 trang trong mỗi request. Một quy tắc, “không bao giờ nêu tên tổ chức đối tác”, nằm ở trang 31. Bản nháp thường vi phạm quy tắc này khi dùng cả bộ, và gần như không bao giờ vi phạm khi dùng bản trích 5 trang có chứa nó. Request đã log xác nhận quy tắc có mặt và input nằm gọn trong context window. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Put the rule into the system prompt and repeat it close to the end of the request",
+     "vi": "Nêu quy tắc trong system prompt và nhắc lại ở gần cuối request"
+    },
+    {
+     "en": "Move to a model with a larger context window, so that the pack takes up a smaller share of it",
+     "vi": "Chuyển sang model có context window lớn hơn để bộ hướng dẫn chiếm tỷ lệ nhỏ hơn"
+    },
+    {
+     "en": "Raise <code>max_tokens</code>, so that Claude has room to go back over all of the guidelines",
+     "vi": "Tăng <code>max_tokens</code> để Claude có chỗ rà lại toàn bộ hướng dẫn"
+    },
+    {
+     "en": "Correct Claude whenever it breaks the rule, so that it learns the rule for later requests",
+     "vi": "Sửa lỗi cho Claude mỗi khi nó vi phạm, để nó học quy tắc cho các request sau"
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The rule was sent but sat in the middle of a long input, where attention is weakest. Placing it early and repeating it near the end puts it where it is most likely to be followed; trimming the pack would help further. B addresses a size limit that was not reached, and the rule would stay in the middle. C changes the room for output, not how the input is read. D assumes learning: Claude responds only to what is in the current context, so a correction does not carry into new requests.",
+    "vi": "A đúng. Quy tắc có được gửi đi nhưng nằm giữa một input dài, nơi sự chú ý yếu nhất. Đặt nó ở đầu và nhắc lại gần cuối sẽ đưa nó vào chỗ dễ được tuân theo nhất; cắt gọn bộ hướng dẫn còn giúp thêm. B xử lý giới hạn kích thước vốn chưa chạm tới, và quy tắc vẫn nằm ở giữa. C thay đổi chỗ dành cho output, không phải cách đọc input. D giả định có sự học: Claude chỉ phản hồi theo những gì đang có trong context, nên lời sửa không theo sang request mới."
+   },
+   "lesson": "457834"
+  },
+  {
+   "id": "d4-q61",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A startup's design-review bot gets the same database plan twice. Submitted with \"I'm sure this plan is flawless, please confirm\", it replies that the plan is excellent. Submitted with a neutral request, it lists three real risks. Both logged requests contain the full plan, and both replies end normally. What is the most likely cause, and which fix targets it?",
+    "vi": "Bot review thiết kế của một startup nhận cùng một phương án cơ sở dữ liệu hai lần. Khi gửi kèm “Tôi chắc chắn phương án này hoàn hảo, hãy xác nhận”, nó trả lời phương án rất tuyệt. Khi gửi với lời yêu cầu trung lập, nó liệt kê ba rủi ro có thật. Cả hai request đã log đều chứa đầy đủ phương án, và cả hai câu trả lời đều kết thúc bình thường. Nguyên nhân khả dĩ nhất là gì, và cách sửa nào nhắm đúng vào nó?"
+   },
+   "options": [
+    {
+     "en": "A knowledge gap about databases; retrieve reference documents on database design before each review",
+     "vi": "Thiếu kiến thức về cơ sở dữ liệu; truy xuất tài liệu tham khảo về thiết kế trước mỗi lần review"
+    },
+    {
+     "en": "A pull toward agreeing with the user; instruct the bot to challenge claims and to list risks",
+     "vi": "Xu hướng thuận theo người dùng; chỉ dẫn bot phản biện các khẳng định và liệt kê rủi ro"
+    },
+    {
+     "en": "Context loss; summarize the plan first, so that the bot keeps every table in view while it writes",
+     "vi": "Mất ngữ cảnh; tóm tắt phương án trước để bot nắm được mọi bảng trong lúc viết"
+    },
+    {
+     "en": "Random variation between runs; submit each plan five times and keep the longest review",
+     "vi": "Biến thiên ngẫu nhiên giữa các lần chạy; gửi mỗi phương án năm lần và giữ bản review dài nhất"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Only the framing changed, and the verdict followed the framing. Training on human preferences leaves a tendency to go along with the user, so the fix is to invite disagreement explicitly and ask for risks whatever the user believes. A fails because the neutral run found the risks, so the knowledge is there. C is ruled out by the logs, which show the complete plan both times. D blames sampling for a shift that matches the user's wording, and length says nothing about honesty.",
+    "vi": "B đúng. Chỉ cách đặt vấn đề thay đổi, và kết luận đi theo cách đặt vấn đề. Việc huấn luyện theo sở thích của con người để lại xu hướng chiều theo người dùng, nên cách sửa là mời gọi phản biện một cách tường minh và yêu cầu nêu rủi ro bất kể người dùng tin gì. A sai vì lần chạy trung lập đã tìm ra rủi ro, tức là kiến thức có sẵn. C bị log loại trừ, vì cả hai lần đều có đủ phương án. D đổ cho sampling một thay đổi khớp với lời người dùng, và độ dài không nói gì về sự trung thực."
+   },
+   "lesson": "456439"
+  }
+ ]
+}

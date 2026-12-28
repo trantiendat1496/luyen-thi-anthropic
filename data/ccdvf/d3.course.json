@@ -1,0 +1,537 @@
+{
+ "questions": [
+  {
+   "id": "d3-q43",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A fleet-tracking developer leaves Claude Code on a long refactor with <code>/goal the new geofence service feels production ready and is fast enough</code>. The run continues for many turns. The evaluator never confirms the goal, and the transcript shows Claude polishing code without ever running a test or a benchmark. Which rewrite of the goal fixes this?",
+    "vi": "Một developer làm hệ thống theo dõi đội xe để Claude Code chạy một đợt refactor dài với <code>/goal the new geofence service feels production ready and is fast enough</code>. Lần chạy kéo dài nhiều lượt. Bộ đánh giá không bao giờ xác nhận goal, và transcript cho thấy Claude cứ trau chuốt code mà chưa từng chạy test hay benchmark. Cách viết lại goal nào khắc phục được?"
+   },
+   "options": [
+    {
+     "en": "<code>/goal the geofence service is production ready, and a senior engineer would approve it without comments</code>",
+     "vi": "<code>/goal geofence service đã sẵn sàng cho production, và một kỹ sư senior sẽ duyệt mà không có góp ý nào</code>"
+    },
+    {
+     "en": "<code>/goal npm test passes for src/geofence, and npm run bench prints a p95 below 200 ms</code>",
+     "vi": "<code>/goal npm test đạt cho src/geofence, và npm run bench in ra p95 dưới 200 ms</code>"
+    },
+    {
+     "en": "<code>/goal the p95 latency on the production dashboard stays below 200 ms after the next deploy</code>",
+     "vi": "<code>/goal độ trễ p95 trên dashboard production giữ dưới 200 ms sau lần deploy kế tiếp</code>"
+    },
+    {
+     "en": "<code>/goal every file in src/geofence has been carefully reviewed and improved at least two times</code>",
+     "vi": "<code>/goal mọi file trong src/geofence đã được rà soát kỹ và cải thiện ít nhất hai lần</code>"
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct: the evaluator judges a goal only from the transcript, so the condition must show up in output Claude itself produces, such as a test run and a printed benchmark figure. A is wrong: approval by an imagined reviewer is still a matter of opinion that no output can prove. C is wrong: a production dashboard sits outside the transcript, so the evaluator can't see it. D is wrong: it counts activity instead of describing a checkable result, and the service could still be slow or broken.",
+    "vi": "B đúng: bộ đánh giá chỉ xét goal dựa trên transcript, nên điều kiện phải hiện ra trong output do chính Claude tạo ra, như một lần chạy test và con số benchmark được in ra. A sai: sự chấp thuận của một reviewer tưởng tượng vẫn là ý kiến chủ quan, không output nào chứng minh được. C sai: dashboard production nằm ngoài transcript nên bộ đánh giá không thấy. D sai: nó đếm số lần làm chứ không mô tả kết quả kiểm tra được, và service vẫn có thể chậm hoặc hỏng."
+   },
+   "lesson": "486901"
+  },
+  {
+   "id": "d3-q44",
+   "skill": "d3s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A travel-booking developer wants two Claude Code sessions at the same time: one adds a loyalty feature, the other upgrades the payment library. Yesterday both ran in one checkout and overwrote each other's edits. When he created a second working copy by hand, the tests failed there because the git-ignored <code>.env.test</code> file was missing. Which TWO steps solve both problems? (Choose TWO.)",
+    "vi": "Một developer làm hệ thống đặt tour muốn chạy hai session Claude Code cùng lúc: một session thêm tính năng tích điểm, session kia nâng cấp thư viện thanh toán. Hôm qua cả hai chạy trong cùng một checkout và ghi đè thay đổi của nhau. Khi anh tự tạo bản làm việc thứ hai, test ở đó hỏng vì thiếu file <code>.env.test</code> vốn bị git ignore. HAI bước nào giải quyết cả hai vấn đề? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Start each session with its own <code>claude --worktree &lt;name&gt;</code>, so that each one edits a separate file tree.",
+     "vi": "Mở mỗi session bằng một <code>claude --worktree &lt;name&gt;</code> riêng, để mỗi session sửa một cây file tách biệt."
+    },
+    {
+     "en": "Commit <code>.env.test</code> to the default branch, because a worktree can only ever contain files that git already tracks.",
+     "vi": "Commit <code>.env.test</code> vào nhánh mặc định, vì một worktree chỉ có thể chứa những file mà git đã theo dõi."
+    },
+    {
+     "en": "Keep one checkout, and add a CLAUDE.md line telling both sessions to avoid files the other one is editing.",
+     "vi": "Giữ một checkout, và thêm một dòng CLAUDE.md bảo cả hai session tránh các file mà session kia đang sửa."
+    },
+    {
+     "en": "List <code>.env.test</code> in a <code>.worktreeinclude</code> file at the repository root, so that new worktrees get a copy.",
+     "vi": "Ghi <code>.env.test</code> vào file <code>.worktreeinclude</code> ở gốc repo, để các worktree mới nhận được một bản sao."
+    },
+    {
+     "en": "Create the worktrees first and add <code>.env.test</code> to the main checkout later, since worktrees follow the original file.",
+     "vi": "Tạo worktree trước rồi mới thêm <code>.env.test</code> vào checkout chính, vì các worktree luôn đi theo file gốc."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. A named worktree gives each session an independent file tree, so neither can overwrite the other, and <code>.worktreeinclude</code> names the git-ignored files that should be copied into each new tree. B is wrong: ignored files can be copied in, so there's no need to commit a local environment file. C is wrong: CLAUDE.md is guidance, and both sessions would still share the same files. E is wrong: the copy happens when the worktree is created, so a file added to the original checkout later never arrives.",
+    "vi": "A và D đúng. Worktree có tên cho mỗi session một cây file độc lập, nên không bên nào ghi đè được bên kia, còn <code>.worktreeinclude</code> liệt kê các file bị git ignore cần được sao chép vào mỗi cây mới. B sai: file bị ignore vẫn sao chép vào được, nên không cần commit file môi trường cục bộ. C sai: CLAUDE.md chỉ là hướng dẫn, và hai session vẫn dùng chung các file. E sai: việc sao chép diễn ra lúc tạo worktree, nên file thêm vào checkout gốc sau đó không bao giờ tới nơi."
+   },
+   "lesson": "486901"
+  },
+  {
+   "id": "d3-q45",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum-ticketing developer spent two hours with Claude mapping a legacy seat-allocation module, then forty minutes implementing a new allocator. The context window is filling up. She wants the long mapping phase compressed, the implementation turns kept in full detail, and no source file changed. She opens the rewind menu and selects the prompt where the implementation began. Which option should she choose?",
+    "vi": "Một developer làm hệ thống bán vé bảo tàng dành hai giờ cùng Claude tìm hiểu một module phân bổ ghế cũ, rồi bốn mươi phút để viết bộ phân bổ mới. Cửa sổ context sắp đầy. Cô muốn nén giai đoạn tìm hiểu dài dòng, giữ nguyên chi tiết các lượt triển khai, và không file nguồn nào bị đổi. Cô mở menu rewind và chọn prompt nơi việc triển khai bắt đầu. Cô nên chọn mục nào?"
+   },
+   "options": [
+    {
+     "en": "Restore conversation, since it trims the older chat and leaves the later turns in place.",
+     "vi": "Restore conversation, vì nó cắt bớt phần chat cũ và giữ nguyên các lượt về sau."
+    },
+    {
+     "en": "Summarize from here, since it condenses the turns that came before the selected prompt.",
+     "vi": "Summarize from here, vì nó cô đọng các lượt diễn ra trước prompt được chọn."
+    },
+    {
+     "en": "Restore code and conversation, since it frees the window without touching her files.",
+     "vi": "Restore code and conversation, vì nó giải phóng cửa sổ mà không đụng tới file của cô."
+    },
+    {
+     "en": "Summarize up to here, since it condenses what came before and keeps the later turns.",
+     "vi": "Summarize up to here, vì nó cô đọng phần diễn ra trước và giữ lại các lượt sau."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct: \"up to here\" summarizes everything before the selected checkpoint and leaves the turns after it intact, which matches a long setup phase followed by work worth keeping. A is wrong: restoring the conversation rolls the chat back, so the implementation turns are the part that disappears. B is wrong: \"from here\" works in the other direction and would condense the implementation. C is wrong: it rolls back both the chat and the edited files, so the new allocator would be lost.",
+    "vi": "D đúng: \"up to here\" tóm tắt mọi thứ trước checkpoint được chọn và giữ nguyên các lượt sau đó, đúng với tình huống giai đoạn chuẩn bị dài rồi tới phần việc đáng giữ. A sai: khôi phục hội thoại là quay lùi cuộc chat, nên chính các lượt triển khai sẽ biến mất. B sai: \"from here\" hoạt động theo chiều ngược lại và sẽ cô đọng phần triển khai. C sai: nó quay lùi cả chat lẫn các file đã sửa, nên bộ phân bổ mới sẽ mất."
+   },
+   "lesson": "486901"
+  },
+  {
+   "id": "d3-q46",
+   "skill": "d3s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A nonprofit's developer uses <code>/schedule</code> to create a cloud scheduled task that audits dependencies every weekday and drafts an upgrade. Her account has connectors for email, the donor database and the issue tracker, but the audit needs only the issue tracker. The security lead also requires that no run can ever push to the <code>release</code> branch. Which TWO steps should she take before relying on the task? (Choose TWO.)",
+    "vi": "Developer của một tổ chức phi lợi nhuận dùng <code>/schedule</code> để tạo một cloud scheduled task kiểm tra dependency mỗi ngày làm việc và soạn bản nâng cấp. Tài khoản của cô có connector cho email, cơ sở dữ liệu nhà tài trợ và issue tracker, nhưng việc kiểm tra chỉ cần issue tracker. Trưởng nhóm bảo mật còn yêu cầu không lần chạy nào được push lên nhánh <code>release</code>. Cô nên làm HAI bước nào trước khi dựa vào task này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Keep her workstation switched on at the scheduled time, because the task runs from her local checkout.",
+     "vi": "Để máy trạm của cô bật vào giờ đã hẹn, vì task chạy từ checkout trên máy của cô."
+    },
+    {
+     "en": "Remove the email and donor-database connectors, because a new task starts with all of them attached.",
+     "vi": "Gỡ connector email và cơ sở dữ liệu nhà tài trợ, vì task mới được gắn sẵn tất cả connector."
+    },
+    {
+     "en": "Leave every connector attached, because a scheduled run can read through a connector but can never write.",
+     "vi": "Cứ để nguyên mọi connector, vì một lần chạy theo lịch chỉ đọc được qua connector chứ không bao giờ ghi."
+    },
+    {
+     "en": "Write \"never push to release\" in the task prompt, because the prompt sets a hard limit on reachable branches.",
+     "vi": "Ghi \"never push to release\" vào prompt của task, vì prompt đặt giới hạn cứng cho các nhánh có thể đụng tới."
+    },
+    {
+     "en": "Protect <code>release</code> with GitHub branch rules that the access she connected isn't able to bypass.",
+     "vi": "Bảo vệ <code>release</code> bằng branch rule trên GitHub mà quyền truy cập cô đã kết nối không vượt qua được."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. A new task includes every connected connector, so the ones the audit doesn't need should be removed, and branch protection on GitHub is what limits where a run can push, provided the connected access can't bypass the rule. A is wrong: the run happens on Anthropic's infrastructure from a fresh clone, so no machine of hers is involved. C is wrong: Claude can write through connectors as well as read. D is wrong: a prompt is an instruction to follow, not an enforced limit.",
+    "vi": "B và E đúng. Task mới bao gồm mọi connector đã kết nối, nên cần gỡ những cái việc kiểm tra không dùng tới, và branch protection trên GitHub mới là thứ giới hạn nơi một lần chạy push được, miễn là quyền truy cập đã kết nối không vượt qua được rule. A sai: lần chạy diễn ra trên hạ tầng của Anthropic từ một bản clone mới, không liên quan tới máy của cô. C sai: Claude ghi được qua connector chứ không chỉ đọc. D sai: prompt là chỉ dẫn để làm theo, không phải giới hạn được cưỡng chế."
+   },
+   "lesson": "486935"
+  },
+  {
+   "id": "d3-q47",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A subscription-box company lets Claude Code work overnight in auto mode. In the morning, the new proration code charges some customers twice. Nothing was blocked during the night, no prompt was shown, and nobody ran the billing tests, which fail on this change. The lead wants to keep hands-off runs but have wrong code caught before Claude finishes. What should change?",
+    "vi": "Một công ty bán hộp quà định kỳ để Claude Code làm việc qua đêm ở auto mode. Sáng ra, code tính phí theo tỷ lệ mới trừ tiền một số khách hai lần. Suốt đêm không có gì bị chặn, không có prompt nào hiện ra, và không ai chạy bộ test billing, vốn sẽ báo hỏng với thay đổi này. Trưởng nhóm muốn giữ kiểu chạy không cần trông, nhưng code sai phải bị bắt trước khi Claude kết thúc. Nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Keep auto mode and add a <code>Stop</code> hook that runs the tests and blocks while they fail.",
+     "vi": "Giữ auto mode và thêm một hook <code>Stop</code> chạy test rồi chặn khi test còn hỏng."
+    },
+    {
+     "en": "Report a classifier fault, since auto mode is meant to stop edits that produce wrong results.",
+     "vi": "Báo lỗi classifier, vì auto mode có nhiệm vụ chặn các chỉnh sửa cho ra kết quả sai."
+    },
+    {
+     "en": "Switch to <code>bypassPermissions</code>, so that Claude is free to find and repair its own mistakes.",
+     "vi": "Chuyển sang <code>bypassPermissions</code>, để Claude được tự do tìm và sửa lỗi của chính nó."
+    },
+    {
+     "en": "Switch to <code>dontAsk</code>, which denies an edit whenever the resulting code would misbehave.",
+     "vi": "Chuyển sang <code>dontAsk</code>, chế độ từ chối một chỉnh sửa mỗi khi code tạo ra sẽ chạy sai."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct: the auto-mode classifier looks at what an action is trying to do, not at whether the code works, so a separate correctness check is needed. A <code>Stop</code> hook that runs the tests supplies it every time Claude wants to finish. B is wrong: broken code isn't dangerous behaviour, so letting it through is expected. C is wrong: bypass removes the classifier's safety review and still tests nothing. D is wrong: <code>dontAsk</code> denies tools that weren't pre-approved; it knows nothing about code quality.",
+    "vi": "A đúng: classifier của auto mode xem một hành động định làm gì, chứ không xét code có chạy đúng hay không, nên cần một bước kiểm tra tính đúng đắn riêng. Hook <code>Stop</code> chạy test cung cấp bước đó mỗi lần Claude muốn kết thúc. B sai: code hỏng không phải hành vi nguy hiểm, nên việc nó được cho qua là bình thường. C sai: bypass bỏ luôn phần rà soát an toàn của classifier mà vẫn không kiểm tra gì. D sai: <code>dontAsk</code> từ chối các tool chưa được duyệt trước; nó không biết gì về chất lượng code."
+   },
+   "lesson": "486932"
+  },
+  {
+   "id": "d3-q48",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A company on the Team plan that builds school-timetabling software turned on Code Review for its GitHub repository. On one pull request, the review posted a high-severity finding as an inline comment, yet a developer merged the change an hour later. The engineering lead had expected the review to stop the merge and push a fix. What is the accurate explanation?",
+    "vi": "Một công ty dùng gói Team, làm phần mềm xếp thời khóa biểu cho trường học, đã bật Code Review cho repo GitHub của mình. Ở một pull request, bản review đăng một phát hiện mức nghiêm trọng cao dưới dạng inline comment, nhưng một developer vẫn merge thay đổi sau đó một giờ. Trưởng nhóm kỹ thuật tưởng rằng review sẽ chặn merge và push bản sửa. Giải thích nào chính xác?"
+   },
+   "options": [
+    {
+     "en": "Setup was never confirmed; once an Owner confirms it, severe findings reject the pull request.",
+     "vi": "Việc thiết lập chưa được xác nhận; khi Owner xác nhận, phát hiện nghiêm trọng sẽ từ chối pull request."
+    },
+    {
+     "en": "The review ran on a push; only one requested with <code>@claude review</code> is able to block a merge.",
+     "vi": "Review này chạy khi có push; chỉ review được yêu cầu bằng <code>@claude review</code> mới chặn được merge."
+    },
+    {
+     "en": "Code Review only comments; the repository's branch rules decide what is allowed to merge.",
+     "vi": "Code Review chỉ bình luận; branch rule của repo mới quyết định thay đổi nào được phép merge."
+    },
+    {
+     "en": "The repository has no workflow file, which Code Review needs before it can block or push a fix.",
+     "vi": "Repo không có workflow file, thứ mà Code Review cần có trước khi chặn được hay push được bản sửa."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct: the managed review posts findings and leaves both the decision and the fix to people, so a merge gate has to come from the branch rules on GitHub. A is wrong: the review clearly ran, so setup was complete, and even then it doesn't reject pull requests. B is wrong: the trigger changes when a review runs, not what it's allowed to do. D is wrong: a workflow file belongs to the GitHub Action; Code Review is a managed service with nothing to maintain.",
+    "vi": "C đúng: dịch vụ review được quản lý sẵn đăng các phát hiện và để con người quyết định lẫn sửa, nên cổng chặn merge phải đến từ branch rule trên GitHub. A sai: review rõ ràng đã chạy, tức là thiết lập đã xong, và kể cả vậy nó cũng không từ chối pull request. B sai: cách kích hoạt chỉ thay đổi thời điểm review chạy, không thay đổi quyền của nó. D sai: workflow file thuộc về GitHub Action; Code Review là dịch vụ được quản lý sẵn, không có gì phải bảo trì."
+   },
+   "lesson": "486936"
+  },
+  {
+   "id": "d3-q49",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A developer at a soil-sensor company returns to an unattended Claude Code run that has finished. Its summary says three planned files were changed and every test passes. He runs plain <code>git diff</code>, sees exactly those three files, and is ready to ship. A colleague warns that this view may be hiding part of the work. What should he do next?",
+    "vi": "Một developer ở công ty cảm biến đất quay lại với một lần chạy Claude Code không người trông vừa kết thúc. Bản tóm tắt nói ba file theo kế hoạch đã được sửa và mọi test đều đạt. Anh chạy <code>git diff</code> trơn, thấy đúng ba file đó và định phát hành. Một đồng nghiệp cảnh báo cách xem này có thể đang giấu một phần công việc. Anh nên làm gì tiếp theo?"
+   },
+   "options": [
+    {
+     "en": "Ask Claude to extend its summary until it names every file that was touched during the run.",
+     "vi": "Yêu cầu Claude mở rộng bản tóm tắt cho tới khi nêu tên mọi file đã đụng tới trong lần chạy."
+    },
+    {
+     "en": "Diff against the commit the run started from, then open any new files that <code>git status</code> lists.",
+     "vi": "Diff với commit mà lần chạy bắt đầu, rồi mở các file mới mà <code>git status</code> liệt kê."
+    },
+    {
+     "en": "Repeat the task in <code>bypassPermissions</code>, so that no denied action is missing from the diff.",
+     "vi": "Chạy lại nhiệm vụ ở <code>bypassPermissions</code>, để không hành động bị từ chối nào thiếu trong diff."
+    },
+    {
+     "en": "Ship it, because plain <code>git diff</code> already covers new, staged and committed files as well.",
+     "vi": "Phát hành luôn, vì <code>git diff</code> trơn đã bao gồm cả file mới, file đã stage và file đã commit."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct: plain <code>git diff</code> leaves out new files, and also changes that were staged or committed, so he needs the starting commit as the baseline and <code>git status</code> for files git doesn't track yet. A is wrong: the summary is the very thing being checked, and a neat one can still omit a surprise. C is wrong: rerunning without safety checks produces a different, riskier run and verifies nothing. D is wrong: it states the opposite of what plain <code>git diff</code> shows.",
+    "vi": "B đúng: <code>git diff</code> trơn bỏ qua file mới và mọi thứ đã stage hoặc đã commit, nên anh cần lấy commit khởi đầu làm mốc và dùng <code>git status</code> để thấy các file git chưa theo dõi. A sai: bản tóm tắt chính là thứ đang cần kiểm tra, và một bản gọn gàng vẫn có thể bỏ sót điều bất ngờ. C sai: chạy lại mà không có kiểm tra an toàn tạo ra một lần chạy khác, rủi ro hơn, và không kiểm chứng được gì. D sai: nó nói ngược lại với những gì <code>git diff</code> trơn hiển thị."
+   },
+   "lesson": "486938"
+  },
+  {
+   "id": "d3-q50",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A pharmacy-software developer is about to use <code>acceptEdits</code> for a cleanup in which Claude will remove obsolete label templates. The working directory also contains <code>config/prod/</code>, which must survive. She tells a teammate the mode is safe for this job because Claude will always stop and ask before it deletes a file. What is the best correction?",
+    "vi": "Một developer phần mềm nhà thuốc sắp dùng <code>acceptEdits</code> cho đợt dọn dẹp, trong đó Claude sẽ xóa các mẫu nhãn lỗi thời. Thư mục làm việc còn chứa <code>config/prod/</code>, phần bắt buộc phải giữ. Cô nói với đồng đội rằng chế độ này an toàn cho việc đó vì Claude luôn dừng lại hỏi trước khi xóa file. Cách đính chính nào đúng nhất?"
+   },
+   "options": [
+    {
+     "en": "She is right about deletions; only edits and renames with <code>mv</code> run unprompted in this mode.",
+     "vi": "Cô nói đúng về việc xóa; ở chế độ này chỉ chỉnh sửa và đổi tên bằng <code>mv</code> chạy mà không hỏi."
+    },
+    {
+     "en": "Every edit prompts in this mode, so she should use <code>bypassPermissions</code> and read the log later.",
+     "vi": "Chế độ này hỏi ở mọi chỉnh sửa, nên cô nên dùng <code>bypassPermissions</code> rồi đọc log sau."
+    },
+    {
+     "en": "The mode refuses <code>rm</code> in every directory, so she'll have to delete the templates by hand.",
+     "vi": "Chế độ này từ chối <code>rm</code> ở mọi thư mục, nên cô sẽ phải tự tay xóa các mẫu nhãn."
+    },
+    {
+     "en": "<code>rm</code> inside the working directory runs unprompted, so add a deny rule for <code>config/prod/</code>.",
+     "vi": "<code>rm</code> trong thư mục làm việc chạy mà không hỏi, nên hãy thêm deny rule cho <code>config/prod/</code>."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct: <code>acceptEdits</code> approves common filesystem commands, <code>rm</code> included, on paths inside the working directory. A deny rule on the sensitive path holds in any mode, so it should exist before the cleanup starts. A is wrong: <code>rm</code> is in the same auto-approved group as <code>mv</code>. B is wrong: edits are exactly what this mode stops asking about, and bypass would remove even more protection. C is wrong: <code>rm</code> isn't refused in the working directory; it is allowed silently, which is the danger.",
+    "vi": "D đúng: <code>acceptEdits</code> tự duyệt các lệnh filesystem thông dụng, kể cả <code>rm</code>, trên đường dẫn trong thư mục làm việc. Deny rule trên đường dẫn nhạy cảm có hiệu lực ở mọi mode, nên phải có trước khi bắt đầu dọn dẹp. A sai: <code>rm</code> thuộc cùng nhóm được tự duyệt với <code>mv</code>. B sai: chỉnh sửa chính là thứ chế độ này thôi không hỏi nữa, còn bypass sẽ gỡ bỏ thêm nhiều lớp bảo vệ. C sai: <code>rm</code> không bị từ chối trong thư mục làm việc; nó được cho chạy âm thầm, và đó mới là mối nguy."
+   },
+   "lesson": "486744-s03"
+  },
+  {
+   "id": "d3-q51",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "The CLAUDE.md of a hotel-booking repository says \"Ignore <code>vendor-fork/</code>; it is dead code.\" The main session respects this. When Claude delegates \"find where room rates are calculated\" to the built-in Explore subagent, however, the answer that comes back points to files inside <code>vendor-fork/</code>. What explains this, and what is the right fix?",
+    "vi": "CLAUDE.md của một repo đặt phòng khách sạn ghi \"Ignore <code>vendor-fork/</code>; it is dead code.\" Session chính tuân thủ điều này. Nhưng khi Claude giao việc \"tìm nơi tính giá phòng\" cho subagent Explore có sẵn, câu trả lời gửi về lại trỏ tới các file trong <code>vendor-fork/</code>. Điều gì giải thích chuyện này, và cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Explore skips CLAUDE.md to stay fast; use general-purpose or a custom subagent that carries the rule.",
+     "vi": "Explore bỏ qua CLAUDE.md để chạy nhanh; hãy dùng general-purpose hoặc subagent tùy biến có mang quy tắc."
+    },
+    {
+     "en": "Explore reads CLAUDE.md only after a compaction; run <code>/compact</code> in the main session before delegating.",
+     "vi": "Explore chỉ đọc CLAUDE.md sau khi compact; hãy chạy <code>/compact</code> ở session chính trước khi giao việc."
+    },
+    {
+     "en": "Subagents receive the main chat in place of CLAUDE.md; state the rule once in the conversation instead.",
+     "vi": "Subagent nhận cuộc chat chính thay cho CLAUDE.md; hãy nói quy tắc đó một lần trong hội thoại là đủ."
+    },
+    {
+     "en": "The rule is too quiet for a subagent; repeat it in capitals so that Explore gives the line more weight.",
+     "vi": "Quy tắc quá nhẹ đối với subagent; hãy lặp lại bằng chữ in hoa để Explore coi trọng dòng đó hơn."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct: the built-in Explore and Plan subagents start without CLAUDE.md to keep research quick, so a project rule written there never reaches them. The general-purpose subagent loads it, and a custom one can hold the rule in its own instructions. B is wrong: compaction condenses the main conversation and changes nothing about how Explore starts. C is wrong: a subagent doesn't inherit the chat history either. D is wrong: emphasis can't help when the file isn't loaded at all.",
+    "vi": "A đúng: các subagent có sẵn Explore và Plan khởi động mà không có CLAUDE.md để việc tìm hiểu được nhanh, nên quy tắc của project viết ở đó không bao giờ tới được chúng. Subagent general-purpose có nạp file này, còn subagent tùy biến có thể giữ quy tắc trong chỉ dẫn riêng. B sai: compact cô đọng hội thoại chính và không thay đổi cách Explore khởi động. C sai: subagent cũng không thừa hưởng lịch sử chat. D sai: nhấn mạnh chẳng giúp được gì khi file hoàn toàn không được nạp."
+   },
+   "lesson": "486744-s05"
+  },
+  {
+   "id": "d3-q52",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ride-sharing monorepo keeps twelve rule files in folders such as <code>.claude/rules/mobile/</code> and <code>.claude/rules/billing/</code>. None of the files has frontmatter. The team expected the folder names to limit each rule to its own area, but a session that only edits documentation still loads all twelve. What should they change?",
+    "vi": "Monorepo của một ứng dụng gọi xe giữ mười hai rule file trong các thư mục như <code>.claude/rules/mobile/</code> và <code>.claude/rules/billing/</code>. Không file nào có frontmatter. Team tưởng tên thư mục sẽ giới hạn mỗi rule trong khu vực của nó, nhưng một session chỉ sửa tài liệu vẫn nạp cả mười hai file. Họ nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Rename the rule folders to mirror the source folders exactly, including upper and lower case.",
+     "vi": "Đổi tên các thư mục rule cho trùng khớp với thư mục mã nguồn, kể cả chữ hoa chữ thường."
+    },
+    {
+     "en": "Move each rule file into the source folder it describes, since rules are read from anywhere.",
+     "vi": "Chuyển mỗi rule file vào thư mục mã nguồn mà nó mô tả, vì rule được đọc từ bất cứ đâu."
+    },
+    {
+     "en": "Add a <code>paths</code> glob to each file's frontmatter, since folder names there are only for tidiness.",
+     "vi": "Thêm glob <code>paths</code> vào frontmatter của từng file, vì tên thư mục chỉ để sắp xếp."
+    },
+    {
+     "en": "Import the twelve files from CLAUDE.md with <code>@</code>, so that each one loads only when it is needed.",
+     "vi": "Import mười hai file từ CLAUDE.md bằng <code>@</code>, để mỗi file chỉ được nạp khi thật sự cần tới."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct: scope comes from the <code>paths</code> field, and a rule without it loads at launch like CLAUDE.md, whichever subfolder it's stored in. A is wrong: subfolders of <code>.claude/rules/</code> are organizational, so matching names has no effect. B is wrong: rules live in <code>.claude/rules/</code>; scattering them through the source tree doesn't scope them. D is wrong: imported files load together with CLAUDE.md in every session, so the documentation session would still carry all twelve.",
+    "vi": "C đúng: phạm vi đến từ field <code>paths</code>, và rule không có field này được nạp lúc khởi động như CLAUDE.md, dù nằm ở thư mục con nào. A sai: thư mục con của <code>.claude/rules/</code> chỉ để tổ chức, nên đặt tên trùng không có tác dụng. B sai: rule nằm trong <code>.claude/rules/</code>; rải chúng khắp cây mã nguồn không tạo ra phạm vi. D sai: file được import sẽ nạp cùng CLAUDE.md ở mọi session, nên session sửa tài liệu vẫn phải mang cả mười hai file."
+   },
+   "lesson": "486744-s05"
+  },
+  {
+   "id": "d3-q53",
+   "skill": "d3s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A shipping-insurance team publishes an internal plugin. Every teammate's install succeeds and the claim-export skill starts, but halfway through, the script stops for most people because <code>CLAIMS_REGION</code> isn't set. The author exported that variable in his own shell profile long ago and never noticed the dependency. Which TWO practices would have exposed the problem before teammates hit it mid-run? (Choose TWO.)",
+    "vi": "Một đội bảo hiểm vận chuyển phát hành plugin nội bộ. Ai cài cũng thành công và skill xuất hồ sơ bồi thường khởi động được, nhưng giữa chừng script dừng lại với hầu hết mọi người vì <code>CLAIMS_REGION</code> chưa được đặt. Tác giả đã export biến này trong shell profile của mình từ lâu và không hề để ý tới sự phụ thuộc đó. HAI cách làm nào sẽ phơi bày vấn đề trước khi đồng đội gặp phải giữa lúc chạy? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Treat a successful install as proof that the bundled skills will run, and release right after it.",
+     "vi": "Coi việc cài thành công là bằng chứng các skill đi kèm sẽ chạy được, và phát hành ngay sau đó."
+    },
+    {
+     "en": "Write the author's region and home-directory path into <code>SKILL.md</code>, so that nothing needs configuring.",
+     "vi": "Ghi region và đường dẫn thư mục home của tác giả vào <code>SKILL.md</code>, để không phải cấu hình gì nữa."
+    },
+    {
+     "en": "Document the variable and check for it at install time, so that a missing value shows up at once.",
+     "vi": "Ghi tài liệu về biến này và kiểm tra nó lúc cài đặt, để giá trị bị thiếu lộ ra ngay."
+    },
+    {
+     "en": "Install and run the plugin on a clean machine before it is distributed to the team.",
+     "vi": "Cài và chạy plugin trên một máy sạch trước khi phân phối cho cả team."
+    },
+    {
+     "en": "Raise the plugin's version number, so that each teammate's shell profile picks up the new variable.",
+     "vi": "Tăng số version của plugin, để shell profile của từng đồng đội nhận được biến mới."
+    }
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explanation": {
+    "en": "C and D are correct. An undeclared environment variable is invisible until the step that reads it, so it should be written down and checked during installation, and a trial on a clean machine shows what the author's own setup was hiding. A is wrong: installing only puts files in place, while paths and variables are resolved when the skill runs. B is wrong: baking in one person's values breaks the plugin for anyone with another home folder or region. E is wrong: a version number tracks releases and never edits a shell profile.",
+    "vi": "C và D đúng. Một biến môi trường không được khai báo thì vô hình cho tới bước đọc nó, nên cần ghi lại và kiểm tra ngay khi cài, còn việc chạy thử trên máy sạch cho thấy những gì máy của tác giả đang che giấu. A sai: cài đặt chỉ đặt file vào chỗ, còn đường dẫn và biến được phân giải khi skill chạy. B sai: gắn cứng giá trị của một người làm plugin hỏng với bất kỳ ai có thư mục home hay region khác. E sai: số version chỉ theo dõi bản phát hành, không bao giờ sửa shell profile."
+   },
+   "lesson": "486744-s10"
+  },
+  {
+   "id": "d3-q54",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A podcast platform has a skill named <code>episode-audit</code> that is meant only to inspect transcripts. Its frontmatter contains <code>allowed-tools: Read, Grep, Glob</code>. During one audit Claude also edited a transcript, after a developer clicked through a permission prompt. The skill's author had believed that edits were impossible while the skill was active. What should the author change?",
+    "vi": "Một nền tảng podcast có skill tên <code>episode-audit</code> chỉ dùng để kiểm tra transcript. Frontmatter của nó có <code>allowed-tools: Read, Grep, Glob</code>. Trong một lần kiểm tra, Claude còn sửa cả một transcript, sau khi một developer bấm đồng ý ở permission prompt. Tác giả skill vẫn tin rằng không thể sửa file khi skill đang hoạt động. Tác giả nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Add <code>Edit</code> to <code>allowed-tools</code>, because a tool listed there always asks before it is used.",
+     "vi": "Thêm <code>Edit</code> vào <code>allowed-tools</code>, vì tool được liệt kê ở đó luôn hỏi trước khi được dùng."
+    },
+    {
+     "en": "List the edit tools in <code>disallowed-tools</code>, because <code>allowed-tools</code> only skips prompts.",
+     "vi": "Liệt kê các tool sửa file trong <code>disallowed-tools</code>, vì <code>allowed-tools</code> chỉ bỏ qua bước hỏi."
+    },
+    {
+     "en": "Delete <code>allowed-tools</code>, because a skill that omits the field is left without any tools.",
+     "vi": "Xóa <code>allowed-tools</code>, vì một skill không có field này sẽ không còn dùng được tool nào."
+    },
+    {
+     "en": "Put \"read-only\" in the <code>description</code>, because that field sets which tools are available.",
+     "vi": "Ghi \"read-only\" vào <code>description</code>, vì field đó quy định những tool nào dùng được."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct: <code>allowed-tools</code> only waives the prompt for the tools it lists and takes nothing away, so other tools still go through normal permissions. Removing a tool is the job of <code>disallowed-tools</code>. A is wrong: listing <code>Edit</code> would approve edits without a prompt, which is the reverse of the goal. C is wrong: without the field, nothing is pre-approved and every tool follows the usual permission flow. D is wrong: the description decides when the skill is chosen, not what Claude can use.",
+    "vi": "B đúng: <code>allowed-tools</code> duyệt trước các tool được liệt kê khi skill đang hoạt động và không lấy đi thứ gì, nên các tool khác vẫn đi qua cơ chế quyền bình thường. Loại bỏ một tool là việc của <code>disallowed-tools</code>. A sai: liệt kê <code>Edit</code> sẽ cho sửa mà không cần hỏi, ngược hẳn mục tiêu. C sai: không có field này thì không gì được duyệt trước và mọi tool theo luồng quyền thông thường. D sai: description quyết định khi nào skill được chọn, không quyết định Claude dùng được gì."
+   },
+   "lesson": "434526"
+  },
+  {
+   "id": "d3-q55",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A telemetry company commits a <code>PreToolUse</code> hook to <code>.claude/settings.json</code> at the repository root. The hook denies shell commands that touch the customer database, and it works for most developers. One developer opens a terminal in <code>services/ingest/</code>, starts <code>claude</code> there, and such a command runs with no warning. The script passes its own tests on her machine. What is the most likely cause?",
+    "vi": "Một công ty telemetry commit một hook <code>PreToolUse</code> vào <code>.claude/settings.json</code> ở gốc repo. Hook này từ chối các lệnh shell đụng tới cơ sở dữ liệu khách hàng, và nó hoạt động với hầu hết developer. Một developer mở terminal ở <code>services/ingest/</code>, khởi động <code>claude</code> tại đó, và một lệnh như vậy chạy mà không có cảnh báo nào. Script vẫn đạt các test của nó trên máy cô. Nguyên nhân nào khả dĩ nhất?"
+   },
+   "options": [
+    {
+     "en": "Project hooks are advice, so Claude can pass over them when it judges that a task is urgent.",
+     "vi": "Hook của project chỉ là lời khuyên, nên Claude có thể bỏ qua khi thấy một việc là khẩn cấp."
+    },
+    {
+     "en": "Committed hooks apply only to their author; teammates must copy the script to a home folder.",
+     "vi": "Hook đã commit chỉ áp dụng cho tác giả; đồng đội phải chép script vào thư mục home của mình."
+    },
+    {
+     "en": "The hook is on the wrong event; only <code>PostToolUse</code> is able to stop a shell command from running.",
+     "vi": "Hook đặt sai event; chỉ <code>PostToolUse</code> mới có khả năng ngăn một lệnh shell chạy."
+    },
+    {
+     "en": "The session began in a subfolder, so the settings file at the root was never picked up.",
+     "vi": "Session bắt đầu ở thư mục con, nên file settings ở gốc repo không hề được đọc."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct: the project's settings file isn't searched for in parent folders, so a session started in a subfolder can run without the hook and without any warning. She should start in the repository's top folder. A is wrong: a loaded hook runs at its event whatever the model decides. B is wrong: hooks committed in project settings are shared with everyone who works in the repository. C is wrong: <code>PostToolUse</code> fires after the call has finished, so it can't prevent anything; <code>PreToolUse</code> is the blocking event.",
+    "vi": "D đúng: file settings của project không được tìm ở các thư mục cha, nên một session khởi động ở thư mục con có thể chạy mà không có hook và cũng không có cảnh báo. Cô nên khởi động ở thư mục gốc của repo. A sai: hook đã nạp sẽ chạy đúng event của nó, bất kể model quyết định gì. B sai: hook commit trong project settings được chia sẻ cho mọi người làm việc trong repo. C sai: <code>PostToolUse</code> chạy sau khi lời gọi đã xong nên không ngăn được gì; <code>PreToolUse</code> mới là event chặn được."
+   },
+   "lesson": "486933"
+  },
+  {
+   "id": "d3-q56",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A language-school developer writes a new skill and saves it as <code>.claude/skills/skill.md</code>. The frontmatter has a clear <code>description</code>, and the instructions are short. When she asks Claude which skills are available, the new one isn't listed, and nothing about it appears in the debug log. What is the correct fix?",
+    "vi": "Một developer ở trường ngoại ngữ viết skill mới và lưu thành <code>.claude/skills/skill.md</code>. Frontmatter có <code>description</code> rõ ràng, phần hướng dẫn ngắn gọn. Khi cô hỏi Claude có những skill nào, skill mới không có trong danh sách, và debug log cũng không có gì về nó. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Save it as <code>.claude/skills/lesson-planner/SKILL.md</code>, using that exact file name.",
+     "vi": "Lưu thành <code>.claude/skills/lesson-planner/SKILL.md</code>, dùng đúng chính xác tên file đó."
+    },
+    {
+     "en": "Add more trigger phrases, because a narrow description keeps a skill off the list.",
+     "vi": "Thêm nhiều cụm từ kích hoạt, vì description hẹp khiến skill không có trong danh sách."
+    },
+    {
+     "en": "Rename it to <code>.claude/skills/lesson-planner.md</code>, so that the file name becomes its name.",
+     "vi": "Đổi tên thành <code>.claude/skills/lesson-planner.md</code>, để tên file trở thành tên của skill."
+    },
+    {
+     "en": "Add an <code>allowed-tools</code> line, because a skill that lists no tools is never loaded.",
+     "vi": "Thêm một dòng <code>allowed-tools</code>, vì skill không liệt kê tool nào thì không bao giờ được nạp."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct: a skill must sit in its own named directory, and the file must be called <code>SKILL.md</code> with that capitalization; this one breaks both requirements, and the debug log doesn't report either mistake. B is wrong: a weak description stops a skill from triggering, not from being listed. C is wrong: the file would still be loose in the skills root without a folder of its own. D is wrong: <code>allowed-tools</code> is optional and only pre-approves tools.",
+    "vi": "A đúng: skill phải nằm trong một thư mục có tên riêng, và file phải tên là <code>SKILL.md</code> đúng chữ hoa chữ thường; file này vi phạm cả hai yêu cầu, và debug log không báo lỗi nào trong hai lỗi đó. B sai: description yếu khiến skill không được kích hoạt, chứ không khiến nó vắng mặt trong danh sách. C sai: file vẫn nằm lẻ ở gốc thư mục skills mà không có thư mục riêng. D sai: <code>allowed-tools</code> là tùy chọn và chỉ duyệt trước các tool."
+   },
+   "lesson": "434530"
+  }
+ ]
+}

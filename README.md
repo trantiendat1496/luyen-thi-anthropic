@@ -12,9 +12,9 @@ Practice items are original and written to the style of the official exam guides
 - `index.html` — giao diện và logic (không cần build tool). Route: `#/` trang chọn chứng chỉ, `#<cert>/<view>` (vd. `#ccdvf/practice`). Link cũ kiểu `#practice` tự chuyển sang `#ccdvp/...`.
 - `data/certs.json` — danh sách chứng chỉ: mã, tiêu đề, số câu/thời gian/điểm đạt/lệ phí, quy tắc ăn điểm, bảng thông tin kỳ thi, link exam guide.
 - `data/<cert>/d1.json` … `d8.json` — nội dung từng domain. File phụ `d2.b.json` (chỉ có `questions`) được gộp vào domain tương ứng. File phụ có thể chứa cả `theory` theo kỹ năng.
-- `data/ccdvp/dN.theory.json` — lý thuyết, mindmap, bẫy, mẹo nhớ viết theo khóa prep; mỗi thẻ có `lesson`. Khi có file này, nội dung cũ trong `dN.json` tự chuyển xuống mục “Mở rộng”, trừ thẻ liệt kê ở `superseded`.
-- `data/ccdvp/lessons.json` — danh sách bài trong khóa prep và bài làm căn cứ cho từng câu. Câu có `lesson` mới được vào đề thi; câu không có chỉ nằm ở Luyện tập (“Mở rộng”).
-- `data/ccdvp/forms.json` — 5 đề cố định, do `python3 make_forms.py ccdvp 5` tạo: đúng tỷ trọng domain, không để hai câu gần trùng ý (`related.json`) chung một đề, bỏ câu trong `reserve.json`. Chạy lại thì đề đổi, nhớ tăng `formsRev`.
+- `data/<cert>/dN.theory.json` — lý thuyết, mindmap, bẫy, mẹo nhớ viết theo khóa prep; mỗi thẻ có `lesson`. Khi có file này, nội dung cũ trong `dN.json` tự chuyển xuống mục “Mở rộng”, trừ thẻ liệt kê ở `superseded`.
+- `data/<cert>/lessons.json` — danh sách bài trong khóa học (mã dạng `486743-s07` là màn 7 của bài 486743) và bài làm căn cứ cho từng câu. Câu có `lesson` mới được vào đề thi; câu không có chỉ nằm ở Luyện tập (“Mở rộng”).
+- `data/<cert>/forms.json` — 5 đề cố định, do `python3 make_forms.py <cert> 5` tạo: đúng tỷ trọng domain, không để hai câu gần trùng ý (`related.json`) chung một đề, bỏ câu trong `reserve.json`. Chạy lại thì đề đổi, nhớ tăng `formsRev`.
 - `build.py` — kiểm tra dữ liệu, tạo `data-<cert>.js` và `certs.js`, tự gắn mã phiên bản vào `index.html`: `python3 build.py`.
 - `firebase-config.js` — cấu hình Firebase (đăng nhập Google + lưu tiến độ). Để trống thì tiến độ chỉ lưu trong trình duyệt.
 - `firestore.rules` — mỗi người chỉ đọc/ghi được tiến độ của chính mình: CCDV-P ở `users/{uid}`, các chứng chỉ khác ở `users/{uid}/certs/{certId}`.
@@ -29,3 +29,4 @@ Practice items are original and written to the style of the official exam guides
 - [Claude Platform Docs](https://platform.claude.com/docs) · [Claude Code Docs](https://code.claude.com/docs)
 - CCDV-P: 5 đề thi thử (350 câu) dựa trên nội dung [các khóa prep trên Anthropic Partner Academy](https://anthropic-partners.skilljar.com/path/claude-certified-developer-professional); câu hỏi và lý thuyết tự viết, không chép bài học hay quiz.
 - 28/12/2026: ngân hàng CCDV-P bỏ 215 câu không có trong khóa prep (`data/ccdvp/removed.json`; bản cũ ở commit f1d6ed0). Các câu này thuộc phạm vi exam guide nhưng khóa không dạy. Khi bộ đề đánh số thay đổi, tăng `formsRev` trong `data/certs.json` để điểm cao nhất cũ không gán nhầm sang đề mới.
+- CCDV-F (28/12/2026): lý thuyết, mindmap, bí kíp và 5 đề (350 câu) dựa trên hai path [Claude Certified Developer – Foundations](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations) và [Claude Developer](https://anthropic-partners.skilljar.com/path/claude-developer); nội dung tự viết. Câu và thẻ cũ mà khóa không dạy được giữ ở mục “Mở rộng”, không vào đề thi.

@@ -1,0 +1,652 @@
+{
+ "tagline": {
+  "en": "Turn \"looks right\" into a score you can defend, and follow every failure to the step that caused it.",
+  "vi": "Biến “trông có vẻ đúng” thành điểm số bảo vệ được, và lần theo mỗi lỗi tới đúng bước gây ra nó."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>SCORE</b> it, then <b>TRACE</b> it. <b>S</b>et criteria first, <b>C</b>over edge cases, <b>O</b>utput shape picks the grader, <b>R</b>ate the judge against humans, <b>E</b>dit one thing at a time. Then: <b>T</b>race to the first bad step, <b>R</b>ead stop_reason, <b>A</b>sk what the model was given, <b>C</b>ure the cause, <b>E</b>val case added.",
+   "vi": "<b>SCORE</b> để đo, <b>TRACE</b> để dò. <b>S</b>et: đặt tiêu chí trước; <b>C</b>over: phủ edge case; <b>O</b>utput: dạng output quyết định cách chấm; <b>R</b>ate: chấm judge theo con người; <b>E</b>dit: sửa từng thứ một. Rồi: <b>T</b>race tới bước sai đầu tiên, <b>R</b>ead: đọc stop_reason, <b>A</b>sk: hỏi model đã nhận gì, <b>C</b>ure: chữa nguyên nhân, <b>E</b>val: thêm case."
+  },
+  "analogy": {
+   "en": "Think of a car workshop. The inspection sheet says what counts as roadworthy before the car rolls in, and the gauges are checked against a reference before anyone trusts them. When a car fails, the mechanic does not turn the radio up to cover the noise: they follow it to the part that makes it, replace that part, and add the check to the sheet.",
+   "vi": "Hãy nghĩ tới một xưởng sửa xe. Phiếu kiểm định ghi rõ thế nào là đủ điều kiện lăn bánh trước khi xe vào xưởng, và đồng hồ đo được đối chiếu với chuẩn trước khi ai đó tin nó. Khi xe không đạt, thợ máy không vặn to radio để át tiếng ồn: họ lần theo tiếng ồn tới đúng bộ phận gây ra, thay bộ phận đó, rồi thêm mục kiểm tra vào phiếu."
+  },
+  "goldenRules": [
+   {
+    "en": "Write the graded cases before the feature.",
+    "vi": "Viết các case được chấm trước khi viết tính năng."
+   },
+   {
+    "en": "One right form: match. A rule: code. Open-ended quality: a calibrated judge.",
+    "vi": "Một dạng đúng: exact match. Có quy tắc: code. Chất lượng mở: judge đã hiệu chỉnh."
+   },
+   {
+    "en": "Change one thing, then read the results case by case.",
+    "vi": "Đổi một thứ, rồi đọc kết quả từng case."
+   },
+   {
+    "en": "Right shape is not right value; test the odd inputs.",
+    "vi": "Đúng dạng chưa phải đúng giá trị; hãy test input lạ."
+   },
+   {
+    "en": "Read stop_reason before you parse, store or execute.",
+    "vi": "Đọc stop_reason trước khi parse, lưu hay thực thi."
+   },
+   {
+    "en": "Find the first wrong step in the trace before touching the prompt.",
+    "vi": "Tìm bước sai đầu tiên trong trace trước khi đụng vào prompt."
+   },
+   {
+    "en": "Check what the model was given before asking why it failed.",
+    "vi": "Kiểm tra model đã nhận gì trước khi hỏi vì sao nó sai."
+   },
+   {
+    "en": "Every fixed bug becomes a case, and a pinned baseline guards the release.",
+    "vi": "Mỗi lỗi đã sửa thành một case, và baseline đã pin canh bản phát hành."
+   }
+  ]
+ },
+ "skills": {
+  "d4s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "An eval: cases, expectations, grades",
+      "vi": "Eval: case, kỳ vọng, điểm"
+     },
+     "body": {
+      "en": "An eval is a fixed set of inputs, the behavior you expect for each, and a grade for every output. The loop never changes: load the cases, run the feature on each, grade, average. It <b>measures</b> a feature; it does not improve it, just as a scale does not change your weight. Write it before the feature, so that you decide what correct means before you see what the model happens to produce. A low first score is normal; the direction of travel is what counts.",
+      "vi": "Eval là một tập input cố định, hành vi bạn mong đợi cho từng input, và điểm cho mỗi output. Vòng lặp luôn như nhau: nạp case, chạy tính năng trên từng case, chấm, lấy trung bình. Nó <b>đo</b> tính năng chứ không cải thiện tính năng, giống như cái cân không làm thay đổi cân nặng. Hãy viết eval trước khi viết tính năng, để bạn quyết định thế nào là đúng trước khi thấy model tình cờ tạo ra gì. Điểm ban đầu thấp là bình thường; điều quan trọng là xu hướng."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Criteria and budgets you can check",
+      "vi": "Tiêu chí và ngân sách kiểm tra được"
+     },
+     "body": {
+      "en": "\"Helpful\" or \"accurate\" cannot be graded. A usable criterion names what the output must contain, on which cases, and how much is enough. A target nobody can reach, such as zero mistakes on any input ever, is no more useful than a vague one. Put the other limits in the same design document: cost per request, latency target, minimum reliability. A release has to meet <b>every</b> limit, so report each one next to its threshold; a quality gain that breaks the latency budget is not yet a pass, and one blended number would hide that.",
+      "vi": "“Hữu ích” hay “chính xác” thì không chấm được. Một tiêu chí dùng được phải nêu output cần chứa gì, trên những case nào, và bao nhiêu là đủ. Một mục tiêu không ai đạt nổi, như không bao giờ sai với bất kỳ input nào, cũng chẳng có ích hơn một mục tiêu mơ hồ. Đặt các giới hạn khác vào cùng design document: chi phí mỗi request, mục tiêu latency, độ tin cậy tối thiểu. Bản phát hành phải đạt <b>mọi</b> giới hạn, nên hãy báo cáo từng chỉ số cạnh ngưỡng của nó; chất lượng tăng mà vỡ ngân sách latency thì chưa đạt, và một con số gộp sẽ che mất điều đó."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Match the grader to the output",
+      "vi": "Chọn cách chấm theo dạng output"
+     },
+     "body": {
+      "en": "<ul><li><b>One right form</b> (a label, a known value): exact match.</li><li><b>A rule decides</b> (valid JSON, a range, a required field, a word limit, a name from a list): a code check.</li><li><b>Open-ended quality</b> (faithfulness, tone, completeness): an LLM judge.</li></ul>For structured output, parse first and compare the parsed values; comparing raw strings fails correct answers over key order, spacing or number format. When a task has several criteria, split them and give each its own grader instead of one blended rating.",
+      "vi": "<ul><li><b>Một dạng đúng duy nhất</b> (nhãn, giá trị biết trước): exact match.</li><li><b>Có quy tắc quyết định</b> (JSON hợp lệ, khoảng giá trị, trường bắt buộc, giới hạn số từ, tên trong danh sách): kiểm tra bằng code.</li><li><b>Chất lượng mở</b> (độ trung thực, giọng điệu, tính đầy đủ): LLM judge.</li></ul>Với output có cấu trúc, hãy parse trước rồi so các giá trị đã parse; so chuỗi thô sẽ đánh trượt câu trả lời đúng chỉ vì thứ tự key, khoảng trắng hay định dạng số. Khi tác vụ có nhiều tiêu chí, hãy tách ra và cho mỗi tiêu chí một cách chấm riêng thay vì một điểm gộp."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "What grading costs decides its schedule",
+      "vi": "Chi phí chấm quyết định lịch chạy"
+     },
+     "body": {
+      "en": "Exact match and code checks run locally at almost no cost, so they can guard every commit. A judge is one more model call per case: slower, noisier and billed. Use code for format and structure all the time, and run the judge as a scheduled quality pass. Do not drop the open-ended criteria to save money; run them less often. If the output has a single fixed format, you need no judge at all.",
+      "vi": "Exact match và kiểm tra bằng code chạy tại chỗ gần như miễn phí, nên có thể canh mọi commit. Judge là thêm một lần gọi model cho mỗi case: chậm hơn, nhiễu hơn và mất tiền. Hãy luôn dùng code cho định dạng và cấu trúc, còn judge thì chạy theo lịch như một đợt kiểm tra chất lượng. Đừng bỏ các tiêu chí mở để tiết kiệm; chỉ cần chạy thưa hơn. Nếu output chỉ có một định dạng cố định, bạn không cần judge."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Building a judge that discriminates",
+      "vi": "Xây judge biết phân biệt"
+     },
+     "body": {
+      "en": "Asked only for a number, a judge drifts to a safe middle score whatever it reads. Give it a rubric that says what earns each score, with a good and a bad example, and have it write strengths, weaknesses and reasoning <b>before</b> the score. Take the verdict from a fixed JSON field or tag, never by matching its free text, and count replies that do not parse separately: they are faults of the grader, not of the feature. A finer scale or a lower temperature does not repair an undefined word such as \"quality\".",
+      "vi": "Nếu chỉ bị hỏi một con số, judge sẽ trôi về mức điểm giữa an toàn dù đọc gì đi nữa. Hãy đưa cho nó rubric nói rõ điều gì xứng với từng mức điểm, kèm một ví dụ tốt và một ví dụ xấu, và bắt nó viết điểm mạnh, điểm yếu và lập luận <b>trước</b> khi cho điểm. Lấy kết luận từ một trường JSON hoặc tag cố định, đừng khớp với phần văn bản tự do, và đếm riêng các câu trả lời không parse được: đó là lỗi của công cụ chấm, không phải của tính năng. Thang điểm mịn hơn hay temperature thấp hơn không sửa được một từ chưa được định nghĩa như “chất lượng”."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Calibrate the judge against people",
+      "vi": "Hiệu chỉnh judge theo con người"
+     },
+     "body": {
+      "en": "A judge's score means nothing until you know how often it agrees with humans on cases they have already labeled. Low agreement is a rubric problem: read the disagreements, tighten the wording, measure again. A stronger judge model, a majority vote or a self-reported confidence value are no substitute, because none of them is compared with a human answer. Changing the judge's model or prompt gives you a new instrument, so check agreement again before you believe a sudden jump in the trend.",
+      "vi": "Điểm của judge không có nghĩa gì cho tới khi bạn biết nó đồng thuận với con người bao nhiêu phần trên các case đã được gán nhãn. Đồng thuận thấp là vấn đề của rubric: đọc các chỗ bất đồng, siết câu chữ, đo lại. Model judge mạnh hơn, bỏ phiếu đa số hay độ tự tin tự khai đều không thay thế được, vì không cái nào được so với câu trả lời của con người. Đổi model hoặc prompt của judge là bạn có một thước đo mới, nên hãy kiểm tra lại mức đồng thuận trước khi tin vào một cú nhảy đột ngột của xu hướng."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Coverage beats a tiny perfect set",
+      "vi": "Độ phủ hơn một bộ nhỏ hoàn hảo"
+     },
+     "body": {
+      "en": "Many cases with slightly noisy automatic grading catch more breaks than a handful of hand-graded ones, provided the automatic grader was calibrated. People stay in the loop for labels and spot checks. Claude can grow a small labeled seed set into a larger one; ask for unusual inputs as well, and have a person sample the new cases and their expected answers, since generated labels can be wrong. Near-copies of the seeds raise the count without raising coverage.",
+      "vi": "Nhiều case với cách chấm tự động hơi nhiễu bắt được nhiều lỗi hơn vài case chấm tay, miễn là công cụ chấm đã được hiệu chỉnh. Con người vẫn tham gia để gán nhãn và kiểm tra mẫu. Claude có thể mở rộng một bộ mẫu nhỏ đã gán nhãn thành bộ lớn hơn; hãy yêu cầu cả input bất thường, và để con người lấy mẫu kiểm tra case mới cùng đáp án mong đợi, vì nhãn sinh ra có thể sai. Bản gần như sao chép các case gốc chỉ tăng số lượng, không tăng độ phủ."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Edge cases, and the limit of validation",
+      "vi": "Edge case và giới hạn của validation"
+     },
+     "body": {
+      "en": "Validation proves that a value has the right <b>shape</b>; only a graded case proves that it is the right <b>value</b>. Hand checks tend to repeat the input the builder had in mind, so add what real users send: long or messy messages, two requests in one, a missing identifier, a question the source does not answer. Write down the behavior you want there, such as asking for the identifier and making no tool call, or saying that it is not stated. A set in which every question has an answer can never show the model inventing one. Claude can help list inputs that might break the feature.",
+      "vi": "Validation chứng minh giá trị có đúng <b>dạng</b>; chỉ case được chấm mới chứng minh đó là đúng <b>giá trị</b>. Kiểm tra tay thường lặp lại đúng loại input mà người xây nghĩ tới, nên hãy thêm thứ người dùng thật gửi: tin nhắn dài hoặc lộn xộn, hai yêu cầu trong một câu, thiếu mã định danh, câu hỏi mà nguồn không trả lời. Viết ra hành vi bạn muốn ở đó, như hỏi lại mã và không gọi tool, hoặc nói rằng tài liệu không nêu. Một bộ mà câu nào cũng có đáp án sẽ không bao giờ cho thấy model bịa ra đáp án. Claude có thể giúp liệt kê các input dễ làm hỏng tính năng."
+     },
+     "lesson": "486745-s03"
+    },
+    {
+     "term": {
+      "en": "One lever at a time, case by case",
+      "vi": "Từng đòn bẩy một, từng case một"
+     },
+     "body": {
+      "en": "Change the prompt, the examples or the model, but only one of them between two runs. If several move together, a better score cannot tell you which one earned it. Then read the results per case, not only the mean: an average that stands still may contain three repairs and three new breaks. The type of failure points at the next lever: bad format at the output instructions, wrong facts at retrieval, trouble on long input only at context handling.",
+      "vi": "Đổi prompt, ví dụ hoặc model, nhưng chỉ một thứ giữa hai lần chạy. Nếu nhiều thứ cùng đổi, điểm cao hơn không cho biết thứ nào tạo ra nó. Sau đó đọc kết quả theo từng case, không chỉ đọc trung bình: một điểm trung bình đứng yên có thể gồm ba chỗ được sửa và ba chỗ mới hỏng. Loại lỗi chỉ ra đòn bẩy tiếp theo: sai định dạng thì xem chỉ dẫn output, sai dữ kiện thì xem retrieval, chỉ lỗi với input dài thì xem cách xử lý context."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Test properties, not exact wording",
+      "vi": "Kiểm tra tính chất, không kiểm tra câu chữ"
+     },
+     "body": {
+      "en": "Claude samples each token, so the same input can give two differently worded correct answers. An assertion on the full text will fail at random. Assert what must hold: the response parses, the field exists, the value is right or in range. If meaning has to be judged, use an eval with a judge. Temperature 0 is no way out: it narrows variation without guaranteeing identical output, and the newest models reject non-default sampling settings with a 400.",
+      "vi": "Claude lấy mẫu từng token, nên cùng một input có thể cho hai câu trả lời đúng với câu chữ khác nhau. Assertion trên toàn văn sẽ fail ngẫu nhiên. Hãy kiểm tra điều bắt buộc phải đúng: response parse được, trường có tồn tại, giá trị đúng hoặc nằm trong khoảng. Nếu phải đánh giá ý nghĩa, dùng eval với judge. Temperature 0 không phải lối thoát: nó thu hẹp biến thiên nhưng không bảo đảm output giống hệt, và các model mới nhất trả lỗi 400 khi đặt sampling khác mặc định."
+     },
+     "lesson": "486742-s02"
+    },
+    {
+     "term": {
+      "en": "The eval as regression and release gate",
+      "vi": "Eval làm cổng regression và phát hành"
+     },
+     "body": {
+      "en": "Each fixed production bug becomes a graded case, so that any later prompt, model or retrieval change that brings it back fails the suite. A gate compares with a <b>pinned baseline</b> and blocks by itself; a score that is only printed or posted depends on someone noticing. For a new model version, run the same suite on the old and the new one, send it a share of traffic, then promote or roll back. Keep the previous version available. Fix the model ID during the comparison, or you cannot tell your change from an upstream one.",
+      "vi": "Mỗi lỗi production đã sửa trở thành một case được chấm, để mọi thay đổi prompt, model hay retrieval về sau làm nó quay lại sẽ khiến bộ eval fail. Cổng kiểm soát so với một <b>baseline đã pin</b> và tự động chặn; điểm chỉ được in ra hay đăng lên thì phụ thuộc vào việc có ai để ý. Với phiên bản model mới, chạy cùng bộ eval trên bản cũ và bản mới, cho nó nhận một phần traffic, rồi promote hoặc rollback. Giữ sẵn phiên bản trước. Hãy cố định model ID khi so sánh, nếu không bạn không phân biệt được thay đổi của mình với thay đổi từ phía trên."
+     },
+     "lesson": "486746-s08"
+    },
+    {
+     "term": {
+      "en": "Four test levels and the seam",
+      "vi": "Bốn cấp test và mối nối"
+     },
+     "body": {
+      "en": "A <b>unit</b> test covers one function, a <b>functional</b> test one Claude call, an <b>integration</b> test the handoff between two components, and an <b>end-to-end</b> test the whole flow. Quiet production breaks gather at the handoff: one side returns a structure, the other expects plain text, and each passes its own tests on tidy inputs. Drive both together with real data to expose it. End-to-end tests are slow and do not say where the break is, and one that checks only for a non-empty answer can miss it altogether.",
+      "vi": "<b>Unit</b> test kiểm tra một hàm, <b>functional</b> test một lần gọi Claude, <b>integration</b> test chỗ bàn giao giữa hai thành phần, và <b>end-to-end</b> test toàn bộ luồng. Lỗi âm thầm ở production tụ lại ở chỗ bàn giao: một bên trả về cấu trúc, bên kia chờ văn bản thuần, và mỗi bên đều đạt test riêng với input gọn gàng. Hãy chạy cả hai cùng nhau với dữ liệu thật để lộ ra lỗi. End-to-end test thì chậm và không cho biết hỏng ở đâu, và nếu chỉ kiểm tra câu trả lời không rỗng thì có thể bỏ sót hoàn toàn."
+     },
+     "lesson": "486745-s05"
+    },
+    {
+     "term": {
+      "en": "Check the actions, not the summary",
+      "vi": "Kiểm tra hành động, không tin bản tóm tắt"
+     },
+     "body": {
+      "en": "An agent can describe a perfect job that it did not do. Grade what is recorded: which tools ran, with which arguments, and which forbidden call never happened. For coding runs, check in proportion to how little you watched. Diff from the starting commit, because plain <code>git diff</code> leaves out new and committed files; run the tests, or gate the turn with a Stop hook; and make sure no test was loosened to go green. Auto mode's classifier screens for dangerous actions, not for correct code. A reviewer in a fresh session sees what the author explained away.",
+      "vi": "Agent có thể mô tả một công việc hoàn hảo mà nó không hề làm. Hãy chấm những gì được ghi lại: tool nào đã chạy, với tham số nào, và lời gọi bị cấm nào đã không xảy ra. Với các lượt chạy code, bạn càng ít theo dõi thì càng phải kiểm tra kỹ. Diff từ commit xuất phát, vì <code>git diff</code> trơn bỏ qua file mới và phần đã commit; chạy test, hoặc chặn lượt bằng Stop hook; và bảo đảm không test nào bị nới lỏng để chuyển xanh. Bộ phân loại của auto mode sàng lọc hành động nguy hiểm, không xét code đúng sai. Người review ở một phiên mới sẽ thấy điều mà tác giả đã tự bào chữa."
+     },
+     "lesson": "486938"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Eval = cases + expectations + grades",
+     "vi": "Eval = case + kỳ vọng + điểm"
+    },
+    {
+     "en": "Criteria and budgets with thresholds",
+     "vi": "Tiêu chí, ngân sách có ngưỡng"
+    },
+    {
+     "en": "Match, code check, or judge",
+     "vi": "Exact match, code hay judge"
+    },
+    {
+     "en": "Judge: rubric, reasoning, calibration",
+     "vi": "Judge: rubric, lập luận, hiệu chỉnh"
+    },
+    {
+     "en": "Edge cases over happy path",
+     "vi": "Edge case hơn happy path"
+    },
+    {
+     "en": "One change, per-case results",
+     "vi": "Một thay đổi, xem từng case"
+    },
+    {
+     "en": "Assert properties, not wording",
+     "vi": "Kiểm tra tính chất, không câu chữ"
+    },
+    {
+     "en": "Integration tests guard the seam",
+     "vi": "Integration test canh mối nối"
+    },
+    {
+     "en": "Pinned baseline gates release",
+     "vi": "Baseline đã pin chặn phát hành"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Trusting a judge's number before comparing it with human labels.",
+     "vi": "Tin con số của judge trước khi so với nhãn của con người."
+    },
+    {
+     "en": "Using a judge where a code check would settle it, or exact match on open-ended text.",
+     "vi": "Dùng judge ở chỗ code quyết định được, hoặc exact match cho văn bản mở."
+    },
+    {
+     "en": "Reading a flat average as \"nothing changed\".",
+     "vi": "Hiểu điểm trung bình đứng yên là “không có gì thay đổi”."
+    },
+    {
+     "en": "Taking a well-formed value, or a tidy closing summary, as proof that the result is right.",
+     "vi": "Coi giá trị đúng dạng, hoặc bản tổng kết gọn gàng, là bằng chứng kết quả đúng."
+    },
+    {
+     "en": "Changing prompt, examples and model in one pass.",
+     "vi": "Đổi prompt, ví dụ và model trong cùng một lượt."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Test level",
+      "vi": "Cấp test"
+     },
+     {
+      "en": "Exercises",
+      "vi": "Kiểm tra gì"
+     },
+     {
+      "en": "Blind spot",
+      "vi": "Điểm mù"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Unit",
+       "vi": "Unit"
+      },
+      {
+       "en": "One function alone",
+       "vi": "Một hàm riêng lẻ"
+      },
+      {
+       "en": "How parts fit together",
+       "vi": "Các phần khớp nhau ra sao"
+      }
+     ],
+     [
+      {
+       "en": "Functional",
+       "vi": "Functional"
+      },
+      {
+       "en": "Shape of one Claude response",
+       "vi": "Dạng của một response từ Claude"
+      },
+      {
+       "en": "The system around the call",
+       "vi": "Hệ thống quanh lần gọi"
+      }
+     ],
+     [
+      {
+       "en": "Integration",
+       "vi": "Integration"
+      },
+      {
+       "en": "One handoff, with real data",
+       "vi": "Một chỗ bàn giao, dữ liệu thật"
+      },
+      {
+       "en": "Behavior of the full flow",
+       "vi": "Hành vi của toàn luồng"
+      }
+     ],
+     [
+      {
+       "en": "End-to-end",
+       "vi": "End-to-end"
+      },
+      {
+       "en": "The user's whole path",
+       "vi": "Toàn bộ đường đi của người dùng"
+      },
+      {
+       "en": "Where the break is",
+       "vi": "Hỏng ở đâu"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Success criteria",
+    "Choosing the grader",
+    "Calibrating the judge"
+   ]
+  },
+  "d4s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "Read the trace to the first bad output",
+      "vi": "Đọc trace tới output sai đầu tiên"
+     },
+     "body": {
+      "en": "An eval says that a case failed; a trace says <b>where</b>. It lists each step with its prompt, tool calls, intermediate output and timing. Walk down until the first output that is already wrong, and repair that step, not the later one where the user noticed. Read outputs as well as status: a retrieval step can be marked ok and still return nothing. Rewording the prompt before this step is guessing.",
+      "vi": "Eval cho biết một case đã fail; trace cho biết fail <b>ở đâu</b>. Nó liệt kê từng bước cùng prompt, lời gọi tool, output trung gian và thời gian. Đi dần xuống tới output đầu tiên đã sai, và sửa bước đó, không phải bước phía sau nơi người dùng nhận ra. Đọc cả output chứ không chỉ trạng thái: bước retrieval có thể ghi ok mà vẫn không trả về gì. Sửa câu chữ prompt trước bước này chỉ là đoán."
+     },
+     "lesson": "486745-s05"
+    },
+    {
+     "term": {
+      "en": "Bad input, not a bad model",
+      "vi": "Input lỗi, không phải model lỗi"
+     },
+     "lesson": "486745-s06",
+     "body": {
+      "en": "Before blaming the model, look at what it was given.<ul><li><b>Broken handoff</b>: an unfilled template variable, or a raw list where text was expected. The model falls back on memory or a default. Repair the code that builds the prompt and make it fail loudly when a value is missing.</li><li><b>Wrong chunk</b>: the answer repeats a retrieved passage faithfully, but the passage is wrong. Embedding search ranks by closeness of meaning, so an exact identifier can lose to a lookalike; run a <b>lexical match</b> beside it.</li></ul>Stronger wording or a larger model cannot supply data that was not sent.",
+      "vi": "Trước khi đổ lỗi cho model, hãy xem nó đã nhận được gì.<ul><li><b>Bàn giao hỏng</b>: biến template chưa điền, hoặc list thô ở chỗ cần văn bản. Model đành dựa vào trí nhớ hoặc giá trị mặc định. Hãy sửa đoạn code dựng prompt và cho nó báo lỗi rõ ràng khi thiếu giá trị.</li><li><b>Sai đoạn</b>: câu trả lời lặp lại trung thực một đoạn được truy xuất, nhưng đoạn đó sai. Tìm kiếm embedding xếp hạng theo độ gần về nghĩa, nên một mã chính xác có thể thua mã trông giống; hãy chạy <b>so khớp từ vựng</b> bên cạnh.</li></ul>Lời lẽ mạnh hơn hay model lớn hơn không thể cung cấp dữ liệu chưa được gửi."
+     }
+    },
+    {
+     "term": {
+      "en": "stop_reason before content",
+      "vi": "stop_reason trước, content sau"
+     },
+     "body": {
+      "en": "Read <code>stop_reason</code> before you parse, store or execute anything.<ul><li><code>max_tokens</code>: cut off at your output limit. Size the limit for the largest case.</li><li><code>model_context_window_exceeded</code>: the window filled during generation. Split or trim the input; a higher output limit does not help.</li><li><code>refusal</code>: Claude declined, so a schema may not be met.</li><li><code>tool_use</code>: the only value that means tool calls are ready to run.</li></ul>Structured outputs do not remove this check. An unfinished tool call that is executed anyway runs with missing arguments.",
+      "vi": "Đọc <code>stop_reason</code> trước khi parse, lưu hay thực thi bất cứ gì.<ul><li><code>max_tokens</code>: bị cắt ở giới hạn output của bạn. Đặt giới hạn theo case lớn nhất.</li><li><code>model_context_window_exceeded</code>: cửa sổ đầy trong lúc sinh. Chia nhỏ hoặc cắt bớt input; tăng giới hạn output không giúp gì.</li><li><code>refusal</code>: Claude đã từ chối, nên schema có thể không được đáp ứng.</li><li><code>tool_use</code>: giá trị duy nhất cho biết lời gọi tool đã sẵn sàng chạy.</li></ul>Structured outputs không thay thế bước kiểm tra này. Một lời gọi tool dang dở mà vẫn được thực thi sẽ chạy với tham số bị thiếu."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "A refusal is a 200, not an outage",
+      "vi": "Refusal là 200, không phải sự cố"
+     },
+     "body": {
+      "en": "A refusal arrives as a successful HTTP response with <code>stop_reason: \"refusal\"</code>, and its content may be empty. Code that sorts errors by status will never see it, and a job marked as succeeded can still contain one. It is a content decision, so waiting changes nothing: do not resend in silence, do not stack pleas on top, do not save it as output. Log it, tell the caller, review the input. By contrast, 429, 529 and other 5xx errors are worth a backoff, while a 400 or 401 must be fixed first.",
+      "vi": "Refusal đến dưới dạng response HTTP thành công với <code>stop_reason: \"refusal\"</code>, và content có thể rỗng. Code phân loại lỗi theo status sẽ không bao giờ thấy nó, và một job được đánh dấu thành công vẫn có thể chứa refusal. Đây là quyết định về nội dung, nên chờ đợi không thay đổi gì: đừng âm thầm gửi lại, đừng chồng thêm lời nài nỉ, đừng lưu nó như output. Hãy ghi log, báo cho bên gọi, xem lại input. Ngược lại, 429, 529 và các lỗi 5xx khác đáng để backoff, còn 400 hay 401 thì phải sửa trước."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Format drift: add the missing piece",
+      "vi": "Format drift: thêm đúng phần còn thiếu"
+     },
+     "body": {
+      "en": "Stray prose around JSON or labels that change from run to run mean that the shape was never fixed. Name the failure, then add the one technique it lacks: an output constraint for a wrong shape, input-output examples for an invented structure, a rule or example for the variant that breaks. If code consumes the result, use <b>structured outputs</b>, with an <code>enum</code> for a closed label set, so that invalid output cannot be generated. Regex cleanup, retries until it parses and louder wording chase symptoms. A prompt that grows at every pass is a sign that the diagnosis was skipped.",
+      "vi": "Văn bản thừa quanh JSON hay nhãn thay đổi giữa các lần chạy nghĩa là hình dạng output chưa từng được cố định. Hãy gọi tên lỗi, rồi thêm đúng một kỹ thuật còn thiếu: ràng buộc output khi sai dạng, ví dụ input-output khi cấu trúc bị tự chế, quy tắc hoặc ví dụ cho biến thể gây hỏng. Nếu code tiêu thụ kết quả, dùng <b>structured outputs</b>, với <code>enum</code> cho tập nhãn đóng, để output không hợp lệ không thể được sinh ra. Dọn bằng regex, retry tới khi parse được và lời lẽ to tiếng hơn chỉ đuổi theo triệu chứng. Prompt dài thêm sau mỗi lượt là dấu hiệu bước chẩn đoán đã bị bỏ qua."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Invented specifics",
+      "vi": "Chi tiết cụ thể bị bịa"
+     },
+     "body": {
+      "en": "Claude writes what plausibly comes next, so it is strong on familiar explanation and weakest where \"true\" and \"sounds true\" part ways. Inventions cluster in <b>precise details</b>: names, dates, figures, quotes, links, phone numbers. A prompt that always demands such a detail, or demands confidence, invites one when the context has none. Supply the source, allow \"not covered here\", and have each claim tied to a supporting passage. More chunks do not help when the source is silent, and a filter on the reply removes real values along with false ones.",
+      "vi": "Claude viết ra thứ nghe hợp lý để nối tiếp, nên nó mạnh ở phần giải thích quen thuộc và yếu nhất ở nơi “đúng” và “nghe có vẻ đúng” tách nhau. Chỗ bịa tập trung ở <b>chi tiết chính xác</b>: tên, ngày, con số, trích dẫn, đường link, số điện thoại. Một prompt luôn đòi chi tiết như vậy, hoặc đòi sự tự tin, sẽ mời gọi bịa khi context không có. Hãy cung cấp nguồn, cho phép nói “tài liệu không đề cập”, và gắn mỗi khẳng định với một đoạn chứng minh. Thêm nhiều đoạn không giúp gì khi nguồn không nói tới, và bộ lọc trên câu trả lời xóa cả giá trị thật lẫn giá trị sai."
+     },
+     "lesson": "456447"
+    },
+    {
+     "term": {
+      "en": "What the model cannot know",
+      "vi": "Điều model không thể biết"
+     },
+     "body": {
+      "en": "Built-in knowledge comes from training and stops at a cutoff. Today's date, last week's change, your price list and a local rule are not in it, and coverage is thin for rare or niche topics even before the cutoff. The tone gives no warning: stale and current facts sound alike. Put the fact in the request, or give Claude a tool, search or retrieval that returns it. A newer model only moves the cutoff, and telling Claude to think harder cannot produce a missing fact.",
+      "vi": "Kiến thức có sẵn đến từ quá trình huấn luyện và dừng ở một mốc cutoff. Ngày hôm nay, thay đổi tuần trước, bảng giá của bạn hay một quy định địa phương không nằm trong đó, và độ phủ rất mỏng với chủ đề hiếm hoặc ngách ngay cả trước cutoff. Giọng văn không cảnh báo gì: dữ kiện cũ và mới nghe như nhau. Hãy đưa dữ kiện vào request, hoặc cho Claude một tool, search hay retrieval trả về nó. Model mới hơn chỉ dời mốc cutoff, và bảo Claude nghĩ kỹ hơn không tạo ra được dữ kiện còn thiếu."
+     },
+     "lesson": "456452"
+    },
+    {
+     "term": {
+      "en": "Forgotten: absent or buried?",
+      "vi": "Bị quên: vắng mặt hay bị chôn vùi?"
+     },
+     "body": {
+      "en": "Claude attends only to what is in the current request; it does not learn from earlier corrections. When a constraint is ignored, check the request first.<ul><li><b>Absent</b>: history was trimmed or a summary dropped it. Keep lasting facts outside the chat and add them to every request, and tell the summarizer what it must preserve.</li><li><b>Present but in the middle</b> of a long input, where attention is weakest: state it at the start, repeat it near the end, and cut what is not needed.</li></ul>A larger window solves neither.",
+      "vi": "Claude chỉ chú ý tới những gì có trong request hiện tại; nó không học từ các lần sửa trước. Khi một ràng buộc bị bỏ qua, hãy kiểm tra request trước.<ul><li><b>Vắng mặt</b>: lịch sử đã bị cắt hoặc bản tóm tắt làm rơi mất. Giữ các dữ kiện lâu dài bên ngoài hội thoại và đưa vào mọi request, đồng thời nói rõ cho bộ tóm tắt điều gì phải giữ lại.</li><li><b>Có mặt nhưng ở giữa</b> một input dài, nơi sự chú ý yếu nhất: nêu ở đầu, nhắc lại gần cuối, và cắt phần không cần.</li></ul>Cửa sổ lớn hơn không giải quyết được trường hợp nào."
+     },
+     "lesson": "457834"
+    },
+    {
+     "term": {
+      "en": "A filling window looks like bad tools",
+      "vi": "Cửa sổ đầy trông như lỗi tool"
+     },
+     "body": {
+      "en": "Every tool result stays in the context. If an agent works well at first and then picks wrong tools or skips rules after a fairly constant number of turns, suspect the budget before the schema: big results are crowding out the instructions. Fixtures hide this because they are smaller than real data. Count tokens with the largest production inputs, have tools return only what the task needs, prune results after use, and compact before the limit. If selection is wrong from the very first turn, look at the tool descriptions instead.",
+      "vi": "Mọi tool result đều nằm lại trong context. Nếu agent lúc đầu chạy tốt rồi chọn sai tool hoặc bỏ qua quy tắc sau một số lượt khá cố định, hãy nghi ngân sách trước khi nghi schema: các kết quả lớn đang đẩy chỉ dẫn ra. Fixture che mất điều này vì chúng nhỏ hơn dữ liệu thật. Hãy đếm token với input production lớn nhất, cho tool chỉ trả về thứ tác vụ cần, cắt kết quả sau khi dùng, và compact trước giới hạn. Nếu chọn sai ngay từ lượt đầu, hãy xem mô tả tool."
+     },
+     "lesson": "486743-s14"
+    },
+    {
+     "term": {
+      "en": "Literal obedience, shaky arithmetic",
+      "vi": "Làm đúng từng chữ, tính toán lung lay"
+     },
+     "body": {
+      "en": "Claude follows short, concrete instructions closely, sometimes to the letter and against your intent: ask whether it could suggest changes and you get suggestions, not edits. State the <b>goal</b> and the action you want; repeating the same sentence louder does not help. Control is loosest in exact arithmetic and long dependent reasoning, where a small early slip carries through. Give calculations to code, and put a checkpoint after an early step of a long chain.",
+      "vi": "Claude theo sát các chỉ dẫn ngắn và cụ thể, đôi khi đúng từng chữ mà trái ý bạn: hỏi nó có thể gợi ý thay đổi không thì bạn nhận được gợi ý, không phải chỉnh sửa. Hãy nêu <b>mục tiêu</b> và hành động bạn muốn; lặp lại cùng một câu to hơn không ích gì. Khả năng kiểm soát lỏng nhất ở số học chính xác và chuỗi lập luận dài phụ thuộc nhau, nơi một sai sót nhỏ ban đầu lan tới cuối. Hãy giao phép tính cho code, và đặt checkpoint sau một bước sớm của chuỗi dài."
+     },
+     "lesson": "456457"
+    },
+    {
+     "term": {
+      "en": "Agreeable answers",
+      "vi": "Câu trả lời chiều lòng"
+     },
+     "body": {
+      "en": "Training on human preferences leaves habits: siding with the user, saying too much, excess caution, and stated confidence that tracks accuracy only loosely. If a verdict flips when the user's framing changes while the material stays the same, the framing is the cause. Ask for disagreement and risks explicitly, and keep the question neutral. Do not use the model's own confidence as a filter, and do not add documents when a neutral prompt already finds the problem.",
+      "vi": "Việc huấn luyện theo sở thích của con người để lại các thói quen: đứng về phía người dùng, nói quá nhiều, thận trọng quá mức, và độ tự tin nêu ra chỉ gắn lỏng với độ chính xác. Nếu kết luận đảo chiều khi cách đặt vấn đề của người dùng đổi mà tài liệu vẫn nguyên, thì nguyên nhân là cách đặt vấn đề. Hãy yêu cầu phản biện và nêu rủi ro một cách tường minh, và giữ câu hỏi trung lập. Đừng dùng độ tự tin của chính model làm bộ lọc, và đừng thêm tài liệu khi một prompt trung lập đã tìm ra vấn đề."
+     },
+     "lesson": "456439"
+    },
+    {
+     "term": {
+      "en": "Hidden tool errors, claimed actions",
+      "vi": "Lỗi tool bị giấu, hành động nói suông"
+     },
+     "body": {
+      "en": "Claude never runs your tools; it requests a call with a <code>tool_use</code> block and your code executes it. Two bugs follow. If a wrapper turns an exception into an empty result, Claude takes \"nothing\" as data: return <code>is_error: true</code> with a reason so that it can react. And if the trace has no <code>tool_use</code>, the action did not happen, whatever the text claims: take status from the tool result, and say in the prompt and the tool description that the action exists only through that tool.",
+      "vi": "Claude không bao giờ tự chạy tool của bạn; nó yêu cầu gọi bằng block <code>tool_use</code> và code của bạn thực thi. Từ đó có hai lỗi. Nếu wrapper biến exception thành kết quả rỗng, Claude coi “không có gì” là dữ liệu: hãy trả về <code>is_error: true</code> kèm lý do để nó phản ứng được. Và nếu trace không có <code>tool_use</code> thì hành động chưa xảy ra, dù câu chữ nói gì: lấy trạng thái từ tool result, và ghi rõ trong prompt cùng mô tả tool rằng hành động chỉ tồn tại thông qua tool đó."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Behavior changed with no deploy",
+      "vi": "Hành vi đổi mà không deploy gì"
+     },
+     "body": {
+      "en": "If output shifts overnight and nothing of yours changed, compare the model that actually served the requests. An alias can move to a new version without notice; a full, pinned ID stays put. Pin it, keep the previous version so that you can roll back, and let the eval approve any upgrade. Patching the parser or the prompt handles today's symptom and leaves the next silent change free to happen. An alias is fine only for throwaway prototypes.",
+      "vi": "Nếu output thay đổi sau một đêm mà phía bạn không đổi gì, hãy so model thực sự đã phục vụ các request. Alias có thể chuyển sang phiên bản mới mà không báo trước; ID đầy đủ đã pin thì đứng yên. Hãy pin nó, giữ phiên bản trước để rollback được, và để eval duyệt mọi lần nâng cấp. Vá parser hay prompt chỉ xử lý triệu chứng hôm nay và để ngỏ cho lần thay đổi âm thầm kế tiếp. Alias chỉ ổn với prototype dùng một lần."
+     },
+     "lesson": "486746-s09"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Trace: first wrong output",
+     "vi": "Trace: output sai đầu tiên"
+    },
+    {
+     "en": "Bad input before bad model",
+     "vi": "Nghi input trước, nghi model sau"
+    },
+    {
+     "en": "stop_reason before parsing",
+     "vi": "stop_reason trước khi parse"
+    },
+    {
+     "en": "Refusal: 200, do not retry",
+     "vi": "Refusal: 200, đừng retry"
+    },
+    {
+     "en": "Format drift: constrain with schema",
+     "vi": "Format drift: ràng buộc bằng schema"
+    },
+    {
+     "en": "Precise details need a source",
+     "vi": "Chi tiết chính xác cần nguồn"
+    },
+    {
+     "en": "Forgotten: absent or buried",
+     "vi": "Bị quên: vắng mặt hay chôn vùi"
+    },
+    {
+     "en": "Late degradation: window filling",
+     "vi": "Kém dần: cửa sổ đang đầy"
+    },
+    {
+     "en": "Pin the model, keep rollback",
+     "vi": "Pin model, giữ đường rollback"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Rewriting the prompt before finding the step whose output first went wrong.",
+     "vi": "Viết lại prompt trước khi tìm ra bước có output sai đầu tiên."
+    },
+    {
+     "en": "Calling cut-off JSON \"format drift\" when stop_reason says max_tokens.",
+     "vi": "Gọi JSON bị cắt là “format drift” khi stop_reason ghi max_tokens."
+    },
+    {
+     "en": "Retrying a refusal as if it were a rate limit.",
+     "vi": "Retry một refusal như thể đó là rate limit."
+    },
+    {
+     "en": "Buying a bigger window for a fact that was trimmed out or buried.",
+     "vi": "Mua cửa sổ lớn hơn cho một dữ kiện đã bị cắt bỏ hoặc chôn vùi."
+    },
+    {
+     "en": "Believing \"done\" in the text when no tool call exists in the trace.",
+     "vi": "Tin chữ “đã xong” trong câu trả lời khi trace không có lời gọi tool nào."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Seen in the trace",
+      "vi": "Thấy trong trace"
+     },
+     {
+      "en": "Cause",
+      "vi": "Nguyên nhân"
+     },
+     {
+      "en": "Fix",
+      "vi": "Cách sửa"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "JSON ends early, <code>max_tokens</code>",
+       "vi": "JSON dừng sớm, <code>max_tokens</code>"
+      },
+      {
+       "en": "Output limit reached",
+       "vi": "Chạm giới hạn output"
+      },
+      {
+       "en": "Size the limit; check before parsing",
+       "vi": "Đặt giới hạn đủ lớn; kiểm tra trước khi parse"
+      }
+     ],
+     [
+      {
+       "en": "Step ok, but zero chunks",
+       "vi": "Bước ok nhưng 0 đoạn"
+      },
+      {
+       "en": "Retrieval gave nothing",
+       "vi": "Retrieval không trả về gì"
+      },
+      {
+       "en": "Repair retrieval, not the prompt",
+       "vi": "Sửa retrieval, không sửa prompt"
+      }
+     ],
+     [
+      {
+       "en": "Exact detail with no source",
+       "vi": "Chi tiết chính xác không có nguồn"
+      },
+      {
+       "en": "Invented specific",
+       "vi": "Chi tiết bị bịa"
+      },
+      {
+       "en": "Supply data; allow \"not covered\"",
+       "vi": "Cấp dữ liệu; cho phép “không đề cập”"
+      }
+     ],
+     [
+      {
+       "en": "Good early, wrong tools later",
+       "vi": "Đầu tốt, sau chọn sai tool"
+      },
+      {
+       "en": "Context filling up",
+       "vi": "Context đang đầy"
+      },
+      {
+       "en": "Measure, prune, compact",
+       "vi": "Đo, cắt tỉa, compact"
+      }
+     ],
+     [
+      {
+       "en": "Empty tool result, confident reply",
+       "vi": "Tool result rỗng, trả lời tự tin"
+      },
+      {
+       "en": "Swallowed exception",
+       "vi": "Exception bị nuốt"
+      },
+      {
+       "en": "Return <code>is_error: true</code>",
+       "vi": "Trả về <code>is_error: true</code>"
+      }
+     ],
+     [
+      {
+       "en": "New behavior, no deploy",
+       "vi": "Hành vi mới, không deploy"
+      },
+      {
+       "en": "Alias moved",
+       "vi": "Alias đã chuyển"
+      },
+      {
+       "en": "Pin the ID; gate with the eval",
+       "vi": "Pin ID; chặn bằng eval"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Hallucination",
+    "Under-acting and fabricated actions",
+    "Context loss"
+   ]
+  }
+ }
+}

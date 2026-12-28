@@ -152,7 +152,7 @@ def build_cert(cert):
   print(f'{cert["id"]} total: {len(domains)} domains, {total} questions\n')
   if not domains:
       return None
-  payload = json.dumps({'domains': domains, **({'forms': forms} if forms else {}), **({'lessons': {k: {'t': t, 'u': les['base'] + s + '/' + k} for k, (s, t) in les['lessons'].items()}} if les else {})}, ensure_ascii=False, separators=(',', ':'))
+  payload = json.dumps({'domains': domains, **({'forms': forms} if forms else {}), **({'lessons': {k: {'t': t, 'u': les['base'] + s + '/' + k.split('-')[0]} for k, (s, t) in les['lessons'].items()}} if les else {})}, ensure_ascii=False, separators=(',', ':'))
   ver = hashlib.md5(payload.encode()).hexdigest()[:8]
   with open(os.path.join(HERE, f'data-{cert["id"]}.js'), 'w', encoding='utf-8') as f:
       f.write(f'(window.CERT_DATA=window.CERT_DATA||{{}})["{cert["id"]}"]=')

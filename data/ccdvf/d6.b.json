@@ -395,8 +395,8 @@
           "vi": "Thêm <code>minimum</code> và <code>maximum</code> cho các trường số tiền để chính grammar đã biên dịch buộc ngày và tổng tiền phải khớp nhau"
         },
         {
-          "en": "On a failed check, re-ask once quoting the error, then route the claim to human review if it still fails",
-          "vi": "Khi kiểm tra thất bại, hỏi lại một lần kèm lỗi cụ thể, rồi chuyển hồ sơ cho người duyệt nếu vẫn sai"
+          "en": "When a check fails, hold the claim for human review so it cannot flow into payment on its own",
+          "vi": "Khi kiểm tra thất bại, giữ hồ sơ lại cho người duyệt để nó không tự chảy vào khâu thanh toán"
         },
         {
           "en": "Skip further checks, because a schema-valid response is guaranteed to be a correct response",
@@ -412,8 +412,8 @@
         2
       ],
       "explanation": {
-        "en": "A and C are correct. Structured outputs guarantee shape and types, not semantic correctness, so cross-field rules must be checked in code after parsing. When a check fails, a bounded retry that tells Claude exactly what was wrong fixes many cases, and a human-review fallback keeps bad data out of payment. B is wrong: numeric constraints are unsupported in the sent schema, and they could not express a cross-field sum anyway. D confuses validity with correctness. E is wrong: strict tool use enforces the schema only and has no cross-field logic.",
-        "vi": "A và C đúng. Structured outputs bảo đảm hình dạng và kiểu dữ liệu, không bảo đảm đúng về ngữ nghĩa, nên quy tắc liên trường phải được kiểm tra trong code sau khi parse. Khi kiểm tra thất bại, một lần hỏi lại có giới hạn, nói rõ sai ở đâu, sửa được nhiều trường hợp, và nhánh người duyệt giữ dữ liệu sai khỏi khâu thanh toán. B sai: ràng buộc số không được hỗ trợ trong schema gửi đi, và cũng không diễn đạt được tổng liên trường. D nhầm hợp lệ với đúng. E sai: strict tool use chỉ thực thi schema, không có logic liên trường."
+        "en": "A and C are correct. Structured outputs guarantee shape and types, not that a value is the right one, so cross-field rules must be checked in code after parsing. Payment is a consequential action, so a record that fails a check needs a person before it goes further. B is wrong: a per-field range cannot express that two dates or a sum must agree. D confuses validity with correctness. E is wrong: strict tool use enforces the schema only and has no cross-field logic.",
+        "vi": "A và C đúng. Structured outputs bảo đảm hình dạng và kiểu dữ liệu, không bảo đảm giá trị đó là giá trị đúng, nên quy tắc liên trường phải được kiểm tra trong code sau khi parse. Thanh toán là hành động có hậu quả, nên bản ghi không qua được kiểm tra cần có người xem trước khi đi tiếp. B sai: khoảng giá trị của từng trường không diễn đạt được việc hai ngày hay một tổng phải khớp nhau. D nhầm hợp lệ với đúng. E sai: strict tool use chỉ thực thi schema, không có logic liên trường."
       }
     },
     {
@@ -465,7 +465,7 @@
       "options": [
         {
           "en": "Change only each field's <code>description</code> per request so the compiled grammar is rebuilt with fresher guidance",
-          "vi": "Mỗi request chỉ đổi <code>description</code> của trường để grammar được biên dịch lại với hướng dẫn mới hơn"
+          "vi": "Mỗi request chỉ thay đổi <code>description</code> của từng trường, để grammar được biên dịch lại với những hướng dẫn mới hơn"
         },
         {
           "en": "Use one stable schema with custom fields as an array of <code>{key, value}</code> items, validated in code per tenant",
@@ -572,12 +572,12 @@
       },
       "options": [
         {
-          "en": "Type <code>tax_id</code> as <code>[\"string\", \"null\"]</code>, describe null as \"not on the form\", and treat null as missing downstream",
-          "vi": "Đặt kiểu <code>tax_id</code> là <code>[\"string\", \"null\"]</code>, mô tả null là \"không có trên đơn\", và coi null là thiếu ở bước sau"
+          "en": "Take <code>tax_id</code> out of <code>required</code>, describe omitting it as \"not on the form\", and handle a missing value downstream",
+          "vi": "Bỏ <code>tax_id</code> khỏi <code>required</code>, mô tả việc bỏ trống là \"không có trên đơn\", và xử lý giá trị thiếu ở bước sau"
         },
         {
           "en": "Add a <code>pattern</code> for the national tax-ID format so that only correctly shaped tax numbers can ever be returned",
-          "vi": "Thêm <code>pattern</code> theo định dạng mã số thuế quốc gia để chỉ trả về được số đúng hình dạng"
+          "vi": "Thêm <code>pattern</code> theo định dạng mã số thuế quốc gia, để output chỉ có thể trả về những con số đúng hình dạng"
         },
         {
           "en": "Give the field a <code>default</code> of <code>\"000-00-0000\"</code> so missing IDs come back as a recognizable placeholder",
@@ -592,8 +592,8 @@
         0
       ],
       "explanation": {
-        "en": "A is correct. A required non-null string forces the grammar to emit some string, so when the form has nothing the model fills the slot. Allowing <code>null</code> gives an honest way to say \"absent\", and treating null as missing keeps fabricated IDs out of the pipeline. B makes fabricated values look even more valid. C uses an in-band sentinel that can collide with real data and still lets the model write a guessed value. D helps a little but leaves the schema demanding a string for every form.",
-        "vi": "A đúng. String bắt buộc không cho null buộc grammar phải sinh ra một chuỗi nào đó, nên khi đơn trống model sẽ lấp chỗ trống. Cho phép <code>null</code> tạo cách trung thực để nói \"không có\", và coi null là thiếu giúp mã bịa không lọt vào pipeline. B làm giá trị bịa trông càng hợp lệ hơn. C dùng giá trị canh trong dữ liệu, có thể trùng dữ liệu thật và vẫn để model ghi giá trị đoán. D giúp được chút ít nhưng schema vẫn đòi một chuỗi cho mọi đơn."
+        "en": "A is correct. A required string forces some string into every output, so when the form has nothing the model makes one up. An optional field gives it an honest way to leave the value out, and handling the missing value keeps fabricated IDs out of the pipeline. B makes fabricated values look even more valid. C uses an in-band sentinel that can collide with real data and still lets the model write a guessed value. D helps a little but leaves the schema demanding a string for every form.",
+        "vi": "A đúng. String bắt buộc buộc mọi output phải có một chuỗi nào đó, nên khi đơn trống model sẽ tự bịa ra một chuỗi. Trường optional cho model cách trung thực để bỏ giá trị đó đi, và xử lý giá trị thiếu giúp mã bịa không lọt vào pipeline. B làm giá trị bịa trông càng hợp lệ hơn. C dùng giá trị canh trong dữ liệu, có thể trùng dữ liệu thật và vẫn để model ghi giá trị đoán. D giúp được chút ít nhưng schema vẫn đòi một chuỗi cho mọi đơn."
       }
     },
     {
@@ -730,7 +730,7 @@
         },
         {
           "en": "Add more HR documents to the context so that every possible question has some answer",
-          "vi": "Thêm nhiều tài liệu HR vào context để câu hỏi nào cũng có câu trả lời nào đó"
+          "vi": "Thêm thật nhiều tài liệu HR khác vào context, sao cho bất kỳ câu hỏi nào nhân viên có thể đặt ra cũng có một câu trả lời"
         },
         {
           "en": "Allow \"not found\": answer only from the handbook, otherwise reply with a fixed marker the app detects",
@@ -1045,8 +1045,8 @@
       },
       "options": [
         {
-          "en": "Retrieve the most relevant passages per question from a continuously updated index and pass them as cited <code>search_result</code> blocks",
-          "vi": "Truy xuất các đoạn liên quan nhất cho mỗi câu hỏi từ index cập nhật liên tục và truyền chúng thành block <code>search_result</code> có citation"
+          "en": "Retrieve only the articles relevant to each question, from an index that is updated as new articles arrive",
+          "vi": "Chỉ truy xuất các bài liên quan tới từng câu hỏi, từ một index được cập nhật khi có bài mới"
         },
         {
           "en": "Load the entire archive into the context of every request, using the largest available context window",
@@ -1061,8 +1061,8 @@
           "vi": "Để Claude trả lời câu hỏi về sự kiện gần đây bằng kiến thức huấn luyện để tiết kiệm token"
         },
         {
-          "en": "Store publication time with each passage and rank or filter by recency so newer reports win",
-          "vi": "Lưu thời điểm xuất bản kèm mỗi đoạn và xếp hạng hoặc lọc theo độ mới để bài mới hơn được ưu tiên"
+          "en": "Keep the headline and publication date with each passage, so it can be found, dated and named in the answer",
+          "vi": "Giữ tiêu đề và ngày xuất bản kèm mỗi đoạn, để có thể tìm ra, xác định thời điểm và nêu tên trong câu trả lời"
         }
       ],
       "answer": [
@@ -1070,8 +1070,8 @@
         4
       ],
       "explanation": {
-        "en": "A and E are correct. A corpus this large cannot go into context, and it changes hourly, so per-question retrieval from a fresh index is required; returning passages as <code>search_result</code> blocks with citations enabled gives cited answers. Freshness also depends on ranking: publication-time metadata lets newer reports outrank stale ones on the same story. B is impossible at this size and would be very costly. C serves stale results for fast-moving stories. D ignores the training cutoff and produces uncited, ungrounded answers.",
-        "vi": "A và E đúng. Kho tài liệu lớn như vậy không thể đưa hết vào context, và nó thay đổi hằng giờ, nên cần truy xuất theo từng câu hỏi từ một index luôn mới; trả các đoạn thành block <code>search_result</code> có bật citations cho câu trả lời có trích dẫn. Độ mới còn phụ thuộc vào xếp hạng: metadata thời điểm xuất bản giúp bài mới vượt bài cũ về cùng sự kiện. B bất khả thi ở quy mô này và rất tốn kém. C trả kết quả cũ cho tin tức đang diễn biến nhanh. D bỏ qua mốc dữ liệu huấn luyện và cho câu trả lời không trích dẫn, không căn cứ."
+        "en": "A and E are correct. A corpus this large cannot go into context, while retrieval sends only the slice each question needs; because it changes hourly, the index has to be kept in sync. Descriptive labels such as headline and date make the right passage easier to surface and let the answer say which article it relies on. B is impossible at this size and would be very costly. C serves stale results for fast-moving stories. D ignores the training cutoff and produces answers with no article behind them.",
+        "vi": "A và E đúng. Kho tài liệu lớn như vậy không thể đưa hết vào context, còn truy xuất chỉ gửi phần mà mỗi câu hỏi cần; vì kho thay đổi hằng giờ, index phải được đồng bộ liên tục. Nhãn mô tả như tiêu đề và ngày giúp dễ tìm ra đúng đoạn và cho phép câu trả lời nói rõ dựa vào bài nào. B bất khả thi ở quy mô này và rất tốn kém. C trả kết quả cũ cho tin tức đang diễn biến nhanh. D bỏ qua mốc dữ liệu huấn luyện và cho câu trả lời không có bài viết nào đứng sau."
       }
     },
     {
@@ -1086,8 +1086,8 @@
       },
       "options": [
         {
-          "en": "Put the leases first, each in its own tags with source metadata, and put the instructions and question at the end",
-          "vi": "Đặt các hợp đồng lên trước, mỗi hợp đồng trong thẻ riêng kèm metadata nguồn, và đặt hướng dẫn cùng câu hỏi ở cuối"
+          "en": "Wrap each lease in its own labeled tag, and repeat the question and key instructions after the last lease",
+          "vi": "Bọc mỗi hợp đồng thuê trong thẻ có nhãn riêng, và nhắc lại câu hỏi cùng chỉ dẫn chính sau hợp đồng cuối"
         },
         {
           "en": "Split each lease into ten parts, ask the question of each part separately, and concatenate the answers",
@@ -1099,15 +1099,15 @@
         },
         {
           "en": "Repeat the tenant's question three times inside the lease text so it is never far from any clause",
-          "vi": "Lặp câu hỏi của khách thuê ba lần bên trong văn bản hợp đồng để nó không bao giờ xa điều khoản nào"
+          "vi": "Lặp lại câu hỏi của khách thuê ba lần ngay bên trong văn bản hợp đồng, để nó không bao giờ nằm quá xa một điều khoản nào"
         }
       ],
       "answer": [
         0
       ],
       "explanation": {
-        "en": "A is correct. Anthropic's long-context guidance is to place long documents near the top of the prompt, above the query and instructions, because queries at the end tend to give better answers, and to wrap each document in its own XML tags with source metadata so Claude can tell them apart and refer to them. B breaks cross-references between clauses and multiplies calls. C adds randomness without improving attention to the right clause. D clutters the documents and still leaves them unlabeled.",
-        "vi": "A đúng. Hướng dẫn long context của Anthropic là đặt tài liệu dài gần đầu prompt, phía trên câu hỏi và hướng dẫn, vì câu hỏi đặt ở cuối thường cho câu trả lời tốt hơn, và bọc mỗi tài liệu trong thẻ XML riêng kèm metadata nguồn để Claude phân biệt và tham chiếu được. B phá vỡ tham chiếu chéo giữa các điều khoản và nhân số lượt gọi. C thêm ngẫu nhiên mà không giúp chú ý đúng điều khoản. D làm rối tài liệu và vẫn để chúng không có nhãn."
+        "en": "A is correct. Labeled tags show Claude where one lease ends and the next begins, so it stops mixing them up. Attention is strongest at the start and end of a long context, so repeating the question after the leases keeps it next to the point where Claude answers. B breaks cross-references between clauses and multiplies calls. C adds randomness without improving attention to the right clause. D clutters the documents, places the question in the weakest region, and still leaves the leases unlabeled.",
+        "vi": "A đúng. Thẻ có nhãn cho Claude thấy hợp đồng này kết thúc và hợp đồng kia bắt đầu ở đâu, nên không còn lẫn lộn. Sự chú ý mạnh nhất ở đầu và cuối của context dài, nên nhắc lại câu hỏi sau các hợp đồng giữ nó ngay cạnh điểm Claude bắt đầu trả lời. B phá vỡ tham chiếu chéo giữa các điều khoản và nhân số lượt gọi. C thêm ngẫu nhiên mà không giúp chú ý đúng điều khoản. D làm rối tài liệu, đặt câu hỏi vào vùng yếu nhất, và vẫn để các hợp đồng không có nhãn."
       }
     },
     {

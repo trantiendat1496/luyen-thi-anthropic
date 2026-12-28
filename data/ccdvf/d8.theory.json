@@ -1,0 +1,966 @@
+{
+ "tagline": {
+  "en": "Claude chooses, something else executes. Describe tools so the choice is easy, return every result honestly, and put each capability where the right team can maintain it.",
+  "vi": "Claude chọn, còn bên khác thực thi. Hãy mô tả tool để việc chọn trở nên dễ, trả mọi kết quả một cách trung thực, và đặt mỗi khả năng ở nơi đúng đội có thể bảo trì."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>PICK</b>: <b>P</b>urpose and limits in the description · <b>I</b>D matched on every result · <b>C</b>ontrol exposure (allowlist, approval, hook) · <b>K</b>eeper decides the mechanism: Anthropic, you, or the vendor.",
+   "vi": "<b>PICK</b>: <b>P</b>urpose, mục đích và giới hạn nằm trong description · <b>I</b>D khớp ở mọi kết quả · <b>C</b>ontrol, kiểm soát phần mở ra (allowlist, phê duyệt, hook) · <b>K</b>eeper, ai bảo trì thì quyết định cơ chế: Anthropic, bạn hay nhà cung cấp."
+  },
+  "analogy": {
+   "en": "Think of a restaurant. Claude is the guest who orders from the menu, so the menu text (descriptions) decides what gets ordered. Your code is the kitchen, and each plate carries its order number (the ID). MCP is a food court where several kitchens accept orders in the same way. A Skill is the house recipe card, and a hook is the fire alarm: it goes off no matter who is cooking.",
+   "vi": "Hãy hình dung một nhà hàng. Claude là khách gọi món theo thực đơn, nên chữ trên thực đơn (description) quyết định món nào được gọi. Mã của bạn là nhà bếp, và mỗi đĩa mang số của phiếu gọi món (ID). MCP là khu ẩm thực nơi nhiều bếp nhận phiếu theo cùng một cách. Skill là thẻ công thức của quán, còn hook là chuông báo cháy: nó reo bất kể ai đang nấu."
+  },
+  "goldenRules": [
+   {
+    "en": "Wrong tool chosen? Repair the description before anything else, and say when not to call.",
+    "vi": "Chọn sai tool? Sửa description trước mọi thứ khác, và nêu rõ khi nào không gọi."
+   },
+   {
+    "en": "Every tool call gets a result with its own ID in the next user turn, failures included.",
+    "vi": "Mọi lời gọi tool đều có kết quả mang đúng ID ở lượt user kế tiếp, kể cả khi lỗi."
+   },
+   {
+    "en": "Never hide a tool error behind an empty success.",
+    "vi": "Đừng bao giờ giấu lỗi tool sau một kết quả thành công rỗng."
+   },
+   {
+    "en": "Private network or approval step means a client tool; server tools run at Anthropic.",
+    "vi": "Mạng nội bộ hoặc cần phê duyệt thì dùng client tool; server tool chạy phía Anthropic."
+   },
+   {
+    "en": "MCP primitives: the model picks tools, the application reads resources, the user starts prompts.",
+    "vi": "Primitive của MCP: model chọn tool, ứng dụng đọc resource, người dùng khởi động prompt."
+   },
+   {
+    "en": "Local process uses stdio, shared service uses HTTP, and secrets stay in the environment.",
+    "vi": "Tiến trình cục bộ dùng stdio, dịch vụ dùng chung dùng HTTP, còn secret nằm trong môi trường."
+   },
+   {
+    "en": "Switch every connected tool off, then enable the few you need by exact name.",
+    "vi": "Tắt mọi tool được kết nối, rồi bật vài tool cần dùng theo đúng tên."
+   },
+   {
+    "en": "Pick the mechanism by its maintainer, and use a hook when the step must never be missed.",
+    "vi": "Chọn cơ chế theo bên bảo trì, và dùng hook khi bước đó không bao giờ được bỏ sót."
+   }
+  ]
+ },
+ "skills": {
+  "d8s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Claude asks, your code acts",
+      "vi": "Claude yêu cầu, mã của bạn thực thi"
+     },
+     "body": {
+      "en": "Claude never runs your function. It replies with <code>stop_reason: \"tool_use\"</code> and the arguments, your application does the work, and the output goes back in a user message so Claude can go on. Keep looping until the stop reason is no longer <code>tool_use</code>. With several tools, dispatch on the tool's name; if results go missing, look at your loop first, and if the wrong tool is chosen every time, look at the definition.",
+      "vi": "Claude không bao giờ chạy hàm của bạn. Nó trả lời với <code>stop_reason: \"tool_use\"</code> kèm tham số, ứng dụng của bạn thực hiện công việc, và kết quả quay lại trong một user message để Claude làm tiếp. Cứ lặp cho đến khi stop reason không còn là <code>tool_use</code>. Khi có nhiều tool, hãy rẽ nhánh theo tên tool; nếu thiếu kết quả, xem vòng lặp trước, còn nếu lần nào cũng chọn sai tool, xem phần định nghĩa."
+     },
+     "lesson": "486255"
+    },
+    {
+     "term": {
+      "en": "One result per call, matched by ID",
+      "vi": "Mỗi lời gọi một kết quả, khớp theo ID"
+     },
+     "body": {
+      "en": "<ul><li>Append the assistant turn whole, text blocks included.</li><li>Answer <b>every</b> <code>tool_use</code> with a <code>tool_result</code> in the very next user turn, even a call you skipped or that failed (use <code>is_error: true</code> and say why).</li><li>Copy the ID from the call itself. The ID, not the position, links output to call, so finishing order does not matter.</li></ul>A missing or late result makes the API reject the request. This is a code defect; prompt wording cannot repair it.",
+      "vi": "<ul><li>Nối nguyên vẹn lượt assistant, gồm cả các text block.</li><li>Trả lời <b>mọi</b> <code>tool_use</code> bằng một <code>tool_result</code> ngay ở lượt user kế tiếp, kể cả lời gọi bạn bỏ qua hoặc bị lỗi (dùng <code>is_error: true</code> và nêu lý do).</li><li>Chép ID từ chính lời gọi. ID, chứ không phải vị trí, nối kết quả với lời gọi, nên thứ tự hoàn thành không quan trọng.</li></ul>Kết quả thiếu hoặc trễ khiến API từ chối request. Đây là lỗi trong mã; câu chữ trong prompt không sửa được."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Name and description steer selection",
+      "vi": "Tên và description dẫn dắt việc chọn tool"
+     },
+     "body": {
+      "en": "Claude picks a tool mainly from its name and description, so vague text there is the usual reason for wrong or needless calls. Use a specific name, then three or four sentences: what the tool does, when to use it, <b>when not to</b>, and what comes back. Add a sample of valid input wherever a format matters (an ID, a time zone, a cron string). Too short leaves Claude guessing; too long buries the trigger. Fix the definition before adding system-prompt rules or forcing calls.",
+      "vi": "Claude chọn tool chủ yếu dựa vào tên và description, nên phần chữ mơ hồ ở đó là lý do thường gặp của lời gọi sai hoặc thừa. Hãy đặt tên cụ thể, rồi viết ba bốn câu: tool làm gì, khi nào dùng, <b>khi nào không dùng</b>, và trả về gì. Thêm một mẫu input hợp lệ ở nơi định dạng là quan trọng (mã ID, múi giờ, chuỗi cron). Quá ngắn thì Claude phải đoán; quá dài thì điều kiện kích hoạt bị vùi lấp. Sửa định nghĩa trước khi thêm quy tắc vào system prompt hay ép gọi tool."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Overlapping tools: exclude or merge",
+      "vi": "Tool chồng chéo: loại trừ hoặc gộp"
+     },
+     "body": {
+      "en": "Two tools whose descriptions sound alike give Claude no basis for choosing, and matching parameter shapes make it worse. First give <b>both</b> an exclusion sentence that draws the boundary, and name the system or domain each one serves. If the texts need to grow longer and longer to stay apart, merge the tools into one with a <code>type</code> or <code>action</code> parameter. Merging does not suit tools that do truly different jobs.",
+      "vi": "Hai tool có description nghe giống nhau khiến Claude không có căn cứ để chọn, và kiểu tham số giống nhau càng làm tệ hơn. Trước hết cho <b>cả hai</b> một câu loại trừ để vạch ranh giới, và nêu hệ thống hoặc lĩnh vực mà mỗi tool phục vụ. Nếu phần chữ phải ngày càng dài mới tách bạch được, hãy gộp chúng thành một tool với tham số <code>type</code> hoặc <code>action</code>. Không nên gộp các tool thực sự làm những việc khác nhau."
+     },
+     "lesson": "486743-s08"
+    },
+    {
+     "term": {
+      "en": "Conditions that depend on history",
+      "vi": "Điều kiện phụ thuộc vào lịch sử"
+     },
+     "body": {
+      "en": "A rule such as 'only after an earlier search' can be checked only against the messages in the request. If the application trims old turns, Claude cannot see the earlier call and the rule fails without any error. So when selection worsens after a history change, restore the history first. Rewording the description cannot supply the missing evidence.",
+      "vi": "Một quy tắc như 'chỉ dùng sau một lần tìm trước đó' chỉ kiểm tra được dựa trên các message có trong request. Nếu ứng dụng cắt bớt lượt cũ, Claude không thấy lời gọi trước và quy tắc hỏng mà không báo lỗi. Vì vậy khi việc chọn tool kém đi sau một thay đổi về lịch sử, hãy khôi phục lịch sử trước. Viết lại description không bù được phần bằng chứng bị thiếu."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Required, optional, defaults",
+      "vi": "Bắt buộc, tùy chọn, mặc định"
+     },
+     "body": {
+      "en": "The <code>required</code> array lists inputs without which the call is meaningless. Put a nice-to-have field there and Claude has to invent a value whenever the user gave none. Leave such fields out and set defaults in the function. The reverse mistake also hurts: making a real key optional invites calls that cannot work.",
+      "vi": "Mảng <code>required</code> liệt kê những input mà thiếu chúng thì lời gọi vô nghĩa. Đưa một trường 'có thì tốt' vào đó là buộc Claude bịa giá trị mỗi khi người dùng không cung cấp. Hãy để các trường này ngoài mảng và đặt mặc định trong hàm. Sai lầm ngược lại cũng có hại: biến một khóa thật sự cần thành tùy chọn sẽ mời gọi những lời gọi không thể chạy."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Parallel or one after another",
+      "vi": "Song song hay lần lượt"
+     },
+     "body": {
+      "en": "Independent calls may come together in one turn, and your code can run them at the same time. When one tool needs a value that another returns, the calls belong in <b>separate turns</b>: say in the second description where the value comes from, and set <code>disable_parallel_tool_use</code> if you must force one call per turn. Do not switch parallel calls off for work that has no dependency; you only lose speed.",
+      "vi": "Các lời gọi độc lập có thể đến cùng một lượt và mã của bạn chạy chúng đồng thời. Khi một tool cần giá trị do tool khác trả về, các lời gọi phải nằm ở <b>các lượt riêng</b>: ghi trong description thứ hai rằng giá trị đến từ đâu, và đặt <code>disable_parallel_tool_use</code> nếu cần ép mỗi lượt một lời gọi. Đừng tắt gọi song song cho những việc không phụ thuộc nhau; bạn chỉ mất tốc độ."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Strict tool use",
+      "vi": "Strict tool use"
+     },
+     "body": {
+      "en": "Set <code>strict: true</code> on a tool definition and the arguments are held to your input schema before your function sees them: right types, only listed enum values. Prompt reminders, a lower temperature or clean-up code cannot promise that. It controls the <i>shape</i> only; a well-formed value can still be the wrong one, and choosing the right tool remains the description's job.",
+      "vi": "Đặt <code>strict: true</code> trong định nghĩa tool thì tham số được giữ đúng input schema trước khi hàm của bạn nhận được: đúng kiểu, chỉ gồm giá trị enum đã liệt kê. Lời nhắc trong prompt, hạ temperature hay mã làm sạch dữ liệu không hứa chắc được điều đó. Nó chỉ kiểm soát <i>hình dạng</i>; một giá trị đúng khuôn vẫn có thể là giá trị sai, và chọn đúng tool vẫn là việc của description."
+     },
+     "lesson": "486743-s02"
+    },
+    {
+     "term": {
+      "en": "Report failures, never swallow them",
+      "vi": "Báo lỗi, đừng nuốt lỗi"
+     },
+     "body": {
+      "en": "Catch the exception and return a <code>tool_result</code> with <code>is_error: true</code> plus a message that helps: what failed, what was <i>not</i> done, which format is expected, whether a retry makes sense. An empty result looks like valid data, so Claude builds a confident wrong answer on it. Retry only when the cause is temporary, and put a hard stop on repeated attempts in your loop instead of waiting for Claude to give up.",
+      "vi": "Bắt exception và trả <code>tool_result</code> với <code>is_error: true</code> kèm thông điệp hữu ích: cái gì lỗi, việc gì <i>chưa</i> được thực hiện, cần định dạng nào, có nên thử lại không. Kết quả rỗng trông như dữ liệu hợp lệ nên Claude dựng lên đó một câu trả lời sai mà đầy tự tin. Chỉ thử lại khi nguyên nhân là tạm thời, và đặt điểm dừng cứng cho số lần lặp ngay trong vòng lặp thay vì chờ Claude tự bỏ cuộc."
+     },
+     "lesson": "486745-s08"
+    },
+    {
+     "term": {
+      "en": "Client tools versus server tools",
+      "vi": "Client tool và server tool"
+     },
+     "body": {
+      "en": "<b>Server tools</b> (web search, web fetch, code execution) are declared by you and run by Anthropic: look for <code>server_tool_use</code> and its result in the same response, with no handler and no result to send. <b>Client tools</b> run where your code runs, whether you wrote the schema or use one Claude is trained on, such as bash or memory. Data on a private network, or a rule your code must enforce, needs a client tool.",
+      "vi": "<b>Server tool</b> (web search, web fetch, code execution) do bạn khai báo và Anthropic chạy: tìm <code>server_tool_use</code> và kết quả của nó trong cùng phản hồi, không cần hàm xử lý, không phải gửi kết quả. <b>Client tool</b> chạy ở nơi mã của bạn chạy, dù bạn tự viết schema hay dùng schema Claude đã được huấn luyện như bash hoặc memory. Dữ liệu trong mạng riêng, hoặc quy tắc mà mã của bạn phải cưỡng chế, cần client tool."
+     },
+     "lesson": "486258"
+    },
+    {
+     "term": {
+      "en": "Approval before irreversible actions",
+      "vi": "Phê duyệt trước hành động không thể đảo ngược"
+     },
+     "body": {
+      "en": "Ask what the worst result is if this call runs unchecked. For a payment, deletion or outgoing message, pause in your code, show a person the exact arguments, and execute only after approval; a refusal goes back to Claude as an error result. Because your code executes client tools, this gate holds whatever the conversation claims. Cheap, reversible actions do not need it, and a prompt that says 'ask first' is not a gate.",
+      "vi": "Hãy hỏi kết quả tệ nhất là gì nếu lời gọi này chạy mà không ai kiểm tra. Với khoản chi, thao tác xóa hay tin nhắn gửi đi, hãy dừng trong mã, cho một người xem đúng các tham số, và chỉ thực thi sau khi được duyệt; lời từ chối quay lại Claude dưới dạng kết quả lỗi. Vì mã của bạn thực thi client tool, cổng này đứng vững bất kể hội thoại nói gì. Hành động rẻ và đảo ngược được thì không cần, và một prompt ghi 'hãy hỏi trước' không phải là cổng chặn."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "Small, stable tool set",
+      "vi": "Bộ tool nhỏ và ổn định"
+     },
+     "body": {
+      "en": "More registered tools mean more definitions to pay for and weaker selection, so begin with the few the task needs and add one only for a proven gap. For large MCP toolsets, <code>defer_loading</code> holds definitions back until needed while common tools stay loaded. Keep the array's content and order fixed: tools come first in the cached prefix, and any change there forces a new cache write. Caching lowers cost, but it does not improve selection.",
+      "vi": "Càng nhiều tool đăng ký thì càng nhiều định nghĩa phải trả tiền và việc chọn càng kém, nên hãy bắt đầu với vài tool mà tác vụ cần và chỉ thêm khi đã chứng minh có khoảng trống. Với toolset MCP lớn, <code>defer_loading</code> giữ định nghĩa lại cho đến khi cần, còn tool phổ biến vẫn được nạp. Giữ cố định nội dung và thứ tự của mảng: tools đứng đầu phần prefix được cache, thay đổi ở đó buộc phải ghi cache mới. Cache giảm chi phí nhưng không giúp chọn tool tốt hơn."
+     },
+     "lesson": "486743-s16"
+    },
+    {
+     "term": {
+      "en": "The SDK tool runner",
+      "vi": "Tool runner của SDK"
+     },
+     "body": {
+      "en": "The tool runner (beta) takes over the plumbing: it checks the stop reason, runs your functions, sends results back and hands you the final message. In TypeScript, a Zod schema per tool replaces handwritten JSON Schema and validates the input. You still write the functions and the descriptions. Write the loop yourself when you need control over each step.",
+      "vi": "Tool runner (beta) lo phần đường ống: kiểm tra stop reason, chạy hàm của bạn, gửi kết quả trở lại và trao cho bạn message cuối cùng. Trong TypeScript, mỗi tool một Zod schema thay cho JSON Schema viết tay và kiểm tra luôn input. Bạn vẫn phải viết hàm và description. Hãy tự viết vòng lặp khi cần kiểm soát từng bước."
+     },
+     "lesson": "486255"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Claude asks, code executes",
+     "vi": "Claude yêu cầu, mã thực thi"
+    },
+    {
+     "en": "Every call gets a result",
+     "vi": "Lời gọi nào cũng có kết quả"
+    },
+    {
+     "en": "Say when not to use",
+     "vi": "Nêu khi nào không dùng"
+    },
+    {
+     "en": "Required only if essential",
+     "vi": "Chỉ required khi thiết yếu"
+    },
+    {
+     "en": "Dependent calls: separate turns",
+     "vi": "Gọi phụ thuộc: tách lượt"
+    },
+    {
+     "en": "strict: true fixes the shape",
+     "vi": "strict: true giữ đúng khuôn"
+    },
+    {
+     "en": "Errors visible, retries capped",
+     "vi": "Lỗi phải lộ, retry có trần"
+    },
+    {
+     "en": "Server tools need no handler",
+     "vi": "Server tool không cần handler"
+    },
+    {
+     "en": "Gate irreversible actions in code",
+     "vi": "Chặn việc khó đảo ngược bằng mã"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Pairing results with calls by position instead of copying each call's ID.",
+     "vi": "Ghép kết quả với lời gọi theo vị trí thay vì chép ID của từng lời gọi."
+    },
+    {
+     "en": "Turning a failed call into an empty success, which Claude then treats as data.",
+     "vi": "Biến lời gọi lỗi thành một kết quả thành công rỗng, và Claude coi đó là dữ liệu."
+    },
+    {
+     "en": "Marking every field as required, so Claude makes up what the user never said.",
+     "vi": "Đánh dấu mọi trường là required, khiến Claude bịa ra điều người dùng chưa từng nói."
+    },
+    {
+     "en": "Blaming the descriptions when the real change was a shortened message history.",
+     "vi": "Đổ lỗi cho description trong khi thay đổi thật sự là lịch sử message bị cắt ngắn."
+    },
+    {
+     "en": "Writing a handler for a tool that Anthropic already runs.",
+     "vi": "Viết hàm xử lý cho một tool mà Anthropic đã chạy sẵn."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Question",
+      "vi": "Câu hỏi"
+     },
+     {
+      "en": "Client tool",
+      "vi": "Client tool"
+     },
+     {
+      "en": "Server tool",
+      "vi": "Server tool"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Who executes?",
+       "vi": "Ai thực thi?"
+      },
+      {
+       "en": "Your application",
+       "vi": "Ứng dụng của bạn"
+      },
+      {
+       "en": "Anthropic",
+       "vi": "Anthropic"
+      }
+     ],
+     [
+      {
+       "en": "What appears in the response?",
+       "vi": "Phản hồi có gì?"
+      },
+      {
+       "en": "<code>tool_use</code>, then the turn stops",
+       "vi": "<code>tool_use</code>, rồi lượt dừng lại"
+      },
+      {
+       "en": "<code>server_tool_use</code> and its result",
+       "vi": "<code>server_tool_use</code> và kết quả"
+      }
+     ],
+     [
+      {
+       "en": "What do you send back?",
+       "vi": "Bạn gửi lại gì?"
+      },
+      {
+       "en": "A matching <code>tool_result</code>",
+       "vi": "Một <code>tool_result</code> khớp ID"
+      },
+      {
+       "en": "Nothing",
+       "vi": "Không gì cả"
+      }
+     ],
+     [
+      {
+       "en": "Use it for",
+       "vi": "Dùng cho"
+      },
+      {
+       "en": "Private systems, approvals, own logic",
+       "vi": "Hệ thống nội bộ, phê duyệt, logic riêng"
+      },
+      {
+       "en": "Public web, sandboxed calculation",
+       "vi": "Web công khai, tính toán trong sandbox"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Approval pattern for risky actions"
+   ]
+  },
+  "d8s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "What MCP moves out of your app",
+      "vi": "MCP chuyển gì ra khỏi ứng dụng"
+     },
+     "body": {
+      "en": "With tools wired directly, each application keeps its own schemas and functions. An MCP server holds them in one separate process, and any MCP client can connect, so three applications share one integration instead of maintaining three. MCP does not replace tool use: it changes <b>who writes and maintains</b> the tools, while Claude still selects them by description.",
+      "vi": "Khi gắn tool trực tiếp, mỗi ứng dụng tự giữ schema và hàm của mình. MCP server giữ chúng trong một tiến trình riêng, và MCP client nào cũng kết nối được, nên ba ứng dụng dùng chung một tích hợp thay vì bảo trì ba bản. MCP không thay thế tool use: nó thay đổi <b>ai viết và bảo trì</b> tool, còn Claude vẫn chọn tool theo description."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "The client carries every message",
+      "vi": "Client chuyển mọi message"
+     },
+     "body": {
+      "en": "<ul><li><b>List tools</b>: your backend asks its MCP client for the definitions and passes them to Claude.</li><li><b>Call tool</b>: when Claude returns <code>tool_use</code>, the backend has the client send the request, and the server does the work.</li><li>The output returns to your backend, which gives Claude a <code>tool_result</code>.</li></ul>Claude and a server you connect this way never talk directly. Remove the <code>tool_use</code> handling and the conversation stalls.",
+      "vi": "<ul><li><b>Liệt kê tool</b>: backend hỏi MCP client để lấy các định nghĩa rồi truyền cho Claude.</li><li><b>Gọi tool</b>: khi Claude trả về <code>tool_use</code>, backend nhờ client gửi yêu cầu, và server thực hiện công việc.</li><li>Kết quả về backend, rồi backend đưa cho Claude một <code>tool_result</code>.</li></ul>Claude và server được nối theo cách này không bao giờ nói chuyện trực tiếp. Bỏ phần xử lý <code>tool_use</code> thì hội thoại đứng lại."
+     },
+     "lesson": "296690"
+    },
+    {
+     "term": {
+      "en": "Three primitives, three controllers",
+      "vi": "Ba primitive, ba bên điều khiển"
+     },
+     "body": {
+      "en": "<ul><li><b>Tools</b> are controlled by the model: Claude decides when to act or query.</li><li><b>Resources</b> are controlled by the application: its code reads data to fill a list or place text in context.</li><li><b>Prompts</b> are controlled by the user: a button, menu entry or slash command starts a prepared workflow.</li></ul>Choose by asking who should decide. Client support for resources varies, so check before you rely on them.",
+      "vi": "<ul><li><b>Tool</b> do model điều khiển: Claude quyết định khi nào hành động hoặc truy vấn.</li><li><b>Resource</b> do ứng dụng điều khiển: mã của ứng dụng đọc dữ liệu để điền danh sách hoặc đặt văn bản vào context.</li><li><b>Prompt</b> do người dùng điều khiển: một nút, mục menu hay slash command khởi động quy trình soạn sẵn.</li></ul>Hãy chọn bằng cách hỏi ai nên là bên quyết định. Mức hỗ trợ resource khác nhau giữa các client, nên kiểm tra trước khi dựa vào."
+     },
+     "lesson": "296691"
+    },
+    {
+     "term": {
+      "en": "Direct and templated resources",
+      "vi": "Direct và templated resource"
+     },
+     "body": {
+      "en": "Define roughly one resource for each kind of read. A <b>direct</b> resource has a fixed URI, good for a list that takes no input. A <b>templated</b> one has a parameter in its URI, which the SDK passes to your function as an argument, so one definition covers thousands of items. The MIME type hints how to parse the reply: JSON needs decoding, plain text does not. If Claude should decide whether to fetch, use a tool.",
+      "vi": "Định nghĩa khoảng một resource cho mỗi kiểu đọc. <b>Direct</b> resource có URI cố định, hợp với danh sách không cần input. <b>Templated</b> resource có tham số trong URI, được SDK truyền vào hàm của bạn như một đối số, nên một định nghĩa bao được hàng nghìn mục. MIME type gợi ý cách đọc phản hồi: JSON cần giải mã, văn bản thuần thì không. Nếu Claude nên là bên quyết định có lấy hay không, hãy dùng tool."
+     },
+     "lesson": "296699"
+    },
+    {
+     "term": {
+      "en": "Server prompts are tested instructions",
+      "vi": "Prompt trên server là chỉ dẫn đã kiểm thử"
+     },
+     "body": {
+      "en": "A prompt is a named instruction template with arguments. The client asks for it, the server fills in the values and returns ready messages, and those go to Claude. It pays off when careful, evaluated wording clearly beats what users would type, and you want each client to share that version. It is no place for data, and it does not run on Claude's own initiative.",
+      "vi": "Prompt là một mẫu chỉ dẫn có tên và có tham số. Client yêu cầu, server điền giá trị và trả về các message sẵn sàng, rồi chúng được gửi cho Claude. Nó đáng giá khi câu chữ kỹ lưỡng, đã được đánh giá, tốt hơn hẳn những gì người dùng tự gõ, và bạn muốn mọi client dùng chung bản đó. Đây không phải chỗ chứa dữ liệu, và nó không tự chạy theo ý Claude."
+     },
+     "lesson": "296698"
+    },
+    {
+     "term": {
+      "en": "Defining tools with the Python SDK",
+      "vi": "Định nghĩa tool bằng Python SDK"
+     },
+     "body": {
+      "en": "Decorate a function with <code>@mcp.tool</code>, give a name and description, and add type hints with <code>Field(description=...)</code> for every parameter. The SDK turns these into the JSON Schema that Claude sees, so an undescribed parameter reaches Claude as a bare type. State the ID format and rules such as 'must match exactly'. When an ID does not exist, raise a clear error instead of returning nothing.",
+      "vi": "Gắn <code>@mcp.tool</code> cho một hàm, đặt tên và description, rồi thêm type hint kèm <code>Field(description=...)</code> cho từng tham số. SDK biến chúng thành JSON Schema mà Claude nhìn thấy, nên tham số không có mô tả đến với Claude chỉ là một kiểu dữ liệu trơn. Hãy ghi rõ định dạng ID và các quy tắc như 'phải khớp chính xác'. Khi ID không tồn tại, hãy ném ra lỗi rõ ràng thay vì không trả về gì."
+     },
+     "lesson": "296697"
+    },
+    {
+     "term": {
+      "en": "Test alone in the MCP Inspector",
+      "vi": "Thử riêng trong MCP Inspector"
+     },
+     "body": {
+      "en": "<code>mcp dev server.py</code> starts the server with a browser page where you connect, list tools, resources and prompts, and run each with inputs you choose. That proves behaviour, including error cases, before any chat application exists. It does not show whether Claude will <i>choose</i> the right tool; for that you still need real requests.",
+      "vi": "<code>mcp dev server.py</code> khởi động server kèm một trang trên trình duyệt, nơi bạn kết nối, liệt kê tool, resource, prompt và chạy từng mục với input tùy chọn. Cách này chứng minh được hành vi, gồm cả trường hợp lỗi, trước khi có ứng dụng chat nào. Nó không cho biết Claude có <i>chọn</i> đúng tool hay không; muốn biết vẫn cần request thật."
+     },
+     "lesson": "296693"
+    },
+    {
+     "term": {
+      "en": "Transport follows server location",
+      "vi": "Transport đi theo nơi đặt server"
+     },
+     "body": {
+      "en": "<b>stdio</b>: the client starts the server itself, as a subprocess on the same machine, which suits personal and development tools. <b>Streamable HTTP</b>: clients connect to a URL, which suits shared or hosted servers. The older SSE-only transport is legacy; do not pick it for new work. If people must connect from many machines and updates should happen in one place, stdio is the wrong choice.",
+      "vi": "<b>stdio</b>: client khởi chạy server thành subprocess trên chính máy của nó, hợp với tool cá nhân và khi phát triển. <b>Streamable HTTP</b>: client kết nối tới một URL, hợp với server dùng chung hoặc được host. Transport chỉ dùng SSE đời cũ là di sản; đừng chọn cho việc mới. Nếu mọi người phải kết nối từ nhiều máy và việc cập nhật nên diễn ra ở một nơi, stdio là lựa chọn sai."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "Scope decides who gets the server",
+      "vi": "Scope quyết định ai có server"
+     },
+     "body": {
+      "en": "<ul><li><b>Local</b> (default choice for a trial): you, in this project.</li><li><b>User</b>: you, in all your projects.</li><li><b>Project</b>: a committed <code>.mcp.json</code>, so everyone who clones the repository gets it.</li><li><b>Enterprise</b>: pushed by administrators and not open to override.</li></ul>A server that must be present and unchanged for all staff belongs in the last group; asking people to leave a file alone is not enforcement.",
+      "vi": "<ul><li><b>Local</b> (hợp để thử): bạn, trong dự án này.</li><li><b>User</b>: bạn, trong mọi dự án của bạn.</li><li><b>Project</b>: file <code>.mcp.json</code> được commit, nên ai clone repository cũng có.</li><li><b>Enterprise</b>: quản trị viên đẩy xuống và không cho ghi đè.</li></ul>Server bắt buộc phải có mặt và không bị sửa với toàn bộ nhân viên thuộc nhóm cuối; nhờ mọi người đừng đụng tới một file không phải là cưỡng chế."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "Match authentication to identity",
+      "vi": "Chọn xác thực theo danh tính"
+     },
+     "body": {
+      "en": "Where access depends on <b>which user</b> is asking, a remote server uses OAuth: it answers 401, the client opens a sign-in page, and the token is stored for that person. For a <b>service</b> identity, use an API key from an environment variable. A local stdio server has no network sign-in; whatever secret it needs also comes from the environment. A shared admin key makes everybody look the same and cannot be withdrawn for one person.",
+      "vi": "Khi quyền truy cập phụ thuộc vào <b>người dùng nào</b> đang yêu cầu, server từ xa dùng OAuth: nó trả 401, client mở trang đăng nhập, và token được lưu cho đúng người đó. Với danh tính <b>dịch vụ</b>, dùng API key từ biến môi trường. Server stdio cục bộ không có bước đăng nhập qua mạng; secret nó cần cũng lấy từ môi trường. Một khóa admin dùng chung khiến ai cũng giống ai và không thể thu hồi cho riêng một người."
+     },
+     "lesson": "486744-s15"
+    },
+    {
+     "term": {
+      "en": "Keep secrets out of .mcp.json",
+      "vi": "Giữ secret ngoài .mcp.json"
+     },
+     "body": {
+      "en": "The committed file should contain a reference such as <code>${MY_TOKEN}</code>, and every machine supplies its own value. A key written inline travels to each clone and stays in Git history even after a later commit removes it, so treat it as leaked and rotate it. A private repository does not change this. For keys shared by several services, use a secret store.",
+      "vi": "File được commit chỉ nên chứa tham chiếu như <code>${MY_TOKEN}</code>, còn mỗi máy tự cung cấp giá trị của mình. Khóa ghi thẳng vào file sẽ đi theo mọi bản clone và nằm lại trong lịch sử Git kể cả khi commit sau đã xóa, nên hãy coi như đã lộ và rotate. Repository riêng tư không thay đổi điều này. Với khóa dùng chung giữa nhiều dịch vụ, hãy dùng secret store."
+     },
+     "lesson": "486744-s13"
+    },
+    {
+     "term": {
+      "en": "The Messages API MCP connector",
+      "vi": "MCP connector của Messages API"
+     },
+     "body": {
+      "en": "In this beta feature, <code>mcp_servers</code> declares the connection (type, URL, name, optional token) and an <code>mcp_toolset</code> entry in <code>tools</code> grants access. Claude discovers the tools itself, and you write no schemas. It reaches only servers at a public HTTPS address. For a stdio process, run your own MCP client in the backend, list its tools and pass them to Claude like any others.",
+      "vi": "Trong tính năng beta này, <code>mcp_servers</code> khai báo kết nối (type, URL, name, token tùy chọn) và một mục <code>mcp_toolset</code> trong <code>tools</code> cấp quyền truy cập. Claude tự phát hiện tool, bạn không phải viết schema. Nó chỉ tới được server ở địa chỉ HTTPS công khai. Với tiến trình stdio, hãy tự chạy MCP client trong backend, lấy danh sách tool và truyền cho Claude như mọi tool khác."
+     },
+     "lesson": "486260"
+    },
+    {
+     "term": {
+      "en": "Expose less: allowlist and rules",
+      "vi": "Mở ít hơn: allowlist và rule"
+     },
+     "body": {
+      "en": "<ul><li><b>Connector</b>: set <code>enabled: false</code> in <code>default_config</code>, then switch on chosen tools in <code>configs</code>. New vendor tools stay off. Use the plain tool name; one with the server prefix is ignored without an error.</li><li><b>Claude Code</b>: rules on <code>mcp__server__tool</code> let one tool run or block it, and deny beats allow.</li></ul><code>enabled</code> hides a tool, a rule decides whether it may run, and <code>defer_loading</code> only delays its definition.",
+      "vi": "<ul><li><b>Connector</b>: đặt <code>enabled: false</code> trong <code>default_config</code>, rồi bật các tool đã chọn trong <code>configs</code>. Tool mới của nhà cung cấp vẫn tắt. Dùng tên tool trần; tên kèm tiền tố server bị bỏ qua mà không báo lỗi.</li><li><b>Claude Code</b>: rule trên <code>mcp__server__tool</code> cho một tool chạy hoặc chặn nó, và deny thắng allow.</li></ul><code>enabled</code> ẩn tool, rule quyết định tool có được chạy không, còn <code>defer_loading</code> chỉ trì hoãn định nghĩa."
+     },
+     "lesson": "486260"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Build once, many clients connect",
+     "vi": "Xây một lần, nhiều client dùng"
+    },
+    {
+     "en": "Tools: model decides",
+     "vi": "Tool: model quyết định"
+    },
+    {
+     "en": "Resources: application decides",
+     "vi": "Resource: ứng dụng quyết định"
+    },
+    {
+     "en": "Prompts: user decides",
+     "vi": "Prompt: người dùng quyết định"
+    },
+    {
+     "en": "stdio local, HTTP shared",
+     "vi": "stdio cục bộ, HTTP dùng chung"
+    },
+    {
+     "en": "Scopes: local, user, project, enterprise",
+     "vi": "Scope: local, user, project, enterprise"
+    },
+    {
+     "en": "OAuth for user identity",
+     "vi": "OAuth cho danh tính người dùng"
+    },
+    {
+     "en": "Config holds ${VAR}, never keys",
+     "vi": "Config giữ ${VAR}, không giữ khóa"
+    },
+    {
+     "en": "Default off, enable by name",
+     "vi": "Mặc định tắt, bật theo tên"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Assuming Claude calls your MCP server by itself and deleting the tool_use handling.",
+     "vi": "Tưởng Claude tự gọi MCP server của bạn rồi xóa phần xử lý tool_use."
+    },
+    {
+     "en": "Pointing the API connector at a stdio process on your own machine.",
+     "vi": "Trỏ connector của API vào một tiến trình stdio trên máy của bạn."
+    },
+    {
+     "en": "Blocking the few dangerous tools you know and leaving future ones switched on.",
+     "vi": "Chỉ chặn vài tool nguy hiểm đã biết và để các tool tương lai mặc định bật."
+    },
+    {
+     "en": "Deleting a committed key in a new commit and believing it is safe again.",
+     "vi": "Xóa khóa đã commit bằng một commit mới rồi tin rằng nó lại an toàn."
+    },
+    {
+     "en": "Offering application data as a tool, so the model decides whether it is loaded.",
+     "vi": "Đưa dữ liệu của ứng dụng thành tool, để model quyết định có nạp hay không."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Situation",
+      "vi": "Tình huống"
+     },
+     {
+      "en": "Transport",
+      "vi": "Transport"
+     },
+     {
+      "en": "Scope",
+      "vi": "Scope"
+     },
+     {
+      "en": "Secrets",
+      "vi": "Secret"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Trial in one project",
+       "vi": "Thử trong một dự án"
+      },
+      {
+       "en": "stdio or HTTP",
+       "vi": "stdio hoặc HTTP"
+      },
+      {
+       "en": "Local",
+       "vi": "Local"
+      },
+      {
+       "en": "Environment variable",
+       "vi": "Biến môi trường"
+      }
+     ],
+     [
+      {
+       "en": "Personal utility everywhere",
+       "vi": "Tiện ích cá nhân ở mọi nơi"
+      },
+      {
+       "en": "Usually stdio",
+       "vi": "Thường là stdio"
+      },
+      {
+       "en": "User",
+       "vi": "User"
+      },
+      {
+       "en": "Environment variable",
+       "vi": "Biến môi trường"
+      }
+     ],
+     [
+      {
+       "en": "One service for the team",
+       "vi": "Một dịch vụ cho cả đội"
+      },
+      {
+       "en": "HTTP",
+       "vi": "HTTP"
+      },
+      {
+       "en": "Project",
+       "vi": "Project"
+      },
+      {
+       "en": "OAuth or <code>${VAR}</code>",
+       "vi": "OAuth hoặc <code>${VAR}</code>"
+      }
+     ],
+     [
+      {
+       "en": "Mandatory for the company",
+       "vi": "Bắt buộc toàn công ty"
+      },
+      {
+       "en": "HTTP",
+       "vi": "HTTP"
+      },
+      {
+       "en": "Enterprise",
+       "vi": "Enterprise"
+      },
+      {
+       "en": "Handled by administrators",
+       "vi": "Do quản trị viên quản lý"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Three server primitives"
+   ]
+  },
+  "d8s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "Tool, Skill or MCP?",
+      "vi": "Tool, Skill hay MCP?"
+     },
+     "body": {
+      "en": "<ul><li><b>Custom tool</b>: access to <i>your</i> systems, with code and upkeep in your hands.</li><li><b>Skill</b>: your way of doing something, such as a template, tone or checklist.</li><li><b>MCP server</b>: a service somebody else maintains, or one integration for many clients.</li></ul>They combine well. If a task needs live data <i>and</i> a house format, use a tool or server for the data and a Skill for the format.",
+      "vi": "<ul><li><b>Custom tool</b>: truy cập hệ thống <i>của bạn</i>, mã và việc bảo trì nằm trong tay bạn.</li><li><b>Skill</b>: cách bạn làm một việc, như template, giọng văn hay checklist.</li><li><b>MCP server</b>: dịch vụ do bên khác bảo trì, hoặc một tích hợp cho nhiều client.</li></ul>Chúng kết hợp tốt với nhau. Nếu một tác vụ cần dữ liệu sống <i>và</i> định dạng riêng của công ty, dùng tool hoặc server cho dữ liệu và Skill cho định dạng."
+     },
+     "lesson": "486260"
+    },
+    {
+     "term": {
+      "en": "Check the built-in tools first",
+      "vi": "Xem tool có sẵn trước"
+     },
+     "body": {
+      "en": "Web search, web fetch and code execution are declared in one line and run by Anthropic, sandbox included. Choose them for current public information or for calculations and files made from uploaded data, instead of hosting a scraper or running model-written code yourself. For shell or file work in your own environment, prefer the schemas Claude is trained on and execute them in your code. None of the hosted tools can see your private network.",
+      "vi": "Web search, web fetch và code execution chỉ cần khai báo một dòng và do Anthropic chạy, kể cả sandbox. Hãy chọn chúng cho thông tin công khai mới nhất, hoặc để tính toán và tạo file từ dữ liệu được tải lên, thay vì tự vận hành scraper hay tự chạy mã do model viết. Với các thao tác shell hoặc file trong môi trường của bạn, hãy ưu tiên schema mà Claude đã được huấn luyện và thực thi chúng bằng mã của bạn. Không tool nào do Anthropic host nhìn thấy mạng riêng của bạn."
+     },
+     "lesson": "486258"
+    },
+    {
+     "term": {
+      "en": "When a direct custom tool wins",
+      "vi": "Khi custom tool trực tiếp thắng thế"
+     },
+     "body": {
+      "en": "A tool defined in the request and executed in the same codebase is the lightest option. It fits a capability that one application needs, especially one behind your network or an approval step. A separate server would only add a process to run. Reconsider when a second or third application begins to copy the same definition.",
+      "vi": "Tool được định nghĩa trong request và thực thi ngay trong cùng codebase là phương án nhẹ nhất. Nó hợp với khả năng mà chỉ một ứng dụng cần, nhất là khi nằm sau mạng nội bộ hoặc một bước phê duyệt. Thêm server riêng chỉ là thêm một tiến trình phải vận hành. Hãy cân nhắc lại khi ứng dụng thứ hai, thứ ba bắt đầu sao chép cùng định nghĩa đó."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "When an MCP server wins",
+      "vi": "Khi MCP server thắng thế"
+     },
+     "body": {
+      "en": "If the provider publishes a maintained server that covers your operations, connect to it: when its API changes, the provider updates the server and your code stays as it is. Inside a company, the team that owns a system can publish one server for all clients. Expose only the tools you need. Write your own tools when no server covers the case or you need finer control of the descriptions.",
+      "vi": "Nếu nhà cung cấp phát hành một server được bảo trì và bao phủ đúng thao tác bạn cần, hãy kết nối: khi API của họ thay đổi, họ cập nhật server còn mã của bạn giữ nguyên. Trong nội bộ công ty, đội sở hữu hệ thống có thể phát hành một server cho mọi client. Chỉ mở những tool cần dùng. Hãy tự viết tool khi không server nào đáp ứng hoặc bạn cần kiểm soát description kỹ hơn."
+     },
+     "lesson": "486260"
+    },
+    {
+     "term": {
+      "en": "How a Skill loads",
+      "vi": "Skill được nạp thế nào"
+     },
+     "body": {
+      "en": "A Skill is a folder with a <code>SKILL.md</code> and optional scripts, references and templates, kept in <code>~/.claude/skills</code> for you alone or committed in the repository's <code>.claude/skills</code> for the team. At startup only its name and description are in context; the body arrives when the request matches, and linked files only when a step needs them. Dozens of Skills therefore cost little while idle. A Skill teaches a procedure; it does not by itself open a connection to outside data.",
+      "vi": "Skill là một thư mục có <code>SKILL.md</code> cùng script, tài liệu tham khảo và template tùy chọn, đặt ở <code>~/.claude/skills</code> cho riêng bạn hoặc commit trong <code>.claude/skills</code> của repository cho cả đội. Lúc khởi động chỉ có tên và description nằm trong context; phần thân được nạp khi yêu cầu khớp, còn file liên kết chỉ khi một bước cần đến. Nhờ vậy hàng chục Skill gần như không tốn gì khi không dùng. Skill dạy một quy trình; tự nó không mở kết nối tới dữ liệu bên ngoài."
+     },
+     "lesson": "486259"
+    },
+    {
+     "term": {
+      "en": "Write the Skill description for matching",
+      "vi": "Viết description của Skill để so khớp"
+     },
+     "body": {
+      "en": "Claude compares the request with each Skill's description, so state <b>what</b> it does and <b>when</b> to use it, in words people really type. If the Skill works by name but never starts on its own, the description is the suspect. If the wrong Skill starts, two descriptions are too similar. The steps belong in the body: uploaded Skills have a length limit on the description, and it is always in context.",
+      "vi": "Claude so yêu cầu với description của từng Skill, nên hãy ghi rõ nó làm <b>gì</b> và dùng <b>khi nào</b>, bằng những từ người ta thật sự gõ. Nếu Skill chạy được khi gọi tên nhưng không bao giờ tự khởi động, nghi phạm là description. Nếu Skill sai được chọn, hai description quá giống nhau. Các bước thuộc về phần thân: Skill tải lên có giới hạn độ dài description, và phần này luôn nằm trong context."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "CLAUDE.md for always, Skill for sometimes",
+      "vi": "CLAUDE.md cho luôn luôn, Skill cho đôi khi"
+     },
+     "body": {
+      "en": "CLAUDE.md is read in every session, so keep it to short facts that always apply: build commands, style rules, hard constraints. Long procedures used now and then belong in Skills. An overgrown CLAUDE.md costs context each time and hides its own key rules; repeating them or moving the same bulk into a system prompt solves neither problem.",
+      "vi": "CLAUDE.md được đọc ở mọi phiên, nên chỉ giữ các dữ kiện ngắn luôn đúng: lệnh build, quy tắc style, ràng buộc cứng. Quy trình dài thỉnh thoảng mới dùng thuộc về Skill. CLAUDE.md phình to vừa tốn context mỗi lần vừa che khuất chính các quy tắc quan trọng; lặp lại chúng hoặc chuyển cả khối đó sang system prompt đều không giải quyết được."
+     },
+     "lesson": "434528"
+    },
+    {
+     "term": {
+      "en": "Scripts inside a Skill",
+      "vi": "Script bên trong Skill"
+     },
+     "body": {
+      "en": "When a step must give the same exact answer every time, such as a calculation, validation or data conversion, bundle a tested script and tell Claude to <b>run it, not read it</b>. The code stays out of context and only its output uses tokens. Judgement and wording remain with Claude; asking it to redo arithmetic more carefully costs more and guarantees nothing.",
+      "vi": "Khi một bước phải cho cùng một kết quả chính xác mọi lần, như tính toán, kiểm tra hay chuyển đổi dữ liệu, hãy đóng gói một script đã kiểm thử và bảo Claude <b>chạy, đừng đọc nó</b>. Mã nằm ngoài context và chỉ đầu ra tốn token. Phần phán đoán và câu chữ vẫn là của Claude; yêu cầu nó tính lại cẩn thận hơn thì tốn thêm mà không bảo đảm gì."
+     },
+     "lesson": "434526"
+    },
+    {
+     "term": {
+      "en": "Same Skill, different runtimes",
+      "vi": "Cùng một Skill, khác môi trường chạy"
+     },
+     "body": {
+      "en": "<ul><li><b>Claude Code</b> finds it in <code>.claude/skills</code> and works on your files.</li><li><b>Messages API</b>: upload it once, attach the ID in <code>container.skills</code> and enable code execution. It runs in Anthropic's container, without your local files or commands.</li><li><b>Agent SDK</b>: runs in your process and loads project files according to <code>settingSources</code>, so set that explicitly.</li></ul>A step that needs a program on someone's laptop will break on the API; replace it with a tool.",
+      "vi": "<ul><li><b>Claude Code</b> tìm nó trong <code>.claude/skills</code> và làm việc trên file của bạn.</li><li><b>Messages API</b>: tải lên một lần, gắn ID vào <code>container.skills</code> và bật code execution. Nó chạy trong container của Anthropic, không có file hay lệnh cục bộ của bạn.</li><li><b>Agent SDK</b>: chạy trong tiến trình của bạn và nạp file dự án theo <code>settingSources</code>, nên hãy đặt rõ ràng.</li></ul>Bước nào cần một chương trình trên laptop của ai đó sẽ hỏng khi lên API; hãy thay bằng tool."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "Skills only people may start",
+      "vi": "Skill chỉ con người được khởi động"
+     },
+     "body": {
+      "en": "By default a Skill can start in two ways: someone types <code>/skill-name</code>, or Claude judges it relevant. For a workflow with side effects, add <code>disable-model-invocation: true</code> to the frontmatter so that only the typed command works. A stricter description still leaves the decision to Claude. For harmless helpers, leave automatic loading on.",
+      "vi": "Mặc định một Skill khởi động theo hai cách: ai đó gõ <code>/skill-name</code>, hoặc Claude thấy nó phù hợp. Với quy trình có tác dụng phụ, thêm <code>disable-model-invocation: true</code> vào frontmatter để chỉ lệnh gõ tay mới có hiệu lực. Description chặt chẽ hơn vẫn để quyền quyết định cho Claude. Với các trợ giúp vô hại, cứ để tự động nạp."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "Capability is not enforcement",
+      "vi": "Khả năng không phải là cưỡng chế"
+     },
+     "body": {
+      "en": "Tools, Skills and MCP servers are options that Claude may or may not take, and CLAUDE.md is guidance. If something has to happen after each edit, attach a <code>PostToolUse</code> hook; to stop an action beforehand, use <code>PreToolUse</code> or a deny rule. Hooks fire on events regardless of what Claude decides. They do not suit work that needs judgement, which is where Skills belong.",
+      "vi": "Tool, Skill và MCP server là những lựa chọn mà Claude có thể dùng hoặc không, còn CLAUDE.md là lời hướng dẫn. Nếu một việc phải xảy ra sau mỗi lần sửa file, hãy gắn hook <code>PostToolUse</code>; muốn chặn trước một hành động thì dùng <code>PreToolUse</code> hoặc deny rule. Hook chạy theo sự kiện, bất kể Claude quyết định gì. Chúng không hợp với việc cần phán đoán, vốn là chỗ của Skill."
+     },
+     "lesson": "486744-s05"
+    },
+    {
+     "term": {
+      "en": "Plugins package the whole setup",
+      "vi": "Plugin đóng gói trọn bộ thiết lập"
+     },
+     "body": {
+      "en": "A plugin puts Skills, subagents, hooks and MCP configuration into one versioned unit that teams install from a marketplace. Use it when several repositories need the same setup and copies would drift. Only what you put in the bundle travels: a guardrail hook left on your machine does not. For a single repository, committing <code>.claude</code> is enough.",
+      "vi": "Plugin gom Skill, hook, subagent và cấu hình MCP thành một đơn vị có phiên bản mà các đội cài từ marketplace. Dùng nó khi nhiều repository cần cùng một bộ thiết lập và các bản sao sẽ lệch nhau. Chỉ những gì bạn đưa vào gói mới đi theo: hook bảo vệ còn nằm trên máy bạn thì không. Với một repository duy nhất, commit <code>.claude</code> là đủ."
+     },
+     "lesson": "486744-s08"
+    },
+    {
+     "term": {
+      "en": "Being found among many servers",
+      "vi": "Được tìm thấy giữa nhiều server"
+     },
+     "body": {
+      "en": "Claude Code uses tool search by default: at the start it sees tool <i>names</i> and each server's instructions, and full definitions arrive only on demand. As a server author, say in the instructions what the server covers, and open every description with what the tool does in the user's vocabulary, not with boilerplate. As a user, disconnect servers you do not need. Switching tool search off just moves the cost to everybody.",
+      "vi": "Claude Code dùng tool search theo mặc định: lúc đầu nó chỉ thấy <i>tên</i> tool và instructions của từng server, định nghĩa đầy đủ chỉ đến khi cần. Là tác giả server, hãy nêu trong instructions server bao quát những gì, và mở đầu mỗi description bằng việc tool làm, theo từ ngữ của người dùng, thay vì phần chữ khuôn mẫu. Là người dùng, hãy ngắt các server không cần. Tắt tool search chỉ đẩy chi phí sang mọi người."
+     },
+     "lesson": "469797"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Tools: your systems",
+     "vi": "Tool: hệ thống của bạn"
+    },
+    {
+     "en": "Skills: your way of working",
+     "vi": "Skill: cách làm của bạn"
+    },
+    {
+     "en": "MCP: maintained by others, shared",
+     "vi": "MCP: bên khác bảo trì, dùng chung"
+    },
+    {
+     "en": "Built-in first for public web",
+     "vi": "Web công khai: ưu tiên có sẵn"
+    },
+    {
+     "en": "Skill body loads on match",
+     "vi": "Thân Skill nạp khi khớp"
+    },
+    {
+     "en": "Scripts for exact steps",
+     "vi": "Script cho bước cần chính xác"
+    },
+    {
+     "en": "API Skills need code execution",
+     "vi": "Skill trên API cần code execution"
+    },
+    {
+     "en": "Must happen? Use a hook",
+     "vi": "Bắt buộc xảy ra? Dùng hook"
+    },
+    {
+     "en": "Many repos? Ship a plugin",
+     "vi": "Nhiều repo? Đóng gói plugin"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Building a server for something one script needs once a day.",
+     "vi": "Xây hẳn một server cho thứ mà một script chỉ cần mỗi ngày một lần."
+    },
+    {
+     "en": "Expecting a Skill to fetch live company data without a tool behind it.",
+     "vi": "Trông chờ Skill lấy dữ liệu sống của công ty mà không có tool phía sau."
+    },
+    {
+     "en": "Assuming a Skill that works in Claude Code is already available to the API or the SDK.",
+     "vi": "Tưởng Skill chạy được trong Claude Code thì API hoặc SDK cũng có sẵn."
+    },
+    {
+     "en": "Writing 'always' in a Skill or CLAUDE.md where only a hook can guarantee it.",
+     "vi": "Viết 'luôn luôn' trong Skill hay CLAUDE.md ở nơi chỉ hook mới bảo đảm được."
+    },
+    {
+     "en": "Wrapping a vendor's API by hand when the vendor already maintains an MCP server.",
+     "vi": "Tự bọc API của nhà cung cấp khi họ đã bảo trì sẵn một MCP server."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Mechanism",
+      "vi": "Cơ chế"
+     },
+     {
+      "en": "Best for",
+      "vi": "Hợp nhất với"
+     },
+     {
+      "en": "Who maintains it",
+      "vi": "Ai bảo trì"
+     },
+     {
+      "en": "How it starts",
+      "vi": "Khởi động thế nào"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Server tool",
+       "vi": "Server tool"
+      },
+      {
+       "en": "Public web, sandboxed code",
+       "vi": "Web công khai, mã trong sandbox"
+      },
+      {
+       "en": "Anthropic",
+       "vi": "Anthropic"
+      },
+      {
+       "en": "Claude decides",
+       "vi": "Claude quyết định"
+      }
+     ],
+     [
+      {
+       "en": "Custom tool",
+       "vi": "Custom tool"
+      },
+      {
+       "en": "One app's private data and actions",
+       "vi": "Dữ liệu và thao tác riêng của một app"
+      },
+      {
+       "en": "Your application team",
+       "vi": "Đội ứng dụng của bạn"
+      },
+      {
+       "en": "Claude decides, your code runs it",
+       "vi": "Claude quyết định, mã của bạn chạy"
+      }
+     ],
+     [
+      {
+       "en": "MCP server",
+       "vi": "MCP server"
+      },
+      {
+       "en": "Third-party or shared integration",
+       "vi": "Tích hợp bên thứ ba hoặc dùng chung"
+      },
+      {
+       "en": "Vendor or system owner",
+       "vi": "Nhà cung cấp hoặc đội sở hữu"
+      },
+      {
+       "en": "Claude picks from listed tools",
+       "vi": "Claude chọn từ danh sách tool"
+      }
+     ],
+     [
+      {
+       "en": "Skill",
+       "vi": "Skill"
+      },
+      {
+       "en": "Repeatable procedure or format",
+       "vi": "Quy trình hoặc định dạng lặp lại"
+      },
+      {
+       "en": "Whoever owns the know-how",
+       "vi": "Người nắm quy trình"
+      },
+      {
+       "en": "Description match or <code>/name</code>",
+       "vi": "Khớp description hoặc <code>/name</code>"
+      }
+     ],
+     [
+      {
+       "en": "Hook",
+       "vi": "Hook"
+      },
+      {
+       "en": "Steps that may never be skipped",
+       "vi": "Bước không được phép bỏ qua"
+      },
+      {
+       "en": "Project or platform team",
+       "vi": "Đội dự án hoặc nền tảng"
+      },
+      {
+       "en": "An event, not Claude",
+       "vi": "Sự kiện, không phải Claude"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Custom tools",
+    "Skills: packaged know-how",
+    "How Skills are discovered",
+    "MCP servers: one integration, many clients",
+    "Capability vs enforcement"
+   ]
+  }
+ }
+}

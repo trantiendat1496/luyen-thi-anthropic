@@ -797,11 +797,11 @@
     },
     {
      "en": "Remove the sampling parameters and get consistency from an enum output schema, clear criteria and repeat-run evals.",
-     "vi": "Bỏ các tham số sampling và đạt tính nhất quán bằng schema output dạng enum, tiêu chí rõ ràng và eval chạy lặp lại."
+     "vi": "Bỏ các tham số sampling và đạt tính nhất quán bằng schema output enum, tiêu chí rõ ràng và eval chạy lặp."
     },
     {
      "en": "Use <code>temperature: 0.01</code>, since only an exact zero is rejected and near-zero values keep the labels stable.",
-     "vi": "Dùng <code>temperature: 0.01</code>, vì chỉ giá trị đúng bằng 0 bị từ chối và giá trị gần 0 vẫn giữ nhãn ổn định."
+     "vi": "Dùng <code>temperature: 0.01</code>, vì chỉ giá trị đúng bằng 0 mới bị từ chối và các giá trị gần 0 vẫn giữ cho nhãn ổn định."
     },
     {
      "en": "Pin the client to an older API version so the model accepts <code>temperature</code> again and returns deterministic labels.",
@@ -876,16 +876,16 @@
      "vi": "Thử lại đúng request đó với exponential backoff, vì câu trả lời rỗng cho thấy server đang quá tải tạm thời."
     },
     {
-     "en": "Set <code>thinking: {\"type\": \"disabled\"}</code> on Sonnet 5.6 so the whole 1,024-token budget goes to the visible answer.",
-     "vi": "Đặt <code>thinking: {\"type\": \"disabled\"}</code> trên Sonnet 5.6 để toàn bộ 1.024 token dành cho câu trả lời hiển thị."
+     "en": "Raise effort to <code>max</code> and keep the 1,024 cap, so the model finishes its reasoning sooner and starts writing.",
+     "vi": "Nâng effort lên <code>max</code> và giữ trần 1.024, để model suy luận xong sớm hơn và bắt đầu viết."
     }
    ],
    "answer": [
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct. Thinking tokens count toward <code>max_tokens</code>, so on hard questions adaptive thinking used the whole cap before any text; the cut-off tokens are still billed. Give the request room (Anthropic suggests large caps for thinking models and streaming for big responses) and handle <code>stop_reason: \"max_tokens\"</code> explicitly. <b>B</b> relies on wording, and the model cannot see <code>max_tokens</code>; a prompt is a much less reliable control over thinking than effort. <b>C</b> treats a deterministic limit as a transient error — the retry fails the same way. <b>D</b> returns a 400 on Sonnet 5.6, which rejects <code>disabled</code> (lower effort is the supported way to think less).",
-    "vi": "<b>A</b> đúng. Token thinking tính vào <code>max_tokens</code>, nên với câu hỏi khó adaptive thinking dùng hết trần trước khi kịp ra chữ; phần bị cắt vẫn bị tính tiền. Hãy chừa chỗ cho request (Anthropic khuyên đặt trần lớn với model có thinking và stream response lớn) và xử lý <code>stop_reason: \"max_tokens\"</code> một cách tường minh. <b>B</b> dựa vào câu chữ, và model không nhìn thấy <code>max_tokens</code>; prompt là cách kiểm soát thinking kém tin cậy hơn effort nhiều. <b>C</b> coi giới hạn tất định như lỗi tạm thời — thử lại vẫn hỏng y như cũ. <b>D</b> trả 400 trên Sonnet 5.6 vì model này từ chối <code>disabled</code> (hạ effort mới là cách được hỗ trợ để nghĩ ít hơn)."
+    "en": "<b>A</b> is correct. Thinking tokens count toward <code>max_tokens</code>, so on hard questions adaptive thinking used the whole cap before any text; the cut-off tokens are still billed. Give the request room (Anthropic suggests large caps for thinking models and streaming for big responses) and handle <code>stop_reason: \"max_tokens\"</code> explicitly. <b>B</b> relies on wording, and the model cannot see <code>max_tokens</code>; a prompt is a much less reliable control over thinking than effort. <b>C</b> treats a deterministic limit as a transient error — the retry fails the same way. <b>D</b> goes the wrong way: higher effort means more thinking tokens, which fills the same cap even earlier.",
+    "vi": "<b>A</b> đúng. Token thinking tính vào <code>max_tokens</code>, nên với câu hỏi khó adaptive thinking dùng hết trần trước khi kịp ra chữ; phần bị cắt vẫn bị tính tiền. Hãy chừa chỗ cho request (Anthropic khuyên đặt trần lớn với model có thinking và stream response lớn) và xử lý <code>stop_reason: \"max_tokens\"</code> một cách tường minh. <b>B</b> dựa vào câu chữ, và model không nhìn thấy <code>max_tokens</code>; prompt là cách kiểm soát thinking kém tin cậy hơn effort nhiều. <b>C</b> coi giới hạn tất định như lỗi tạm thời — thử lại vẫn hỏng y như cũ. <b>D</b> đi ngược hướng: effort cao hơn nghĩa là nhiều token thinking hơn, làm đầy cùng cái trần đó còn sớm hơn."
    }
   },
   {
@@ -1019,11 +1019,11 @@
    "options": [
     {
      "en": "Ask for the target length and format in the prompt; keep the lower effort if evals show quality holds.",
-     "vi": "Yêu cầu độ dài và định dạng mục tiêu trong prompt; giữ mức effort thấp nếu eval cho thấy chất lượng không giảm."
+     "vi": "Nêu độ dài và định dạng mong muốn trong prompt; giữ effort thấp hơn nếu eval cho thấy chất lượng vẫn ổn."
     },
     {
      "en": "Lower <code>max_tokens</code> to 250 so the model plans a shorter answer that fits comfortably within the new limit.",
-     "vi": "Hạ <code>max_tokens</code> xuống 250 để model lên kế hoạch cho câu trả lời ngắn, vừa vặn trong giới hạn mới."
+     "vi": "Hạ <code>max_tokens</code> xuống 250 để model lên kế hoạch cho một câu trả lời ngắn hơn, vừa vặn thoải mái trong giới hạn mới."
     },
     {
      "en": "Set effort to <code>max</code>, because more deliberate reasoning produces tighter and more concise prose.",
@@ -1067,7 +1067,7 @@
     },
     {
      "en": "Recount documents with <code>count_tokens</code> using the Sonnet 5.6 model ID, and rebuild the gate and cost model on those counts.",
-     "vi": "Đếm lại tài liệu bằng <code>count_tokens</code> với model ID Sonnet 5.6, và dựng lại cổng kiểm tra lẫn mô hình chi phí trên số đếm đó."
+     "vi": "Đếm lại tài liệu bằng <code>count_tokens</code> với model ID Sonnet 5.6, rồi dựng lại cổng và mô hình chi phí theo số đó."
     }
    ],
    "answer": [
@@ -1091,15 +1091,15 @@
    "options": [
     {
      "en": "The API never validates context size; any oversize input is silently truncated from the start of the conversation.",
-     "vi": "API không bao giờ kiểm tra kích thước context; input quá cỡ bị âm thầm cắt bỏ từ đầu hội thoại."
+     "vi": "API không bao giờ kiểm tra kích thước context; mọi input quá cỡ đều bị âm thầm cắt bỏ từ phần đầu hội thoại."
     },
     {
      "en": "Input plus <code>max_tokens</code> may exceed the window; generation stops at the limit. Only input alone over the window gets a 400.",
-     "vi": "Input cộng <code>max_tokens</code> được phép vượt cửa sổ; quá trình sinh dừng ở giới hạn, và chỉ khi riêng input vượt cửa sổ mới bị từ chối với lỗi 400."
+     "vi": "Input cộng <code>max_tokens</code> được phép vượt cửa sổ; việc sinh dừng ở giới hạn. Chỉ riêng input vượt cửa sổ mới bị 400."
     },
     {
      "en": "The stop reason signals a temporary server overload; retrying the identical request after a backoff will complete the function.",
-     "vi": "Stop reason này nghĩa là server quá tải; thử lại đúng request đó sau backoff sẽ viết xong hàm."
+     "vi": "Stop reason này báo server quá tải tạm thời; thử lại đúng request đó sau một khoảng backoff sẽ viết xong hàm đang dở."
     },
     {
      "en": "The request should have returned 413, so the SDK is misreporting a size error as a stop reason.",
@@ -1280,11 +1280,11 @@
     },
     {
      "en": "The manuals exceed the window after tokenization, so the API silently drops the final sections of every request it receives.",
-     "vi": "Bộ tài liệu vượt cửa sổ sau khi tách token, nên API âm thầm bỏ các phần cuối của mọi request mà nó nhận."
+     "vi": "Bộ tài liệu vượt cửa sổ sau khi tách token, nên API âm thầm bỏ các phần cuối của mọi request mà nó nhận được."
     },
     {
      "en": "Recall degrades as context grows, so a curated, relevant context can beat sending everything the window can hold.",
-     "vi": "Khả năng nhớ lại giảm khi context lớn dần, nên một context được chọn lọc, liên quan có thể tốt hơn việc gửi mọi thứ cửa sổ chứa được."
+     "vi": "Context càng lớn, recall càng giảm, nên context chọn lọc, liên quan có thể hơn việc gửi mọi thứ cửa sổ chứa được."
     },
     {
      "en": "Long prompts disable adaptive thinking, so the model answers without reasoning on every large request.",
@@ -1401,7 +1401,7 @@
     },
     {
      "en": "Run the agent at <code>medium</code>, and enforce the mandatory check in code so approval can't run without a result.",
-     "vi": "Chạy agent ở <code>medium</code>, và ép buộc bước kiểm tra bắt buộc trong code để việc duyệt không chạy được khi chưa có kết quả."
+     "vi": "Chạy agent ở <code>medium</code>, và ép bước kiểm tra bắt buộc bằng code để không thể duyệt khi chưa có kết quả."
     }
    ],
    "answer": [
@@ -1455,8 +1455,8 @@
    "select": 1,
    "difficulty": 1,
    "stem": {
-    "en": "An accounts-payable platform must extract seven fields (vendor, invoice number, dates, currency, totals) from about 3 million short invoices a month. Every extraction is validated against a JSON schema and checksum rules, and failures go to a human queue. The product requires sub-second responses for the upload screen and the lowest unit cost that keeps the validated pass rate at its current 99%. Which starting point fits best?",
-    "vi": "Một nền tảng kế toán phải trả trích xuất bảy trường (nhà cung cấp, số hóa đơn, ngày, tiền tệ, tổng tiền) từ khoảng 3 triệu hóa đơn ngắn mỗi tháng. Mọi kết quả trích xuất được kiểm tra bằng JSON schema và quy tắc checksum, lỗi chuyển sang hàng đợi xử lý thủ công. Sản phẩm yêu cầu phản hồi dưới một giây cho màn hình upload và chi phí đơn vị thấp nhất mà vẫn giữ tỉ lệ đạt kiểm tra ở mức 99% hiện tại. Điểm khởi đầu nào phù hợp nhất?"
+    "en": "An accounts-payable platform must extract seven fields (vendor, invoice number, dates, currency, totals) from about 3 million short invoices a month. Every extraction is validated against a JSON schema and checksum rules, and failures go to a human queue. The product requires sub-second responses for the upload screen and the lowest unit cost that keeps the validated pass rate at its current 99%. Which option fits these requirements best?",
+    "vi": "Một nền tảng kế toán phải trả trích xuất bảy trường (nhà cung cấp, số hóa đơn, ngày, tiền tệ, tổng tiền) từ khoảng 3 triệu hóa đơn ngắn mỗi tháng. Mọi kết quả trích xuất được kiểm tra bằng JSON schema và quy tắc checksum, lỗi chuyển sang hàng đợi xử lý thủ công. Sản phẩm yêu cầu phản hồi dưới một giây cho màn hình upload và chi phí đơn vị thấp nhất mà vẫn giữ tỉ lệ đạt kiểm tra ở mức 99% hiện tại. Phương án nào phù hợp nhất với các yêu cầu này?"
    },
    "options": [
     {
@@ -1465,7 +1465,7 @@
     },
     {
      "en": "Claude Haiku 5.5 at a low effort, verified on an eval set against the 99% validated pass rate before rollout.",
-     "vi": "Claude Haiku 5.5 ở effort thấp, được kiểm chứng trên bộ eval so với tỉ lệ đạt 99% trước khi triển khai."
+     "vi": "Claude Haiku 5.5 ở effort thấp, kiểm chứng trên bộ eval theo tỉ lệ đạt 99% trước khi triển khai."
     },
     {
      "en": "Claude Opus 5.6 at <code>xhigh</code> effort, then downgrade only if the monthly invoice is over budget.",
@@ -1497,7 +1497,7 @@
    "options": [
     {
      "en": "Compare cost per completed brief on real traffic, counting retries, rework and failures, not per-token price.",
-     "vi": "So sánh chi phí mỗi brief hoàn thành trên traffic thật, tính cả lần chạy lại, công sửa và lỗi, không theo giá token."
+     "vi": "So chi phí mỗi brief hoàn thành trên traffic thật, tính cả chạy lại, công sửa và lỗi, không so giá token."
     },
     {
      "en": "Compare the public leaderboard scores of both models and choose the higher-scoring one regardless of price.",
@@ -1690,8 +1690,8 @@
      "vi": "Anthropic đã huấn luyện lại trọng số đằng sau ID; yêu cầu hỗ trợ khôi phục trọng số ban đầu."
     },
     {
-     "en": "Weights for an ID are fixed, but serving-infrastructure updates can cause minor shifts; check it against run-to-run noise.",
-     "vi": "Trọng số của một ID là cố định, nhưng cập nhật hạ tầng phục vụ có thể gây dịch chuyển nhỏ; so nó với nhiễu giữa các lần chạy."
+     "en": "The ID is a fixed snapshot, but outputs still vary by sampling; compare the shift with normal run-to-run noise first.",
+     "vi": "ID là snapshot cố định, nhưng sampling vẫn gây dao động; trước hết so dịch chuyển với nhiễu giữa các lần chạy."
     },
     {
      "en": "The ID silently moved to a newer snapshot; switch to a dated snapshot ID to prevent further drift.",
@@ -1706,8 +1706,8 @@
     1
    ],
    "explanation": {
-    "en": "<b>B</b> is correct. Anthropic states that weights are fixed for a given ID, but the serving infrastructure (request routing, safety classifiers, sampling logic) can change, occasionally producing minor observable differences. Sampling also makes outputs vary run to run, so first check whether the shift exceeds measured noise; if it matters, address it with prompt constraints and keep the suite as the alarm. <b>A</b> and <b>C</b> contradict the pinning guarantee — new versions ship under new IDs, and there is no dated variant for this model. <b>D</b> is wrong: identical outputs were never guaranteed, even with a pinned ID.",
-    "vi": "<b>B</b> đúng. Anthropic nêu rõ trọng số là cố định cho một ID, nhưng hạ tầng phục vụ (định tuyến request, bộ phân loại an toàn, logic sampling) có thể thay đổi, đôi khi gây khác biệt nhỏ quan sát được. Sampling cũng khiến output dao động giữa các lần chạy, nên trước hết kiểm tra dịch chuyển có vượt nhiễu đo được không; nếu đáng kể, xử lý bằng ràng buộc trong prompt và giữ bộ test làm chuông báo. <b>A</b> và <b>C</b> trái với đảm bảo ghim — phiên bản mới ra dưới ID mới, và model này không có biến thể có ngày. <b>D</b> sai: output giống hệt chưa bao giờ được đảm bảo, kể cả với ID được ghim."
+    "en": "<b>B</b> is correct. This model ID points to one fixed snapshot, so an unchanged ID means an unchanged model. Output is sampled, however, so scores move a little between runs even when nothing changed. Run the suite several times to learn its normal spread; if the shift is larger than that, tighten the prompt's constraints, and keep the suite as the alarm. <b>A</b> and <b>C</b> contradict the pinning guarantee — new versions ship under new IDs, and there is no dated variant for this model. <b>D</b> is wrong: identical outputs were never guaranteed, even with a pinned ID.",
+    "vi": "<b>B</b> đúng. Model ID này trỏ tới một snapshot cố định, nên ID không đổi nghĩa là model không đổi. Tuy vậy output được sinh bằng sampling, nên điểm số vẫn xê dịch chút ít giữa các lần chạy dù không có gì thay đổi. Hãy chạy bộ test vài lần để biết biên độ dao động bình thường; nếu dịch chuyển lớn hơn mức đó thì siết ràng buộc trong prompt, và giữ bộ test làm chuông báo. <b>A</b> và <b>C</b> trái với đảm bảo ghim — phiên bản mới ra dưới ID mới, và model này không có biến thể có ngày. <b>D</b> sai: output giống hệt chưa bao giờ được đảm bảo, kể cả với ID được ghim."
    }
   },
   {
@@ -1723,7 +1723,7 @@
    "options": [
     {
      "en": "Claude Sonnet 5.6 at <code>low</code> or <code>medium</code> effort with streaming, measured on both the fee cases and time to first token.",
-     "vi": "Claude Sonnet 5.6 ở effort <code>low</code> hoặc <code>medium</code> có streaming, đo trên cả các case phí lẫn thời gian tới token đầu tiên."
+     "vi": "Claude Sonnet 5.6 ở effort <code>low</code> hoặc <code>medium</code> có streaming, đo cả case phí lẫn thời gian tới token đầu tiên."
     },
     {
      "en": "Claude Fable 5.2 at <code>high</code>, because the hardest reasoning model makes the fewest fee mistakes in every possible situation.",
@@ -1867,7 +1867,7 @@
    "options": [
     {
      "en": "Sweep effort on the current single agent and compare score to cost; add a second model only if it beats that curve.",
-     "vi": "Quét effort trên agent đơn hiện tại và so điểm với chi phí; chỉ thêm model thứ hai nếu nó vượt đường cong đó."
+     "vi": "Quét effort trên agent đơn hiện tại, so điểm với chi phí; chỉ thêm model thứ hai nếu vượt đường cong đó."
     },
     {
      "en": "Build the orchestrator immediately, because delegating to a cheaper model always reduces cost on multi-step research tasks.",
@@ -2060,8 +2060,8 @@
      "vi": "Quay lại Opus 4.7, vì model mới về bản chất kém hiệu quả hơn khi dùng tool."
     },
     {
-     "en": "Audit the prompt against Opus 5.6, remove compensations written for older models, and re-run the eval to confirm.",
-     "vi": "Audit prompt theo Opus 5.6, bỏ các câu bù viết cho model cũ, và chạy lại eval để xác nhận."
+     "en": "Remove the double re-query and written-plan instructions, then re-run the eval to confirm the pass rate holds.",
+     "vi": "Bỏ chỉ dẫn truy vấn lại hai lần và viết kế hoạch, rồi chạy lại eval để xác nhận tỉ lệ đạt không giảm."
     },
     {
      "en": "Cap tool calls per task at a fixed number in the harness so the agent can never exceed its old per-task average.",
@@ -2076,8 +2076,8 @@
     1
    ],
    "explanation": {
-    "en": "<b>B</b> is correct. Anthropic calls the prompt audit a free win: prompts accumulate over-specific instructions written to compensate for older models (“verify twice,” mandatory step-by-step plans), and a newer model follows them to the letter, producing extra tool rounds and writing you pay for with no accuracy gain. Remove them and confirm on the eval. <b>A</b> blames the model for behavior the prompt requested. <b>C</b> is a blunt cap that can cut off tasks that genuinely need more calls. <b>D</b> increases token spend and doesn't override explicit instructions.",
-    "vi": "<b>B</b> đúng. Anthropic gọi việc audit prompt là khoản lợi “miễn phí”: prompt tích tụ các chỉ dẫn quá cụ thể viết để bù cho model cũ (“kiểm tra hai lần”, kế hoạch từng bước bắt buộc), và model mới làm theo đúng từng chữ, tạo thêm vòng tool và đoạn viết mà bạn phải trả tiền mà không tăng độ chính xác. Hãy bỏ chúng và xác nhận trên eval. <b>A</b> đổ lỗi cho model vì hành vi mà chính prompt yêu cầu. <b>C</b> là giới hạn thô có thể cắt ngang các tác vụ thực sự cần nhiều lời gọi hơn. <b>D</b> tăng tiền token và không ghi đè được chỉ dẫn tường minh."
+    "en": "<b>B</b> is correct. The extra spend traces to a named lever: more tool calls and more written output, and the prompt explicitly asks for both. Every unnecessary call adds cost and latency, so remove the instructions that cause them and let the eval confirm that quality is unchanged. <b>A</b> blames the model for behavior the prompt requested. <b>C</b> is a blunt cap that can cut off tasks that genuinely need more calls. <b>D</b> increases token spend and doesn't override explicit instructions.",
+    "vi": "<b>B</b> đúng. Phần chi tăng thêm truy về đúng một đòn bẩy cụ thể: nhiều tool call và nhiều output hơn, mà chính prompt yêu cầu cả hai. Mỗi lời gọi thừa đều tăng chi phí và độ trễ, nên hãy bỏ các chỉ dẫn gây ra chúng và để eval xác nhận chất lượng không đổi. <b>A</b> đổ lỗi cho model vì hành vi mà chính prompt yêu cầu. <b>C</b> là giới hạn thô có thể cắt ngang các tác vụ thực sự cần nhiều lời gọi hơn. <b>D</b> tăng tiền token và không ghi đè được chỉ dẫn tường minh."
    }
   },
   {
@@ -2092,8 +2092,8 @@
    },
    "options": [
     {
-     "en": "Shadow Sonnet 5.6 on a slice of live traffic against Sonnet 5, then cut over by config and keep the suite running.",
-     "vi": "Chạy shadow Sonnet 5.6 trên một phần traffic thật so với Sonnet 5, rồi chuyển hẳn bằng config và giữ bộ test chạy tiếp."
+     "en": "Send a slice of live traffic to Sonnet 5.6, compare it with the pinned Sonnet 5, then promote or roll back by config.",
+     "vi": "Đưa một phần traffic sang Sonnet 5.6, so với Sonnet 5 đã ghim, rồi nâng cấp hoặc rollback."
     },
     {
      "en": "Switch all traffic at once on a low-traffic night, since offline evals already passed and edge cases are rare.",
@@ -2112,8 +2112,8 @@
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct. Anthropic's method ends with running the winner in shadow on a traffic slice before cutover and then keeping the suite running; shadowing exposes the rare live cases the offline set covers thinly, and a config-based switch makes rollback fast. Add any surprising shadow cases to the eval. <b>B</b> bets that rare cases don't matter — they are exactly where regressions hide. <b>C</b> ignores that models are eventually deprecated and retired, so migration must happen anyway. <b>D</b> is not a control: the model has no access to how a previous model behaved.",
-    "vi": "<b>A</b> đúng. Phương pháp của Anthropic kết thúc bằng việc chạy phương án thắng ở chế độ shadow trên một phần traffic trước khi chuyển hẳn, rồi giữ bộ test chạy tiếp; shadow làm lộ các case thật hiếm mà bộ offline bao phủ mỏng, và chuyển đổi qua config giúp rollback nhanh. Hãy bổ sung các case bất ngờ từ shadow vào eval. <b>B</b> đặt cược rằng case hiếm không quan trọng — chính chúng là nơi suy giảm ẩn náu. <b>C</b> bỏ qua việc model rồi sẽ bị deprecated và retire, nên migration là việc phải làm. <b>D</b> không phải biện pháp kiểm soát: model không biết model trước đó đã hành xử thế nào."
+    "en": "<b>A</b> is correct. A new version should face a portion of real traffic and be compared with the pinned baseline before it is promoted. The slice exposes rare live cases that the offline set covers thinly, and keeping the prior version selectable by config makes rollback fast. Add any surprising live cases to the eval. <b>B</b> bets that rare cases don't matter — they are exactly where regressions hide. <b>C</b> ignores that models are eventually deprecated and retired, so migration must happen anyway. <b>D</b> is not a control: the model has no access to how a previous model behaved.",
+    "vi": "<b>A</b> đúng. Phiên bản mới nên nhận một phần traffic thật và được so với baseline đã ghim trước khi nâng cấp hẳn. Phần traffic đó làm lộ các case thật hiếm mà bộ offline bao phủ mỏng, và giữ phiên bản trước để chọn lại qua config giúp rollback nhanh. Hãy bổ sung các case thật bất ngờ vào eval. <b>B</b> đặt cược rằng case hiếm không quan trọng — chính chúng là nơi suy giảm ẩn náu. <b>C</b> bỏ qua việc model rồi sẽ bị deprecated và retire, nên migration là việc phải làm. <b>D</b> không phải biện pháp kiểm soát: model không biết model trước đó đã hành xử thế nào."
    }
   },
   {
@@ -2137,7 +2137,7 @@
     },
     {
      "en": "Put the static policy block first with the breakpoint on it, and move the per-customer block after the breakpoint.",
-     "vi": "Đặt block chính sách tĩnh lên đầu với breakpoint trên nó, và chuyển block theo từng khách ra sau breakpoint."
+     "vi": "Đặt block chính sách tĩnh lên đầu kèm breakpoint, và chuyển block từng khách ra sau breakpoint."
     },
     {
      "en": "Move the policy text into a tool description, because tool definitions are cached independently of the system prompt.",
@@ -2159,13 +2159,13 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A recruiting platform still runs a resume-screening prompt on Claude Opus 4.6. The prompt — instructions plus a scoring rubric — is about 3,000 tokens and identical on every request, with <code>cache_control</code> on the last system block. Every response shows both <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> equal to 0, and no error is returned. What explains this, and what are reasonable options?",
-    "vi": "Một nền tảng tuyển dụng vẫn chạy prompt sàng lọc hồ sơ trên Claude Opus 4.6. Prompt — chỉ dẫn cộng rubric chấm điểm — dài khoảng 3.000 token và giống hệt nhau ở mọi request, có <code>cache_control</code> trên block system cuối. Mọi response đều cho thấy <code>cache_creation_input_tokens</code> và <code>cache_read_input_tokens</code> bằng 0, và không có lỗi nào. Điều gì giải thích hiện tượng này, và phương án hợp lý là gì?"
+    "en": "A recruiting platform still runs a resume-screening prompt on Claude Opus 4.6. The prompt — instructions plus a scoring rubric — is only about 300 tokens and identical on every request, with <code>cache_control</code> on the last system block. Every response shows both <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> equal to 0, and no error is returned. What explains this, and what are reasonable options?",
+    "vi": "Một nền tảng tuyển dụng vẫn chạy prompt sàng lọc hồ sơ trên Claude Opus 4.6. Prompt — chỉ dẫn cộng rubric chấm điểm — chỉ dài khoảng 300 token và giống hệt nhau ở mọi request, có <code>cache_control</code> trên block system cuối. Mọi response đều cho thấy <code>cache_creation_input_tokens</code> và <code>cache_read_input_tokens</code> bằng 0, và không có lỗi nào. Điều gì giải thích hiện tượng này, và phương án hợp lý là gì?"
    },
    "options": [
     {
-     "en": "The prompt is under Opus 4.6's 4,096-token minimum, so it's silently not cached; expand it or use a newer model.",
-     "vi": "Prompt dưới mức tối thiểu 4.096 token của Opus 4.6 nên âm thầm không được cache; mở rộng prompt hoặc dùng model mới hơn."
+     "en": "The prompt is below the minimum cacheable length; accept that or cache a longer stable prefix.",
+     "vi": "Prompt ngắn hơn mức tối thiểu để cache; chấp nhận hoặc cache một prefix dài hơn."
     },
     {
      "en": "Caching is disabled by default on older models; add the prompt-caching beta header to every request to enable it.",
@@ -2176,16 +2176,16 @@
      "vi": "Marker phải nằm trên user message thay vì system prompt; chuyển nó sang block user cuối."
     },
     {
-     "en": "The cache needs a 1-hour TTL to register entries for prompts shorter than 4,096 tokens on any model.",
-     "vi": "Cache cần TTL 1 giờ để ghi nhận entry cho prompt ngắn hơn 4.096 token trên mọi model."
+     "en": "The cache needs a 1-hour TTL to register entries for short prompts such as this one.",
+     "vi": "Cache cần TTL 1 giờ để ghi nhận entry cho các prompt ngắn như prompt này."
     }
    ],
    "answer": [
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct. Each model has a minimum cacheable prompt length: 4,096 tokens on Opus 4.6 (and Haiku 4.5), 1,024 on Sonnet 4.6 and Opus 4.8, and 512 on current models such as Opus 5.6. Below the minimum the API processes the prompt without caching and returns no error — both usage fields are 0. Anthropic suggests expanding a frequently reused prompt to reach the minimum (reads are cheap enough that it can cost less overall), and current models' lower minimum is another path. <b>B</b> is wrong: no header is needed. <b>C</b> would mark a block that varies. <b>D</b> is wrong: TTL doesn't change the minimum.",
-    "vi": "<b>A</b> đúng. Mỗi model có độ dài prompt tối thiểu để cache: 4.096 token trên Opus 4.6 (và Haiku 4.5), 1.024 trên Sonnet 4.6 và Opus 4.8, và 512 trên các model hiện tại như Opus 5.6. Dưới mức tối thiểu, API xử lý prompt mà không cache và không báo lỗi — cả hai trường usage bằng 0. Anthropic gợi ý mở rộng prompt dùng thường xuyên cho đủ mức tối thiểu (lượt đọc đủ rẻ để tổng chi phí có thể thấp hơn), và mức tối thiểu thấp hơn của model hiện tại là một hướng khác. <b>B</b> sai: không cần header nào. <b>C</b> sẽ đánh dấu một block thay đổi liên tục. <b>D</b> sai: TTL không đổi mức tối thiểu."
+    "en": "<b>A</b> is correct. Every model has a minimum cacheable prompt length, and the exact figure varies by model, so check the docs for yours. A 300-token prompt is below it: the API processes the prompt normally, ignores the marker and returns no error, which is why both usage fields are 0. Caching pays on long, stable prefixes, so either leave this small prompt uncached or move the marker to the end of a longer stable prefix if the request has one. <b>B</b> is wrong: no header is needed. <b>C</b> would mark a block that varies. <b>D</b> is wrong: TTL doesn't change the minimum.",
+    "vi": "<b>A</b> đúng. Mỗi model có một độ dài prompt tối thiểu để cache, con số cụ thể khác nhau theo model nên hãy tra tài liệu của model bạn dùng. Prompt 300 token nằm dưới mức đó: API xử lý prompt bình thường, bỏ qua marker và không báo lỗi, vì vậy cả hai trường usage bằng 0. Cache có lợi với prefix dài và ổn định, nên hoặc để prompt nhỏ này không cache, hoặc đặt marker ở cuối một prefix ổn định dài hơn nếu request có. <b>B</b> sai: không cần header nào. <b>C</b> sẽ đánh dấu một block thay đổi liên tục. <b>D</b> sai: TTL không đổi mức tối thiểu."
    }
   },
   {
@@ -2314,11 +2314,11 @@
    "options": [
     {
      "en": "Re-encoding shuffles JSON key order in <code>tool_use</code> inputs; use stable key order or resend blocks as received.",
-     "vi": "Mã hóa lại làm xáo thứ tự key JSON trong input của <code>tool_use</code>; dùng thứ tự key ổn định hoặc gửi lại block như đã nhận."
+     "vi": "Mã hóa lại làm xáo thứ tự key JSON trong input <code>tool_use</code>; dùng thứ tự key ổn định hoặc gửi lại block như đã nhận."
     },
     {
      "en": "Sonnet 5.6 does not cache <code>tool_use</code> blocks at all; mark the first tool call with its own breakpoint to include it.",
-     "vi": "Sonnet 5.6 không cache block <code>tool_use</code>; đánh dấu tool call đầu tiên bằng breakpoint riêng để đưa nó vào."
+     "vi": "Sonnet 5.6 hoàn toàn không cache block <code>tool_use</code>; đánh dấu tool call đầu tiên bằng breakpoint riêng để đưa nó vào cache."
     },
     {
      "en": "The 5-minute TTL is expiring mid-conversation; move to the 1-hour TTL to stabilize reads across turns.",
@@ -2421,20 +2421,20 @@
    },
    "options": [
     {
-     "en": "Set <code>speed: \"fast\"</code> on each request so the batch completes well before analysts arrive.",
-     "vi": "Đặt <code>speed: \"fast\"</code> cho mỗi request để batch hoàn tất sớm trước khi chuyên viên tới."
+     "en": "Split the leases into groups of 100 and loop over the synchronous API, which gives the same batch discount.",
+     "vi": "Chia hợp đồng thành nhóm 100 và lặp qua API đồng bộ, vì cách này cũng được giảm giá như batch."
     },
     {
-     "en": "Set <code>stream: true</code> on each request so the job can display live progress to operators while the batch is running.",
-     "vi": "Đặt <code>stream: true</code> cho mỗi request để job hiển thị tiến độ trực tiếp cho người vận hành khi batch đang chạy."
+     "en": "Hold one connection open per request, so each summary comes back in real time while the batch runs.",
+     "vi": "Giữ một kết nối mở cho mỗi request, để từng bản tóm tắt trả về theo thời gian thực khi batch đang chạy."
     },
     {
      "en": "Give each request a unique <code>custom_id</code> and match results by it, since result order isn't guaranteed.",
      "vi": "Gán cho mỗi request một <code>custom_id</code> duy nhất và ghép kết quả theo nó, vì thứ tự kết quả không được đảm bảo."
     },
     {
-     "en": "Add a <code>max_tokens: 0</code> pre-warm request at the start of the batch to load the cache first.",
-     "vi": "Thêm một request pre-warm <code>max_tokens: 0</code> ở đầu batch để nạp cache trước."
+     "en": "Place each lease before the shared instructions, so the longest text is at the start of the cached prefix.",
+     "vi": "Đặt từng hợp đồng trước phần chỉ dẫn dùng chung, để đoạn văn bản dài nhất nằm ở đầu prefix được cache."
     },
     {
      "en": "Mark the shared instructions with identical <code>cache_control</code> in every request, considering the 1-hour TTL.",
@@ -2446,8 +2446,8 @@
     4
    ],
    "explanation": {
-    "en": "<b>C</b> and <b>E</b> are correct. Batch results can come back in any order, so each request needs a unique <code>custom_id</code> to match results (C). Caching stacks with the 50% batch discount; Anthropic recommends identical <code>cache_control</code> blocks in every request and suggests the 1-hour TTL because batches can take longer than 5 minutes — hits are best-effort (E). <b>A</b>, <b>B</b> and <b>D</b> each name a parameter the Batches API rejects: <code>speed</code> (fast mode), <code>stream</code>, and <code>max_tokens: 0</code>.",
-    "vi": "<b>C</b> và <b>E</b> đúng. Kết quả batch có thể trả về theo thứ tự bất kỳ, nên mỗi request cần <code>custom_id</code> duy nhất để ghép kết quả (C). Cache cộng dồn với mức giảm 50% của batch; Anthropic khuyên dùng block <code>cache_control</code> giống hệt ở mọi request và gợi ý TTL 1 giờ vì batch có thể chạy lâu hơn 5 phút — cache hit là best-effort (E). <b>A</b>, <b>B</b> và <b>D</b> đều dùng tham số mà Batches API từ chối: <code>speed</code> (fast mode), <code>stream</code>, và <code>max_tokens: 0</code>."
+    "en": "<b>C</b> and <b>E</b> are correct. Batch results can come back in any order, so each request needs a unique <code>custom_id</code> to match results (C). Caching stacks with the 50% batch discount; Anthropic recommends identical <code>cache_control</code> blocks in every request and suggests the 1-hour TTL because batches can take longer than 5 minutes — hits are best-effort (E). <b>A</b> is wrong: looping over chunks is still one synchronous call per lease, at the normal price and under the same rate limits. <b>B</b> is wrong: a batch is asynchronous; you submit it, poll for completion and then collect results. <b>D</b> puts text that differs in every request ahead of the shared part, so no two requests have the same prefix and nothing is read from cache.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Kết quả batch có thể trả về theo thứ tự bất kỳ, nên mỗi request cần <code>custom_id</code> duy nhất để ghép kết quả (C). Cache cộng dồn với mức giảm 50% của batch; Anthropic khuyên dùng block <code>cache_control</code> giống hệt ở mọi request và gợi ý TTL 1 giờ vì batch có thể chạy lâu hơn 5 phút — cache hit là best-effort (E). <b>A</b> sai: lặp qua từng nhóm vẫn là một lời gọi đồng bộ cho mỗi hợp đồng, giá bình thường và chịu cùng rate limit. <b>B</b> sai: batch là bất đồng bộ; bạn gửi batch, poll tới khi xong rồi lấy kết quả. <b>D</b> đặt đoạn văn bản khác nhau ở mỗi request lên trước phần dùng chung, nên không có hai request nào cùng prefix và không có gì được đọc từ cache."
    }
   },
   {
@@ -2545,7 +2545,7 @@
    "options": [
     {
      "en": "Switch to Claude Haiku 5.5 to lower the per-token price, keeping the request builder exactly as it is.",
-     "vi": "Chuyển sang Claude Haiku 5.5 để hạ đơn giá token, giữ nguyên bộ dựng request như hiện tại."
+     "vi": "Chuyển sang Claude Haiku 5.5 để hạ đơn giá mỗi token, giữ nguyên bộ dựng request như hiện tại."
     },
     {
      "en": "Cap every task at 15 turns so that the conversation never grows long enough to become expensive for the team.",
@@ -2557,7 +2557,7 @@
     },
     {
      "en": "Enable automatic caching with a top-level <code>cache_control</code>, so each turn reads the prior history from cache.",
-     "vi": "Bật automatic caching bằng <code>cache_control</code> top-level, để mỗi lượt đọc lịch sử trước đó từ cache."
+     "vi": "Bật automatic caching bằng <code>cache_control</code> top-level, để mỗi lượt đọc lịch sử trước từ cache."
     }
    ],
    "answer": [
@@ -2620,8 +2620,8 @@
      "vi": "Sửa mô tả của một tool trong mảng <code>tools</code>."
     },
     {
-     "en": "Switching <code>tool_choice</code> from <code>auto</code> to <code>none</code> for one turn.",
-     "vi": "Đổi <code>tool_choice</code> từ <code>auto</code> sang <code>none</code> trong một lượt."
+     "en": "Rewording the customer's newest question before it is sent for the first time.",
+     "vi": "Sửa câu chữ của câu hỏi mới nhất từ khách trước khi gửi lần đầu tiên."
     },
     {
      "en": "Adding the server-side web search tool to the request for the first time.",
@@ -2641,8 +2641,8 @@
     2
    ],
    "explanation": {
-    "en": "<b>A</b> and <b>C</b> are correct. The cache hierarchy is <code>tools</code> → <code>system</code> → <code>messages</code>, and a change at one level invalidates that level and everything after it. Modifying a tool definition invalidates the whole cache, system included (A); enabling or disabling web search modifies the system prompt, invalidating system and message caches (C). <b>B</b> is wrong: a <code>tool_choice</code> change affects only message blocks. <b>D</b> and <b>E</b> append content after the cached prefix, which is exactly how a growing conversation keeps reading its earlier cache.",
-    "vi": "<b>A</b> và <b>C</b> đúng. Thứ bậc cache là <code>tools</code> → <code>system</code> → <code>messages</code>, và thay đổi ở một tầng làm mất cache của tầng đó và mọi thứ phía sau. Sửa định nghĩa tool làm mất toàn bộ cache, kể cả system (A); bật hoặc tắt web search làm đổi system prompt, làm mất cache của system và message (C). <b>B</b> sai: đổi <code>tool_choice</code> chỉ ảnh hưởng block message. <b>D</b> và <b>E</b> nối nội dung sau prefix đã cache, đúng là cách một hội thoại dài dần vẫn tiếp tục đọc được cache cũ."
+    "en": "<b>A</b> and <b>C</b> are correct. The cache hierarchy is <code>tools</code> → <code>system</code> → <code>messages</code>, and a change at one level invalidates that level and everything after it. Modifying a tool definition invalidates the whole cache, system included (A); adding a tool also changes content that sits ahead of the cached messages, so the system prefix no longer matches (C). <b>B</b> is wrong: the newest question sits after the cached prefix, so its wording never affects what is already cached. <b>D</b> and <b>E</b> append content after the cached prefix, which is exactly how a growing conversation keeps reading its earlier cache.",
+    "vi": "<b>A</b> và <b>C</b> đúng. Thứ bậc cache là <code>tools</code> → <code>system</code> → <code>messages</code>, và thay đổi ở một tầng làm mất cache của tầng đó và mọi thứ phía sau. Sửa định nghĩa tool làm mất toàn bộ cache, kể cả system (A); thêm một tool cũng làm đổi phần nội dung đứng trước message đã cache, nên prefix của system không còn khớp (C). <b>B</b> sai: câu hỏi mới nhất nằm sau prefix đã cache, nên câu chữ của nó không ảnh hưởng tới phần đã cache. <b>D</b> và <b>E</b> nối nội dung sau prefix đã cache, đúng là cách một hội thoại dài dần vẫn tiếp tục đọc được cache cũ."
    }
   },
   {
@@ -2666,7 +2666,7 @@
     },
     {
      "en": "Use tool search with deferred loading, keeping the few most-used tools loaded and the rest searchable.",
-     "vi": "Dùng tool search với deferred loading, giữ sẵn vài tool dùng nhiều nhất và để phần còn lại có thể tìm kiếm."
+     "vi": "Dùng tool search với deferred loading, nạp sẵn vài tool dùng nhiều nhất, phần còn lại tìm kiếm được."
     },
     {
      "en": "Split the agent into six subagents, one per MCP server, each loading all of that server's tools.",
@@ -2697,8 +2697,8 @@
      "vi": "Giữ cấu hình hiện tại, vì TTL dài nhất luôn nên nằm ở nội dung mới nhất của hội thoại."
     },
     {
-     "en": "Put <code>1h</code> on the system-prompt breakpoint and <code>5m</code> on the conversation; longer-TTL entries must come first.",
-     "vi": "Đặt <code>1h</code> cho breakpoint system prompt và <code>5m</code> cho hội thoại; entry có TTL dài hơn phải đứng trước."
+     "en": "Put <code>1h</code> on the system-prompt breakpoint and <code>5m</code> on the conversation, matching the gap each layer has to survive.",
+     "vi": "Đặt <code>1h</code> cho system prompt và <code>5m</code> cho hội thoại, theo khoảng nghỉ của mỗi tầng."
     },
     {
      "en": "Use <code>1h</code> on both breakpoints, since mixing TTLs in one request is not supported.",
@@ -2713,8 +2713,8 @@
     1
    ],
    "explanation": {
-    "en": "<b>B</b> is correct. You can mix 1-hour and 5-minute cache controls in one request, but longer-TTL entries must appear before shorter ones. Here the reasoning lines up too: the system prompt is the part that must survive overnight gaps longer than 5 minutes, while the fast-moving conversation refreshes its 5-minute entry on every read. <b>A</b> reverses the documented ordering and also puts the expensive 2x write on content that changes every turn. <b>C</b> is wrong: mixing is supported, and paying 2x writes on every conversation turn is wasteful. <b>D</b> is wrong: entries live 5 minutes by default, refreshed on each use.",
-    "vi": "<b>B</b> đúng. Có thể trộn cache control 1 giờ và 5 phút trong một request, nhưng entry TTL dài hơn phải đứng trước entry ngắn hơn. Ở đây lập luận cũng khớp: system prompt là phần cần sống qua các khoảng vắng ban đêm dài hơn 5 phút, còn hội thoại diễn ra nhanh sẽ làm mới entry 5 phút ở mỗi lần đọc. <b>A</b> đảo ngược thứ tự được tài liệu quy định và còn đặt lượt ghi đắt 2x lên nội dung thay đổi mỗi lượt. <b>C</b> sai: được phép trộn, và trả phí ghi 2x ở mọi lượt hội thoại là lãng phí. <b>D</b> sai: entry mặc định sống 5 phút, được làm mới mỗi khi dùng."
+    "en": "<b>B</b> is correct. The TTL is set on each breakpoint, so each layer can get the lifetime it needs. The system prompt must survive quiet gaps longer than 5 minutes, which is what the 1-hour option is for; the conversation moves quickly, and every read resets its 5-minute clock. The order is valid too: longer-TTL entries have to come before shorter ones. <b>A</b> puts the more expensive 1-hour write on content that changes every turn and lets the shared prompt expire. <b>C</b> is wrong: mixing is supported, and paying 1-hour write prices on every turn is wasteful. <b>D</b> is wrong: entries live 5 minutes by default, refreshed on each use.",
+    "vi": "<b>B</b> đúng. TTL được đặt trên từng breakpoint, nên mỗi tầng có thể nhận thời gian sống mà nó cần. System prompt phải sống qua những khoảng vắng dài hơn 5 phút, đúng mục đích của tùy chọn 1 giờ; hội thoại diễn ra nhanh và mỗi lần đọc lại đặt lại đồng hồ 5 phút. Thứ tự cũng hợp lệ: entry TTL dài hơn phải đứng trước entry ngắn hơn. <b>A</b> đặt lượt ghi 1 giờ đắt hơn lên nội dung thay đổi mỗi lượt và để prompt dùng chung hết hạn. <b>C</b> sai: được phép trộn, và trả giá ghi 1 giờ ở mọi lượt là lãng phí. <b>D</b> sai: entry mặc định sống 5 phút, được làm mới mỗi khi dùng."
    }
   },
   {

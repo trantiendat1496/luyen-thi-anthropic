@@ -1,0 +1,909 @@
+{
+ "tagline": {
+  "en": "Know what fills the window, let an eval pick the tier, and fix the cost driver that you can measure.",
+  "vi": "Biết thứ gì lấp đầy window, để eval chọn tier, và sửa đúng nguồn chi phí mà bạn đo được."
+ },
+ "hook": {
+  "mnemonic": {
+   "en": "<b>C-E-C-B</b>: <b>C</b>ount the tokens, <b>E</b>val the tier, <b>C</b>ache the prefix, <b>B</b>atch what can wait.",
+   "vi": "<b>C-E-C-B</b>: <b>C</b>ount (đếm token), <b>E</b>val (để eval chọn tier), <b>C</b>ache (cache prefix), <b>B</b>atch (việc chờ được thì gom batch)."
+  },
+  "analogy": {
+   "en": "Think of running a restaurant kitchen. The tier is the cook you assign to a dish, and effort is how long that cook thinks before starting. The context window is the counter: everything has to fit on it, and clutter hides what matters. Caching is the stock made once and used in many dishes, and batch is the prep work done overnight at a lower wage. The tasting panel, your eval, decides whether a cheaper cook is good enough.",
+   "vi": "Hãy hình dung bạn điều hành một gian bếp nhà hàng. Tier là đầu bếp bạn giao món, effort là thời gian đầu bếp đó suy nghĩ trước khi bắt tay làm. Context window là mặt bếp: mọi thứ phải đặt vừa trên đó, và bừa bộn thì che mất thứ quan trọng. Cache là nồi nước dùng nấu một lần cho nhiều món, còn batch là phần sơ chế làm ban đêm với tiền công thấp hơn. Hội đồng nếm thử, tức eval của bạn, quyết định đầu bếp rẻ hơn đã đủ tốt chưa."
+  },
+  "goldenRules": [
+   {
+    "en": "Everything in the request shares one window; caching changes its price, not its size.",
+    "vi": "Mọi thứ trong request dùng chung một window; cache đổi giá chứ không đổi kích thước."
+   },
+   {
+    "en": "Set depth with effort, set length in the prompt, and leave room in <code>max_tokens</code> for thinking.",
+    "vi": "Chỉnh độ sâu bằng effort, chỉnh độ dài trong prompt, và chừa chỗ trong <code>max_tokens</code> cho thinking."
+   },
+   {
+    "en": "Test what must be true, never the exact wording.",
+    "vi": "Kiểm tra điều phải đúng, đừng bao giờ kiểm tra nguyên văn câu chữ."
+   },
+   {
+    "en": "Change tier on eval evidence, and compare the cost of finished tasks.",
+    "vi": "Đổi tier dựa trên bằng chứng eval, và so chi phí của tác vụ đã hoàn thành."
+   },
+   {
+    "en": "Pin the snapshot, try the new version on part of the traffic, keep the old one ready.",
+    "vi": "Ghim snapshot, thử phiên bản mới trên một phần traffic, giữ sẵn bản cũ."
+   },
+   {
+    "en": "Stable content first, marker at its end, changing content after it.",
+    "vi": "Nội dung ổn định lên trước, marker ở cuối phần đó, nội dung thay đổi nằm sau."
+   },
+   {
+    "en": "If nobody is waiting, batch it; if someone is watching, stream it.",
+    "vi": "Không ai chờ thì dùng batch; có người đang xem thì stream."
+   },
+   {
+    "en": "Measure per call, fix the biggest driver, and never save below the reliability floor.",
+    "vi": "Đo từng lời gọi, sửa nguồn chi lớn nhất, và không bao giờ tiết kiệm xuống dưới sàn độ tin cậy."
+   }
+  ]
+ },
+ "skills": {
+  "d5s1": {
+   "theory": [
+    {
+     "term": {
+      "en": "Tokens are the meter",
+      "vi": "Token là đơn vị đo"
+     },
+     "body": {
+      "en": "The API bills in tokens and measures the context window in tokens, for input and output alike. How many characters fit in a token depends on the model's tokenizer, so a count taken on one model generation is not valid for the next. When you change model, count again with the new model ID and rebuild any size gate or cost estimate on the new numbers. A fixed safety margin or a characters-divided-by-four rule is only a guess.",
+      "vi": "API tính tiền theo token và đo context window bằng token, cho cả input lẫn output. Một token chứa bao nhiêu ký tự tùy vào tokenizer của model, nên số đếm trên thế hệ model này không dùng được cho thế hệ sau. Khi đổi model, hãy đếm lại với model ID mới rồi dựng lại mọi ngưỡng kích thước và ước tính chi phí theo số mới. Biên an toàn cố định hay quy tắc “số ký tự chia bốn” chỉ là phỏng đoán."
+     },
+     "lesson": "486742-s02"
+    },
+    {
+     "term": {
+      "en": "One window holds everything",
+      "vi": "Một window chứa tất cả"
+     },
+     "body": {
+      "en": "System prompt, tool definitions, history, tool results, files, images, thinking blocks and the new output all share one window. Prompt caching lowers the price of a repeated prefix, but the prefix still takes up its full size. The same is true of a batch discount: it changes the bill, not the token count.",
+      "vi": "System prompt, định nghĩa tool, lịch sử, kết quả tool, file, ảnh, block thinking và output mới đều dùng chung một window. Prompt caching giảm giá cho prefix lặp lại, nhưng prefix vẫn chiếm đủ kích thước của nó. Giảm giá batch cũng vậy: hóa đơn thay đổi, số token thì không."
+     },
+     "lesson": "486742-s02"
+    },
+    {
+     "term": {
+      "en": "Two ways to hit the window limit",
+      "vi": "Hai kiểu chạm trần window"
+     },
+     "body": {
+      "en": "<ul><li><b>Input already too large</b>: the request fails with a validation error before anything is generated.</li><li><b>Input fits, output reaches the limit</b>: you get the partial output with <code>stop_reason: \"model_context_window_exceeded\"</code>.</li></ul>The API never trims old content for you, and a retry of the same request ends the same way. Check the size first by sending the same body to <code>count_tokens</code>, which does not run the model, and let your application shorten the history.",
+      "vi": "<ul><li><b>Input đã quá lớn</b>: request hỏng với lỗi validation trước khi sinh bất cứ thứ gì.</li><li><b>Input vừa, output chạm trần</b>: bạn nhận phần output dở dang với <code>stop_reason: \"model_context_window_exceeded\"</code>.</li></ul>API không bao giờ tự cắt nội dung cũ giúp bạn, và thử lại đúng request đó vẫn cho kết quả như cũ. Hãy kiểm tra kích thước trước bằng cách gửi cùng phần body tới <code>count_tokens</code>, endpoint này không chạy model, và để ứng dụng tự rút gọn lịch sử."
+     },
+     "lesson": "486743-s13"
+    },
+    {
+     "term": {
+      "en": "More context can lower accuracy",
+      "vi": "Nhiều context có thể giảm độ chính xác"
+     },
+     "body": {
+      "en": "Attention is strongest at the start and end of a long input, and facts in the middle are easier to miss. Filling a large window with everything you own can therefore score worse than a short, relevant selection, and it costs more. Retrieve what the question needs, and place critical instructions early or repeat them near the end. If the material is short and all of it is relevant, sending it whole is fine.",
+      "vi": "Sự chú ý mạnh nhất ở đầu và cuối một input dài, còn dữ kiện ở giữa dễ bị bỏ sót hơn. Vì vậy nhồi mọi thứ vào một window lớn có thể cho điểm kém hơn một phần chọn lọc ngắn, đúng trọng tâm, mà lại tốn hơn. Hãy truy xuất thứ câu hỏi cần, và đặt chỉ dẫn quan trọng ở đầu hoặc nhắc lại gần cuối. Nếu tài liệu ngắn và tất cả đều liên quan thì gửi trọn vẹn cũng ổn."
+     },
+     "lesson": "457834"
+    },
+    {
+     "term": {
+      "en": "Sampling makes output vary",
+      "vi": "Sampling khiến output dao động"
+     },
+     "body": {
+      "en": "The model picks each token from a probability distribution, so identical requests can return different answers, most visibly when the input is ambiguous. The newest models reject non-default <code>temperature</code>, <code>top_p</code> and <code>top_k</code> with a 400, and where zero is accepted it still gives no guarantee. Get consistency by removing the ambiguity: clear criteria, a tie-break rule, examples and a constrained output format. Then measure how much repeated runs differ.",
+      "vi": "Model chọn từng token từ một phân phối xác suất, nên các request giống hệt nhau vẫn có thể trả lời khác nhau, rõ nhất khi input mơ hồ. Các model mới nhất từ chối <code>temperature</code>, <code>top_p</code> và <code>top_k</code> khác mặc định với lỗi 400, và ở nơi chấp nhận số 0 thì cũng không có gì đảm bảo. Muốn ổn định, hãy loại bỏ sự mơ hồ: tiêu chí rõ, quy tắc phân định, ví dụ và định dạng output bị ràng buộc. Sau đó đo mức khác nhau giữa các lần chạy lặp lại."
+     },
+     "lesson": "486742-s02"
+    },
+    {
+     "term": {
+      "en": "Test properties, not wording",
+      "vi": "Kiểm tra thuộc tính, không phải câu chữ"
+     },
+     "body": {
+      "en": "A test that compares exact text will fail on correct answers that are phrased differently. Assert what must hold: the JSON parses, a field exists, a number lies between its limits. Use a model-graded eval when meaning has to be judged. A small score change on an unchanged setup may be normal run-to-run noise, so learn the usual spread before you call it a regression. Exact match is still right when only one output is valid, such as a label.",
+      "vi": "Test so khớp nguyên văn sẽ thất bại với những câu trả lời đúng nhưng diễn đạt khác. Hãy kiểm tra điều bắt buộc phải đúng: có trường đó, giá trị nằm trong khoảng, cấu trúc parse được. Dùng eval do model chấm khi phải đánh giá ý nghĩa. Điểm xê dịch nhỏ trên cấu hình không đổi có thể chỉ là nhiễu giữa các lần chạy, nên hãy biết biên độ thông thường trước khi gọi đó là regression. So khớp chính xác vẫn đúng khi chỉ có một output hợp lệ, như một nhãn."
+     },
+     "lesson": "486742-s02"
+    },
+    {
+     "term": {
+      "en": "Adaptive thinking and effort",
+      "vi": "Adaptive thinking và effort"
+     },
+     "body": {
+      "en": "On recent models Claude chooses whether to think and for how long, and you set the depth with <code>effort</code>, which belongs in <code>output_config</code>. The old fixed <code>budget_tokens</code> returns a 400 on the newest models. More effort pays off on multi-step reasoning, planning and trade-offs; on lookups, extraction and classification it mostly adds cost and delay. Effort changes how thorough the model is, but it guarantees nothing: a step that must always happen belongs in code or a hook.",
+      "vi": "Trên các model gần đây, Claude tự quyết định khi nào nghĩ và nghĩ bao nhiêu, còn bạn đặt độ sâu bằng <code>effort</code>, nằm trong <code>output_config</code>. Tham số cũ <code>budget_tokens</code> với hạn mức cố định trả lỗi 400 trên các model mới nhất. Effort cao đáng giá với suy luận nhiều bước, lập kế hoạch và cân nhắc đánh đổi; với tra cứu, trích xuất và phân loại thì chủ yếu làm tăng chi phí và độ trễ. Effort thay đổi mức kỹ lưỡng của model nhưng không đảm bảo điều gì: bước nào luôn phải xảy ra thì đặt trong code hoặc hook."
+     },
+     "lesson": "486256"
+    },
+    {
+     "term": {
+      "en": "Thinking shares max_tokens and the bill",
+      "vi": "Thinking dùng chung max_tokens và hóa đơn"
+     },
+     "body": {
+      "en": "Thinking tokens are billed as output and count toward <code>max_tokens</code>, together with the visible answer. This explains two surprises: output usage far above the length of the reply, and a response that stops with <code>max_tokens</code> before any text appears. Leave room for both parts and handle that stop reason in code. Lowering the cap does not make the model concise; it only cuts the response off.",
+      "vi": "Token thinking bị tính tiền như output và tính vào <code>max_tokens</code>, chung với câu trả lời hiển thị. Điều này giải thích hai chuyện bất ngờ: lượng output cao hơn nhiều so với độ dài câu trả lời, và response dừng vì <code>max_tokens</code> trước khi có chữ nào. Hãy chừa chỗ cho cả hai phần và xử lý stop reason đó trong code. Hạ trần không làm model viết gọn hơn; nó chỉ cắt ngang response."
+     },
+     "lesson": "486252"
+    },
+    {
+     "term": {
+      "en": "Handling thinking blocks",
+      "vi": "Xử lý block thinking"
+     },
+     "body": {
+      "en": "In a tool loop, send every thinking block back exactly as you received it, redacted ones included. Each block is signed, so removing, shortening or rewriting it makes the API reject the next request. If accumulated reasoning takes too much context, use context management instead of deleting blocks yourself. An empty thinking block is normal on recent models: ask for <code>\"display\": \"summarized\"</code> when users should see a summary.",
+      "vi": "Trong vòng lặp tool, hãy gửi lại mọi block thinking đúng nguyên trạng khi nhận, kể cả block bị che (redacted). Mỗi block đều có chữ ký, nên xóa, rút ngắn hay viết lại sẽ khiến API từ chối request kế tiếp. Nếu phần suy luận tích tụ chiếm quá nhiều context, hãy dùng kỹ thuật quản lý context thay vì tự xóa block. Block thinking rỗng là bình thường trên các model gần đây: hãy yêu cầu <code>\"display\": \"summarized\"</code> khi người dùng cần xem tóm tắt."
+     },
+     "lesson": "486743-s05"
+    },
+    {
+     "term": {
+      "en": "Images cost visual tokens",
+      "vi": "Ảnh tốn visual token"
+     },
+     "body": {
+      "en": "One visual token covers a 28 × 28 pixel block, so the cost is blocks across times blocks down, for every image in the request. Halving both sides cuts it to about a quarter. Images above the model's size limits are scaled down first, and those limits differ by model. Measure a typical production image before you build; a resize step is often the cheapest fix, unless the task needs the fine detail.",
+      "vi": "Một visual token phủ một ô 28 × 28 pixel, nên chi phí bằng số ô theo chiều ngang nhân số ô theo chiều dọc, tính cho từng ảnh trong request. Giảm một nửa cả hai cạnh sẽ đưa chi phí xuống khoảng một phần tư. Ảnh vượt giới hạn kích thước của model sẽ bị thu nhỏ trước, và giới hạn này khác nhau theo model. Hãy đo một ảnh production điển hình trước khi xây; bước resize thường là cách sửa rẻ nhất, trừ khi tác vụ cần chi tiết nhỏ."
+     },
+     "lesson": "486743-s24"
+    },
+    {
+     "term": {
+      "en": "Knowledge stops at the cutoff",
+      "vi": "Kiến thức dừng ở mốc cutoff"
+     },
+     "body": {
+      "en": "A model knows what was in its training data, and nothing after that. Coverage is strong for common, stable topics and thin for niche, local or recent ones, and the tone can be equally confident in both cases. Neither more effort nor a bigger tier adds a missing fact. Supply it through search, retrieval, tools or a document in the prompt.",
+      "vi": "Model biết những gì có trong dữ liệu huấn luyện và không biết gì sau đó. Kiến thức dày ở chủ đề phổ biến, ổn định, và mỏng ở chủ đề ngách, địa phương hoặc mới, trong khi giọng điệu có thể tự tin như nhau. Tăng effort hay lên tier lớn hơn đều không thêm được dữ kiện còn thiếu. Hãy cung cấp nó qua tìm kiếm, truy xuất, tool hoặc tài liệu trong prompt."
+     },
+     "lesson": "456452"
+    },
+    {
+     "term": {
+      "en": "Precise details need the most checking",
+      "vi": "Chi tiết chính xác cần kiểm tra nhất"
+     },
+     "body": {
+      "en": "The model generates what plausibly comes next, which is why it is fluent and also why it can invent. Fabrication gathers in exact claims that were not in the input: names, dates, prices, quotes, references and links. Summarizing or reformatting text that you supplied is safer. Spend review time on the specifics first; citations and a separate verifying step also help.",
+      "vi": "Model sinh ra thứ có vẻ hợp lý để xuất hiện tiếp theo, vì vậy nó trôi chảy và cũng vì vậy nó có thể bịa. Nội dung bịa đặt tập trung ở các nhận định chính xác không có trong input: tên, ngày tháng, giá, câu trích, tài liệu tham khảo và đường link. Tóm tắt hoặc định dạng lại văn bản bạn cung cấp thì an toàn hơn. Hãy dành thời gian kiểm tra cho các chi tiết cụ thể trước; citation và một bước xác minh riêng cũng có ích."
+     },
+     "lesson": "456447"
+    },
+    {
+     "term": {
+      "en": "Trained-in habits, and no memory",
+      "vi": "Thói quen do huấn luyện, và không có trí nhớ"
+     },
+     "body": {
+      "en": "Fine-tuning leaves habits that you can plan for: agreeing with a confident user, and writing more than was asked. Keep the author's verdict out of a review prompt and invite criticism; state the length and format that you want in the prompt, because effort and <code>max_tokens</code> are not length controls. The model also does not learn from corrections. A new conversation starts empty, so store lasting facts yourself and put them in the context.",
+      "vi": "Quá trình fine-tuning để lại những thói quen bạn có thể lường trước: đồng tình với người dùng tự tin, và viết dài hơn yêu cầu. Hãy bỏ nhận định của tác giả khỏi prompt review và mời gọi phê bình; hãy ghi độ dài và định dạng mong muốn trong prompt, vì effort và <code>max_tokens</code> không phải công cụ chỉnh độ dài. Model cũng không học từ lời sửa. Hội thoại mới bắt đầu từ trang trắng, nên hãy tự lưu thông tin lâu dài và đưa vào context."
+     },
+     "lesson": "456439"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Tokens: recount per model",
+     "vi": "Token: đếm lại theo model"
+    },
+    {
+     "en": "One window for everything",
+     "vi": "Một window cho tất cả"
+    },
+    {
+     "en": "Too large: error or partial output",
+     "vi": "Quá lớn: lỗi hoặc output dở"
+    },
+    {
+     "en": "Sampling: same input, varied output",
+     "vi": "Sampling: cùng input, output khác"
+    },
+    {
+     "en": "Effort sets thinking depth",
+     "vi": "Effort chỉnh độ sâu thinking"
+    },
+    {
+     "en": "Return thinking blocks unchanged",
+     "vi": "Trả nguyên block thinking"
+    },
+    {
+     "en": "Images: 28 × 28 pixel blocks",
+     "vi": "Ảnh: ô 28 × 28 pixel"
+    },
+    {
+     "en": "Cutoff and invented specifics",
+     "vi": "Cutoff và chi tiết bịa"
+    },
+    {
+     "en": "New chat, no memory",
+     "vi": "Chat mới, không nhớ gì"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Lowering <code>max_tokens</code> to get shorter answers: it only cuts them off.",
+     "vi": "Giảm <code>max_tokens</code> để có câu trả lời ngắn: nó chỉ cắt ngang."
+    },
+    {
+     "en": "Deleting thinking blocks in a tool loop to save context: the next request is rejected.",
+     "vi": "Xóa block thinking trong vòng lặp tool để tiết kiệm context: request kế tiếp bị từ chối."
+    },
+    {
+     "en": "Reading temperature 0 as a promise of identical output.",
+     "vi": "Coi temperature 0 là lời hứa output giống hệt nhau."
+    },
+    {
+     "en": "Raising effort to fix a missing fact: the model needs the source, not more thought.",
+     "vi": "Nâng effort để bù dữ kiện còn thiếu: model cần nguồn, không cần nghĩ thêm."
+    },
+    {
+     "en": "Sending everything because the window is large.",
+     "vi": "Gửi mọi thứ chỉ vì window lớn."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "What you want",
+      "vi": "Bạn muốn gì"
+     },
+     {
+      "en": "Use",
+      "vi": "Hãy dùng"
+     },
+     {
+      "en": "Not",
+      "vi": "Đừng dùng"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Deeper reasoning",
+       "vi": "Suy luận sâu hơn"
+      },
+      {
+       "en": "Higher <code>effort</code>",
+       "vi": "<code>effort</code> cao hơn"
+      },
+      {
+       "en": "<code>budget_tokens</code>",
+       "vi": "<code>budget_tokens</code>"
+      }
+     ],
+     [
+      {
+       "en": "Shorter reply",
+       "vi": "Câu trả lời ngắn hơn"
+      },
+      {
+       "en": "Length and format in the prompt",
+       "vi": "Độ dài và định dạng trong prompt"
+      },
+      {
+       "en": "Lower <code>max_tokens</code>",
+       "vi": "Giảm <code>max_tokens</code>"
+      }
+     ],
+     [
+      {
+       "en": "Stable labels",
+       "vi": "Nhãn ổn định"
+      },
+      {
+       "en": "Clear criteria, fixed format",
+       "vi": "Tiêu chí rõ, định dạng cố định"
+      },
+      {
+       "en": "<code>temperature: 0</code>",
+       "vi": "<code>temperature: 0</code>"
+      }
+     ],
+     [
+      {
+       "en": "Current facts",
+       "vi": "Dữ kiện hiện hành"
+      },
+      {
+       "en": "Search, retrieval, tools",
+       "vi": "Tìm kiếm, truy xuất, tool"
+      },
+      {
+       "en": "A bigger tier",
+       "vi": "Tier lớn hơn"
+      }
+     ],
+     [
+      {
+       "en": "A step that always runs",
+       "vi": "Bước luôn phải chạy"
+      },
+      {
+       "en": "Code or a hook",
+       "vi": "Code hoặc hook"
+      },
+      {
+       "en": "More effort",
+       "vi": "Tăng effort"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Overflow behavior"
+   ]
+  },
+  "d5s2": {
+   "theory": [
+    {
+     "term": {
+      "en": "What each tier is for",
+      "vi": "Mỗi tier dùng để làm gì"
+     },
+     "body": {
+      "en": "<ul><li><b>Haiku</b>: speed and low cost for high-volume, simpler work such as classification and extraction.</li><li><b>Sonnet</b>: a balance of quality, speed and cost for most production work.</li><li><b>Opus</b>: demanding work that Sonnet does not handle well enough.</li><li><b>Fable</b>: the top tier, for the hardest reasoning and long agentic work, when evals show that Opus still falls short.</li></ul>The request format is the same for all, so the tier is a setting per workload. Check the current names and IDs in the docs.",
+      "vi": "<ul><li><b>Haiku</b>: nhanh và rẻ cho việc khối lượng lớn, đơn giản hơn như phân loại và trích xuất.</li><li><b>Sonnet</b>: cân bằng chất lượng, tốc độ và chi phí cho phần lớn việc production.</li><li><b>Opus</b>: việc khó mà Sonnet xử lý chưa đủ tốt.</li><li><b>Fable</b>: tier cao nhất, cho suy luận khó nhất và việc agentic dài, khi eval cho thấy Opus vẫn chưa đạt.</li></ul>Định dạng request giống nhau ở mọi tier, nên tier là một thiết lập theo từng workload. Hãy tra tên và ID hiện hành trong tài liệu."
+     },
+     "lesson": "486745-s10a"
+    },
+    {
+     "term": {
+      "en": "Choose with your own examples",
+      "vi": "Chọn bằng ví dụ của chính bạn"
+     },
+     "body": {
+      "en": "Before writing production code, take a few dozen representative inputs, write down what a good output means, and run them through the candidate tiers. Record quality, tokens from <code>response.usage</code> and latency for each. Pick the cheapest tier whose output you would really ship. Public benchmarks and a single polished answer do not describe your workload.",
+      "vi": "Trước khi viết code production, lấy vài chục input đại diện, viết rõ thế nào là output tốt, rồi chạy qua các tier ứng viên. Ghi lại chất lượng, số token từ <code>response.usage</code> và độ trễ của từng tier. Chọn tier rẻ nhất có output mà bạn thật sự dám phát hành. Benchmark công khai hay một câu trả lời trau chuốt đơn lẻ không mô tả được workload của bạn."
+     },
+     "lesson": "486252"
+    },
+    {
+     "term": {
+      "en": "Cost per completed task",
+      "vi": "Chi phí trên mỗi tác vụ hoàn thành"
+     },
+     "body": {
+      "en": "The price per token is only part of the cost. Add retries, rework and the damage done by wrong answers, and a cheap tier can turn out to be the expensive one. A stronger model may also finish in fewer tokens, especially at a lower effort level, so a doubled token price does not mean a doubled bill. Measure the cost of a finished task on real traffic, hard cases included.",
+      "vi": "Giá mỗi token chỉ là một phần chi phí. Cộng thêm số lần thử lại, công làm lại và thiệt hại do câu trả lời sai, một tier rẻ có thể hóa ra đắt. Model mạnh hơn cũng có thể hoàn thành với ít token hơn, nhất là ở mức effort thấp hơn, nên giá token gấp đôi không có nghĩa hóa đơn gấp đôi. Hãy đo chi phí của một tác vụ hoàn thành trên traffic thật, gồm cả các case khó."
+     },
+     "lesson": "486745-s10a"
+    },
+    {
+     "term": {
+      "en": "Stepping up or down a tier",
+      "vi": "Lên hoặc xuống tier"
+     },
+     "body": {
+      "en": "Step up when the eval shows failures on the hard cases in your traffic and a wrong answer is costly. Step down when a cheaper tier holds the quality bar on the bulk of requests. In both directions check the other limits too: for a live or spoken feature, measure time to the first words along with accuracy, and stream the response. Change either the tier or a setting in one run, not both, so that you know what caused the difference.",
+      "vi": "Lên tier khi eval cho thấy lỗi ở các case khó trong traffic và câu trả lời sai gây tốn kém. Xuống tier khi một tier rẻ hơn vẫn giữ được ngưỡng chất lượng trên phần lớn request. Cả hai hướng đều phải kiểm tra các giới hạn khác: với tính năng trực tiếp hoặc giọng nói, hãy đo thời gian tới những từ đầu tiên cùng với độ chính xác, và stream response. Mỗi lần chỉ đổi một tier hoặc một thiết lập thì kết quả mới dễ đọc."
+     },
+     "lesson": "486745-s10a"
+    },
+    {
+     "term": {
+      "en": "Route mixed traffic, pin uniform traffic",
+      "vi": "Traffic hỗn hợp thì route, đồng nhất thì ghim"
+     },
+     "body": {
+      "en": "When request types differ in difficulty, keep a default model and send only the types that need it to another tier, using a cheap signal such as a form field, the task type or the input length. You pay the higher price only where the eval justifies it. When all requests look alike and one model passes, pin that model: a router would only add a classification step and more paths to maintain.",
+      "vi": "Khi các loại request khác nhau về độ khó, hãy giữ một model mặc định và chỉ chuyển loại cần thiết sang tier khác, dựa trên tín hiệu rẻ như một trường trong biểu mẫu, loại tác vụ hoặc độ dài input. Bạn chỉ trả giá cao ở nơi eval chứng minh là đáng. Khi mọi request giống nhau và một model đã đạt, hãy ghim model đó: router chỉ thêm một bước phân loại và nhiều đường phải bảo trì."
+     },
+     "lesson": "486745-s10a"
+    },
+    {
+     "term": {
+      "en": "Examples can replace a bigger model",
+      "vi": "Ví dụ có thể thay cho model lớn hơn"
+     },
+     "body": {
+      "en": "A stronger model often gets a format right with no examples, where a smaller one needs to be shown. If the content is right but the shape is wrong, try one or two worked examples on the smaller model before you pay for a higher tier; they usually work better than a longer description. Every example costs tokens on every call, so add as few as the eval needs. Examples will not fix a task that is beyond the model's reasoning.",
+      "vi": "Model mạnh thường làm đúng định dạng mà không cần ví dụ, còn model nhỏ cần được cho xem mẫu. Nếu nội dung đúng nhưng hình thức sai, hãy thử một hai ví dụ mẫu trên model nhỏ trước khi trả tiền cho tier cao hơn; chúng thường hiệu quả hơn lời mô tả dài. Mỗi ví dụ tốn token ở mọi lời gọi, nên chỉ thêm đủ mức eval cần. Ví dụ không cứu được tác vụ vượt quá khả năng suy luận của model."
+     },
+     "lesson": "486742-s04"
+    },
+    {
+     "term": {
+      "en": "Dependent steps suit one agent",
+      "vi": "Bước phụ thuộc nhau hợp với một agent"
+     },
+     "body": {
+      "en": "Several agents help only when the work divides into parts that can run without waiting for each other. In a chain where each search depends on the last, extra agents add their own context and token bill but no parallel gain. Tune the single agent first, for example its context and effort level, and compare score with cost. Consider a second model only if it beats that result.",
+      "vi": "Nhiều agent chỉ có ích khi công việc chia được thành các phần chạy không phải chờ nhau. Trong một chuỗi mà lượt tìm kiếm sau phụ thuộc lượt trước, agent thêm vào chỉ mang theo context và hóa đơn token riêng mà không có lợi ích song song. Hãy tinh chỉnh agent đơn trước, chẳng hạn context và mức effort, rồi so điểm số với chi phí. Chỉ xét thêm model thứ hai nếu nó vượt được kết quả đó."
+     },
+     "lesson": "486745-s12"
+    },
+    {
+     "term": {
+      "en": "Snapshots and aliases",
+      "vi": "Snapshot và alias"
+     },
+     "body": {
+      "en": "From Claude 4.6 on, the model ID without a date is itself a fixed snapshot; do not add a date to it. For earlier models the short name is an alias that can move, and the pinned form ends in a date, such as <code>claude-haiku-4-5-20251001</code>. Production should name a fixed snapshot, so that a new version arrives only when you change the setting. A moving alias is acceptable for a throwaway prototype.",
+      "vi": "Từ Claude 4.6 trở đi, model ID không có ngày chính là một snapshot cố định; đừng thêm ngày vào. Với model cũ hơn, tên ngắn là alias có thể thay đổi, còn dạng đã ghim kết thúc bằng ngày, như <code>claude-haiku-4-5-20251001</code>. Production nên chỉ rõ một snapshot cố định, để phiên bản mới chỉ xuất hiện khi bạn đổi thiết lập. Alias di động chấp nhận được với bản thử dùng xong bỏ."
+     },
+     "lesson": "486746-s08"
+    },
+    {
+     "term": {
+      "en": "Promote a version, keep the old one",
+      "vi": "Nâng phiên bản, giữ bản cũ"
+     },
+     "body": {
+      "en": "Treat a model change as a release. Run the eval, send the new version a share of live traffic, compare it with the pinned baseline, and then promote it or go back. Live traffic shows rare cases that the test set covers thinly. Record the previous version and keep it deployable: without it, a bad upgrade means patching under pressure instead of a rollback.",
+      "vi": "Hãy coi việc đổi model là một lần phát hành. Chạy eval, đưa cho phiên bản mới một phần traffic thật, so với baseline đã ghim, rồi nâng cấp hoặc quay lại. Traffic thật cho thấy các case hiếm mà bộ test bao phủ mỏng. Ghi lại phiên bản trước và giữ nó sẵn sàng triển khai: nếu không, một lần nâng cấp hỏng sẽ thành vá gấp thay vì rollback."
+     },
+     "lesson": "486746-s08"
+    },
+    {
+     "term": {
+      "en": "An eval fit for a release decision",
+      "vi": "Eval đủ sức quyết định phát hành"
+     },
+     "body": {
+      "en": "Sample cases from real traffic, including hard and odd ones; a set of cases that the current model already passes can show losses but never gains. Write a checkable expectation for each case, and record cost next to the score. A model used as judge must first be compared with human labels. Read the per-case results too, because a steady average can hide new failures.",
+      "vi": "Lấy case từ traffic thật, gồm cả case khó và bất thường; bộ chỉ có case model hiện tại đã đạt chỉ cho thấy phần mất chứ không bao giờ thấy phần được. Viết kỳ vọng kiểm chứng được cho từng case, và ghi chi phí bên cạnh điểm số. Model dùng làm giám khảo phải được đối chiếu với nhãn của con người trước. Hãy đọc cả kết quả từng case, vì điểm trung bình đứng yên có thể che các lỗi mới."
+     },
+     "lesson": "486745-s02"
+    },
+    {
+     "term": {
+      "en": "Pass-or-fail constraints come first",
+      "vi": "Ràng buộc đạt/không đạt xét trước"
+     },
+     "body": {
+      "en": "Data residency and required certifications are not scores to weigh against price. If a customer must process data in one region, that rule picks the platform, and a cloud that they have already certified usually wins because no new review is needed. Raise the question during scoping, and confirm that the exact model is served in that region. When no such rule exists, compare the platforms by measurement.",
+      "vi": "Vị trí dữ liệu và chứng nhận bắt buộc không phải điểm số để cân với giá. Nếu khách hàng phải xử lý dữ liệu ở một region, chính quy định đó chọn nền tảng, và cloud mà họ đã chứng nhận thường thắng vì không cần xét duyệt lại. Hãy nêu câu hỏi này ngay khi xác định phạm vi, và xác nhận đúng model đó có ở region ấy. Khi không có quy định như vậy, hãy so các nền tảng bằng đo đạc."
+     },
+     "lesson": "486746-s11"
+    },
+    {
+     "term": {
+      "en": "Compare platforms on real conditions",
+      "vi": "So nền tảng trong điều kiện thật"
+     },
+     "body": {
+      "en": "Measure latency from the region where the customer runs, with payloads of realistic size; a short prompt from your own laptop hides the network distance. For cost, token rates are similar between platforms, so look at the whole call: data transfer, platform fees and integration work. The cheapest token is not always the cheapest system.",
+      "vi": "Hãy đo độ trễ từ region nơi khách hàng chạy, với payload có kích thước thực tế; một prompt ngắn từ laptop của bạn che mất khoảng cách mạng. Về chi phí, giá token giữa các nền tảng gần nhau, nên hãy nhìn trọn một lời gọi: phí truyền dữ liệu, phí nền tảng và công tích hợp. Token rẻ nhất chưa chắc là hệ thống rẻ nhất."
+     },
+     "lesson": "486746-s11"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Haiku, Sonnet, Opus, Fable",
+     "vi": "Haiku, Sonnet, Opus, Fable"
+    },
+    {
+     "en": "A few dozen real examples",
+     "vi": "Vài chục ví dụ thật"
+    },
+    {
+     "en": "Cost of a finished task",
+     "vi": "Chi phí tác vụ hoàn thành"
+    },
+    {
+     "en": "Mixed traffic: route by signal",
+     "vi": "Traffic hỗn hợp: route theo tín hiệu"
+    },
+    {
+     "en": "Uniform traffic: pin one model",
+     "vi": "Traffic đồng nhất: ghim một model"
+    },
+    {
+     "en": "Examples before a bigger tier",
+     "vi": "Thử ví dụ trước khi lên tier"
+    },
+    {
+     "en": "Fixed snapshot, not alias",
+     "vi": "Snapshot cố định, không alias"
+    },
+    {
+     "en": "Traffic slice, then promote",
+     "vi": "Một phần traffic, rồi nâng cấp"
+    },
+    {
+     "en": "Residency rule decides first",
+     "vi": "Quy định dữ liệu quyết định trước"
+    }
+   ],
+   "traps": [
+    {
+     "en": "Choosing by token price alone and ignoring retries and rework.",
+     "vi": "Chọn chỉ theo giá token mà bỏ qua thử lại và làm lại."
+    },
+    {
+     "en": "Adding a router to traffic that is all the same.",
+     "vi": "Thêm router cho traffic toàn giống nhau."
+    },
+    {
+     "en": "Building the eval only from cases that the current model already passes.",
+     "vi": "Xây eval chỉ từ các case model hiện tại đã đạt."
+    },
+    {
+     "en": "Upgrading without recording the version that you would go back to.",
+     "vi": "Nâng cấp mà không ghi lại phiên bản sẽ quay về."
+    },
+    {
+     "en": "Scoring a legal residency rule as one factor among many.",
+     "vi": "Chấm quy định pháp lý về dữ liệu như một yếu tố trong nhiều yếu tố."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "What the eval shows",
+      "vi": "Eval cho thấy"
+     },
+     {
+      "en": "Move",
+      "vi": "Hành động"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Hard cases fail, errors are costly",
+       "vi": "Case khó hỏng, lỗi gây tốn kém"
+      },
+      {
+       "en": "Step up a tier",
+       "vi": "Lên một tier"
+      }
+     ],
+     [
+      {
+       "en": "A cheaper tier holds the bar",
+       "vi": "Tier rẻ hơn vẫn đạt ngưỡng"
+      },
+      {
+       "en": "Step down",
+       "vi": "Xuống tier"
+      }
+     ],
+     [
+      {
+       "en": "One request type fails",
+       "vi": "Một loại request hỏng"
+      },
+      {
+       "en": "Default model plus routing",
+       "vi": "Model mặc định cộng routing"
+      }
+     ],
+     [
+      {
+       "en": "All alike, one model passes",
+       "vi": "Đồng nhất, một model đạt"
+      },
+      {
+       "en": "Pin it, no router",
+       "vi": "Ghim, không router"
+      }
+     ],
+     [
+      {
+       "en": "Content right, format wrong",
+       "vi": "Nội dung đúng, định dạng sai"
+      },
+      {
+       "en": "Add one or two examples",
+       "vi": "Thêm một hai ví dụ"
+      }
+     ]
+    ]
+   },
+   "superseded": [
+    "Cost per completed task"
+   ]
+  },
+  "d5s3": {
+   "theory": [
+    {
+     "term": {
+      "en": "Measure each call first",
+      "vi": "Đo từng lời gọi trước"
+     },
+     "body": {
+      "en": "Log input and output tokens, latency and errors for every call, with the name of the step. The API already returns the token usage. A monthly total only says that the bill is high; per-call rows show which step and which request type cause it, and often one step dominates. Fix that one first instead of trimming everything a little.",
+      "vi": "Ghi token input, token output, độ trễ và lỗi của mọi lời gọi, kèm tên bước. API vốn đã trả lượng token đã dùng. Tổng tiền tháng chỉ cho biết hóa đơn cao; dữ liệu từng lời gọi cho thấy bước nào và loại request nào gây ra, và thường một bước chiếm phần lớn. Hãy sửa bước đó trước thay vì cắt mỗi nơi một chút."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "Name the lever before tuning",
+      "vi": "Gọi tên đòn bẩy trước khi chỉnh"
+     },
+     "body": {
+      "en": "Cost usually comes from the model tier, the size of the context, the number of tool calls or the amount of output. Match the fix to the cause. If the prompt demands double checks or a written plan before each step, it is buying the extra calls: remove the instruction and confirm on the eval. A blunt cap on calls can break tasks that need them.",
+      "vi": "Chi phí thường đến từ tier model, kích thước context, số tool call hoặc lượng output. Hãy chọn cách sửa đúng nguyên nhân. Nếu prompt đòi kiểm tra hai lần hoặc viết kế hoạch trước mỗi bước, chính nó đang mua thêm lời gọi: bỏ chỉ dẫn đó và xác nhận trên eval. Giới hạn cứng số lời gọi có thể làm hỏng những tác vụ thật sự cần."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "Cutting output spend",
+      "vi": "Cắt chi phí output"
+     },
+     "body": {
+      "en": "Look at how output divides between thinking and visible text. If thinking dominates, lower the effort level step by step and keep the lowest one that passes the eval. If the reply is longer than people read, ask in the prompt for the shorter format. Lowering <code>max_tokens</code> truncates replies that you still pay for, and caching never applies to generated text.",
+      "vi": "Hãy xem output chia thế nào giữa thinking và phần chữ hiển thị. Nếu thinking chiếm phần lớn, hạ effort từng bước và giữ mức thấp nhất còn đạt eval. Nếu câu trả lời dài hơn mức người ta đọc, hãy yêu cầu định dạng ngắn hơn trong prompt. Giảm <code>max_tokens</code> chỉ cắt ngang câu trả lời mà bạn vẫn phải trả tiền, và cache không bao giờ áp dụng cho văn bản được sinh ra."
+     },
+     "lesson": "486743-s05"
+    },
+    {
+     "term": {
+      "en": "What prompt caching saves",
+      "vi": "Prompt caching tiết kiệm gì"
+     },
+     "body": {
+      "en": "Caching keeps the processing already done on a prompt prefix, so later requests read it at a small fraction of the input price. The first write costs more than normal input, so caching pays only when reads outnumber writes. Good candidates are long, stable and reused soon: tool definitions, a system prompt, a document that gets many questions. A prefix sent once every few hours pays the write premium each time and gains nothing.",
+      "vi": "Cache giữ lại phần xử lý đã làm trên prefix của prompt, để request sau đọc lại với một phần nhỏ giá input. Lượt ghi đầu tiên đắt hơn input thường, nên cache chỉ có lời khi số lượt đọc nhiều hơn số lượt ghi. Ứng viên tốt là phần dài, ổn định và được dùng lại sớm: định nghĩa tool, system prompt, tài liệu được hỏi nhiều lần. Prefix vài giờ mới gửi một lần thì lần nào cũng trả phí ghi mà không được lợi gì."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "Order and breakpoints",
+      "vi": "Thứ tự và breakpoint"
+     },
+     "body": {
+      "en": "The request is read as tools, then system prompt, then messages. A <code>cache_control</code> marker caches everything up to and including its block, and you can set up to four. Put stable content first and mark the end of each layer that changes at its own pace: shared tools and system prompt, then a document per customer. Text that differs per request, such as a name, a timestamp or the question, goes after the last marker.",
+      "vi": "Request được đọc theo thứ tự tool, system prompt, rồi message. Marker <code>cache_control</code> cache mọi thứ tới hết block của nó, và bạn đặt được tối đa bốn marker. Đặt nội dung ổn định lên trước và đánh dấu cuối mỗi tầng có nhịp thay đổi riêng: tool và system prompt dùng chung, rồi tài liệu của từng khách hàng. Phần khác nhau theo request, như tên, thời gian hay câu hỏi, nằm sau marker cuối."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "One changed character is a miss",
+      "vi": "Đổi một ký tự là trượt cache"
+     },
+     "body": {
+      "en": "A hit needs an exact match from the first character up to the marker. Editing or adding a tool breaks everything after it, the system prompt included, while appending a message or a tool result leaves the earlier cache intact. Code that rebuilds the history can also break it, for example by writing JSON keys in another order. Send earlier turns back unchanged.",
+      "vi": "Muốn hit thì phải khớp chính xác từ ký tự đầu tiên tới marker. Sửa hoặc thêm một tool làm hỏng cache của mọi thứ phía sau, kể cả system prompt, còn nối thêm message hay kết quả tool thì cache phía trước vẫn nguyên. Code dựng lại lịch sử cũng có thể làm hỏng cache, chẳng hạn khi ghi key JSON theo thứ tự khác. Hãy gửi lại các lượt trước không thay đổi."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "Choosing the cache lifetime",
+      "vi": "Chọn thời gian sống của cache"
+     },
+     "body": {
+      "en": "The default entry lives five minutes, and each read resets the clock, which suits quick exchanges. With longer pauses between requests, set <code>\"ttl\": \"1h\"</code> on the marker: the write costs more, but follow-ups become reads instead of new writes. The lifetime is set per marker, so a shared prompt with quiet periods can take one hour while a fast conversation keeps five minutes. A longer lifetime does not help a prefix that keeps changing.",
+      "vi": "Entry mặc định sống năm phút, và mỗi lần đọc lại đặt lại đồng hồ, hợp với trao đổi nhanh. Khi khoảng nghỉ giữa các request dài hơn, đặt <code>\"ttl\": \"1h\"</code> trên marker: lượt ghi đắt hơn, nhưng các lượt sau thành lượt đọc thay vì ghi lại. Thời gian sống đặt theo từng marker, nên prompt dùng chung có lúc vắng có thể dùng một giờ, còn hội thoại nhanh giữ năm phút. Thời gian sống dài hơn không cứu được prefix cứ thay đổi."
+     },
+     "lesson": "486744-s12"
+    },
+    {
+     "term": {
+      "en": "Short prompts and long agent runs",
+      "vi": "Prompt ngắn và phiên agent dài"
+     },
+     "body": {
+      "en": "A prompt below the model's minimum length is processed normally but not cached, with no error; both cache fields in the usage are 0. The minimum differs by model, so check the docs. In a long agent loop the opposite holds: every turn sends the whole history again. Automatic caching, one <code>cache_control</code> at the top level, moves the marker along as the conversation grows and is a good first step.",
+      "vi": "Prompt ngắn hơn mức tối thiểu của model vẫn được xử lý bình thường nhưng không được cache, không báo lỗi; cả hai trường cache trong usage đều bằng 0. Mức tối thiểu khác nhau theo model, hãy tra tài liệu. Với vòng lặp agent dài thì ngược lại: lượt nào cũng gửi lại toàn bộ lịch sử. Automatic caching, một <code>cache_control</code> ở cấp cao nhất, tự dời marker khi hội thoại dài ra và là bước đầu tiên tốt."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "When to use the Batches API",
+      "vi": "Khi nào dùng Batches API"
+     },
+     "body": {
+      "en": "The Message Batches API gives a lower price in exchange for time: results can take up to 24 hours. Use it for scheduled and offline jobs such as nightly labelling, backfills and eval runs. Do not use it when a person or a system is waiting, however large the volume is. Ask one question: does anyone need this answer now?",
+      "vi": "Message Batches API cho giá thấp hơn để đổi lấy thời gian: kết quả có thể mất tới 24 giờ. Dùng nó cho việc theo lịch và offline như gắn nhãn ban đêm, xử lý bù dữ liệu và chạy eval. Đừng dùng khi có người hoặc hệ thống đang chờ, dù khối lượng lớn đến đâu. Chỉ cần hỏi một câu: có ai cần câu trả lời này ngay không?"
+     },
+     "lesson": "486743-s24"
+    },
+    {
+     "term": {
+      "en": "Building a batch job correctly",
+      "vi": "Xây job batch cho đúng"
+     },
+     "body": {
+      "en": "Looping over chunks with <code>messages.create</code> is not batching: it makes the same calls, at the same price, under the same rate limits. Submit one batch, poll until it ends, then collect the results. They can arrive in any order, so match them by <code>custom_id</code>. If all requests share long instructions, put these first and mark them the same way in each request; the cache saving adds to the batch discount.",
+      "vi": "Lặp qua từng nhóm bằng <code>messages.create</code> không phải là batch: vẫn chừng đó lời gọi, cùng giá, cùng rate limit. Hãy gửi một batch, poll tới khi xong, rồi lấy kết quả. Kết quả có thể về theo thứ tự bất kỳ, nên ghép theo <code>custom_id</code>. Nếu mọi request dùng chung phần chỉ dẫn dài, đặt phần này lên đầu và đánh dấu giống nhau ở mỗi request; khoản tiết kiệm từ cache cộng thêm vào giảm giá batch."
+     },
+     "lesson": "486743-s25"
+    },
+    {
+     "term": {
+      "en": "Streaming buys perceived speed",
+      "vi": "Streaming mua cảm giác nhanh"
+     },
+     "body": {
+      "en": "Streaming shows text as soon as the first tokens are ready, so a user is not left with an empty screen. The total generation time and the price stay about the same. Use it when someone is watching a long reply. It is not a cost lever, and it gains nothing in a background job.",
+      "vi": "Streaming hiện chữ ngay khi những token đầu tiên sẵn sàng, nên người dùng không phải nhìn màn hình trống. Tổng thời gian sinh và giá gần như không đổi. Dùng nó khi có người đang theo dõi một câu trả lời dài. Đây không phải đòn bẩy chi phí, và không có lợi gì trong job chạy nền."
+     },
+     "lesson": "486745-s11"
+    },
+    {
+     "term": {
+      "en": "Load tool definitions on demand",
+      "vi": "Chỉ nạp định nghĩa tool khi cần"
+     },
+     "body": {
+      "en": "Every loaded tool definition is input on every request, used or not. With a large MCP catalogue, set <code>defer_loading</code> and let the model search for a tool when it needs one, keeping only the few common tools loaded. This cuts tokens without weakening the descriptions that guide tool choice. With a handful of tools, loading them all is simpler.",
+      "vi": "Mỗi định nghĩa tool được nạp đều là input ở mọi request, dù có dùng hay không. Với danh mục MCP lớn, hãy đặt <code>defer_loading</code> và để model tìm tool khi cần, chỉ giữ sẵn vài tool thường dùng. Cách này giảm token mà không làm yếu phần mô tả giúp model chọn đúng tool. Nếu chỉ có một nhúm tool thì nạp hết sẽ đơn giản hơn."
+     },
+     "lesson": "486743-s07"
+    },
+    {
+     "term": {
+      "en": "Fan-out cost and the reliability floor",
+      "vi": "Chi phí fan-out và sàn độ tin cậy"
+     },
+     "body": {
+      "en": "Each subagent pays for its own context, so parallel workers multiply the bill. When the work really splits, keep a capable model as the lead and run the workers on a cheaper tier that passes the eval. Set the floor before you save: a latency limit, a retry budget and a minimum eval score. A cheaper setup that breaks any of them is rejected; lowering the floor to make it fit defeats its purpose.",
+      "vi": "Mỗi subagent trả tiền cho context riêng, nên các worker song song nhân hóa đơn lên. Khi công việc thật sự chia nhỏ được, hãy giữ model mạnh làm agent trưởng và chạy worker trên tier rẻ hơn mà vẫn đạt eval. Chốt sàn trước khi tiết kiệm: giới hạn độ trễ, số lần thử lại và điểm eval tối thiểu. Phương án rẻ hơn mà phá vỡ một trong số đó thì bị loại; hạ sàn cho vừa thì sàn mất ý nghĩa."
+     },
+     "lesson": "486745-s11"
+    }
+   ],
+   "mindmap": [
+    {
+     "en": "Log tokens, latency, errors per call",
+     "vi": "Ghi token, độ trễ, lỗi từng lời gọi"
+    },
+    {
+     "en": "Find the dominant step",
+     "vi": "Tìm bước chiếm phần lớn"
+    },
+    {
+     "en": "Cache: long, stable, reused soon",
+     "vi": "Cache: dài, ổn định, dùng lại sớm"
+    },
+    {
+     "en": "Order: tools, system, messages",
+     "vi": "Thứ tự: tool, system, message"
+    },
+    {
+     "en": "5 minutes or 1 hour",
+     "vi": "5 phút hoặc 1 giờ"
+    },
+    {
+     "en": "Batch: nobody is waiting",
+     "vi": "Batch: không ai đang chờ"
+    },
+    {
+     "en": "Stream: someone is watching",
+     "vi": "Stream: có người đang xem"
+    },
+    {
+     "en": "Defer unused tools",
+     "vi": "Hoãn nạp tool ít dùng"
+    },
+    {
+     "en": "Floor first, savings second",
+     "vi": "Chốt sàn trước, tiết kiệm sau"
+    }
+   ],
+   "traps": [
+    {
+     "en": "A timestamp or customer name ahead of the cached text: every request writes, none reads.",
+     "vi": "Thời gian hoặc tên khách nằm trước phần cache: request nào cũng ghi, không request nào đọc."
+    },
+    {
+     "en": "Calling a loop over chunks “batching”.",
+     "vi": "Gọi vòng lặp qua từng nhóm là “batch”."
+    },
+    {
+     "en": "Assuming batch results come back in the order they were sent.",
+     "vi": "Cho rằng kết quả batch trả về theo thứ tự đã gửi."
+    },
+    {
+     "en": "Trimming every step a little before measuring which one is expensive.",
+     "vi": "Cắt mỗi bước một ít trước khi đo xem bước nào đắt."
+    },
+    {
+     "en": "Lowering the minimum eval score so that a cheaper setup can pass.",
+     "vi": "Hạ điểm eval tối thiểu để phương án rẻ hơn được qua."
+    }
+   ],
+   "compare": {
+    "cols": [
+     {
+      "en": "Lever",
+      "vi": "Đòn bẩy"
+     },
+     {
+      "en": "Helps when",
+      "vi": "Có ích khi"
+     },
+     {
+      "en": "Does not help when",
+      "vi": "Không giúp khi"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "en": "Prompt caching",
+       "vi": "Prompt caching"
+      },
+      {
+       "en": "Long identical prefix, reused soon",
+       "vi": "Prefix dài giống hệt, dùng lại sớm"
+      },
+      {
+       "en": "Prefix changes or is rarely reused",
+       "vi": "Prefix thay đổi hoặc hiếm khi dùng lại"
+      }
+     ],
+     [
+      {
+       "en": "Batches API",
+       "vi": "Batches API"
+      },
+      {
+       "en": "Offline, high volume",
+       "vi": "Offline, khối lượng lớn"
+      },
+      {
+       "en": "Someone is waiting",
+       "vi": "Có người đang chờ"
+      }
+     ],
+     [
+      {
+       "en": "Lower effort",
+       "vi": "Hạ effort"
+      },
+      {
+       "en": "Thinking dominates output",
+       "vi": "Thinking chiếm phần lớn output"
+      },
+      {
+       "en": "Quality falls below the bar",
+       "vi": "Chất lượng tụt dưới ngưỡng"
+      }
+     ],
+     [
+      {
+       "en": "Streaming",
+       "vi": "Streaming"
+      },
+      {
+       "en": "Users see a blank screen",
+       "vi": "Người dùng thấy màn hình trống"
+      },
+      {
+       "en": "The goal is a smaller bill",
+       "vi": "Mục tiêu là giảm hóa đơn"
+      }
+     ],
+     [
+      {
+       "en": "Deferred tools",
+       "vi": "Hoãn nạp tool"
+      },
+      {
+       "en": "Large catalogue, few used",
+       "vi": "Danh mục lớn, ít dùng"
+      },
+      {
+       "en": "Only a few tools exist",
+       "vi": "Chỉ có vài tool"
+      }
+     ]
+    ]
+   },
+   "superseded": []
+  }
+ }
+}

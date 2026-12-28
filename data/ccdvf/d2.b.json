@@ -121,7 +121,7 @@
       "options": [
         {
           "en": "Ask an administrator, because only managed policy can override a value from the shared project settings file.",
-          "vi": "Nhờ quản trị viên, vì chỉ managed policy mới ghi đè được giá trị từ file settings dự án dùng chung."
+          "vi": "Nhờ quản trị viên, vì chỉ có managed policy mới ghi đè được một giá trị từ file settings dự án dùng chung."
         },
         {
           "en": "Add <code>\"priority\": \"high\"</code> to her user settings file so it ranks above the shared project file.",
@@ -129,7 +129,7 @@
         },
         {
           "en": "Set <code>\"model\": \"claude-opus-5-6\"</code> in <code>.claude/settings.local.json</code>, which sits above shared project settings.",
-          "vi": "Đặt <code>\"model\": \"claude-opus-5-6\"</code> trong <code>.claude/settings.local.json</code>, file này đứng trên settings dự án dùng chung."
+          "vi": "Đặt <code>\"model\": \"claude-opus-5-6\"</code> trong <code>.claude/settings.local.json</code>, file đứng trên settings dự án chung."
         },
         {
           "en": "Edit the committed project file and push, because the most recently written value applies to everyone.",
@@ -270,7 +270,7 @@
       "options": [
         {
           "en": "Lock the database row and allow edits only after approval in a weekly change-advisory meeting attended by all the product owners.",
-          "vi": "Khoá dòng database và chỉ cho sửa sau khi được duyệt trong buổi họp change-advisory hàng tuần có mặt tất cả product owner."
+          "vi": "Khoá dòng trong database và chỉ cho sửa sau khi được duyệt tại buổi họp change-advisory hằng tuần có mặt tất cả các product owner."
         },
         {
           "en": "Ask Claude to repeat its full system prompt at the start of every conversation so the wording is captured in transcripts.",
@@ -282,7 +282,7 @@
         },
         {
           "en": "Keep prompts as versioned files, deploy by version ID, log <code>prompt_version</code> per request, and gate changes on a CI regression eval.",
-          "vi": "Lưu prompt thành file có version, deploy theo version ID, ghi <code>prompt_version</code> cho từng request, và chặn thay đổi bằng eval regression trong CI."
+          "vi": "Lưu prompt thành file có version, deploy theo version ID, ghi <code>prompt_version</code> mỗi request, chặn thay đổi bằng regression eval ở CI."
         }
       ],
       "answer": [
@@ -937,12 +937,12 @@
       },
       "options": [
         {
-          "en": "Treat a response as complete only after <code>message_stop</code>; on an error event, discard or resume the partial output.",
-          "vi": "Chỉ coi phản hồi là hoàn tất sau <code>message_stop</code>; khi có sự kiện lỗi, bỏ hoặc tiếp nối phần đầu ra dở dang."
+          "en": "Treat a response as complete only after <code>message_stop</code>; on an error event, discard the partial output.",
+          "vi": "Chỉ coi phản hồi là hoàn tất sau <code>message_stop</code>; khi có sự kiện lỗi, bỏ phần đầu ra dở dang."
         },
         {
-          "en": "Set <code>max_retries=5</code> on the client, because the SDK automatically retries errors that arrive inside an already-open stream.",
-          "vi": "Đặt <code>max_retries=5</code> trên client, vì SDK tự động retry các lỗi xuất hiện bên trong một stream đang mở."
+          "en": "Append the partial clause to history as a finished assistant turn, then send \"continue\" so that nothing already generated is lost.",
+          "vi": "Nối điều khoản dở dang vào lịch sử như một lượt assistant hoàn chỉnh, rồi gửi \"continue\" để không mất phần đã sinh ra."
         },
         {
           "en": "Check the response's HTTP status for 529 and retry only when that status code is returned.",
@@ -962,8 +962,8 @@
         3
       ],
       "explanation": {
-        "en": "<b>A</b> and <b>D</b> are correct. After a stream starts the API has already returned 200, so an overload arrives as an <code>error</code> event; the SDK ends the stream, raises <code>APIStatusError</code>, and does not retry. Application code must branch on <code>error.type</code> and decide to retry, and the output is only complete once <code>message_stop</code> arrives. <b>B</b> is false: <code>max_retries</code> covers failed requests, not errors inside a stream. <b>C</b> fails because the error event's status is the stream's 200 or missing. <b>E</b> has no effect on server overload.",
-        "vi": "<b>A</b> và <b>D</b> đúng. Khi stream đã bắt đầu, API đã trả 200, nên tình trạng quá tải tới dưới dạng sự kiện <code>error</code>; SDK kết thúc stream, ném <code>APIStatusError</code> và không retry. Code ứng dụng phải rẽ nhánh theo <code>error.type</code> và tự quyết định retry, và đầu ra chỉ hoàn tất khi nhận <code>message_stop</code>. <b>B</b> sai: <code>max_retries</code> áp dụng cho request thất bại, không cho lỗi bên trong stream. <b>C</b> không bắt được vì status của sự kiện lỗi là 200 của stream hoặc không có. <b>E</b> không ảnh hưởng gì tới quá tải phía server."
+        "en": "<b>A</b> and <b>D</b> are correct. The end of the read loop is not the end of the message: only <code>message_stop</code> makes the turn whole, so anything collected before an error is provisional and must not be saved as final. An overload is transient, so once the error is caught by type instead of swallowed, the request can be retried with backoff. <b>B</b> commits a half-built turn, which corrupts what follows. <b>C</b> fails because the logs show that the status was already 200 when the stream opened. <b>E</b> changes the reply's length cap and has no effect on server load.",
+        "vi": "<b>A</b> và <b>D</b> đúng. Vòng đọc kết thúc không có nghĩa là message kết thúc: chỉ <code>message_stop</code> mới làm lượt trả lời trọn vẹn, nên mọi thứ thu được trước khi lỗi chỉ là tạm và không được lưu thành bản cuối. Quá tải là lỗi tạm thời, nên khi bắt lỗi theo loại thay vì nuốt đi, có thể retry request với backoff. <b>B</b> lưu một lượt dở dang và làm hỏng phần tiếp theo. <b>C</b> thất bại vì log cho thấy status đã là 200 khi stream mở ra. <b>E</b> chỉ đổi giới hạn độ dài câu trả lời, không ảnh hưởng tới tải phía server."
       }
     },
     {
@@ -1019,11 +1019,11 @@
         },
         {
           "en": "After the sixth failure, fall back to a smaller and cheaper model that is more tolerant of message format issues.",
-          "vi": "Sau lần thất bại thứ sáu, chuyển sang một model nhỏ và rẻ hơn, dễ chấp nhận lỗi định dạng message hơn."
+          "vi": "Sau lần thất bại thứ sáu, chuyển sang một model nhỏ hơn và rẻ hơn, vốn dễ chấp nhận các vấn đề về định dạng message hơn."
         },
         {
           "en": "Don't retry <code>invalid_request_error</code>; surface it and fix the history so each <code>tool_use</code> is followed by its <code>tool_result</code>.",
-          "vi": "Không retry <code>invalid_request_error</code>; báo lỗi ra và sửa lịch sử để mỗi <code>tool_use</code> được theo sau bởi <code>tool_result</code> của nó."
+          "vi": "Không retry <code>invalid_request_error</code>; báo lỗi ra và sửa lịch sử để sau mỗi <code>tool_use</code> là <code>tool_result</code> của nó."
         },
         {
           "en": "Wait for the <code>retry-after</code> header before each attempt so the API has enough time to accept the request on a later try.",
@@ -1051,7 +1051,7 @@
       "options": [
         {
           "en": "Wait at least the <code>retry-after</code> seconds before retrying, with exponential backoff and jitter when the header is absent.",
-          "vi": "Chờ ít nhất số giây trong <code>retry-after</code> trước khi thử lại, và dùng exponential backoff có jitter khi không có header."
+          "vi": "Chờ ít nhất số giây trong <code>retry-after</code> rồi mới retry; không có header thì dùng exponential backoff có jitter."
         },
         {
           "en": "Retry immediately with a second API key from another workspace in the same organization to get around the limit.",
@@ -1063,7 +1063,7 @@
         },
         {
           "en": "Route the 429 into the overload handler used for 529, so both errors share the same aggressive retry path.",
-          "vi": "Chuyển 429 sang handler quá tải dùng cho 529, để cả hai lỗi dùng chung đường retry dồn dập."
+          "vi": "Chuyển lỗi 429 sang handler quá tải đang dùng cho 529, để cả hai loại lỗi cùng dùng chung một đường retry dồn dập như nhau."
         }
       ],
       "answer": [
@@ -1123,11 +1123,11 @@
       "options": [
         {
           "en": "Request a tier increase from the Console, because a 529 means the organization exceeded its own requests-per-minute rate limit.",
-          "vi": "Xin nâng tier trên Console, vì 529 nghĩa là tổ chức đã vượt giới hạn request mỗi phút của chính mình."
+          "vi": "Xin nâng tier trên Console, vì lỗi 529 nghĩa là tổ chức đã vượt quá giới hạn số request mỗi phút của chính mình."
         },
         {
           "en": "Treat 529 as a transient API-wide overload: retry with backoff and jitter, and optionally fail over or degrade gracefully.",
-          "vi": "Coi 529 là quá tải tạm thời phía API: retry có backoff và jitter, và có thể chuyển dự phòng hoặc giảm cấp dịch vụ nhẹ nhàng."
+          "vi": "Coi 529 là quá tải tạm thời toàn API: retry có backoff và jitter, có thể thêm dự phòng hoặc giảm cấp êm."
         },
         {
           "en": "Treat 529 as a permanent client error and show users a failure message without retrying the request.",
@@ -1236,7 +1236,7 @@
       "options": [
         {
           "en": "The SDK's own retries (two by default) stack under the wrapper's five; keep one layer, e.g. <code>max_retries=0</code> or drop the wrapper.",
-          "vi": "Retry riêng của SDK (mặc định hai lần) chồng lên năm lần của wrapper; chỉ giữ một tầng, ví dụ <code>max_retries=0</code> hoặc bỏ wrapper."
+          "vi": "Retry của SDK (mặc định hai lần) chồng lên năm lần của wrapper; giữ một tầng, ví dụ <code>max_retries=0</code> hoặc bỏ wrapper."
         },
         {
           "en": "The SDK retries 529 responses indefinitely by default, so the client must be capped with <code>max_retries=2</code>.",
@@ -1244,7 +1244,7 @@
         },
         {
           "en": "Tenacity ignores the <code>retry-after</code> header entirely, so the wrapper should switch to a fixed one-second sleep between attempts instead.",
-          "vi": "Tenacity bỏ qua hoàn toàn header <code>retry-after</code>, nên wrapper nên chuyển sang chờ cố định một giây giữa các lần thử."
+          "vi": "Tenacity bỏ qua hoàn toàn header <code>retry-after</code>, nên wrapper cần chuyển sang chờ cố định một giây giữa các lần thử."
         },
         {
           "en": "The wrapper should catch only 400 errors, so that 529 responses are never retried by any layer at all.",
@@ -1575,7 +1575,7 @@
       "options": [
         {
           "en": "Track each block's type from <code>content_block_start</code> and route deltas by <code>delta.type</code>, rendering only <code>text_delta</code>.",
-          "vi": "Theo dõi loại của từng block từ <code>content_block_start</code> và định tuyến delta theo <code>delta.type</code>, chỉ hiển thị <code>text_delta</code>."
+          "vi": "Theo dõi loại từng block từ <code>content_block_start</code> và định tuyến delta theo <code>delta.type</code>, chỉ hiển thị <code>text_delta</code>."
         },
         {
           "en": "Send <code>thinking: {\"type\": \"disabled\"}</code> on every request so that index 0 is always the answer text again.",
@@ -1587,7 +1587,7 @@
         },
         {
           "en": "Read the full answer from the <code>content</code> array of <code>message_start</code>, which already carries the complete text before any deltas.",
-          "vi": "Đọc câu trả lời từ mảng <code>content</code> của <code>message_start</code>, nơi đã chứa toàn bộ văn bản trước mọi delta."
+          "vi": "Đọc toàn bộ câu trả lời từ mảng <code>content</code> của <code>message_start</code>, nơi đã mang sẵn văn bản đầy đủ trước mọi delta."
         }
       ],
       "answer": [

@@ -1,0 +1,690 @@
+{
+  "questions": [
+    {
+      "id": "d6-q78",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A fleet-maintenance agent reads vehicle diagnostic logs through tools. In staging it handles 15-turn sessions without trouble. In production the logs are about four times longer, and from roughly turn 9 onward the agent starts calling the wrong tools and skipping steps it was told to follow. The first eight turns are always fine, and neither the tool schemas nor the prompt differ between the two environments. What should the team check first?",
+        "vi": "Một agent bảo trì đội xe đọc log chẩn đoán của xe qua các tool. Ở staging nó xử lý session 15 lượt không vấn đề gì. Ở production log dài gấp khoảng bốn lần, và từ chừng lượt thứ 9 trở đi agent bắt đầu gọi sai tool và bỏ qua các bước đã được dặn. Tám lượt đầu luôn ổn, và cả tool schema lẫn prompt đều giống nhau giữa hai môi trường. Nhóm nên kiểm tra điều gì trước tiên?"
+      },
+      "options": [
+        {
+          "en": "Whether the tool descriptions overlap, because calling the wrong tool always means the schema is ambiguous",
+          "vi": "Mô tả các tool có chồng lấn không, vì gọi sai tool luôn có nghĩa là schema bị mơ hồ"
+        },
+        {
+          "en": "Whether a more capable model tier picks the right tools more often on the same production logs",
+          "vi": "Một tier model mạnh hơn có chọn đúng tool thường xuyên hơn trên cùng log production không"
+        },
+        {
+          "en": "Whether accumulated tool output has used up the context budget by the turn where errors begin",
+          "vi": "Tool output tích lũy có đã dùng hết ngân sách context ở lượt bắt đầu lỗi không"
+        },
+        {
+          "en": "Whether the diagnostic service returns errors more often in production than it does in staging",
+          "vi": "Dịch vụ chẩn đoán ở production có trả lỗi thường xuyên hơn so với ở staging không"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct. Failure that begins after a certain number of turns, while early turns are fine, points to something that accumulates: large tool results crowd out the opening instructions, and the symptom looks like poor tool choice. Token usage per turn confirms it. <b>A</b> would show up from the first turns, since the schemas are the same everywhere. <b>B</b> changes the model without explaining why the errors depend on session length. <b>D</b> would cause scattered failures, not a clean break around one turn, and the only known difference is log size.",
+        "vi": "<b>C</b> đúng. Lỗi chỉ bắt đầu sau một số lượt nhất định, trong khi các lượt đầu ổn, cho thấy có thứ gì đó tích lũy: tool result lớn lấn át các chỉ dẫn ban đầu, và triệu chứng trông giống chọn tool kém. Số token mỗi lượt sẽ xác nhận điều này. <b>A</b> sẽ lộ ra ngay từ những lượt đầu, vì schema ở đâu cũng giống nhau. <b>B</b> đổi model mà không giải thích vì sao lỗi phụ thuộc vào độ dài session. <b>D</b> sẽ gây lỗi rải rác, không phải gãy hẳn quanh một lượt, và khác biệt duy nhất đã biết là kích thước log."
+      },
+      "lesson": "486743-s14"
+    },
+    {
+      "id": "d6-q79",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "In Claude Code, a developer let Claude spend the last four prompts building a caching layer on a wrong assumption. The work before that is good and still needed. While Claude was running, the developer also hand-edited one of the files Claude had changed, and wants to keep that edit. What is the best way back to a clean state?",
+        "vi": "Trong Claude Code, một developer để Claude dùng bốn prompt gần nhất xây một lớp cache dựa trên giả định sai. Phần việc trước đó tốt và vẫn cần. Trong lúc Claude chạy, developer cũng tự sửa tay một trong các file mà Claude đã đổi, và muốn giữ chỗ sửa đó. Cách quay về trạng thái sạch tốt nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Save the hand edit elsewhere, then rewind code and conversation to the checkpoint before the detour",
+          "vi": "Lưu chỗ sửa tay ra nơi khác, rồi rewind cả code lẫn hội thoại về checkpoint trước khi đi lạc"
+        },
+        {
+          "en": "Rewind code and conversation right away, since restoring code only ever touches lines that Claude itself wrote",
+          "vi": "Rewind ngay cả code lẫn hội thoại, vì việc khôi phục code chỉ đụng tới những dòng do chính Claude viết"
+        },
+        {
+          "en": "Run <code>/compact</code> with a focus on the earlier work, which also removes the caching code from the files",
+          "vi": "Chạy <code>/compact</code> tập trung vào phần việc trước đó, việc này cũng gỡ luôn code cache khỏi các file"
+        },
+        {
+          "en": "Keep prompting Claude to undo the caching layer piece by piece until the old behavior has come back",
+          "vi": "Tiếp tục nhắc Claude gỡ từng phần của lớp cache cho đến khi hành vi cũ quay trở lại hoàn toàn"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct. Every user prompt creates a checkpoint, and the rewind menu can roll back code and chat together, so the detour leaves both the files and the context. Restoring code may also throw away later manual changes to those files, so the edit must be committed or copied first. <b>B</b> assumes a protection that doesn't exist and would lose the edit. <b>C</b> only condenses the conversation; it changes no files. <b>D</b> adds still more turns about the wrong approach to the context.",
+        "vi": "<b>A</b> đúng. Mỗi prompt của người dùng tạo một checkpoint, và menu rewind có thể lùi cả code lẫn hội thoại, nên phần đi lạc biến mất khỏi cả file và context. Khôi phục code cũng có thể xoá các thay đổi thủ công sau đó trong những file ấy, nên phải commit hoặc chép chỗ sửa ra trước. <b>B</b> giả định một cơ chế bảo vệ không tồn tại và sẽ làm mất chỗ sửa. <b>C</b> chỉ cô đọng hội thoại, không thay đổi file nào. <b>D</b> thêm nhiều lượt nữa về hướng sai vào context."
+      },
+      "lesson": "486901"
+    },
+    {
+      "id": "d6-q80",
+      "skill": "d6s1",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A museum is building an agent that reads digitized archive records through a tool. Records range from half a page to 90 pages, but the test fixtures are all short. The team has set a context budget per session and wants to avoid discovering in production that sessions exceed it. Which TWO practices fit this goal? (Choose TWO.)",
+        "vi": "Một bảo tàng xây agent đọc hồ sơ lưu trữ đã số hoá qua một tool. Hồ sơ dài từ nửa trang tới 90 trang, nhưng fixture để test đều ngắn. Nhóm đã đặt ngân sách context cho mỗi session và muốn tránh việc lên production mới phát hiện session vượt ngân sách. HAI cách làm nào phù hợp với mục tiêu này? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Estimate tokens by dividing the character count by a fixed ratio, which stays the same for every Claude model generation",
+          "vi": "Ước lượng token bằng cách chia số ký tự cho một tỉ lệ cố định, vốn giữ nguyên với mọi thế hệ model Claude"
+        },
+        {
+          "en": "Before launch, run <code>count_tokens</code> on requests that contain the longest real records",
+          "vi": "Trước khi ra mắt, chạy <code>count_tokens</code> trên các request chứa những hồ sơ thật dài nhất"
+        },
+        {
+          "en": "Record token usage across the existing fixture set and plan the session budget around that average with a small margin",
+          "vi": "Ghi lại lượng token trên bộ fixture hiện có rồi lập ngân sách session quanh mức trung bình đó với một khoảng dư nhỏ"
+        },
+        {
+          "en": "In production, count tokens before sending and trim history when a request would exceed the budget",
+          "vi": "Ở production, đếm token trước khi gửi và cắt bớt lịch sử khi request sắp vượt ngân sách"
+        },
+        {
+          "en": "Wait for the first validation error in production, then resend the same request after a short exponential backoff",
+          "vi": "Chờ lỗi validation đầu tiên ở production, rồi gửi lại đúng request đó sau một khoảng backoff tăng dần"
+        }
+      ],
+      "answer": [
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "<b>B</b> and <b>D</b> are correct. Counting tokens takes a normal request body and runs no inference, so it can show the true cost of the largest records before launch and act as a gate on live requests. <b>A</b> is unreliable because the ratio depends on the tokenizer, which changes between model generations. <b>C</b> measures the short fixtures, which is exactly how the problem stays hidden. <b>E</b> discovers the limit by failing, and an oversized request will fail the same way however long you wait.",
+        "vi": "<b>B</b> và <b>D</b> đúng. Đếm token nhận body request bình thường và không chạy inference, nên nó cho thấy chi phí thật của các hồ sơ lớn nhất trước khi ra mắt và làm được cổng chặn cho request thật. <b>A</b> không đáng tin vì tỉ lệ phụ thuộc vào tokenizer, vốn thay đổi giữa các thế hệ model. <b>C</b> đo trên fixture ngắn, đúng là lý do vấn đề bị che khuất. <b>E</b> chỉ biết giới hạn khi đã hỏng, và request quá lớn sẽ hỏng y như vậy dù chờ bao lâu."
+      },
+      "lesson": "486743-s13"
+    },
+    {
+      "id": "d6-q81",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 3,
+      "stem": {
+        "en": "A language-tutoring app turns on server-side compaction by adding <code>{\"type\": \"compact_20260112\"}</code> under <code>context_management</code>. Because tutor replies are short, the request keeps <code>max_tokens</code> at 600. After long lessons, the tutor remembers the first topics but has no idea what was covered later. No request returned an error, and compaction did run. What is the most likely cause and fix?",
+        "vi": "Một app gia sư ngoại ngữ bật server-side compaction bằng cách thêm <code>{\"type\": \"compact_20260112\"}</code> vào <code>context_management</code>. Vì câu trả lời của gia sư ngắn, request giữ <code>max_tokens</code> ở mức 600. Sau những buổi học dài, gia sư nhớ các chủ đề đầu nhưng không biết gì về phần học sau. Không request nào trả lỗi, và compaction có chạy. Nguyên nhân và cách sửa khả dĩ nhất là gì?"
+      },
+      "options": [
+        {
+          "en": "Compaction keeps only the oldest turns by design; resend the later lesson turns in the system prompt",
+          "vi": "Compaction theo thiết kế chỉ giữ các lượt cũ nhất; hãy gửi lại các lượt học sau trong system prompt"
+        },
+        {
+          "en": "The trigger threshold was never crossed, so later turns were dropped; track the conversation length in code",
+          "vi": "Ngưỡng kích hoạt chưa từng bị vượt nên các lượt sau bị bỏ; hãy tự theo dõi độ dài hội thoại trong code"
+        },
+        {
+          "en": "The later turns were cached rather than summarized; remove prompt caching so that they are read again",
+          "vi": "Các lượt sau được cache thay vì được tóm tắt; hãy bỏ prompt caching để chúng được đọc lại từ đầu"
+        },
+        {
+          "en": "The summary hit the 600-token cap and stopped partway; raise <code>max_tokens</code> so it can finish",
+          "vi": "Bản tóm tắt chạm trần 600 token và dừng giữa chừng; hãy tăng <code>max_tokens</code> để nó viết xong"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct. The output limit applies to the generated summary as well as to the reply. If the summary is cut off, nothing fails visibly, yet the partial text still takes the place of the old turns, so whatever it had not reached is gone. <b>A</b> invents a design rule: the summary is meant to cover all of the older history. <b>B</b> contradicts the facts, since compaction did run, and the API watches the threshold itself. <b>C</b> confuses two features: caching reuses processing of a prefix and never hides content from the model.",
+        "vi": "<b>D</b> đúng. Giới hạn output áp dụng cho cả bản tóm tắt được sinh ra lẫn câu trả lời. Nếu bản tóm tắt bị cắt, không có lỗi nào hiện ra, nhưng phần văn bản dở dang vẫn thay chỗ các lượt cũ, nên những gì nó chưa kịp viết tới sẽ mất. <b>A</b> bịa ra một quy tắc thiết kế: bản tóm tắt phải bao quát toàn bộ lịch sử cũ. <b>B</b> trái với dữ kiện, vì compaction đã chạy, và chính API theo dõi ngưỡng. <b>C</b> lẫn lộn hai tính năng: caching tái sử dụng phần xử lý của prefix, không bao giờ giấu nội dung khỏi model."
+      },
+      "lesson": "486261"
+    },
+    {
+      "id": "d6-q82",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An event-planning agent spent twenty turns with a user agreeing that venues must be wheelchair accessible and within a fixed budget. It then delegates the search to a subagent with the task text <code>Find ten venues in Lisbon.</code> The subagent searches for a long time and returns ten venues, most of them inaccessible or too expensive. Which change best fixes the delegation?",
+        "vi": "Một agent tổ chức sự kiện trao đổi hai mươi lượt với người dùng và chốt rằng địa điểm phải tiếp cận được bằng xe lăn và nằm trong ngân sách cố định. Sau đó nó giao việc tìm kiếm cho subagent với nội dung <code>Find ten venues in Lisbon.</code> Subagent tìm rất lâu rồi trả về mười địa điểm, phần lớn không tiếp cận được hoặc quá đắt. Thay đổi nào sửa việc giao việc tốt nhất?"
+      },
+      "options": [
+        {
+          "en": "Attach the whole parent conversation to every delegated task, so that the subagent can work out for itself what matters",
+          "vi": "Đính kèm toàn bộ hội thoại của agent cha vào mỗi việc được giao, để subagent tự suy ra điều gì là quan trọng"
+        },
+        {
+          "en": "Write the two requirements into the task, together with the tools it may use and a clear point at which to stop",
+          "vi": "Ghi hai yêu cầu đó vào nội dung việc được giao, kèm các tool được dùng và điểm dừng rõ ràng"
+        },
+        {
+          "en": "Run the subagent on a larger model, so it can infer unstated requirements from the wording of the task",
+          "vi": "Chạy subagent bằng model lớn hơn, để nó suy ra được các yêu cầu không nêu từ cách diễn đạt của việc được giao"
+        },
+        {
+          "en": "Have the parent agent discard the list and repeat the same delegation until the results meet the requirements",
+          "vi": "Để agent cha bỏ danh sách đi và giao lại đúng việc đó nhiều lần cho đến khi kết quả đạt yêu cầu"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. A subagent starts with a clean context and never saw the twenty turns, so everything it must respect has to be in the handoff: a scoped task, the relevant decisions, the tools and an exit condition that also ends the long search. <b>A</b> moves all the clutter into the subagent and gives up the benefit of isolation when two facts would do. <b>C</b> cannot help, because the requirements appear nowhere in its input. <b>D</b> repeats a request that has the same gap every time.",
+        "vi": "<b>B</b> đúng. Subagent khởi đầu với context sạch và chưa hề thấy hai mươi lượt trao đổi, nên mọi thứ nó phải tuân theo cần nằm trong phần bàn giao: việc có phạm vi rõ, các quyết định liên quan, tool và điều kiện dừng, điều cũng chấm dứt việc tìm quá lâu. <b>A</b> chuyển hết phần lộn xộn sang subagent và bỏ mất lợi ích cô lập trong khi chỉ cần hai dữ kiện. <b>C</b> không giúp được, vì các yêu cầu không xuất hiện ở đâu trong input của nó. <b>D</b> lặp lại một yêu cầu có cùng lỗ hổng mỗi lần."
+      },
+      "lesson": "486743-s13"
+    },
+    {
+      "id": "d6-q83",
+      "skill": "d6s1",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "To keep the main Claude Code context small, a team moved test execution into a subagent. It now reports only lines such as <code>6 tests failed in the billing package</code>. Developers then spend several turns asking Claude to write debug scripts to find out what went wrong, and the main context ends up larger than before. What should the team change?",
+        "vi": "Để giữ context chính của Claude Code nhỏ, một nhóm chuyển việc chạy test sang subagent. Giờ nó chỉ báo những dòng như <code>6 tests failed in the billing package</code>. Developer sau đó mất nhiều lượt nhờ Claude viết script debug để biết sai ở đâu, và context chính rốt cuộc còn lớn hơn trước. Nhóm nên thay đổi gì?"
+      },
+      "options": [
+        {
+          "en": "Begin the subagent's system prompt with a line saying that it is a senior test engineer",
+          "vi": "Mở đầu system prompt của subagent bằng một dòng nói rằng nó là kỹ sư kiểm thử cấp cao"
+        },
+        {
+          "en": "Chain three subagents so that one reproduces, one diagnoses and one fixes each failure in turn",
+          "vi": "Nối ba subagent để lần lượt một cái tái hiện, một cái chẩn đoán và một cái sửa từng lỗi"
+        },
+        {
+          "en": "Run the tests in the main conversation, where the full failure output can be seen and acted on",
+          "vi": "Chạy test trong hội thoại chính, nơi thấy được toàn bộ output lỗi và xử lý ngay"
+        },
+        {
+          "en": "Tell the subagent to answer in even fewer words, so that each report costs the main context less",
+          "vi": "Bảo subagent trả lời bằng ít từ hơn nữa, để mỗi báo cáo tốn ít context chính hơn"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct. Delegation pays off when only the result matters. When tests fail, the details are what you need next, so hiding them behind a summary makes you pay to rediscover them. <b>A</b> adds nothing: claiming expertise doesn't give the model knowledge it lacked, and the output is still hidden. <b>B</b> splits work in which every step depends on what the previous one found, so details are lost at each handoff. <b>D</b> makes the missing information even scarcer.",
+        "vi": "<b>C</b> đúng. Giao việc cho subagent chỉ có lợi khi bạn chỉ cần kết quả. Khi test lỗi, chi tiết chính là thứ bạn cần tiếp theo, nên giấu chúng sau bản tóm tắt khiến bạn tốn công tìm lại. <b>A</b> không thêm được gì: tự nhận là chuyên gia không cho model kiến thức nó chưa có, và output vẫn bị giấu. <b>B</b> chia nhỏ công việc mà mỗi bước phụ thuộc vào phát hiện của bước trước, nên chi tiết rơi mất ở mỗi lần bàn giao. <b>D</b> làm thông tin đang thiếu càng ít hơn."
+      },
+      "lesson": "450701"
+    },
+    {
+      "id": "d6-q84",
+      "skill": "d6s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A payroll company uses Claude to rewrite one-sentence notices in plain language. The prompt contains a long role description, eight worked examples and an output schema. On the team's eval set, a version with only a short instruction scores the same as the full one, on the same model. The feature runs hundreds of thousands of times a month. What should the team do?",
+        "vi": "Một công ty tính lương dùng Claude viết lại các thông báo một câu bằng ngôn ngữ dễ hiểu. Prompt có phần mô tả vai trò dài, tám ví dụ mẫu và một output schema. Trên bộ eval của nhóm, phiên bản chỉ có một chỉ dẫn ngắn đạt điểm bằng bản đầy đủ, trên cùng model. Tính năng chạy hàng trăm nghìn lần mỗi tháng. Nhóm nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Ship the short version, since the extra parts cost tokens on every call without improving the result",
+          "vi": "Dùng bản ngắn, vì các phần thêm tốn token ở mỗi lần gọi mà không cải thiện kết quả"
+        },
+        {
+          "en": "Keep the full version, because worked examples are only billed the first time that the prompt is sent",
+          "vi": "Giữ bản đầy đủ, vì các ví dụ mẫu chỉ bị tính phí ở lần đầu tiên prompt được gửi đi"
+        },
+        {
+          "en": "Keep the full version, because over many calls the examples gradually train the model on the task",
+          "vi": "Giữ bản đầy đủ, vì qua nhiều lần gọi các ví dụ sẽ dần huấn luyện model làm tác vụ này"
+        },
+        {
+          "en": "Add more examples until the full version scores clearly higher than the short one on the eval set",
+          "vi": "Thêm ví dụ cho đến khi bản đầy đủ đạt điểm cao hơn rõ rệt so với bản ngắn trên bộ eval"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct. A simple task with an obvious output shape works zero-shot, and the eval confirms it, so the smallest prompt that passes is the right one. Every example is sent again and occupies context on every call. <b>B</b> is false: examples are ordinary input tokens each time. <b>C</b> is false too: examples live in the prompt and do not train the model. <b>D</b> works backwards, spending more to justify parts the task doesn't need; add examples only where the eval shows a gap.",
+        "vi": "<b>A</b> đúng. Tác vụ đơn giản với dạng output hiển nhiên chạy được theo kiểu zero-shot, và eval đã xác nhận, nên prompt nhỏ nhất vượt qua eval là lựa chọn đúng. Mỗi ví dụ được gửi lại và chiếm context ở mọi lần gọi. <b>B</b> sai: ví dụ là input token bình thường ở mỗi lần. <b>C</b> cũng sai: ví dụ nằm trong prompt chứ không huấn luyện model. <b>D</b> làm ngược, tốn thêm để biện minh cho phần mà tác vụ không cần; chỉ thêm ví dụ ở chỗ eval cho thấy có khoảng trống."
+      },
+      "lesson": "486742-s04"
+    },
+    {
+      "id": "d6-q85",
+      "skill": "d6s2",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A math-tutoring chat tells Claude in the third user message: give hints, never the final answer. The rule holds for the first dozen exchanges. In sessions of forty or more messages, full of pasted exercises, Claude increasingly gives the answer away. The sessions fit comfortably in the context window, and the rule is still in the history. Which revision is most likely to help?",
+        "vi": "Một chat gia sư toán dặn Claude ở user message thứ ba: chỉ gợi ý, không bao giờ đưa đáp án cuối. Quy tắc được giữ trong khoảng chục lượt đầu. Ở các session từ bốn mươi message trở lên, đầy bài tập được dán vào, Claude ngày càng hay lộ đáp án. Các session vẫn nằm gọn trong context window, và quy tắc vẫn còn trong lịch sử. Cách chỉnh nào có khả năng giúp nhất?"
+      },
+      "options": [
+        {
+          "en": "Rewrite the third message in capital letters and leave it where it is, so that it stands out from the exercises",
+          "vi": "Viết lại message thứ ba bằng chữ in hoa và giữ nguyên vị trí, để nó nổi bật giữa các bài tập"
+        },
+        {
+          "en": "Put the rule in the system prompt and restate it briefly close to the latest message in long sessions",
+          "vi": "Đặt quy tắc vào system prompt và nhắc lại ngắn gọn gần message mới nhất trong các session dài"
+        },
+        {
+          "en": "Move to a model with a larger context window, so that the rule no longer competes for space with the exercises",
+          "vi": "Chuyển sang model có context window lớn hơn, để quy tắc không còn phải tranh chỗ với các bài tập"
+        },
+        {
+          "en": "Paste a full set of worked solutions at the start, so that Claude has more material on how to teach",
+          "vi": "Dán trọn bộ lời giải mẫu ở đầu, để Claude có thêm tư liệu về cách dạy"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. The beginning and end of a long context are followed most reliably, while the middle fades. A rule given in the third message drifts into that middle as the chat grows; the system prompt keeps it at the front and a short reminder keeps it near the point of generation. <b>A</b> changes the look of the rule, not its position. <b>C</b> solves a shortage of space that isn't there, since everything already fits. <b>D</b> pushes the rule deeper and hands over the very answers it is meant to withhold.",
+        "vi": "<b>B</b> đúng. Phần đầu và phần cuối của context dài được tuân theo ổn định nhất, còn phần giữa mờ dần. Quy tắc nêu ở message thứ ba trôi vào vùng giữa khi hội thoại dài ra; system prompt giữ nó ở đầu và lời nhắc ngắn giữ nó gần điểm sinh câu trả lời. <b>A</b> đổi hình thức của quy tắc chứ không đổi vị trí. <b>C</b> giải quyết việc thiếu chỗ vốn không tồn tại, vì mọi thứ đã vừa. <b>D</b> đẩy quy tắc vào sâu hơn và đưa ra đúng những đáp án cần giữ lại."
+      },
+      "lesson": "457834"
+    },
+    {
+      "id": "d6-q86",
+      "skill": "d6s2",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A shipping company's prompt sorts damage reports into one of five codes. Over five rounds, a developer kept adding paragraphs that describe each code and reminders to be accurate. The prompt has tripled in length; replies have grown from a code to several sentences, latency is up, and reports that fit two codes are still handled inconsistently. Which TWO steps should come next? (Choose TWO.)",
+        "vi": "Prompt của một công ty vận chuyển xếp báo cáo hư hỏng vào một trong năm mã. Qua năm vòng, developer liên tục thêm các đoạn mô tả từng mã và lời nhắc phải chính xác. Prompt đã dài gấp ba; câu trả lời từ một mã đã dài thành vài câu, độ trễ tăng, và các báo cáo hợp với hai mã vẫn được xử lý thiếu nhất quán. HAI bước nào nên làm tiếp? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Stop adding text and work out which structural piece the prompt lacks",
+          "vi": "Ngừng thêm chữ và xác định prompt đang thiếu thành phần cấu trúc nào"
+        },
+        {
+          "en": "Add one more paragraph that covers the overlap between the codes in detail, then rerun the same reports",
+          "vi": "Thêm một đoạn nữa mô tả chi tiết phần chồng lấn giữa các mã, rồi chạy lại đúng các báo cáo đó"
+        },
+        {
+          "en": "Raise <code>max_tokens</code> so that the longer replies have enough room to finish their reasoning properly",
+          "vi": "Tăng <code>max_tokens</code> để các câu trả lời dài hơn có đủ chỗ hoàn tất phần lập luận của chúng"
+        },
+        {
+          "en": "Repeat the accuracy reminder at the top and at the bottom of the prompt so that it carries more weight",
+          "vi": "Lặp lại lời nhắc về độ chính xác ở đầu và cuối prompt để nó có sức nặng hơn"
+        },
+        {
+          "en": "Replace the paragraphs with a strict \"code only\" rule and an example of a report that fits two codes",
+          "vi": "Thay các đoạn đó bằng quy tắc chặt \"chỉ trả mã\" và ví dụ một báo cáo hợp với hai mã"
+        }
+      ],
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": {
+        "en": "<b>A</b> and <b>E</b> are correct. Several longer attempts without progress mean the failure was never diagnosed. Here the reply form was never fixed and the ambiguous case was never shown, so a constraint plus one targeted example addresses both. Claude also tends to match the length and style of its prompt, which explains the wordy, slow replies. <b>B</b> continues the pattern that already failed five times. <b>C</b> makes room for text nobody wants. <b>D</b> adds emphasis, not information about the output form or the overlap.",
+        "vi": "<b>A</b> và <b>E</b> đúng. Nhiều lần thử ngày càng dài mà không tiến triển nghĩa là lỗi chưa từng được chẩn đoán. Ở đây dạng câu trả lời chưa từng được cố định và trường hợp mơ hồ chưa từng được minh hoạ, nên một ràng buộc cùng một ví dụ đúng trọng tâm giải quyết cả hai. Claude cũng có xu hướng bắt chước độ dài và văn phong của prompt, điều này lý giải các câu trả lời dài dòng, chậm. <b>B</b> tiếp tục kiểu làm đã thất bại năm lần. <b>C</b> tạo chỗ cho phần chữ không ai cần. <b>D</b> thêm nhấn mạnh, không thêm thông tin về dạng output hay phần chồng lấn."
+      },
+      "lesson": "486743-s03"
+    },
+    {
+      "id": "d6-q87",
+      "skill": "d6s3",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 2,
+      "stem": {
+        "en": "A wind-farm assistant books technicians through a <code>schedule_visit</code> tool and finishes each run with a report that a dashboard reads as JSON. Two defects appear in production: now and then <code>turbine_id</code> reaches the tool as free text and crashes the booking code, and some final reports have a sentence of prose around the JSON. Which TWO settings fix these defects at the API level? (Choose TWO.)",
+        "vi": "Một trợ lý trang trại điện gió đặt lịch kỹ thuật viên qua tool <code>schedule_visit</code> và kết thúc mỗi lần chạy bằng một báo cáo mà dashboard đọc dưới dạng JSON. Production có hai lỗi: thỉnh thoảng <code>turbine_id</code> tới tool dưới dạng chữ tự do làm hỏng code đặt lịch, và một số báo cáo cuối có câu văn bao quanh JSON. HAI thiết lập nào sửa các lỗi này ở mức API? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "A line in the system prompt asking for valid JSON everywhere, including in the arguments of every tool call",
+          "vi": "Một dòng trong system prompt yêu cầu JSON hợp lệ ở mọi nơi, kể cả trong tham số của mỗi lần gọi tool"
+        },
+        {
+          "en": "A prefilled <code>{</code> in the assistant turn, sent together with a JSON schema for the final report",
+          "vi": "Điền sẵn <code>{</code> trong assistant turn, gửi cùng một JSON schema cho báo cáo cuối"
+        },
+        {
+          "en": "<code>strict: true</code> on the <code>schedule_visit</code> tool definition",
+          "vi": "<code>strict: true</code> trong định nghĩa tool <code>schedule_visit</code>"
+        },
+        {
+          "en": "<code>output_config.format</code> with a <code>json_schema</code> that describes the report",
+          "vi": "<code>output_config.format</code> với một <code>json_schema</code> mô tả báo cáo"
+        },
+        {
+          "en": "A separate request for the report, because one request cannot constrain both tool inputs and final output",
+          "vi": "Một request riêng cho báo cáo, vì một request không thể ràng buộc cả input của tool lẫn output cuối"
+        }
+      ],
+      "answer": [
+        2,
+        3
+      ],
+      "explanation": {
+        "en": "<b>C</b> and <b>D</b> are correct. The two mechanisms guard different things: strict tool use holds the arguments Claude sends to the tool to the input schema, and the JSON output format holds the final answer to the report schema. <b>A</b> is only a request in words and can slip on inputs nobody tested. <b>B</b> fails because prefilling and JSON outputs are incompatible in one request. <b>E</b> is wrong: the two can be enabled together, so splitting the work adds a call for nothing.",
+        "vi": "<b>C</b> và <b>D</b> đúng. Hai cơ chế bảo vệ hai thứ khác nhau: strict tool use giữ tham số Claude gửi cho tool đúng với input schema, còn định dạng JSON output giữ câu trả lời cuối đúng với schema của báo cáo. <b>A</b> chỉ là lời yêu cầu và có thể trượt với input chưa ai test. <b>B</b> hỏng vì prefill và JSON outputs không dùng chung trong một request được. <b>E</b> sai: hai cơ chế bật cùng lúc được, nên tách việc ra chỉ tốn thêm một lần gọi."
+      },
+      "lesson": "486743-s02"
+    },
+    {
+      "id": "d6-q88",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A ticketing platform switches its seat-extraction call to JSON outputs with one fixed schema. After the release, monitoring shows two changes: the very first request took noticeably longer than the rest, and every request now reports slightly more input tokens, although the team did not touch the prompt text. The results are correct. How should the team read this?",
+        "vi": "Một nền tảng bán vé chuyển lần gọi trích xuất ghế ngồi sang JSON outputs với một schema cố định. Sau khi phát hành, hệ thống giám sát cho thấy hai thay đổi: request đầu tiên lâu hơn hẳn các request sau, và mọi request giờ báo nhiều input token hơn một chút, dù nhóm không đụng tới nội dung prompt. Kết quả đều đúng. Nhóm nên hiểu điều này thế nào?"
+      },
+      "options": [
+        {
+          "en": "The API is silently retrying malformed answers; loosen the schema until the extra tokens disappear",
+          "vi": "API đang âm thầm thử lại các câu trả lời sai dạng; hãy nới lỏng schema cho đến khi token thừa biến mất"
+        },
+        {
+          "en": "Both are normal: the schema is compiled once and reused, and the API adds a short format description to the input",
+          "vi": "Cả hai đều bình thường: schema được biên dịch một lần rồi dùng lại, và API thêm mô tả định dạng ngắn vào input"
+        },
+        {
+          "en": "The generated JSON is billed twice, as output and as input; ask for fewer fields to bring the count back down",
+          "vi": "JSON sinh ra bị tính phí hai lần, cả output lẫn input; hãy yêu cầu ít trường hơn để con số giảm trở lại"
+        },
+        {
+          "en": "The schema is recompiled on every call; send a slightly different schema each time so that it is never reused",
+          "vi": "Schema bị biên dịch lại ở mỗi lần gọi; hãy gửi schema hơi khác nhau mỗi lần để nó không bao giờ bị dùng lại"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. A new schema has to be turned into a grammar before generation can be constrained, so its first use is slower and later calls reuse the cached result. The API also inserts its own description of the format, and that text counts as input. <b>A</b> is wrong because the constraint applies while tokens are generated, so there is nothing malformed to retry. <b>C</b> describes billing that doesn't happen. <b>D</b> misreads the data, since only the first call was slow, and changing the schema each time would cause that delay again and again.",
+        "vi": "<b>B</b> đúng. Schema mới phải được chuyển thành grammar trước khi có thể ràng buộc việc sinh, nên lần dùng đầu chậm hơn và các lần sau dùng lại kết quả đã cache. API cũng chèn mô tả định dạng của riêng nó, và phần chữ đó được tính là input. <b>A</b> sai vì ràng buộc được áp dụng ngay khi sinh token, nên không có gì sai dạng để thử lại. <b>C</b> mô tả cách tính phí không hề xảy ra. <b>D</b> đọc sai dữ liệu, vì chỉ lần đầu chậm, và đổi schema mỗi lần sẽ gây lại độ trễ đó liên tục."
+      },
+      "lesson": "486743-s02"
+    },
+    {
+      "id": "d6-q89",
+      "skill": "d6s3",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A freight broker extracts <code>weight_kg</code> from shipping manifests with JSON outputs. Every response matches the schema, and code checks that the weight is present and positive. Yet some invoices are wrong: those manifests list both a gross and a net weight, and Claude returned the net figure when billing needs the gross. What should the team do?",
+        "vi": "Một công ty môi giới vận tải trích <code>weight_kg</code> từ bản kê hàng bằng JSON outputs. Mọi response đều khớp schema, và code kiểm tra rằng trọng lượng có mặt và dương. Vậy mà một số hoá đơn bị sai: các bản kê đó ghi cả trọng lượng cả bì và trọng lượng tịnh, và Claude trả về số tịnh trong khi khâu tính tiền cần số cả bì. Nhóm nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Tighten the validation in code so that it rejects any weight that is missing, zero or negative",
+          "vi": "Siết phần kiểm tra trong code để nó loại mọi trọng lượng bị thiếu, bằng không hoặc âm"
+        },
+        {
+          "en": "Replace JSON outputs with a strict tool, so that the API verifies the number against the manifest text",
+          "vi": "Thay JSON outputs bằng một strict tool, để API đối chiếu con số với nội dung bản kê"
+        },
+        {
+          "en": "Retry the affected manifests with the same prompt until two responses in a row give the same number",
+          "vi": "Chạy lại các bản kê bị lỗi với cùng một prompt cho đến khi hai response liên tiếp trả về cùng một con số"
+        },
+        {
+          "en": "State in the prompt that the gross weight is wanted, and add two-weight manifests to the eval set",
+          "vi": "Nêu rõ trong prompt rằng cần trọng lượng cả bì, và thêm các bản kê có hai trọng lượng vào bộ eval"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct. Both numbers are well-formed, so shape checks can never tell them apart; the prompt has to say which one is meant, and graded cases with two weights show whether the change works and catch the fault if it returns. <b>A</b> repeats checks that the wrong value already passes. <b>B</b> overstates strict tools: they enforce the declared schema, not agreement with the source. <b>C</b> can settle on the same wrong figure twice, because the instruction is still ambiguous.",
+        "vi": "<b>D</b> đúng. Cả hai con số đều đúng dạng, nên kiểm tra hình thức không bao giờ phân biệt được; prompt phải nói rõ cần số nào, và các ca có hai trọng lượng kèm đáp án trong eval cho thấy thay đổi có hiệu quả không và bắt được lỗi nếu nó quay lại. <b>A</b> lặp lại những kiểm tra mà giá trị sai vốn đã vượt qua. <b>B</b> nói quá về strict tool: nó thực thi schema đã khai báo, không bảo đảm khớp với nguồn. <b>C</b> có thể ra cùng con số sai hai lần, vì chỉ dẫn vẫn mơ hồ."
+      },
+      "lesson": "486745-s03"
+    },
+    {
+      "id": "d6-q90",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An elevator manufacturer indexes its service manuals for retrieval, cutting the text every 60 tokens with no overlap. Technicians report half-right answers: Claude states a procedure correctly but omits the warning printed immediately after it. The logs show that the piece holding the procedure is retrieved, while the piece holding the warning usually is not. Which change addresses the cause?",
+        "vi": "Một hãng thang máy lập index cho tài liệu bảo dưỡng để truy xuất, cắt văn bản cứ 60 token một đoạn, không chồng lấn. Kỹ thuật viên báo rằng câu trả lời chỉ đúng một nửa: Claude nêu đúng quy trình nhưng bỏ sót cảnh báo in ngay sau đó. Log cho thấy đoạn chứa quy trình được truy xuất, còn đoạn chứa cảnh báo thường thì không. Thay đổi nào xử lý đúng nguyên nhân?"
+      },
+      "options": [
+        {
+          "en": "Cut the text into 30-token pieces, so that every procedure and every warning matches a query more precisely",
+          "vi": "Cắt văn bản thành các đoạn 30 token, để mỗi quy trình và mỗi cảnh báo khớp với câu hỏi chính xác hơn"
+        },
+        {
+          "en": "Store each manual as a single chunk, so that a procedure and its warning can never end up apart",
+          "vi": "Lưu mỗi cuốn tài liệu thành một chunk duy nhất, để quy trình và cảnh báo của nó không bao giờ bị tách rời"
+        },
+        {
+          "en": "Split the manuals by section and let neighboring chunks share a little text at their edges",
+          "vi": "Chia tài liệu theo mục và cho các chunk liền kề dùng chung một ít văn bản ở phần rìa"
+        },
+        {
+          "en": "Tell Claude in the system prompt to add the usual safety warnings from its own knowledge of elevators",
+          "vi": "Dặn Claude trong system prompt tự thêm các cảnh báo an toàn thường gặp từ hiểu biết của nó về thang máy"
+        }
+      ],
+      "answer": [
+        2
+      ],
+      "explanation": {
+        "en": "<b>C</b> is correct. The pieces are too small to carry their own context, and related facts fall on opposite sides of a cut. Splitting along sections keeps connected text together, and a small overlap protects facts that straddle a boundary. <b>A</b> makes the fragments smaller still. <b>B</b> goes too far the other way: a huge chunk blends many topics, so it matches specific questions poorly and fills the context. <b>D</b> replaces the manufacturer's text with recollection, so the warning may not be the one in the manual.",
+        "vi": "<b>C</b> đúng. Các đoạn quá nhỏ để tự mang đủ ngữ cảnh, và các dữ kiện liên quan rơi về hai phía của vết cắt. Chia theo mục giữ phần chữ liên quan ở cùng nhau, và chồng lấn nhỏ bảo vệ dữ kiện nằm vắt qua ranh giới. <b>A</b> làm các mảnh còn nhỏ hơn nữa. <b>B</b> đi quá xa về phía ngược lại: chunk khổng lồ trộn nhiều chủ đề, nên khớp kém với câu hỏi cụ thể và làm đầy context. <b>D</b> thay văn bản của hãng bằng trí nhớ, nên cảnh báo có thể không phải cảnh báo trong tài liệu."
+      },
+      "lesson": "486743-s13"
+    },
+    {
+      "id": "d6-q91",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A spare-parts distributor answers questions from an embedding-based index of product sheets. General questions work well. When a mechanic asks about part <code>KX-4471-B</code>, the search often returns sheets for similar pumps, and the sheet that contains that exact code ranks too low to be passed to Claude. What is the most suitable improvement?",
+        "vi": "Một nhà phân phối phụ tùng trả lời câu hỏi từ index phiếu sản phẩm dựa trên embedding. Các câu hỏi chung hoạt động tốt. Khi thợ máy hỏi về phụ tùng <code>KX-4471-B</code>, phép tìm thường trả về phiếu của các máy bơm tương tự, còn phiếu chứa đúng mã đó xếp hạng quá thấp nên không được đưa cho Claude. Cải tiến nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Run a keyword search alongside the embedding search and combine their results",
+          "vi": "Chạy tìm kiếm theo từ khoá song song với tìm kiếm embedding rồi gộp kết quả"
+        },
+        {
+          "en": "Pass only the single closest embedding match to Claude, to keep similar pumps out",
+          "vi": "Chỉ đưa cho Claude một kết quả embedding gần nhất, để loại các máy bơm tương tự"
+        },
+        {
+          "en": "Use a more capable Claude tier, which can recognize the right part from related sheets",
+          "vi": "Dùng tier Claude mạnh hơn, vốn có thể nhận ra đúng phụ tùng từ các phiếu liên quan"
+        },
+        {
+          "en": "Ask Claude to answer part-code questions from memory when the sheets look unrelated",
+          "vi": "Yêu cầu Claude trả lời câu hỏi về mã phụ tùng từ trí nhớ khi các phiếu trông không liên quan"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct. Embeddings rank by closeness of meaning, so a page about a similar pump can beat the page that has the exact code. A lexical match finds the literal string, and running both covers general questions and identifiers. <b>B</b> narrows the results to the type of match that is already wrong. <b>C</b> doesn't help, because the model can only reason over the pages it receives and the right one never arrives. <b>D</b> invites a made-up answer on a niche detail, where recall is weakest.",
+        "vi": "<b>A</b> đúng. Embedding xếp hạng theo độ gần về nghĩa, nên trang nói về máy bơm tương tự có thể thắng trang có đúng mã. Khớp từ vựng tìm được đúng chuỗi ký tự, và chạy cả hai bao được cả câu hỏi chung lẫn mã định danh. <b>B</b> thu hẹp kết quả về đúng kiểu khớp vốn đã sai. <b>C</b> không giúp, vì model chỉ suy luận được trên các trang nó nhận và trang đúng không bao giờ tới. <b>D</b> dễ sinh câu trả lời bịa về một chi tiết hẹp, nơi trí nhớ của model yếu nhất."
+      },
+      "lesson": "486743-s13"
+    },
+    {
+      "id": "d6-q92",
+      "skill": "d6s4",
+      "type": "multi",
+      "select": 2,
+      "difficulty": 3,
+      "stem": {
+        "en": "A botanical garden's assistant retrieves care sheets and passes them to Claude. The logs show that the right sheets come back every time, yet answers contain generic advice that contradicts them. In the final prompt, the place reserved for the sheets holds a raw dump of Python dictionaries, because the retriever returns a list of objects while the prompt template expects plain text. Tests for each function pass. Which TWO actions should the team take? (Choose TWO.)",
+        "vi": "Trợ lý của một vườn thực vật truy xuất phiếu chăm sóc cây rồi đưa cho Claude. Log cho thấy lần nào cũng lấy đúng phiếu, nhưng câu trả lời lại chứa lời khuyên chung chung trái với phiếu. Trong prompt cuối, chỗ dành cho phiếu lại là bản in thô các dictionary Python, vì hàm truy xuất trả về danh sách object còn prompt template chờ văn bản thuần. Test của từng hàm đều đạt. Nhóm nên làm HAI việc nào? (Chọn HAI.)"
+      },
+      "options": [
+        {
+          "en": "Rebuild the index with a different embedding model, so that the retrieved sheets match each question more closely",
+          "vi": "Dựng lại index bằng embedding model khác, để các phiếu truy xuất được khớp sát hơn với từng câu hỏi"
+        },
+        {
+          "en": "Turn the retrieved objects into the text layout that the prompt template expects",
+          "vi": "Chuyển các object truy xuất được sang dạng văn bản mà prompt template mong đợi"
+        },
+        {
+          "en": "Add more unit tests around the retriever, since that is the function which returned the unexpected type",
+          "vi": "Thêm unit test quanh hàm truy xuất, vì đó là hàm đã trả về kiểu dữ liệu ngoài dự kiến"
+        },
+        {
+          "en": "Give Claude permission to rely on general plant knowledge whenever the supplied sheets are hard to read",
+          "vi": "Cho phép Claude dựa vào kiến thức chung về cây trồng mỗi khi các phiếu được cung cấp khó đọc"
+        },
+        {
+          "en": "Add an integration test that sends real retrieved sheets through the prompt builder to the model",
+          "vi": "Thêm integration test đưa phiếu truy xuất thật đi qua bước dựng prompt tới model"
+        }
+      ],
+      "answer": [
+        1,
+        4
+      ],
+      "explanation": {
+        "en": "<b>B</b> and <b>E</b> are correct. Retrieval worked; the break is in the handoff, where the sheets arrive in a form the prompt wasn't built for and Claude falls back on what it already knows. Converting the format repairs the seam, and a test that drives both parts together with real data keeps it repaired. <b>A</b> tunes the step that already returns the right sheets. <b>C</b> tests a function that is correct on its own, so it would pass again. <b>D</b> makes the ungrounded answers official.",
+        "vi": "<b>B</b> và <b>E</b> đúng. Bước truy xuất hoạt động tốt; chỗ gãy nằm ở khâu bàn giao, nơi các phiếu tới dưới dạng mà prompt không được thiết kế để nhận và Claude quay về những gì nó đã biết. Chuyển đổi định dạng sửa được mối nối, và một test chạy cả hai phần cùng nhau bằng dữ liệu thật giữ cho nó không hỏng lại. <b>A</b> tinh chỉnh bước vốn đã trả đúng phiếu. <b>C</b> test một hàm tự nó đã đúng, nên sẽ lại đạt. <b>D</b> hợp thức hoá các câu trả lời không có căn cứ."
+      },
+      "lesson": "486745-s06"
+    },
+    {
+      "id": "d6-q93",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "An airline's operations wiki is edited dozens of times a day. Planners ask questions such as which gate changes affect crews that are already close to their duty limit, and answering means following several linked pages. The current design embeds the wiki every night and makes one top-5 lookup per question; answers are often outdated or incomplete. Planners accept a slower reply if it is right. Which design fits best?",
+        "vi": "Wiki vận hành của một hãng bay được sửa hàng chục lần mỗi ngày. Người lập kế hoạch hỏi những câu như thay đổi cổng nào ảnh hưởng tới các tổ bay đã gần chạm giới hạn giờ làm, và để trả lời phải lần theo nhiều trang liên kết. Thiết kế hiện tại tạo embedding cho wiki mỗi đêm và chỉ tra top-5 một lần cho mỗi câu hỏi; câu trả lời thường lỗi thời hoặc thiếu. Họ chấp nhận trả lời chậm hơn nếu đúng. Thiết kế nào phù hợp nhất?"
+      },
+      "options": [
+        {
+          "en": "Keep the nightly index and raise the lookup from the top 5 to the top 20 pages for each question",
+          "vi": "Giữ index hằng đêm và tăng số trang tra từ top 5 lên top 20 cho mỗi câu hỏi"
+        },
+        {
+          "en": "Put the entire wiki into the system prompt every morning and cache it so that planners can query it all day",
+          "vi": "Đưa toàn bộ wiki vào system prompt mỗi sáng và cache lại để người lập kế hoạch hỏi suốt cả ngày"
+        },
+        {
+          "en": "Keep the single lookup and add a prompt line telling Claude that some of the pages may be out of date",
+          "vi": "Giữ cách tra một lần và thêm một dòng trong prompt báo cho Claude rằng một số trang có thể đã cũ"
+        },
+        {
+          "en": "Give Claude tools to search and read the live wiki over several rounds until it can answer",
+          "vi": "Cho Claude các tool để tìm và đọc wiki đang chạy qua nhiều vòng cho đến khi trả lời được"
+        }
+      ],
+      "answer": [
+        3
+      ],
+      "explanation": {
+        "en": "<b>D</b> is correct. Searching at question time reads the current pages, so nothing goes stale, and several rounds let Claude follow one page to the next, which these questions require. The price is more tokens and time per question, which the planners accept. <b>A</b> fetches more pages from the same day-old copy, still in one pass. <b>B</b> freezes the wiki at breakfast time and fills the context with mostly irrelevant pages. <b>C</b> admits the staleness without giving Claude any way to fetch newer content.",
+        "vi": "<b>D</b> đúng. Tìm kiếm ngay lúc hỏi sẽ đọc các trang hiện hành nên không có gì bị cũ, và nhiều vòng cho phép Claude lần từ trang này sang trang khác, đúng thứ các câu hỏi này cần. Cái giá là nhiều token và thời gian hơn cho mỗi câu hỏi, điều họ chấp nhận. <b>A</b> lấy nhiều trang hơn từ cùng bản sao của ngày hôm trước, vẫn chỉ một lượt. <b>B</b> đóng băng wiki ở thời điểm buổi sáng và làm đầy context bằng các trang phần lớn không liên quan. <b>C</b> thừa nhận dữ liệu cũ mà không cho Claude cách nào lấy nội dung mới hơn."
+      },
+      "lesson": "486743-s13"
+    },
+    {
+      "id": "d6-q94",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 2,
+      "stem": {
+        "en": "A pension provider answers questions from a stable library of plan documents. Logs show that about 85% of questions need a single fact, such as a contribution limit, while the rest compare rules across several plans. The team uses iterative, multi-round search for everything: quality is good, but cost and latency are far above target. One-pass retrieval for everything was cheaper but gave shallow comparisons. What should they do?",
+        "vi": "Một nhà cung cấp lương hưu trả lời câu hỏi từ thư viện tài liệu chương trình ổn định. Log cho thấy khoảng 85% câu hỏi chỉ cần một dữ kiện, như mức đóng tối đa, phần còn lại so sánh quy định giữa nhiều chương trình. Nhóm dùng tìm kiếm lặp nhiều vòng cho tất cả: chất lượng tốt nhưng chi phí và độ trễ vượt xa mục tiêu. Truy xuất một lượt cho tất cả thì rẻ hơn nhưng phần so sánh hời hợt. Họ nên làm gì?"
+      },
+      "options": [
+        {
+          "en": "Use one-pass retrieval for every question, and lengthen the prompt so that comparisons come out in more depth",
+          "vi": "Dùng truy xuất một lượt cho mọi câu hỏi, và viết prompt dài hơn để phần so sánh được sâu hơn"
+        },
+        {
+          "en": "Let a small classification call send lookups to one-pass retrieval and comparisons to iterative search",
+          "vi": "Dùng một lần gọi phân loại nhỏ đưa câu tra cứu sang truy xuất một lượt, câu so sánh sang tìm kiếm lặp"
+        },
+        {
+          "en": "Keep iterative search for every question, and cap it at one round so that cost and latency meet the target",
+          "vi": "Giữ tìm kiếm lặp cho mọi câu hỏi, và giới hạn ở một vòng để chi phí và độ trễ đạt mục tiêu"
+        },
+        {
+          "en": "Run both methods on every question, and let Claude choose whichever of the two answers looks more complete",
+          "vi": "Chạy cả hai cách cho mọi câu hỏi, rồi để Claude chọn trong hai câu trả lời câu nào trông đầy đủ hơn"
+        }
+      ],
+      "answer": [
+        1
+      ],
+      "explanation": {
+        "en": "<b>B</b> is correct. The traffic is mixed, so a cheap routing step pays for itself: most questions take the inexpensive path, and only those that need several passes get them. <b>A</b> brings back the shallow comparisons, because a longer prompt can't supply passages that were never fetched. <b>C</b> amounts to one-pass retrieval under another name, with the same weakness. <b>D</b> costs even more than today on every single question. If all questions were alike, a router would add nothing.",
+        "vi": "<b>B</b> đúng. Lưu lượng là hỗn hợp, nên bước định tuyến rẻ sẽ tự bù chi phí: phần lớn câu hỏi đi đường rẻ, và chỉ những câu cần nhiều lượt mới dùng nhiều lượt. <b>A</b> đưa trở lại phần so sánh hời hợt, vì prompt dài hơn không cung cấp được những đoạn chưa từng được lấy về. <b>C</b> thực chất là truy xuất một lượt dưới tên khác, với cùng điểm yếu. <b>D</b> còn tốn hơn hiện nay ở từng câu hỏi. Nếu mọi câu hỏi đều giống nhau thì router không mang lại gì."
+      },
+      "lesson": "486745-s05"
+    },
+    {
+      "id": "d6-q95",
+      "skill": "d6s4",
+      "type": "single",
+      "select": 1,
+      "difficulty": 1,
+      "stem": {
+        "en": "A parking app lets drivers ask Claude about street rules in small towns. The prompt includes no documents and no tools. Answers sound equally sure everywhere, but in one town, where the council changed its permit zones last month, Claude keeps describing the old zones. In large, well-known cities the general answers are usually fine. What is the right fix?",
+        "vi": "Một app đỗ xe cho tài xế hỏi Claude về quy định đường phố ở các thị trấn nhỏ. Prompt không kèm tài liệu và không có tool nào. Câu trả lời ở đâu cũng chắc chắn như nhau, nhưng tại một thị trấn, nơi hội đồng vừa đổi khu vực cấp phép tháng trước, Claude cứ mô tả khu vực cũ. Ở các thành phố lớn, nổi tiếng, câu trả lời chung thường ổn. Cách sửa đúng là gì?"
+      },
+      "options": [
+        {
+          "en": "Supply the town's current rules with each question, through retrieval or a lookup tool",
+          "vi": "Cung cấp quy định hiện hành của thị trấn theo từng câu hỏi, qua truy xuất hoặc tool tra cứu"
+        },
+        {
+          "en": "Correct Claude once in a conversation, so that it has learned the new zones for later drivers",
+          "vi": "Sửa cho Claude một lần trong một hội thoại, để nó học được khu vực mới cho các tài xế sau"
+        },
+        {
+          "en": "State today's date in the prompt, so that Claude can work out which rules have changed since",
+          "vi": "Ghi ngày hôm nay vào prompt, để Claude tự suy ra những quy định nào đã thay đổi từ đó đến nay"
+        },
+        {
+          "en": "Accept answers that sound certain, and show a warning only when Claude's wording sounds unsure",
+          "vi": "Chấp nhận các câu trả lời nghe chắc chắn, và chỉ hiện cảnh báo khi lời văn của Claude nghe thiếu chắc chắn"
+        }
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": {
+        "en": "<b>A</b> is correct. The model's own knowledge stops at its training cutoff and is thin on local, niche subjects, so a recent small-town change is precisely what it cannot know. Search, retrieval or a tool brings that information into the request. <b>B</b> fails because a correction lives only in that conversation; the model does not learn from it. <b>C</b> tells Claude what day it is, not what the council decided. <b>D</b> trusts tone, which is a poor guide: stale answers sound as confident as good ones.",
+        "vi": "<b>A</b> đúng. Kiến thức sẵn có của model dừng ở mốc huấn luyện và mỏng với các chủ đề địa phương, hẹp, nên thay đổi gần đây ở một thị trấn nhỏ đúng là thứ nó không thể biết. Tìm kiếm, truy xuất hoặc tool đưa thông tin đó vào request. <b>B</b> hỏng vì lời sửa chỉ tồn tại trong hội thoại đó; model không học từ nó. <b>C</b> cho Claude biết hôm nay là ngày nào, không cho biết hội đồng đã quyết định gì. <b>D</b> tin vào giọng văn, vốn là chỉ dấu kém: câu trả lời cũ nghe cũng tự tin như câu trả lời đúng."
+      },
+      "lesson": "456452"
+    }
+  ]
+}
