@@ -102,6 +102,12 @@ def build_cert(cert):
       print(f"{did}: {len(d.get('skills', []))} skills, {len(d.get('questions', []))} questions, {multi} multi, longest-correct {longest}/{len(singles)}, positions {dict(sorted(pos.items()))}")
       domains.append(d)
 
+  rp = os.path.join(base, 'removed.json')   # retired question ids: never reuse them, learners' saved history still refers to them
+  gone = json.load(open(rp, encoding='utf-8')) if os.path.exists(rp) else []
+  for d in domains:
+      for q in d.get('questions', []):
+          if q.get('id') in gone:
+              problems.append(f"{q['id']}: id was retired in removed.json")
   if problems:
       print(f'\n{cert["id"]}: {len(problems)} problem(s):')
       for p in problems[:80]:
@@ -117,7 +123,7 @@ def build_cert(cert):
       f.write(f'(window.CERT_DATA=window.CERT_DATA||{{}})["{cert["id"]}"]=')
       f.write(payload)
       f.write(';\n')
-  return dict(cert, ver=ver, nq=total, nd=len(domains), ns=sum(len(d.get('skills', [])) for d in domains))
+  return dict(cert, **({'gone': gone} if gone else {}), ver=ver, nq=total, nd=len(domains), ns=sum(len(d.get('skills', [])) for d in domains))
 
 
 manifest = [m for m in (build_cert(c) for c in CERTS) if m]

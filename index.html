@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 
-<script src="certs.js?v=94e7d23c"></script>
+<script src="certs.js?v=9b2f9727"></script>
 <script src="firebase-config.js?v=5"></script>
 <script>
 {
@@ -348,6 +348,9 @@ const record = (q, sel) => {
 };
 const mastery = d => { const qs = d.questions || []; if (!qs.length) return [0, 0, 0]; let seen = 0, ok = 0; qs.forEach(q => { const h = hist[q.id]; if (h) { seen++; if (h.last) ok++; } }); return [ok, seen, qs.length]; };
 
+/* an unfinished exam that contains retired questions cannot continue; a finished one stays reviewable */
+const dropStaleExam = () => { if (exam && !exam.done && exam.ids && exam.ids.some(x => !QBY[x])) exam = null; };
+
 /* ---------- switch certification ---------- */
 const useCert = id => {
   C = CBY[id];
@@ -363,7 +366,7 @@ const useCert = id => {
   hist = store.get('hist', {}); results = store.get('results', []); exam = store.get('exam', null);
   prac = store.get('prac', {dom: 'all', skill: 'all', status: 'all', seed: 1, i: 0});
   mmOpen = store.get('mm', {});
-  if (exam && exam.ids && exam.ids.some(x => !QBY[x])) exam = null;
+  dropStaleExam();
   FORMS = buildForms();
   pSel = []; pShown = false; showNav = false; confirmOpen = false; rvFilter = 'all'; resetAsk = false;
   store.set('last', id);
@@ -392,7 +395,7 @@ const renderNav = cur => {
 };
 
 /* hub: pick a certification */
-const certProgress = c => { const h = rawGet(pfx(c.id) + 'hist', {}); const seen = Object.keys(h).length; const ok = Object.values(h).filter(x => x.last).length; return [ok, seen, c.nq || 0]; };
+const certProgress = c => { const h = rawGet(pfx(c.id) + 'hist', {}); (c.gone || []).forEach(id => delete h[id]); const seen = Object.keys(h).length; const ok = Object.values(h).filter(x => x.last).length; return [ok, seen, c.nq || 0]; };
 const viewHub = () => `
   <section class="band hero"><div class="wrap">
     <h1>${bi('Claude certification prep', 'Luyện thi chứng chỉ Claude')}</h1>
@@ -613,10 +616,10 @@ let showNav = false, confirmOpen = false, rvFilter = 'all';
 const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const isPrep = f => QBY[(FORMS[f] || [])[0]]?.set === 'prep';
 const formName = f => f === 'r' ? tp({en: 'Random form', vi: 'Đề ngẫu nhiên'}) : f === 's' ? tp({en: 'Smart form', vi: 'Đề thông minh'}) : isPrep(f) ? tp({en: `Form ${f + 1} · Prep path`, vi: `Đề ${f + 1} · Lộ trình prep`}) : tp({en: `Form ${f + 1}`, vi: `Đề ${f + 1}`});
-const bestOf = f => { const rs = results.filter(r => r.form === f || (r.form === undefined && f < 3 && new RegExp(`(Form|Đề) ${f + 1}(\\D|$)`).test(r.name))); return rs.length ? Math.max(...rs.map(r => r.pct)) : null; };
+const bestOf = f => { const rs = results.filter(r => (r.rev || 0) === (C.formsRev || 0) && (r.form === f || r.form === undefined && f < 3 && new RegExp(`(Form|Đề) ${f + 1}(\\D|$)`).test(r.name))); return rs.length ? Math.max(...rs.map(r => r.pct)) : null; };
 const startExam = f => {
   const ids = f === 'r' ? randomForm(Date.now() % 100000) : f === 's' ? smartForm(Date.now() % 100000) : FORMS[f];
-  exam = {form: f, name: formName(f), ids, ans: {}, flag: {}, cur: 0, started: Date.now(), end: Date.now() + EXAM_MIN * 60000, done: false};
+  exam = {form: f, rev: C.formsRev || 0, name: formName(f), ids, ans: {}, flag: {}, cur: 0, started: Date.now(), end: Date.now() + EXAM_MIN * 60000, done: false};
   save(); go();
 };
 const finishExam = () => {
@@ -625,7 +628,7 @@ const finishExam = () => {
   exam.ids.forEach(id => { const q = QBY[id]; if (!q) return; const sel = exam.ans[id] || []; const ok = same(sel, q.answer); if (ok) c++; per[q.dom.id] = per[q.dom.id] || [0, 0]; per[q.dom.id][1]++; if (ok) per[q.dom.id][0]++; if (sel.length) record(q, sel); });
   exam.done = true; exam.score = c; exam.per = per;
   const now = new Date();
-  results.push({ts: Date.now(), form: exam.form, name: exam.name, pct: Math.round(c / exam.ids.length * 100), c, n: exam.ids.length, date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`, per});
+  results.push({ts: Date.now(), form: exam.form, rev: exam.rev || 0, name: exam.name, pct: Math.round(c / exam.ids.length * 100), c, n: exam.ids.length, date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`, per});
   results = results.slice(-30); store.set('results', results);
   confirmOpen = false; save(); go();
 };
@@ -713,6 +716,7 @@ const mergeRemote = r => {
   all.sort((x, y) => (x.ts || 0) - (y.ts || 0) || String(x.date).localeCompare(String(y.date)));
   results = all.slice(-30);
   if (r.exam && (!exam || (r.exam.started || 0) > (exam.started || 0))) exam = r.exam;
+  dropStaleExam();
 };
 const push = async () => {
   if (!fb || !me || !C || pulled !== C.id) return;

@@ -1621,42 +1621,6 @@
       }
     },
     {
-      "id": "d8-q20",
-      "skill": "d8s4",
-      "type": "single",
-      "select": 1,
-      "difficulty": 3,
-      "stem": {
-        "en": "A manufacturing company routes Claude Code through its existing LLM gateway by setting ANTHROPIC_BASE_URL. After rollout, newer Claude Code features fail with request errors for gateway users but work for developers who bypass it, and the gateway logs show it forwards only a fixed allowlist of headers. Separately, finance sees usage that never touched the gateway, because some developers unset the variable or point it at their own proxy. What is the best course of action?",
-        "vi": "Một công ty sản xuất định tuyến Claude Code qua LLM gateway sẵn có bằng cách đặt ANTHROPIC_BASE_URL. Sau khi triển khai, các tính năng mới của Claude Code lỗi request với người dùng qua gateway nhưng vẫn chạy với developer đi vòng qua nó, và log gateway cho thấy nó chỉ chuyển tiếp một danh sách header cố định. Riêng bộ phận tài chính thấy có usage không hề đi qua gateway, vì một số developer bỏ biến này hoặc trỏ nó tới proxy riêng. Hướng xử lý tốt nhất là gì?"
-      },
-      "options": [
-        {
-          "en": "Keep the gateway stripping unrecognized headers for security reasons, and tell developers to avoid newer features until the gateway vendor adds explicit support.",
-          "vi": "Giữ gateway loại bỏ header lạ vì lý do bảo mật, và bảo developer tránh tính năng mới cho đến khi nhà cung cấp gateway hỗ trợ rõ ràng."
-        },
-        {
-          "en": "Replace the per-developer gateway credentials with one shared organization key, so that every request is authenticated and accepted consistently.",
-          "vi": "Thay credential gateway riêng của từng developer bằng một key chung của tổ chức, để mọi request được xác thực và chấp nhận nhất quán."
-        },
-        {
-          "en": "Publish setup instructions on the internal wiki and ask every developer to confirm in a quarterly survey that they route through the gateway.",
-          "vi": "Đăng hướng dẫn cài đặt lên wiki nội bộ và yêu cầu mọi developer xác nhận trong khảo sát hằng quý rằng họ định tuyến qua gateway."
-        },
-        {
-          "en": "Have the gateway forward the headers Claude Code needs and stay current; push base URL and per-developer keys via managed settings, pinning allowedProviders.",
-          "vi": "Cho gateway chuyển tiếp các header Claude Code cần và luôn cập nhật; đẩy base URL và key riêng từng developer qua managed settings, ghim allowedProviders."
-        }
-      ],
-      "answer": [
-        3
-      ],
-      "explanation": {
-        "en": "D is correct: both problems have configuration root causes. A gateway that drops headers Claude Code depends on breaks the features that need them, so it must forward them and be kept current as Claude Code evolves. Distributing the base URL and individual credentials through managed settings, and restricting allowed providers to the custom endpoint, stops sessions from going anywhere else while keeping per-developer attribution. A accepts broken features as normal. B destroys per-developer attribution and makes offboarding a key rotation for everyone. C is voluntary and unverifiable.",
-        "vi": "D đúng: cả hai vấn đề đều có nguyên nhân gốc ở cấu hình. Gateway bỏ các header mà Claude Code dựa vào sẽ làm hỏng tính năng cần chúng, nên phải chuyển tiếp và cập nhật kịp theo Claude Code. Phân phối base URL và credential riêng qua managed settings, và giới hạn allowed providers vào custom endpoint, ngăn phiên đi đến nơi khác mà vẫn giữ việc quy usage cho từng developer. A chấp nhận tính năng hỏng là bình thường. B phá bỏ việc quy usage theo developer và biến mỗi lần có người nghỉ việc thành việc xoay key cho tất cả. C mang tính tự nguyện và không kiểm chứng được."
-      }
-    },
-    {
       "id": "d8-q21",
       "skill": "d8s4",
       "type": "single",
@@ -1876,47 +1840,6 @@
         "vi": "B đúng. Chia việc tốt là đưa contract dùng chung lên trước và chỉ song song hóa phần việc phụ thuộc vào một interface đã cố định; trình tự expand-migrate-contract giữ cho mọi trạng thái trung gian đều deploy được. A đẩy việc phối hợp sang trao đổi giữa các model, vốn không tất định và chính là thứ đã thất bại. C sửa quá tay: khi contract đã có, 14 migration phía consumer là độc lập và song song hóa tốt. D gỡ bỏ chính kiểm tra duy nhất chạy test trên kết quả kết hợp, nên lỗi ngữ nghĩa sẽ rơi vào main thay vì bị bắt."
       },
       "select": 1
-    },
-    {
-      "id": "d8-q27",
-      "skill": "d8s1",
-      "type": "multi",
-      "difficulty": 3,
-      "stem": {
-        "en": "A SaaS company scaled its coding-agent fleet from 10 to 60 concurrent agents, all sharing one organization API key. Fleet dashboards now show 429 errors in waves every few minutes, tool calls timing out, and median task duration tripled even though tokens per completed task are unchanged. Traces show agents retrying immediately and almost in lockstep after each wave of errors. Which TWO actions best restore throughput? (Choose TWO.)",
-        "vi": "Một công ty SaaS mở rộng fleet coding agent từ 10 lên 60 agent chạy đồng thời, tất cả dùng chung một API key của tổ chức. Dashboard của fleet giờ cho thấy lỗi 429 thành từng đợt vài phút một lần, tool call bị timeout, và thời gian trung vị mỗi task tăng gấp ba dù số token cho mỗi task hoàn thành không đổi. Trace cho thấy agent retry ngay lập tức và gần như đồng loạt sau mỗi đợt lỗi. HAI hành động nào khôi phục throughput tốt nhất? (Chọn HAI.)"
-      },
-      "options": [
-        {
-          "en": "Enforce a fleet-level concurrency and token-rate budget (e.g. at the gateway or orchestrator) sized below the organization's rate limits.",
-          "vi": "Áp ngân sách đồng thời và tốc độ token ở cấp fleet (ví dụ tại gateway hoặc orchestrator), đặt thấp hơn rate limit của tổ chức."
-        },
-        {
-          "en": "Raise every agent's retry count to ten immediate attempts so that no task ever fails permanently because of a temporary rate-limit error.",
-          "vi": "Tăng số lần retry tức thì của mỗi agent lên mười để không task nào thất bại vĩnh viễn chỉ vì lỗi rate limit tạm thời."
-        },
-        {
-          "en": "Use exponential backoff with jitter that honors retry-after, so retries spread out instead of arriving as a synchronized storm.",
-          "vi": "Dùng exponential backoff có jitter và tôn trọng retry-after, để các lần retry trải ra thay vì dồn thành một cơn bão đồng bộ."
-        },
-        {
-          "en": "Switch every agent to the largest available model so that each task needs fewer turns and therefore sends fewer API requests overall.",
-          "vi": "Chuyển mọi agent sang model lớn nhất hiện có để mỗi task cần ít lượt hơn và do đó ít request API hơn."
-        },
-        {
-          "en": "Give each agent its own new API key in the same organization so that each one gets a separate rate-limit allowance.",
-          "vi": "Cấp cho mỗi agent một API key mới riêng trong cùng tổ chức để mỗi agent có một hạn mức rate limit riêng."
-        }
-      ],
-      "answer": [
-        0,
-        2
-      ],
-      "explanation": {
-        "en": "A and C are correct. The binding constraint is the shared rate limit, and the symptom pattern (waves, lockstep retries) is a retry storm. A caps fleet demand to what the limit can absorb, queueing work instead of failing it; C de-synchronizes retries so the fleet stops hammering the API at the same instant. B amplifies the storm. D changes cost and quality, not request rate, and larger models often have tighter limits. E misunderstands rate limits, which apply at the organization level rather than per key, and it multiplies credentials to manage.",
-        "vi": "A và C đúng. Ràng buộc then chốt là rate limit dùng chung, và dạng triệu chứng (từng đợt, retry đồng loạt) là một cơn bão retry. A giới hạn nhu cầu của fleet ở mức hạn mức chịu được, xếp hàng công việc thay vì làm nó thất bại; C phá thế đồng bộ của retry để fleet ngừng dồn dập gọi API cùng một lúc. B khuếch đại cơn bão. D thay đổi chi phí và chất lượng chứ không thay đổi tốc độ request, và model lớn thường có limit chặt hơn. E hiểu sai rate limit, vốn áp ở cấp tổ chức chứ không theo từng key, lại nhân thêm credential phải quản lý."
-      },
-      "select": 2
     },
     {
       "id": "d8-q28",
