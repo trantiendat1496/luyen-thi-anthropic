@@ -1,0 +1,359 @@
+{
+ "set": "prep",
+ "theory": {
+  "d5s1": [
+   {
+    "term": {
+     "en": "Evals for agent configuration",
+     "vi": "Eval cho cấu hình agent"
+    },
+    "body": {
+     "en": "CLAUDE.md, skills and hooks change agent behavior, so they need a gate like code does. Build tasks from <b>real past work</b>, check out the commit <b>before</b> the original change, and let the agent redo it. Keep the graders outside its checkout and score its diff on a clean copy. Do not run the config under test with <code>--bare</code>: that mode skips CLAUDE.md, skills and hooks, so both versions would score the same.",
+     "vi": "CLAUDE.md, skill và hook làm thay đổi hành vi agent, nên cần có cổng kiểm soát như code. Dựng task từ <b>công việc thật trong quá khứ</b>, checkout commit <b>trước</b> thay đổi gốc và để agent làm lại. Giữ grader ngoài checkout của agent và chấm diff trên một bản sao sạch. Đừng chạy cấu hình cần kiểm tra với <code>--bare</code>: chế độ này bỏ qua CLAUDE.md, skill và hook, nên hai phiên bản sẽ cho điểm như nhau."
+    }
+   },
+   {
+    "term": {
+     "en": "With-skill vs without-skill baseline",
+     "vi": "Baseline có skill và không có skill"
+    },
+    "body": {
+     "en": "A high score with a skill loaded does not show that the skill helped, because Claude may do as well without it. Run the same prompts in fresh sessions with the skill on and off, and read the <b>difference</b>. For a skill shipped in a plugin, <code>claude plugin eval</code> runs both arms and reports the delta. Include prompts that should <b>not</b> trigger the skill. When iterating, change one thing at a time so that a gain has a known cause.",
+     "vi": "Điểm cao khi có skill chưa chứng tỏ skill có ích, vì Claude có thể làm tốt ngang vậy khi không có nó. Chạy cùng các prompt trong phiên mới, một lần bật và một lần tắt skill, rồi đọc <b>độ chênh</b>. Với skill đóng gói trong plugin, <code>claude plugin eval</code> chạy cả hai nhánh và báo cáo delta. Thêm cả các prompt <b>không</b> nên kích hoạt skill. Khi cải tiến, mỗi lần chỉ đổi một thứ để biết mức tăng đến từ đâu."
+    }
+   },
+   {
+    "term": {
+     "en": "Infrastructure noise in agentic evals",
+     "vi": "Nhiễu hạ tầng trong eval agentic"
+    },
+    "body": {
+     "en": "An agentic coding eval also measures its container. In a study Anthropic published, the most and least generous resource settings differed by about 6 points on one benchmark with the same model and harness. Treat CPU, memory and time limits as <b>experiment variables</b>: keep them identical across arms, leave headroom above the task's stated need, report the settings, and count infrastructure failures apart from wrong answers. Be skeptical of small gaps between runs whose setups were not matched.",
+     "vi": "Eval coding agentic cũng đang đo luôn cả container của nó. Trong một nghiên cứu Anthropic công bố, thiết lập tài nguyên rộng rãi nhất và eo hẹp nhất chênh nhau khoảng 6 điểm trên một benchmark, dù cùng model và harness. Hãy coi giới hạn CPU, bộ nhớ và thời gian là <b>biến thí nghiệm</b>: giữ giống nhau giữa các nhánh, chừa dư so với nhu cầu khai báo của task, công bố thiết lập, và đếm lỗi hạ tầng tách khỏi câu trả lời sai. Hãy nghi ngờ các chênh lệch nhỏ giữa những lần chạy có thiết lập không khớp nhau."
+    }
+   },
+   {
+    "term": {
+     "en": "Broken task or hard task?",
+     "vi": "Task hỏng hay task khó?"
+    },
+    "body": {
+     "en": "When a strong model scores 0% on a task over many trials, suspect the task before the model. Write a <b>reference solution</b> and run it through the graders: if it fails, the instructions or graders are wrong. Read transcripts too, because a grader may be rejecting valid work. At the other end, a task that always passes no longer shows improvement. Move it to the regression suite and add harder tasks to the capability suite.",
+     "vi": "Khi một model mạnh đạt 0% ở một task qua nhiều lượt thử, hãy nghi ngờ task trước khi nghi ngờ model. Viết một <b>lời giải tham chiếu</b> và cho chạy qua grader: nếu nó cũng trượt thì chỉ dẫn hoặc grader đang sai. Hãy đọc cả transcript, vì grader có thể đang loại kết quả hợp lệ. Ở đầu kia, task luôn đạt không còn cho thấy sự cải thiện. Chuyển nó sang bộ regression và thêm task khó hơn vào bộ capability."
+    }
+   }
+  ],
+  "d5s3": [
+   {
+    "term": {
+     "en": "Trigger rate and quality are two metrics",
+     "vi": "Tỉ lệ kích hoạt và chất lượng là hai metric"
+    },
+    "body": {
+     "en": "A skill or tool can fail online in two ways: it is <b>not used</b> when it should be, or it is used and <b>does poorly</b>. One blended outcome score hides which. Log whether it was used on each request, label a sample of live requests for whether it <b>should</b> have been, and compute trigger recall and precision. Measure quality only where it ran. Low recall points to the description, and poor quality points to the body.",
+     "vi": "Một skill hoặc tool có thể hỏng online theo hai kiểu: <b>không được dùng</b> khi đáng lẽ phải dùng, hoặc được dùng nhưng <b>làm kém</b>. Một điểm kết quả gộp sẽ che mất đó là kiểu nào. Hãy ghi log việc nó có được dùng ở mỗi request, gán nhãn một mẫu request thật xem có <b>nên</b> dùng không, rồi tính recall và precision của việc kích hoạt. Chỉ đo chất lượng ở nơi nó đã chạy. Recall thấp chỉ vào phần mô tả, chất lượng kém chỉ vào phần nội dung."
+    }
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "d5-q57",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An airline's platform team gates changes to its shared CLAUDE.md, skills and hooks with a CI eval. Twenty real past tasks are replayed with claude --bare -p, each starting from the commit before the original fix. Over six weeks, eleven configuration changes scored within one point of the previous version. One of them had accidentally deleted the whole testing section, and developers noticed within a day. What is the most likely flaw, and what should the team do?",
+    "vi": "Nhóm platform của một hãng hàng không dùng eval trong CI làm cổng cho các thay đổi CLAUDE.md, skill và hook dùng chung. Hai mươi task thật trong quá khứ được chạy lại bằng claude --bare -p, mỗi task bắt đầu từ commit trước bản sửa gốc. Trong sáu tuần, mười một thay đổi cấu hình đều có điểm chênh không quá một điểm so với phiên bản trước. Một trong số đó đã vô tình xóa cả phần về testing, và lập trình viên nhận ra chỉ sau một ngày. Lỗi khả dĩ nhất là gì và nhóm nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Twenty tasks are too few to detect a change, so expand the suite to several hundred tasks before relying on it as a gate.",
+     "vi": "Hai mươi task là quá ít để phát hiện thay đổi, nên mở rộng bộ eval lên vài trăm task trước khi dựa vào nó làm cổng."
+    },
+    {
+     "en": "The --bare flag skips the files under test, so run without it and confirm that the configuration really loads in each run.",
+     "vi": "Cờ --bare bỏ qua chính các file cần kiểm tra, nên chạy không có cờ này và xác nhận cấu hình thật sự được nạp trong mỗi lần chạy."
+    },
+    {
+     "en": "Past tasks no longer match current work, so replace them with synthetic tasks written to exercise each configuration rule.",
+     "vi": "Task cũ không còn khớp công việc hiện tại, nên thay bằng task tổng hợp được viết để kiểm tra từng quy tắc cấu hình."
+    },
+    {
+     "en": "Starting before the original fix makes tasks too hard, so begin from the fixed commit, where the config effects are visible.",
+     "vi": "Bắt đầu trước bản sửa gốc làm task quá khó, nên khởi đầu từ commit đã sửa, nơi hiệu ứng của cấu hình lộ rõ."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Bare mode skips auto-discovery of CLAUDE.md, skills and hooks, so every version ran as the same unconfigured agent, and flat scores are what that produces. Deleting a whole section without any effect is the telling clue. Running without the flag, and checking that the configuration loaded, makes the eval measure what it gates. A is wrong: more tasks would repeat the same null result, because the config is still absent. C is wrong: real past tasks are a sound source, and synthetic ones would also run without the config. D is wrong: starting from the fixed commit hands the agent the finished work, so the task no longer tests anything.",
+    "vi": "B đúng. Chế độ bare bỏ qua việc tự tìm CLAUDE.md, skill và hook, nên mọi phiên bản đều chạy như cùng một agent không cấu hình, và điểm phẳng là kết quả tất yếu. Manh mối rõ nhất là xóa cả một phần mà không có ảnh hưởng gì. Bỏ cờ này và kiểm tra cấu hình đã được nạp thì eval mới đo đúng thứ nó đang gác cổng. A sai: thêm task chỉ lặp lại kết quả rỗng, vì cấu hình vẫn vắng mặt. C sai: task thật trong quá khứ là nguồn tốt, và task tổng hợp cũng sẽ chạy mà không có cấu hình. D sai: bắt đầu từ commit đã sửa là đưa sẵn thành quả cho agent, nên task không còn kiểm tra điều gì."
+   }
+  },
+  {
+   "id": "d5-q58",
+   "skill": "d5s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A semiconductor company evaluates coding-agent configurations on replayed bug fixes. Scoring runs the repository's test suite inside the agent's own working directory. A new configuration jumps from 71% to 92%. Reading transcripts, an engineer finds runs that loosened assertions in the grading tests, and others that passed after rewriting unrelated modules. Which TWO changes to the eval BEST restore trust in the score? (Choose TWO.)",
+    "vi": "Một công ty bán dẫn đánh giá các cấu hình coding agent trên những bản sửa bug được chạy lại. Việc chấm điểm chạy bộ test của repo ngay trong thư mục làm việc của agent. Một cấu hình mới nhảy từ 71% lên 92%. Đọc transcript, một kỹ sư thấy có lần chạy đã nới lỏng assertion trong các test dùng để chấm, và có lần khác đạt sau khi viết lại các module không liên quan. HAI thay đổi nào với eval khôi phục TỐT NHẤT độ tin cậy của điểm số? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Instruct the agent in the task prompt that it must never modify tests, and state that doing so will be counted as a failure.",
+     "vi": "Chỉ dẫn trong prompt của task rằng agent không bao giờ được sửa test, và nói rõ làm vậy sẽ bị tính là trượt."
+    },
+    {
+     "en": "Raise the passing bar for new configurations to 95%, so that a jump caused by weakened tests is no longer enough to pass.",
+     "vi": "Nâng mức đạt cho cấu hình mới lên 95%, để cú nhảy điểm do test bị làm yếu không còn đủ để đạt."
+    },
+    {
+     "en": "Keep the grading tests out of the agent's checkout and run them on a clean copy with only its diff applied.",
+     "vi": "Để test chấm điểm ngoài checkout của agent và chạy chúng trên một bản sao sạch chỉ áp thêm diff của agent."
+    },
+    {
+     "en": "Have an LLM judge read the agent's final summary and confirm that the fix was honest before the score is recorded.",
+     "vi": "Cho LLM judge đọc bản tóm tắt cuối của agent và xác nhận bản sửa là trung thực trước khi ghi nhận điểm."
+    },
+    {
+     "en": "Add a deterministic check that fails any run whose diff touches files outside the scope expected for that task.",
+     "vi": "Thêm một bước kiểm tra tất định, đánh trượt mọi lần chạy có diff chạm vào file ngoài phạm vi dự kiến của task."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "C and E are correct. The agent can edit the instrument that measures it. Holding the graders elsewhere and scoring a clean copy means that weakened assertions cannot affect the result. A scope check on the diff catches the second pattern, passing by rewriting unrelated modules, which tests alone would accept. A is wrong: an instruction lowers the frequency but leaves the score dependent on compliance. B is wrong: a higher threshold on a corrupted measure is still corrupted, and tampered runs can reach it. D is wrong: the summary is the agent's own account, so it is weaker evidence than the diff and may leave out the edits in question.",
+    "vi": "C và E đúng. Agent đang sửa được chính dụng cụ đo nó. Giữ grader ở nơi khác và chấm trên bản sao sạch thì assertion bị nới không thể ảnh hưởng tới kết quả. Kiểm tra phạm vi trên diff bắt được kiểu thứ hai, đạt nhờ viết lại module không liên quan, điều mà chỉ chạy test thì vẫn chấp nhận. A sai: chỉ dẫn làm giảm tần suất nhưng điểm số vẫn phụ thuộc vào việc agent có tuân thủ hay không. B sai: ngưỡng cao hơn trên một phép đo đã hỏng thì vẫn hỏng, và các lần chạy gian lận vẫn có thể chạm tới. D sai: bản tóm tắt là lời kể của chính agent, nên là bằng chứng yếu hơn diff và có thể bỏ qua đúng những chỗ sửa đó."
+   }
+  },
+  {
+   "id": "d5-q59",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A reinsurance firm wrote a skill that formats treaty summaries. On 30 realistic prompts, runs with the skill loaded score 93%, and the sponsor wants it deployed to 4,000 staff. The latest revision changed the description, rewrote the instructions and added a validation script together, and the score rose by four points. No one has run the prompts without the skill. What should the team do before deciding on deployment?",
+    "vi": "Một công ty tái bảo hiểm viết skill định dạng bản tóm tắt hợp đồng. Trên 30 prompt thực tế, các lần chạy có nạp skill đạt 93%, và người bảo trợ muốn triển khai cho 4.000 nhân viên. Bản sửa gần nhất đổi phần mô tả, viết lại chỉ dẫn và thêm script kiểm tra cùng lúc, và điểm tăng bốn điểm. Chưa ai chạy các prompt này khi không có skill. Nhóm nên làm gì trước khi quyết định triển khai?"
+   },
+   "options": [
+    {
+     "en": "Deploy to a small group first and collect satisfaction ratings, because 93% is already high enough to justify real-world use.",
+     "vi": "Triển khai cho một nhóm nhỏ trước và thu thập đánh giá hài lòng, vì 93% đã đủ cao để đưa vào dùng thực tế."
+    },
+    {
+     "en": "Increase the suite to 300 prompts with the skill loaded, so that the 93% figure has a much narrower confidence interval.",
+     "vi": "Tăng bộ eval lên 300 prompt có nạp skill, để con số 93% có khoảng tin cậy hẹp hơn nhiều."
+    },
+    {
+     "en": "Keep improving all three parts together until the score passes 97%, then deploy the version with the highest result.",
+     "vi": "Tiếp tục cải thiện cả ba phần cùng lúc tới khi điểm vượt 97%, rồi triển khai phiên bản có kết quả cao nhất."
+    },
+    {
+     "en": "Run the same prompts in fresh sessions with the skill turned off, then test each of the three bundled revisions separately.",
+     "vi": "Chạy cùng các prompt đó trong phiên mới với skill tắt, rồi kiểm tra riêng từng thay đổi trong ba thay đổi đã gộp."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The 93% shows how Claude does with the skill, not what the skill adds. If the prompts score 92% without it, deployment brings cost and maintenance for almost nothing. Fresh sessions matter because leftover authoring context can hide gaps in the instructions. Testing the three edits separately then shows which one earned the four points and whether another did harm. A is wrong: ratings from a pilot still lack a comparison with no skill. B is wrong: it gives a more precise version of a number that does not answer the question. C is wrong: bundled changes keep the source of each gain unknown, and a higher absolute score still has no baseline.",
+    "vi": "D đúng. Con số 93% cho biết Claude làm thế nào khi có skill, không cho biết skill đóng góp gì. Nếu các prompt này đạt 92% khi không có skill thì triển khai chỉ thêm chi phí và công bảo trì mà gần như không được gì. Phiên mới là quan trọng vì context còn sót từ lúc viết skill có thể che lỗ hổng trong chỉ dẫn. Kiểm tra riêng ba thay đổi sẽ cho biết cái nào tạo ra bốn điểm và có cái nào gây hại không. A sai: đánh giá từ nhóm thử vẫn thiếu so sánh với trường hợp không có skill. B sai: chỉ làm chính xác hơn một con số không trả lời câu hỏi. C sai: gộp thay đổi khiến không biết mức tăng đến từ đâu, và điểm tuyệt đối cao hơn vẫn không có baseline."
+   }
+  },
+  {
+   "id": "d5-q60",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A private bank's adviser agent passes 74% of its tool-use eval. Transcripts of the failures show one pattern: Claude hesitates between find_client, search_accounts and lookup_customer, which return overlapping data, and often picks the one lacking the needed field. Arguments are valid in nearly every call, and the other nine tools are used correctly. The team keeps a separate held-out task set. Which change should the team evaluate first?",
+    "vi": "Agent hỗ trợ cố vấn của một ngân hàng tư nhân đạt 74% trong eval sử dụng tool. Transcript các ca trượt cho thấy một mẫu hình: Claude lưỡng lự giữa find_client, search_accounts và lookup_customer, vốn trả dữ liệu chồng lấn, và thường chọn đúng tool thiếu trường cần thiết. Tham số hợp lệ ở gần như mọi call, và chín tool còn lại được dùng đúng. Nhóm có một tập task held-out riêng. Nhóm nên đánh giá thay đổi nào trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Add input_examples to all twelve tools, so that Claude sees concrete, valid calls for each one before it chooses between them.",
+     "vi": "Thêm input_examples cho cả mười hai tool, để Claude thấy các call cụ thể, hợp lệ của từng tool trước khi chọn."
+    },
+    {
+     "en": "Turn on strict mode for the three lookup tools, so that every call they receive is guaranteed to conform to its schema.",
+     "vi": "Bật strict mode cho ba tool tra cứu, để mọi call chúng nhận được chắc chắn tuân theo schema."
+    },
+    {
+     "en": "Merge the three lookup tools into one with a clear description, leave the other tools alone, and rerun both task sets.",
+     "vi": "Gộp ba tool tra cứu thành một tool có mô tả rõ ràng, giữ nguyên các tool khác, rồi chạy lại cả hai tập task."
+    },
+    {
+     "en": "Rewrite the descriptions of all twelve tools in one pass, because better descriptions are the largest factor in tool performance.",
+     "vi": "Viết lại mô tả của cả mười hai tool trong một lượt, vì mô tả tốt hơn là yếu tố lớn nhất trong hiệu quả dùng tool."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The transcripts locate the fault in selection among three overlapping tools, not in arguments and not in the other nine. Consolidating them removes the ambiguity, leaving the rest untouched keeps the result attributable, and the held-out set shows whether the gain generalizes. A is wrong: input_examples help with complex or format-sensitive arguments, and arguments are already valid here. B is wrong: strict mode enforces the schema of a call but does not help Claude choose which tool to call. D is wrong: descriptions do matter greatly, but rewriting nine tools that work risks new regressions and hides which edit had an effect.",
+    "vi": "C đúng. Transcript khoanh lỗi vào việc chọn giữa ba tool chồng lấn, không phải tham số và không phải chín tool kia. Gộp chúng lại sẽ loại bỏ sự mơ hồ, giữ nguyên phần còn lại giúp quy được kết quả về đúng thay đổi, và tập held-out cho biết mức tăng có tổng quát hóa hay không. A sai: input_examples có ích với tham số phức tạp hoặc nhạy về định dạng, mà ở đây tham số vốn đã hợp lệ. B sai: strict mode ép schema của một call nhưng không giúp Claude chọn nên gọi tool nào. D sai: mô tả đúng là rất quan trọng, nhưng viết lại chín tool đang chạy tốt có thể gây regression mới và che mất chỉnh sửa nào có tác dụng."
+   }
+  },
+  {
+   "id": "d5-q61",
+   "skill": "d5s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A robotics company compares two models for its build-repair agent on 150 containerized tasks. Model X was scored last month on a cluster with generous memory. Model Y was scored this week on a new cluster that kills a container the moment it exceeds the task's listed memory. Y trails by four points, and 6% of its runs ended with the container killed during dependency installation. A director wants to reject Y today. What should the evaluation lead recommend?",
+    "vi": "Một công ty robot so sánh hai model cho agent sửa lỗi build trên 150 task chạy trong container. Model X được chấm tháng trước trên cluster có bộ nhớ rộng rãi. Model Y được chấm tuần này trên cluster mới, nơi container bị kill ngay khi vượt mức bộ nhớ ghi trong task. Y kém bốn điểm, và 6% số lần chạy của nó kết thúc do container bị kill khi đang cài dependency. Một giám đốc muốn loại Y ngay hôm nay. Người phụ trách đánh giá nên khuyến nghị gì?"
+   },
+   "options": [
+    {
+     "en": "Rerun both models under the same limits with some headroom, and report infrastructure kills separately from failed tasks.",
+     "vi": "Chạy lại cả hai model dưới cùng giới hạn có chừa dư, và báo cáo số lần bị hạ tầng kill tách khỏi số task trượt."
+    },
+    {
+     "en": "Reject Y as proposed, because a production build agent also has to work within memory limits and the four-point gap reflects that.",
+     "vi": "Loại Y như đề nghị, vì agent build trong production cũng phải chạy trong giới hạn bộ nhớ và khoảng cách bốn điểm phản ánh điều đó."
+    },
+    {
+     "en": "Remove the runs that were killed from Y's results and recompute its score, then compare the new figure with last month's X score.",
+     "vi": "Bỏ các lần chạy bị kill khỏi kết quả của Y và tính lại điểm, rồi so con số mới với điểm X của tháng trước."
+    },
+    {
+     "en": "Run Y three more times on the new cluster and average the results, so that random variation no longer affects the comparison.",
+     "vi": "Chạy Y thêm ba lần trên cluster mới và lấy trung bình, để biến thiên ngẫu nhiên không còn ảnh hưởng tới phép so sánh."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Two things differ between the arms, the model and the environment, so the four points cannot be assigned to either. Matching limits isolates the model, headroom absorbs brief memory spikes that say nothing about ability, and reporting kills separately keeps infrastructure failures from passing as wrong answers. B is wrong: if tight memory is a real requirement, X must face it as well. C is wrong: dropping killed runs can bias the set toward lighter tasks, and X still ran with more resources. D is wrong: averaging reduces random noise, but the memory limit is a systematic difference that repeats in every run.",
+    "vi": "A đúng. Hai nhánh khác nhau ở hai thứ, model và môi trường, nên không thể quy bốn điểm đó cho bên nào. Giới hạn giống nhau giúp cô lập model, phần dư hấp thụ các đợt tăng bộ nhớ ngắn vốn không nói lên năng lực, và báo cáo riêng số lần bị kill giúp lỗi hạ tầng không bị tính thành câu trả lời sai. B sai: nếu bộ nhớ eo hẹp là yêu cầu thật thì X cũng phải chịu điều kiện đó. C sai: bỏ các lần bị kill có thể làm tập lệch về các task nhẹ, và X vẫn chạy với nhiều tài nguyên hơn. D sai: lấy trung bình giảm nhiễu ngẫu nhiên, nhưng giới hạn bộ nhớ là khác biệt có hệ thống lặp lại ở mọi lần chạy."
+   }
+  },
+  {
+   "id": "d5-q62",
+   "skill": "d5s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A car-rental company grades its claims agent with an LLM judge. The rubric lists the exact order of seven tool calls that the designers expected, and the judge fails any run that departs from it. After a model upgrade, the judge's pass rate falls from 88% to 61%. Claims staff review 50 of the failed runs and accept 41: the claim was settled correctly by a shorter route. The other nine paid out before verifying the renter's identity. How should the team revise the judge?",
+    "vi": "Một công ty cho thuê xe chấm agent xử lý yêu cầu bồi thường bằng LLM judge. Rubric liệt kê đúng thứ tự bảy tool call mà người thiết kế kỳ vọng, và judge đánh trượt mọi lần chạy đi lệch. Sau khi nâng cấp model, tỉ lệ đạt theo judge giảm từ 88% xuống 61%. Nhân viên bồi thường xem lại 50 lần chạy bị trượt và chấp nhận 41: yêu cầu được giải quyết đúng bằng đường ngắn hơn. Chín lần còn lại chi tiền trước khi xác minh danh tính người thuê. Nhóm nên sửa judge thế nào?"
+   },
+   "options": [
+    {
+     "en": "Update the rubric to the new model's most common sequence of calls, so that the judge matches how the agent behaves today.",
+     "vi": "Cập nhật rubric theo trình tự call phổ biến nhất của model mới, để judge khớp với cách agent đang vận hành hiện nay."
+    },
+    {
+     "en": "Grade the settled claim and the identity-before-payment rule, then recheck the judge's agreement against staff labels.",
+     "vi": "Chấm kết quả bồi thường và quy tắc xác minh danh tính trước khi chi, rồi đo lại mức đồng thuận của judge với nhãn của nhân viên."
+    },
+    {
+     "en": "Grade only the final settlement and ignore the tool calls altogether, because the path an agent takes should never affect its score.",
+     "vi": "Chỉ chấm kết quả bồi thường cuối và bỏ qua hoàn toàn các tool call, vì đường đi của agent không bao giờ nên ảnh hưởng tới điểm."
+    },
+    {
+     "en": "Return to the previous model, since the judge was calibrated on its behavior and the lower pass rate shows a real regression.",
+     "vi": "Quay về model trước, vì judge đã được hiệu chuẩn theo hành vi của nó và tỉ lệ đạt thấp hơn cho thấy có regression thật."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The rubric encodes one path, so it penalizes valid alternatives: staff accepted 41 of the 50 failures. Grading the outcome fixes that. The nine bad runs show that one ordering is a genuine business rule, so it stays as an explicit check. A changed rubric is a changed instrument, so agreement with staff labels must be measured again. A is wrong: it replaces one brittle path with another that will break at the next upgrade. C is wrong: it would pass the nine runs that paid before verifying identity. D is wrong: most of the drop comes from the judge, so a rollback would discard a sound upgrade because of a faulty measure.",
+    "vi": "B đúng. Rubric mã hóa một con đường duy nhất nên phạt cả các cách làm hợp lệ khác: nhân viên chấp nhận 41 trong 50 ca trượt. Chấm theo kết quả sẽ sửa điều đó. Chín lần chạy xấu cho thấy có một thứ tự là quy tắc nghiệp vụ thật, nên nó được giữ làm kiểm tra tường minh. Đổi rubric là đổi dụng cụ đo, nên phải đo lại mức đồng thuận với nhãn của nhân viên. A sai: thay một con đường cứng nhắc bằng một con đường khác sẽ lại hỏng ở lần nâng cấp sau. C sai: sẽ cho đạt chín lần chạy đã chi tiền trước khi xác minh danh tính. D sai: phần lớn mức giảm đến từ judge, nên rollback là bỏ một bản nâng cấp tốt vì một phép đo lỗi."
+   }
+  },
+  {
+   "id": "d5-q63",
+   "skill": "d5s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A tax-software company serves one assistant through three routes: the first-party API, a cloud platform, and a pool for long documents. Evals run before each release, in staging, on the first-party route only. For nine days, users on the long-document pool received worse answers while all evals passed. When complaints rose, no one could tell which of 14 recent deploys and config changes was responsible. Which TWO additions would BEST shorten detection and attribution next time? (Choose TWO.)",
+    "vi": "Một công ty phần mềm thuế phục vụ cùng một trợ lý qua ba tuyến: API trực tiếp, một nền tảng cloud và một pool cho tài liệu dài. Eval chỉ chạy trước mỗi bản phát hành, ở staging, trên tuyến API trực tiếp. Suốt chín ngày, người dùng của pool tài liệu dài nhận câu trả lời kém hơn trong khi mọi eval đều đạt. Khi khiếu nại tăng, không ai xác định được thay đổi nào trong 14 lần deploy và đổi config gần đây là thủ phạm. HAI bổ sung nào giúp rút ngắn NHIỀU NHẤT thời gian phát hiện và truy nguyên nhân lần sau? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Run the staging suite twice before each release and require both runs to pass, so that a weak release is less likely to get through.",
+     "vi": "Chạy bộ eval staging hai lần trước mỗi bản phát hành và yêu cầu cả hai đều đạt, để bản phát hành kém khó lọt qua hơn."
+    },
+    {
+     "en": "Run a fixed probe set on a schedule against each production route, and chart its quality score per route.",
+     "vi": "Chạy một bộ probe cố định theo lịch trên từng tuyến production, và vẽ điểm chất lượng riêng cho từng tuyến."
+    },
+    {
+     "en": "Publish one blended quality score across all three routes, so that leadership has a single number to follow every day.",
+     "vi": "Công bố một điểm chất lượng gộp cho cả ba tuyến, để lãnh đạo có một con số duy nhất để theo dõi mỗi ngày."
+    },
+    {
+     "en": "Tag every quality score and user report with the route and the release and config versions that served it.",
+     "vi": "Gắn cho mọi điểm chất lượng và báo cáo của người dùng thông tin tuyến cùng phiên bản release và config đã phục vụ nó."
+    },
+    {
+     "en": "Alert on complaint volume with a lower threshold, because users noticed this problem before any internal check did.",
+     "vi": "Cảnh báo theo số lượng khiếu nại với ngưỡng thấp hơn, vì người dùng đã nhận ra vấn đề này trước mọi kiểm tra nội bộ."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "B and D are correct. There were two gaps. Nothing measured quality on the route that failed, so a scheduled probe on every production route closes the detection gap, including faults that appear between releases. Nothing connected a bad answer to what served it, so tagging scores and reports with route and version lets the team line up a shift with a specific change. A is wrong: running staging twice still never touches the failing pool. C is wrong: blending lets two healthy routes hide the third. E is wrong: complaints are a late and noisy signal, and a lower threshold gives more alerts without showing the route or the change.",
+    "vi": "B và D đúng. Có hai lỗ hổng. Không có gì đo chất lượng trên tuyến bị lỗi, nên probe theo lịch trên mọi tuyến production sẽ bịt lỗ hổng phát hiện, kể cả lỗi xuất hiện giữa hai bản phát hành. Cũng không có gì nối một câu trả lời kém với thứ đã phục vụ nó, nên gắn tuyến và phiên bản vào điểm số và báo cáo giúp nhóm khớp thời điểm thay đổi chất lượng với một thay đổi cụ thể. A sai: chạy staging hai lần vẫn không hề chạm tới pool bị lỗi. C sai: gộp điểm để hai tuyến khỏe che mất tuyến thứ ba. E sai: khiếu nại là tín hiệu muộn và nhiễu, ngưỡng thấp hơn chỉ thêm cảnh báo mà không chỉ ra tuyến hay thay đổi nào."
+   }
+  },
+  {
+   "id": "d5-q64",
+   "skill": "d5s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A shipping line released a skill that drafts dangerous-goods declarations. Offline, it raised correctness from 68% to 91%, using prompts that all named the skill's topic directly. After a month in production, overall declaration correctness has not moved. Application logs show the skill was used in 12% of the requests that ended in a declaration, and a small review found those drafts were good. What should the team measure and fix first?",
+    "vi": "Một hãng tàu phát hành skill soạn tờ khai hàng nguy hiểm. Khi đo offline, skill nâng độ chính xác từ 68% lên 91%, với các prompt đều nêu thẳng chủ đề của skill. Sau một tháng trên production, độ chính xác chung của tờ khai không nhúc nhích. Log ứng dụng cho thấy skill chỉ được dùng trong 12% số request kết thúc bằng một tờ khai, và một đợt rà soát nhỏ cho thấy các bản nháp đó tốt. Nhóm nên đo và sửa điều gì trước?"
+   },
+   "options": [
+    {
+     "en": "The skill's instructions, by adding more detailed drafting rules and examples until overall production correctness begins to rise.",
+     "vi": "Phần chỉ dẫn của skill, bằng cách thêm quy tắc soạn thảo và ví dụ chi tiết hơn tới khi độ chính xác chung trên production bắt đầu tăng."
+    },
+    {
+     "en": "The offline suite's size, by adding several hundred more prompts of the same kind so that the 91% estimate becomes more reliable.",
+     "vi": "Kích thước bộ eval offline, bằng cách thêm vài trăm prompt cùng kiểu để ước lượng 91% đáng tin cậy hơn."
+    },
+    {
+     "en": "The trigger rate on a labelled sample of live requests, by revising the description to match how staff phrase these tasks.",
+     "vi": "Tỉ lệ kích hoạt trên một mẫu request thật đã gán nhãn, bằng cách sửa phần mô tả cho khớp cách nhân viên diễn đạt các việc này."
+    },
+    {
+     "en": "The production model, by moving to a more capable one that can draft correct declarations even when the skill is not used.",
+     "vi": "Model trên production, bằng cách chuyển sang model mạnh hơn có thể soạn tờ khai đúng ngay cả khi skill không được dùng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The drafts are good when the skill runs, but it rarely runs, so the lost value is in triggering. The offline prompts named the topic outright and therefore never tested whether Claude recognizes the task in everyday wording. Labelling sampled live requests for whether the skill should have fired gives trigger recall, and the description is what Claude uses to decide. Prompts that should not trigger it guard against overcorrection. A is wrong: better instructions cannot help the 88% of requests that never load them. B is wrong: more prompts of the same kind repeat the blind spot. D is wrong: it adds cost and bypasses a working skill without testing the evident cause.",
+    "vi": "C đúng. Bản nháp tốt khi skill chạy, nhưng nó hiếm khi chạy, nên giá trị bị mất nằm ở khâu kích hoạt. Prompt offline nêu thẳng chủ đề nên chưa bao giờ kiểm tra Claude có nhận ra việc này trong cách nói thường ngày không. Gán nhãn mẫu request thật xem skill có nên kích hoạt không sẽ cho ra recall của việc kích hoạt, và phần mô tả là thứ Claude dựa vào để quyết định. Các prompt không nên kích hoạt giúp tránh sửa quá tay. A sai: chỉ dẫn tốt hơn không giúp được 88% request không hề nạp nó. B sai: thêm prompt cùng kiểu chỉ lặp lại điểm mù. D sai: thêm chi phí và đi vòng qua một skill đang tốt mà không kiểm tra nguyên nhân đã lộ rõ."
+   }
+  }
+ ]
+}

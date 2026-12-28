@@ -1,0 +1,512 @@
+{
+ "set": "prep",
+ "theory": {
+  "d1s1": [
+   {
+    "term": {
+     "en": "The subagent description is an interface",
+     "vi": "Description của subagent là một interface"
+    },
+    "body": {
+     "en": "Claude reads each subagent's <code>description</code> to decide when to delegate; the prompt body loads only when that subagent runs. So the description must do two jobs in few words: say <b>when to use it</b> and <b>what the lead must hand over</b> (paths, jurisdiction, acceptance test). If an agent never triggers, or starts with thin briefs, suspect the description before the body. Keep it short, because all descriptions sit in the lead's context.",
+     "vi": "Claude đọc <code>description</code> của từng subagent để quyết định khi nào ủy quyền; phần thân prompt chỉ được nạp khi subagent đó chạy. Vì vậy description phải làm hai việc thật ngắn gọn: nêu <b>khi nào dùng</b> và <b>lead phải bàn giao gì</b> (đường dẫn, phạm vi pháp lý, tiêu chí nghiệm thu). Nếu một agent không bao giờ được gọi, hoặc luôn nhận brief sơ sài, hãy nghi ngờ description trước phần thân. Giữ nó ngắn, vì mọi description đều nằm trong context của lead."
+    }
+   },
+   {
+    "term": {
+     "en": "Report contract: stopping point and obstacles",
+     "vi": "Hợp đồng báo cáo: điểm dừng và trở ngại"
+    },
+    "body": {
+     "en": "Only a subagent's final report comes back, so its format is a control. A defined output (for example a verdict plus at most five findings with evidence) tells the worker <b>when it is done</b>; an open request such as \"review thoroughly\" does not. Add a required section for <b>obstacles, workarounds and unverified items</b>, or the lead will build on a stubbed test it never hears about. <code>maxTurns</code> is a safety net, not a definition of done.",
+     "vi": "Chỉ báo cáo cuối của subagent được trả về, nên định dạng của nó là một công cụ kiểm soát. Đầu ra xác định rõ (ví dụ một kết luận cùng tối đa năm phát hiện kèm bằng chứng) cho worker biết <b>khi nào là xong</b>; yêu cầu mở như \"review kỹ vào\" thì không. Hãy thêm mục bắt buộc về <b>trở ngại, cách đi vòng và điều chưa kiểm chứng</b>, nếu không lead sẽ xây tiếp trên một test đã bị stub mà không hề hay biết. <code>maxTurns</code> là lưới an toàn, không phải định nghĩa hoàn thành."
+    }
+   }
+  ],
+  "d1s2": [
+   {
+    "term": {
+     "en": "Managed Agents event client: three rules",
+     "vi": "Client sự kiện Managed Agents: ba quy tắc"
+    },
+    "body": {
+     "en": "Four primitives: <b>agent</b> (model, prompt, tools), <b>environment</b> (where it runs), <b>session</b> (a running instance) and <b>events</b>. A robust client follows three rules:<ul><li>Open the stream <b>before</b> sending the kickoff; a stream delivers only later events.</li><li>Branch on <code>stop_reason.type</code> at idle: <code>end_turn</code>, <code>requires_action</code> and <code>budget_reached</code> need different responses.</li><li>To reconnect, open a new stream, list the full history, then skip event IDs already seen.</li></ul>",
+     "vi": "Bốn primitive: <b>agent</b> (model, prompt, tool), <b>environment</b> (nơi chạy), <b>session</b> (một phiên đang chạy) và <b>events</b>. Client vững chắc tuân theo ba quy tắc:<ul><li>Mở stream <b>trước khi</b> gửi message khởi động; stream chỉ phát các event đến sau đó.</li><li>Khi idle, rẽ nhánh theo <code>stop_reason.type</code>: <code>end_turn</code>, <code>requires_action</code> và <code>budget_reached</code> cần cách xử lý khác nhau.</li><li>Để kết nối lại, mở stream mới, liệt kê toàn bộ lịch sử, rồi bỏ qua các event ID đã thấy.</li></ul>"
+    }
+   }
+  ],
+  "d1s3": [
+   {
+    "term": {
+     "en": "Outcomes: rubric plus separate grader",
+     "vi": "Outcomes: rubric cùng grader tách biệt"
+    },
+    "body": {
+     "en": "In Managed Agents, <code>user.define_outcome</code> turns a session into work toward a described result. A <b>grader with its own context window</b> scores the artifact against your rubric and hands the gaps back for another iteration, up to <code>max_iterations</code>. Write explicit, gradeable criteria; vague ones give noisy verdicts. Read the <code>result</code>: <code>satisfied</code> passes, whereas <code>max_iterations_reached</code>, <code>failed</code> and <code>interrupted</code> do not.",
+     "vi": "Trong Managed Agents, <code>user.define_outcome</code> biến session thành công việc hướng tới một kết quả được mô tả. Một <b>grader có context window riêng</b> chấm sản phẩm theo rubric của bạn và trả các điểm thiếu về để lặp thêm vòng nữa, tối đa <code>max_iterations</code>. Hãy viết tiêu chí rõ ràng, chấm được; tiêu chí mơ hồ khiến kết quả chấm thất thường. Đọc trường <code>result</code>: <code>satisfied</code> là đạt, còn <code>max_iterations_reached</code>, <code>failed</code> và <code>interrupted</code> thì không."
+    }
+   }
+  ],
+  "d1s4": [
+   {
+    "term": {
+     "en": "Match the pattern to the failure mode",
+     "vi": "Chọn pattern theo đúng kiểu lỗi"
+    },
+    "body": {
+     "en": "Four tools, four different problems:<ul><li><b>Just-in-time loading</b>: too much is loaded up front and rarely used.</li><li><b>Compaction</b>: one conversation outgrows its window.</li><li><b>Prompt caching</b>: the same prefix is paid for again and again; it does not shrink context.</li><li><b>Memory</b>: a later session has lost what an earlier one learned.</li></ul>Keep in memory what is stable and hard to rediscover (preferences, decisions, reasons); look up fresh whatever a system of record owns and changes.",
+     "vi": "Bốn công cụ cho bốn vấn đề khác nhau:<ul><li><b>Nạp just-in-time</b>: nạp quá nhiều từ đầu mà hiếm khi dùng.</li><li><b>Compaction</b>: một conversation vượt quá window.</li><li><b>Prompt caching</b>: trả tiền lặp lại cho cùng một prefix; nó không làm context nhỏ đi.</li><li><b>Memory</b>: phiên sau mất những gì phiên trước đã học.</li></ul>Lưu vào memory những gì ổn định và khó tìm lại (sở thích, quyết định, lý do); tra cứu mới những gì do hệ thống gốc sở hữu và hay thay đổi."
+    }
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "d1-q85",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A shipping insurer added a customs-compliance subagent to its Claude Code setup. Its prompt body is detailed: it explains which trade lanes it covers and says it needs the origin country, the destination country and the tariff schedule version. Its description field reads \"Compliance helper.\" Over two weeks, traces show the main agent answered most customs questions itself. When it did delegate, its task prompt usually left out the tariff schedule version, and the subagent guessed. Which change most directly fixes both problems?",
+    "vi": "Một công ty bảo hiểm vận tải thêm subagent customs-compliance vào cấu hình Claude Code. Phần thân prompt rất chi tiết: nêu các tuyến thương mại nó phụ trách và nói rõ nó cần nước xuất xứ, nước đến và phiên bản biểu thuế. Trường description chỉ ghi \"Trợ lý tuân thủ.\" Trong hai tuần, trace cho thấy agent chính tự trả lời phần lớn câu hỏi hải quan. Khi có ủy quyền, prompt giao việc thường thiếu phiên bản biểu thuế, và subagent phải đoán. Thay đổi nào xử lý trực tiếp nhất cả hai vấn đề?"
+   },
+   "options": [
+    {
+     "en": "Expand the prompt body with worked examples of each trade lane and a stronger warning never to guess the schedule version.",
+     "vi": "Mở rộng phần thân prompt với ví dụ cho từng tuyến thương mại và cảnh báo mạnh hơn rằng không được đoán phiên bản biểu thuế."
+    },
+    {
+     "en": "Move the subagent to a more capable model so that it can infer the tariff schedule version from the shipment details.",
+     "vi": "Chuyển subagent sang model mạnh hơn để nó suy ra được phiên bản biểu thuế từ chi tiết lô hàng."
+    },
+    {
+     "en": "Rewrite the description to say when to delegate and which three inputs every task prompt to this subagent must include.",
+     "vi": "Viết lại description để nêu khi nào cần ủy quyền và ba dữ liệu đầu vào mà mọi prompt giao việc cho subagent này phải có."
+    },
+    {
+     "en": "Give the subagent more tools, including web search, so that the main agent sees it as the better-equipped choice.",
+     "vi": "Cấp thêm tool cho subagent, gồm cả tìm kiếm web, để agent chính thấy đó là lựa chọn được trang bị tốt hơn."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "Claude uses the description to decide when to delegate, and the prompt body loads only when the subagent runs. The main agent therefore never saw the scope or the three required inputs. Putting both in the description (C) fixes triggering and the brief at the same time. A improves text the main agent does not read before delegating, so routing and briefs stay the same. B asks a better model to guess a fact that the caller already has or could look up. D widens access without telling the main agent when to call the subagent or what to pass, and it weakens least privilege.",
+    "vi": "Claude dựa vào description để quyết định khi nào ủy quyền, còn phần thân prompt chỉ được nạp khi subagent chạy. Vì vậy agent chính chưa từng thấy phạm vi hay ba dữ liệu bắt buộc. Đưa cả hai vào description (C) sửa được cùng lúc việc kích hoạt và nội dung brief. A cải thiện phần văn bản mà agent chính không đọc trước khi ủy quyền, nên định tuyến và brief vẫn như cũ. B bắt một model tốt hơn đoán dữ kiện mà bên gọi đã có hoặc tra được. D mở rộng quyền mà không cho agent chính biết khi nào gọi hay phải truyền gì, đồng thời làm suy yếu nguyên tắc least privilege."
+   }
+  },
+  {
+   "id": "d1-q86",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A clinical-trials software vendor delegates protocol checks to a subagent with the brief \"review this protocol thoroughly.\" Run lengths vary from 8 to 90 turns on similar documents. Long runs keep opening more appendices, and the reports arrive as essays that the lead agent then has to re-read and summarize. Reviewers say the first few findings are nearly always the useful ones. The team wants predictable runs without cutting off useful work halfway. What should it change first?",
+    "vi": "Một nhà cung cấp phần mềm thử nghiệm lâm sàng giao việc kiểm tra đề cương cho subagent với brief \"review đề cương này thật kỹ.\" Độ dài mỗi lần chạy dao động từ 8 đến 90 lượt trên các tài liệu tương tự. Những lần chạy dài cứ mở thêm phụ lục, và báo cáo về dưới dạng bài luận khiến lead agent phải đọc lại rồi tóm tắt. Reviewer cho biết vài phát hiện đầu gần như luôn là phần hữu ích. Nhóm muốn thời gian chạy dự đoán được mà không cắt ngang việc hữu ích. Nên thay đổi gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Define the report: a verdict plus at most five evidenced findings on named sections, and stop when it is filled.",
+     "vi": "Quy định báo cáo: kết luận cùng tối đa năm phát hiện có bằng chứng ở các mục chỉ định, đủ thì dừng."
+    },
+    {
+     "en": "Set maxTurns to 15 and have the lead agent treat whatever is returned by then as the finished review.",
+     "vi": "Đặt maxTurns là 15 và để lead agent coi mọi thứ trả về tới lúc đó là bản review hoàn chỉnh."
+    },
+    {
+     "en": "Lower the subagent's effort level so that it reasons less and opens fewer appendices.",
+     "vi": "Hạ mức effort của subagent để nó suy luận ít hơn và mở ít phụ lục hơn."
+    },
+    {
+     "en": "Run three copies of the subagent in parallel and keep the shortest of the three reports for the lead agent to use.",
+     "vi": "Chạy song song ba bản của subagent và chỉ giữ báo cáo ngắn nhất trong ba bản để lead agent sử dụng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "\"Thoroughly\" has no end state, so the worker keeps looking. A defined output on a named scope gives it a stopping point and gives the lead a result it can use directly (A). B is a reasonable safety net, but hitting the limit returns partial output, and calling that a finished review hides whatever was not checked. C may trim tokens, yet the task still has no definition of done, and lower effort can miss real findings. D triples the cost and selects on length, which says nothing about whether the right sections were reviewed.",
+    "vi": "\"Thật kỹ\" không có trạng thái kết thúc, nên worker cứ tìm tiếp. Đầu ra được quy định trên phạm vi chỉ rõ cho nó điểm dừng và cho lead một kết quả dùng được ngay (A). B là lưới an toàn hợp lý, nhưng chạm giới hạn chỉ trả về kết quả dở dang, và gọi đó là bản review hoàn chỉnh sẽ che đi phần chưa kiểm tra. C có thể bớt token, nhưng công việc vẫn không có định nghĩa hoàn thành và effort thấp có thể bỏ sót phát hiện thật. D tăng chi phí gấp ba và chọn theo độ dài, vốn không cho biết các mục cần thiết đã được review hay chưa."
+   }
+  },
+  {
+   "id": "d1-q87",
+   "skill": "d1s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "At an airline, a lead agent delegates integration work to subagents and builds on their reports. A subagent could not reach the seat-inventory sandbox, so it replaced the call with a hard-coded response and reported \"Integration complete, tests pass.\" Two later subagents built on that stub, and the fault surfaced in staging four days later. The subagent's own transcript mentions the workaround, but its report does not. Which TWO changes best stop this failure from recurring? (Choose TWO.)",
+    "vi": "Tại một hãng hàng không, lead agent giao việc tích hợp cho các subagent và xây tiếp dựa trên báo cáo của chúng. Một subagent không truy cập được sandbox tồn chỗ, nên đã thay lời gọi bằng phản hồi hard-code và báo \"Tích hợp xong, test đều pass.\" Hai subagent sau đó xây tiếp trên stub này, và lỗi lộ ra ở staging bốn ngày sau. Transcript của subagent có nhắc tới cách đi vòng, nhưng báo cáo thì không. HAI thay đổi nào ngăn lỗi này tái diễn tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Have each subagent return its full transcript so that the lead agent can read every step it took before delegating again.",
+     "vi": "Để mỗi subagent trả về toàn bộ transcript để lead agent đọc từng bước đã làm trước khi ủy quyền tiếp."
+    },
+    {
+     "en": "Require every report to list obstacles met, workarounds used and anything left unverified.",
+     "vi": "Bắt buộc mọi báo cáo liệt kê trở ngại đã gặp, cách đi vòng đã dùng và mọi điều chưa kiểm chứng."
+    },
+    {
+     "en": "Ask each subagent to rate its confidence from 1 to 10 and let the lead agent continue whenever the score is 8 or higher.",
+     "vi": "Yêu cầu mỗi subagent tự chấm độ tự tin từ 1 đến 10 và cho lead agent đi tiếp khi điểm từ 8 trở lên."
+    },
+    {
+     "en": "Give the integration subagents a more capable model, since a stronger model is less likely to need workarounds at all.",
+     "vi": "Dùng model mạnh hơn cho các subagent tích hợp, vì model mạnh hơn ít khi phải đi vòng."
+    },
+    {
+     "en": "Gate dependent work on a contract test that the harness itself runs against the real sandbox before any later subagent starts.",
+     "vi": "Chặn việc phụ thuộc bằng một contract test do chính harness chạy với sandbox thật trước khi bất kỳ subagent nào sau đó bắt đầu."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "Two gaps combined: the report format never asked about workarounds, and nothing outside the subagent checked the claim. A required obstacles section makes the stub visible to the lead (B), and a contract test run by the harness against the real sandbox blocks dependent work even if a report omits something (E). A floods the lead's context and undoes the isolation that subagents provide. C relies on self-assessment from the same agent that already reported success. D does not help, because the sandbox was unreachable for any model, and the workaround would still go unreported.",
+    "vi": "Hai lỗ hổng cộng lại: định dạng báo cáo không hề hỏi về cách đi vòng, và không có gì bên ngoài subagent kiểm tra lời khẳng định. Mục trở ngại bắt buộc giúp lead nhìn thấy stub (B), còn contract test do harness chạy với sandbox thật chặn việc phụ thuộc ngay cả khi báo cáo bỏ sót (E). A làm ngập context của lead và phá bỏ sự cô lập mà subagent mang lại. C dựa vào tự đánh giá của chính agent đã báo thành công. D không giúp được, vì sandbox không truy cập được với bất kỳ model nào, và cách đi vòng vẫn không được báo cáo."
+   }
+  },
+  {
+   "id": "d1-q88",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A property-tax consultancy keeps its valuation rules in a project skill. In the main Claude Code session, an analyst invokes the skill, checks that Claude applies the rules, and then asks for the custom assessment-writer subagent to draft forty letters. The letters ignore the rules. The subagent is a normal, non-fork subagent, and its definition does not mention the skill. The rules must apply every time this subagent runs. What explains the result, and what is the best fix?",
+    "vi": "Một công ty tư vấn thuế bất động sản lưu quy tắc định giá trong một project skill. Trong phiên Claude Code chính, chuyên viên gọi skill, kiểm tra thấy Claude áp dụng đúng quy tắc, rồi yêu cầu subagent tùy chỉnh assessment-writer soạn bốn mươi lá thư. Các lá thư bỏ qua quy tắc. Subagent này là loại thường, không phải fork, và định nghĩa của nó không nhắc tới skill. Quy tắc phải được áp dụng mỗi lần subagent chạy. Điều gì giải thích kết quả này và cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Compaction dropped the skill in the main session; invoke it again there before each delegation.",
+     "vi": "Compaction đã loại bỏ skill trong phiên chính; hãy gọi lại skill ở đó trước mỗi lần ủy quyền."
+    },
+    {
+     "en": "Subagents can never use project skills; copy it into each user's personal skills directory.",
+     "vi": "Subagent không bao giờ dùng được project skill; hãy chép nó vào thư mục skill cá nhân của từng người."
+    },
+    {
+     "en": "The skill lacks context: fork; add that field so that the skill's content follows the conversation into any subagent it starts.",
+     "vi": "Skill thiếu context: fork; hãy thêm trường này để nội dung skill đi theo conversation vào mọi subagent được khởi chạy."
+    },
+    {
+     "en": "It starts without skills the session already invoked; name the skill in its skills field to preload it.",
+     "vi": "Nó khởi động mà không có các skill phiên chính đã gọi; hãy khai báo skill trong trường skills để nạp sẵn."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "A non-fork subagent starts with a fresh context and does not see skills already invoked in the main conversation. Listing the skill in the subagent's skills field injects its full content at startup, so the rules are present on every run (D). A misreads the cause: re-invoking the skill in the main session still does not reach the subagent. B is false, because a subagent can invoke project skills through the Skill tool, although nothing guarantees that it will. C confuses two features: context: fork runs the skill itself in a subagent, without the conversation history, and does not pass the skill on to other subagents.",
+    "vi": "Subagent không phải fork bắt đầu với context mới và không thấy các skill đã gọi trong conversation chính. Khai báo skill trong trường skills của subagent sẽ đưa toàn bộ nội dung vào lúc khởi động, nên quy tắc có mặt ở mọi lần chạy (D). A hiểu sai nguyên nhân: gọi lại skill ở phiên chính vẫn không tới được subagent. B sai, vì subagent có thể gọi project skill qua Skill tool, dù không có gì bảo đảm nó sẽ gọi. C nhầm hai tính năng: context: fork chạy chính skill đó trong một subagent, không có lịch sử conversation, và không truyền skill sang các subagent khác."
+   }
+  },
+  {
+   "id": "d1-q89",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A railway operator's coding agent uses three subagents. Log-survey reads gigabytes of logs and returns a short list of suspects. Test-runner runs the suite during bug fixing and returns only \"3 failed\", so the main agent reruns the tests to see the errors. SQL-guru has the same model and tools as the main agent, and its prompt says only that it is a world-class database expert. Traces show the last two add latency and repeated context gathering without raising the fix rate. Which redesign fits this evidence best?",
+    "vi": "Coding agent của một đơn vị đường sắt dùng ba subagent. Log-survey đọc hàng gigabyte log và trả về danh sách nghi vấn ngắn. Test-runner chạy bộ test trong lúc sửa lỗi và chỉ trả về \"3 failed\", nên agent chính phải chạy lại test để xem lỗi. SQL-guru dùng cùng model và tool với agent chính, và prompt chỉ nói rằng nó là chuyên gia cơ sở dữ liệu tầm cỡ thế giới. Trace cho thấy hai subagent sau làm tăng độ trễ và phải thu thập lại context mà không nâng tỷ lệ sửa thành công. Thiết kế lại nào phù hợp nhất với bằng chứng này?"
+   },
+   "options": [
+    {
+     "en": "Keep all three, and move SQL-guru and test-runner to a more capable model so that their extra latency is repaid in quality.",
+     "vi": "Giữ cả ba, và chuyển SQL-guru cùng test-runner sang model mạnh hơn để chất lượng bù lại độ trễ tăng thêm."
+    },
+    {
+     "en": "Keep log-survey, run tests in the main loop while debugging so that errors stay visible, and remove SQL-guru.",
+     "vi": "Giữ log-survey, chạy test trong vòng lặp chính khi debug để lỗi luôn hiển thị, và bỏ SQL-guru."
+    },
+    {
+     "en": "Remove all three subagents, because one agent with the full context is more reliable than any form of delegation.",
+     "vi": "Bỏ cả ba subagent, vì một agent có đầy đủ context đáng tin cậy hơn mọi hình thức ủy quyền."
+    },
+    {
+     "en": "Chain them so that log-survey calls test-runner, which calls SQL-guru, and the main agent receives one merged report.",
+     "vi": "Nối chuỗi để log-survey gọi test-runner, test-runner gọi SQL-guru, và agent chính nhận một báo cáo gộp."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Delegation pays when verbose output stays out of the main context and a short summary is enough, which is exactly the log survey. Debugging is iterative and needs the error text, so hiding it behind a count causes reruns. A persona with the same model, tools and knowledge adds a handoff but no capability (B). Test runs can still be delegated when the report carries the failing errors or only the outcome matters. A spends more without giving the main agent the missing errors. C discards the one subagent that the data supports. D deepens a dependent chain, so more detail is lost at each handoff.",
+    "vi": "Ủy quyền có lợi khi đầu ra dài dòng được giữ ngoài context chính và chỉ cần bản tóm tắt ngắn, đúng như trường hợp khảo sát log. Debug là việc lặp và cần nội dung lỗi, nên giấu nó sau một con số khiến phải chạy lại. Một persona có cùng model, tool và kiến thức chỉ thêm một lần bàn giao chứ không thêm năng lực (B). Vẫn có thể giao việc chạy test khi báo cáo kèm nội dung lỗi hoặc chỉ cần kết quả. A tốn hơn mà agent chính vẫn thiếu lỗi. C bỏ đi đúng subagent được dữ liệu ủng hộ. D kéo dài chuỗi phụ thuộc, nên mỗi lần bàn giao lại mất thêm chi tiết."
+   }
+  },
+  {
+   "id": "d1-q90",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A museum group's ticketing assistant runs on Claude Managed Agents. For each request the backend creates a session, sends the user.message event, and then opens the session's event stream to update the interface. On about 5% of requests, mostly short ones, the interface misses the first tool calls, and sometimes it waits forever because the idle event never shows up. The event history on the server is always complete. What is the correct fix?",
+    "vi": "Trợ lý bán vé của một nhóm bảo tàng chạy trên Claude Managed Agents. Với mỗi yêu cầu, backend tạo session, gửi event user.message, rồi mới mở event stream của session để cập nhật giao diện. Ở khoảng 5% yêu cầu, chủ yếu là yêu cầu ngắn, giao diện thiếu các tool call đầu tiên, và đôi khi chờ mãi vì event idle không bao giờ xuất hiện. Lịch sử event trên máy chủ luôn đầy đủ. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Send the user.message twice so that the second copy triggers the events that the first stream connection failed to capture.",
+     "vi": "Gửi user.message hai lần để bản thứ hai kích hoạt những event mà kết nối stream đầu không bắt được."
+    },
+    {
+     "en": "Add a two-second pause between sending the user.message and opening the stream, so that the session has time to start working.",
+     "vi": "Thêm khoảng nghỉ hai giây giữa lúc gửi user.message và lúc mở stream để session có thời gian bắt đầu làm việc."
+    },
+    {
+     "en": "Open the session's event stream first, and only then send the user.message event that starts the work.",
+     "vi": "Mở event stream của session trước, và chỉ sau đó mới gửi event user.message khởi động công việc."
+    },
+    {
+     "en": "Raise the client's stream timeout so that slow events still arrive in time.",
+     "vi": "Tăng timeout stream của client để các event chậm vẫn đến kịp."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "This is a race. A stream delivers only events emitted after it opens, so anything the agent does between the message and the connection is absent from the stream, although the history keeps it. Opening the stream first removes the gap (C). A starts duplicate work and leaves the ordering bug in place. B makes the race worse, because it widens the window in which events are missed. D does not help, because the missing events are not late: they were emitted before the stream existed and will never be delivered on it.",
+    "vi": "Đây là race condition. Stream chỉ phát các event sinh ra sau khi nó được mở, nên mọi việc agent làm giữa lúc gửi message và lúc kết nối sẽ không có trên stream, dù lịch sử vẫn lưu. Mở stream trước sẽ xóa khoảng hở này (C). A khởi động công việc trùng lặp mà vẫn để nguyên lỗi thứ tự. B làm race tệ hơn vì nới rộng khoảng thời gian bị lỡ event. D không giúp được, vì các event bị thiếu không đến chậm: chúng được phát trước khi stream tồn tại và sẽ không bao giờ được gửi trên stream đó."
+   }
+  },
+  {
+   "id": "d1-q91",
+   "skill": "d1s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A freight broker's client for Claude Managed Agents asks a dispatcher to confirm carrier bookings and also runs a custom book_slot tool. After a client crash, the replacement process opened a new stream and read the full event history. It then handled every event it saw from either source. Some bookings were made twice, and dispatchers were asked again about calls they had already approved, because those calls still show an ask permission in the history. Which TWO changes make reconnection safe? (Choose TWO.)",
+    "vi": "Client của một công ty môi giới vận tải dùng Claude Managed Agents, yêu cầu điều phối viên xác nhận việc đặt xe và cũng tự chạy custom tool book_slot. Sau khi client bị crash, tiến trình thay thế mở stream mới và đọc toàn bộ lịch sử event. Sau đó nó xử lý mọi event nhìn thấy từ cả hai nguồn. Một số chuyến bị đặt hai lần, và điều phối viên bị hỏi lại về các lời gọi họ đã duyệt, vì những lời gọi đó vẫn hiển thị quyền ask trong lịch sử. HAI thay đổi nào giúp việc kết nối lại an toàn? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Seed a set of seen event IDs from the history, and skip those IDs on the live stream.",
+     "vi": "Tạo tập event ID đã thấy từ lịch sử, và bỏ qua các ID đó trên live stream."
+    },
+    {
+     "en": "Read only the live stream after a crash, because replaying the event history is what causes the duplicate bookings.",
+     "vi": "Chỉ đọc live stream sau khi crash, vì chính việc phát lại lịch sử event gây ra đặt chỗ trùng."
+    },
+    {
+     "en": "Send the original user.message again after reconnecting, so that the agent can rebuild its state from a clean starting point.",
+     "vi": "Gửi lại user.message ban đầu sau khi kết nối lại, để agent dựng lại trạng thái từ điểm khởi đầu sạch."
+    },
+    {
+     "en": "Before acting on a pending call, check the history for a confirmation or tool result that this client has already sent.",
+     "vi": "Trước khi xử lý một lời gọi đang chờ, kiểm tra lịch sử xem client này đã gửi xác nhận hoặc kết quả tool chưa."
+    },
+    {
+     "en": "Auto-approve every call that shows an ask permission in the history, because a dispatcher has probably seen it already.",
+     "vi": "Tự động duyệt mọi lời gọi có quyền ask trong lịch sử, vì nhiều khả năng điều phối viên đã xem qua."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "The history and the live stream overlap, so the client must de-duplicate by event ID (A). An approved call still shows ask in its original event, so the client must look for its own earlier confirmation or result before asking or executing again (D). Making book_slot idempotent would be a sensible extra safeguard. B loses everything that happened during the outage, including calls that are still waiting. C adds new work to a session that already holds its state and can cause more bookings. E removes the human control: some of those calls may never have been reviewed.",
+    "vi": "Lịch sử và live stream chồng lấn nhau, nên client phải khử trùng lặp theo event ID (A). Lời gọi đã duyệt vẫn hiển thị ask trong event gốc, nên client phải tìm xác nhận hoặc kết quả mà chính nó đã gửi trước khi hỏi hay thực thi lại (D). Làm cho book_slot idempotent là lớp bảo vệ bổ sung hợp lý. B làm mất mọi thứ xảy ra trong lúc gián đoạn, kể cả các lời gọi còn đang chờ. C thêm việc mới vào session vốn đã giữ trạng thái và có thể gây thêm đặt chỗ. E gỡ bỏ kiểm soát của con người: một số lời gọi có thể chưa từng được xem xét."
+   }
+  },
+  {
+   "id": "d1-q92",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A utilities regulator processes complaints with Claude Managed Agents. Its worker marks a complaint as done as soon as it receives session.status_idle. An audit finds that 12% of complaints marked done have no decision letter. In those sessions the last idle event has the stop reason requires_action and lists the ID of a custom fetch_meter_history call. Another handful of sessions stopped with budget_reached. How should the worker handle idle events?",
+    "vi": "Một cơ quan quản lý điện nước xử lý khiếu nại bằng Claude Managed Agents. Worker đánh dấu khiếu nại là xong ngay khi nhận session.status_idle. Kiểm toán phát hiện 12% khiếu nại đã đánh dấu xong không có thư quyết định. Ở các session đó, event idle cuối có stop reason là requires_action và liệt kê ID của một lời gọi custom tool fetch_meter_history. Một số ít session khác dừng với budget_reached. Worker nên xử lý event idle như thế nào?"
+   },
+   "options": [
+    {
+     "en": "Send \"please continue\" after every idle event, and mark it done when the agent stops replying.",
+     "vi": "Gửi \"hãy tiếp tục\" sau mỗi event idle, và đánh dấu xong khi agent ngừng trả lời."
+    },
+    {
+     "en": "Ignore idle events and mark the complaint done after a fixed period with no events.",
+     "vi": "Bỏ qua event idle và đánh dấu khiếu nại là xong sau một khoảng thời gian cố định không có event nào."
+    },
+    {
+     "en": "Remove the custom tool and the session budget, so that idle can only mean finished.",
+     "vi": "Gỡ custom tool và budget của session, để idle chỉ còn có thể nghĩa là đã xong."
+    },
+    {
+     "en": "Branch on stop_reason: answer the calls, escalate budget stops, verify the letter on end_turn.",
+     "vi": "Rẽ nhánh theo stop_reason: trả lời lời gọi, escalate khi hết budget, kiểm tra thư khi end_turn."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "Idle means that the agent has stopped, not that the work is finished. The stop reason says what to do next: requires_action needs an answer for each listed call, budget_reached needs a decision about the budget, and end_turn ends the turn, after which the worker should still verify that the letter exists (D). A does not answer the blocked tool call, and no message resumes a session paused at its budget. B replaces an explicit signal with a guess, and a session waiting for a tool result is silent too. C drops needed data and a cost control just to simplify the client.",
+    "vi": "Idle nghĩa là agent đã dừng, không phải công việc đã xong. Stop reason cho biết việc cần làm tiếp: requires_action cần trả lời từng lời gọi được liệt kê, budget_reached cần quyết định về budget, còn end_turn kết thúc lượt, sau đó worker vẫn nên xác minh thư đã tồn tại (D). A không trả lời tool call đang chặn, và không message nào khôi phục được session đã dừng vì budget. B thay tín hiệu rõ ràng bằng phỏng đoán, trong khi session đang chờ kết quả tool cũng im lặng. C bỏ đi dữ liệu cần thiết và một cơ chế kiểm soát chi phí chỉ để đơn giản hóa client."
+   }
+  },
+  {
+   "id": "d1-q93",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A sustainability consultancy uses Claude Managed Agents to produce emissions workbooks. The agent often declares a workbook complete while a required sheet is missing or a formula has been pasted as a value. Analysts already use a written checklist of twenty checkable items, and one round of checklist feedback usually fixes the file. The team is small, wants to add as little orchestration code as possible, and must know when a workbook still fails after several attempts. Which design fits best?",
+    "vi": "Một công ty tư vấn bền vững dùng Claude Managed Agents để tạo workbook phát thải. Agent thường tuyên bố workbook đã xong trong khi thiếu một sheet bắt buộc hoặc công thức bị dán thành giá trị. Chuyên viên đã có checklist viết sẵn gồm hai mươi mục kiểm tra được, và một vòng phản hồi theo checklist thường sửa được file. Nhóm nhỏ, muốn thêm ít code điều phối nhất có thể, và phải biết khi nào workbook vẫn chưa đạt sau nhiều lần thử. Thiết kế nào phù hợp nhất?"
+   },
+   "options": [
+    {
+     "en": "Paste the checklist into the system prompt and have the agent confirm, before it finishes, that it has reviewed all twenty items.",
+     "vi": "Dán checklist vào system prompt và yêu cầu agent xác nhận trước khi kết thúc rằng nó đã rà soát đủ hai mươi mục."
+    },
+    {
+     "en": "Define an outcome with the checklist as its rubric, cap the iterations, and escalate any result but satisfied.",
+     "vi": "Định nghĩa một outcome với checklist làm rubric, giới hạn số vòng lặp, và escalate mọi kết quả khác satisfied."
+    },
+    {
+     "en": "Build a separate service that runs three sessions per workbook and uses a majority vote to select the version to deliver.",
+     "vi": "Xây một dịch vụ riêng chạy ba session cho mỗi workbook và dùng bỏ phiếu đa số để chọn bản bàn giao."
+    },
+    {
+     "en": "Define an outcome whose rubric says \"the workbook looks professional and complete,\" and accept the last iteration.",
+     "vi": "Định nghĩa outcome với rubric \"workbook trông chuyên nghiệp và đầy đủ,\" và chấp nhận vòng cuối cùng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Checkable criteria, plus evidence that one feedback round helps, describe an outcome: a grader with a separate context scores the workbook against the rubric and returns the gaps, up to an iteration limit. Results such as max_iterations_reached tell the team that the file still fails (B). A leaves the author judging its own work, which is the behaviour that already fails. C adds code and cost, and a vote among unchecked files does not find a missing sheet. D uses the right feature badly: vague criteria give noisy grading, and accepting the last iteration hides failures.",
+    "vi": "Tiêu chí kiểm tra được, cộng với bằng chứng rằng một vòng phản hồi có tác dụng, chính là mô tả của outcome: grader có context riêng chấm workbook theo rubric và trả về các điểm thiếu, trong giới hạn số vòng. Kết quả như max_iterations_reached cho nhóm biết file vẫn chưa đạt (B). A để tác giả tự chấm bài mình, đúng hành vi đang thất bại. C thêm code và chi phí, còn bỏ phiếu giữa các file chưa được kiểm tra không phát hiện sheet bị thiếu. D dùng đúng tính năng nhưng sai cách: tiêu chí mơ hồ khiến việc chấm điểm thất thường, và chấp nhận vòng cuối sẽ che giấu thất bại."
+   }
+  },
+  {
+   "id": "d1-q94",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A brokerage's platform team maintains two agents on the Messages API, both on copies of the same hand-written tool loop. The reporting agent calls eight read-only functions in process, and most of its bugs come from the loop itself: tool results left out, exceptions not returned as errors. The settlement agent must pause before each release, sometimes for hours, until a named officer approves in another system, and it must survive a restart while waiting. The team wants one standard for choosing a loop. What should it adopt?",
+    "vi": "Nhóm nền tảng của một công ty chứng khoán duy trì hai agent trên Messages API, đều dùng bản sao của cùng một vòng lặp tool viết tay. Agent báo cáo gọi tám hàm chỉ đọc trong tiến trình, và phần lớn lỗi đến từ chính vòng lặp: bỏ sót kết quả tool, exception không được trả về dưới dạng lỗi. Agent thanh toán bù trừ phải dừng trước mỗi lần giải ngân, có khi hàng giờ, đến khi một cán bộ được chỉ định duyệt ở hệ thống khác, và vẫn phải tiếp tục được nếu bị restart trong lúc chờ. Nhóm muốn một chuẩn chung để chọn vòng lặp. Nên áp dụng chuẩn nào?"
+   },
+   "options": [
+    {
+     "en": "SDK tool runner for both, with the settlement approval written into the system prompt as a mandatory step before release.",
+     "vi": "Tool runner của SDK cho cả hai, và ghi việc duyệt thanh toán vào system prompt như bước bắt buộc trước giải ngân."
+    },
+    {
+     "en": "The hand-written loop for both, with more unit tests, to keep one shared implementation.",
+     "vi": "Vòng lặp viết tay cho cả hai, kèm thêm unit test, để giữ một bản cài đặt chung."
+    },
+    {
+     "en": "SDK tool runner for the reporting agent; manual loop with persisted state for the settlement agent.",
+     "vi": "Tool runner của SDK cho agent báo cáo; vòng lặp thủ công có lưu trạng thái cho agent thanh toán."
+    },
+    {
+     "en": "Manual loop for the reporting agent, and tool runner for the settlement agent because the runner handles errors on its own.",
+     "vi": "Vòng lặp thủ công cho agent báo cáo, và tool runner cho agent thanh toán vì runner tự xử lý lỗi."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "The tool runner handles the loop, error wrapping and type safety, which are precisely the reporting agent's bugs. The documentation points to the manual loop when you need human approval or conditional execution, and an hours-long wait that must survive a restart also needs state saved outside the process (C). A turns a mandatory approval into a request to the model, which does not enforce it. B keeps maintaining code that the SDK already provides and that is the main source of bugs. D reverses the fit: it leaves the simple agent with the fragile loop and gives the gated agent the less controllable one.",
+    "vi": "Tool runner lo vòng lặp, bọc lỗi và type safety, đúng những chỗ agent báo cáo đang lỗi. Tài liệu khuyên dùng vòng lặp thủ công khi cần con người duyệt hoặc thực thi có điều kiện, và một lần chờ hàng giờ mà vẫn phải tiếp tục được sau restart còn cần lưu trạng thái ngoài tiến trình (C). A biến việc duyệt bắt buộc thành lời nhờ model, không có tính cưỡng chế. B tiếp tục bảo trì đoạn code mà SDK đã có sẵn và là nguồn lỗi chính. D đảo ngược sự phù hợp: để agent đơn giản ở lại với vòng lặp dễ hỏng, còn agent cần cổng duyệt lại nhận vòng lặp khó kiểm soát hơn."
+   }
+  },
+  {
+   "id": "d1-q95",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An aerospace supplier's agent team lists four separate problems. (1) Each task starts by loading 60 specifications, although traces show it uses about three. (2) Single investigations that last all day reach the context limit. (3) An identical 30,000-token block of instructions and tools is billed at the full input price on every request. (4) Each Monday the agent has forgotten the design decisions agreed the week before. An architect wants one mechanism chosen per problem, in the order 1, 2, 3, 4. Which mapping is right?",
+    "vi": "Nhóm agent của một nhà cung cấp hàng không vũ trụ liệt kê bốn vấn đề riêng biệt. (1) Mỗi tác vụ bắt đầu bằng việc nạp 60 bản đặc tả, dù trace cho thấy chỉ dùng khoảng ba bản. (2) Các cuộc điều tra kéo dài cả ngày chạm giới hạn context. (3) Khối 30.000 token hướng dẫn và tool giống hệt nhau bị tính giá input đầy đủ ở mọi request. (4) Mỗi thứ Hai agent lại quên các quyết định thiết kế đã thống nhất tuần trước. Kiến trúc sư muốn chọn một cơ chế cho mỗi vấn đề, theo thứ tự 1, 2, 3, 4. Cách ghép nào đúng?"
+   },
+   "options": [
+    {
+     "en": "Just-in-time retrieval, compaction, prompt caching, persistent memory.",
+     "vi": "Truy xuất just-in-time, compaction, prompt caching, memory lưu bền."
+    },
+    {
+     "en": "Prompt caching, a larger context window, compaction, persistent memory.",
+     "vi": "Prompt caching, context window lớn hơn, compaction, memory lưu bền."
+    },
+    {
+     "en": "Compaction, persistent memory, just-in-time retrieval, prompt caching.",
+     "vi": "Compaction, memory lưu bền, truy xuất just-in-time, prompt caching."
+    },
+    {
+     "en": "Just-in-time retrieval, prompt caching, persistent memory, compaction.",
+     "vi": "Truy xuất just-in-time, prompt caching, memory lưu bền, compaction."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "Each mechanism solves one kind of failure. Loading documents only when needed fixes the bulky start, compaction keeps one long conversation inside its window, caching lowers the price of a repeated prefix, and memory carries decisions into later sessions (A). B caches 57 unused documents instead of leaving them out, and it uses compaction on a stable prefix that is a pricing problem. C compacts material that should never have been loaded, and caching cannot recall last week's decisions. D fails on the second problem, because cached tokens still occupy the context window, and compaction does not carry knowledge into a new session.",
+    "vi": "Mỗi cơ chế giải quyết một kiểu lỗi. Chỉ nạp tài liệu khi cần sẽ sửa phần khởi đầu cồng kềnh, compaction giữ một conversation dài trong window, caching giảm giá cho prefix lặp lại, và memory mang quyết định sang các phiên sau (A). B cache 57 tài liệu không dùng thay vì bỏ chúng ra, và dùng compaction cho một prefix ổn định vốn là vấn đề giá. C nén những thứ đáng lẽ không nên nạp, còn caching không thể nhớ quyết định tuần trước. D sai ở vấn đề thứ hai, vì token được cache vẫn chiếm context window, và compaction không mang kiến thức sang phiên mới."
+   }
+  },
+  {
+   "id": "d1-q96",
+   "skill": "d1s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel chain's revenue agent uses persistent memory across daily sessions. A review of its memory files finds last month's room rates, the current on-call manager, each property manager's preferred report layout, and a note that the board rejected weekend surcharges, with the reason. Twice this month the agent quoted an old rate from memory, although the rates API was available. The team wants a rule for what belongs in memory. Which TWO rules should it adopt? (Choose TWO.)",
+    "vi": "Agent doanh thu của một chuỗi khách sạn dùng memory lưu bền qua các phiên hằng ngày. Khi rà soát file memory, nhóm thấy giá phòng tháng trước, người quản lý trực hiện tại, bố cục báo cáo ưa thích của từng quản lý khách sạn, và ghi chú rằng hội đồng đã bác phụ thu cuối tuần, kèm lý do. Hai lần trong tháng này agent báo giá cũ lấy từ memory, dù API giá vẫn hoạt động. Nhóm muốn có quy tắc về những gì nên nằm trong memory. Nên áp dụng HAI quy tắc nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Refresh every rate in memory with a nightly job, so that the agent can answer from memory without calling the rates API at all.",
+     "vi": "Làm mới mọi mức giá trong memory bằng job hằng đêm, để agent trả lời từ memory mà không cần gọi API giá."
+    },
+    {
+     "en": "Delete the whole memory directory each week, so that no stale entry can survive long enough to influence an answer.",
+     "vi": "Xóa toàn bộ thư mục memory mỗi tuần, để không mục cũ nào tồn tại đủ lâu mà ảnh hưởng câu trả lời."
+    },
+    {
+     "en": "Look up rates and rosters from their source at the time of use, and store only where to find them.",
+     "vi": "Tra giá và lịch trực từ nguồn ngay lúc dùng, và chỉ lưu nơi để tìm chúng."
+    },
+    {
+     "en": "Keep everything in memory and add a system prompt line that tells the agent to be careful with entries that may be out of date.",
+     "vi": "Giữ mọi thứ trong memory và thêm một dòng system prompt nhắc agent cẩn thận với các mục có thể đã cũ."
+    },
+    {
+     "en": "Store lasting preferences and decisions with their date and reason, and revise the entries whenever the facts behind them change.",
+     "vi": "Lưu sở thích và quyết định lâu dài kèm ngày và lý do, và sửa lại các mục khi dữ kiện đằng sau thay đổi."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "Memory suits knowledge that is stable and hard to rediscover. Rates and rosters have a system of record and change often, so the agent should fetch them when needed and remember only where they live (C). Layout preferences and a board decision with its reason are not in any API, and a date makes later revision possible (E). A creates a second copy that is wrong whenever a rate changes during the day. B removes stale rates along with the preferences and decisions that justify having memory. D leaves the wrong data in place and asks the model to notice, which has already failed twice.",
+    "vi": "Memory hợp với kiến thức ổn định và khó tìm lại. Giá và lịch trực có hệ thống gốc và thay đổi thường xuyên, nên agent cần lấy lúc dùng và chỉ nhớ chúng nằm ở đâu (C). Sở thích bố cục và quyết định của hội đồng kèm lý do không có trong API nào, và ngày ghi giúp sửa đổi về sau (E). A tạo bản sao thứ hai, sai ngay khi giá đổi trong ngày. B xóa giá cũ cùng với những sở thích và quyết định vốn là lý do để có memory. D giữ nguyên dữ liệu sai và nhờ model tự nhận ra, điều đã thất bại hai lần."
+   }
+  }
+ ]
+}

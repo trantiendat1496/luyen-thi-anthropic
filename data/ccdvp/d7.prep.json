@@ -1,0 +1,351 @@
+{
+ "set": "prep",
+ "theory": {
+  "d7s1": [
+   {
+    "term": {
+     "en": "PreToolUse decisions: the fine print",
+     "vi": "Quyết định của PreToolUse: những chi tiết nhỏ"
+    },
+    "body": {
+     "en": "<ul><li><b>Exit codes</b>: exit 2 blocks; exit 1 without valid JSON is a non-blocking error by default, so the call goes on.</li><li><b><code>updatedInput</code></b> replaces the <b>entire</b> input object: return unchanged fields too, and let only one hook rewrite a given tool, because rewrites are not merged.</li><li><b>Conflicts</b>: when hooks disagree, <code>deny</code> &gt; <code>defer</code> &gt; <code>ask</code> &gt; <code>allow</code>.</li><li><b><code>ask</code> needs a person</b>: in a <code>-p</code> run where nothing can answer, the call is denied. Use deny plus an external approval process there.</li></ul>",
+     "vi": "<ul><li><b>Exit code</b>: exit 2 thì chặn; exit 1 không kèm JSON hợp lệ mặc định là lỗi không chặn, nên call vẫn tiếp tục.</li><li><b><code>updatedInput</code></b> thay thế <b>toàn bộ</b> object input: hãy trả về cả các trường không đổi, và chỉ để một hook sửa input của một tool, vì các bản sửa không được gộp.</li><li><b>Xung đột</b>: khi các hook bất đồng, <code>deny</code> &gt; <code>defer</code> &gt; <code>ask</code> &gt; <code>allow</code>.</li><li><b><code>ask</code> cần có người</b>: trong lần chạy <code>-p</code> không có ai trả lời, call bị từ chối. Ở đó hãy dùng deny cùng một quy trình phê duyệt bên ngoài.</li></ul>"
+    }
+   },
+   {
+    "term": {
+     "en": "Safe is not the same as correct",
+     "vi": "An toàn không có nghĩa là đúng"
+    },
+    "body": {
+     "en": "The auto mode classifier judges whether an action is <b>risky</b> (beyond the request, unknown infrastructure, driven by hostile content). It does not judge whether the code <b>works</b>. For unattended runs pair it with a <code>Stop</code> hook that runs the tests and blocks stopping while they fail. Claude Code ends the turn after eight consecutive stop-hook continuations by default, so a finished run is still no proof: decide from the diff, the test exit code and CI, not from the agent's summary.",
+     "vi": "Classifier của auto mode đánh giá một hành động có <b>rủi ro</b> không (vượt yêu cầu, hạ tầng lạ, bị nội dung độc hại dẫn dắt). Nó không đánh giá code có <b>chạy đúng</b> không. Với các lần chạy không người giám sát, hãy ghép nó với hook <code>Stop</code> chạy test và chặn việc dừng khi test còn lỗi. Mặc định Claude Code kết thúc lượt sau tám lần liên tiếp bị stop hook bắt tiếp tục, nên một lần chạy kết thúc vẫn chưa phải bằng chứng: hãy quyết định dựa trên diff, exit code của test và CI, không dựa trên bản tóm tắt của agent."
+    }
+   }
+  ],
+  "d7s2": [
+   {
+    "term": {
+     "en": "Inference hooks: a verdict before the model",
+     "vi": "Inference hooks: phán quyết trước khi tới model"
+    },
+    "body": {
+     "en": "For Claude Enterprise organizations, inference hooks send governed prompts (and tool calls) to <b>your</b> AI security server, which returns <b>allow or deny</b> before inference. They run on Anthropic's side, so nothing is installed on devices. They cannot redact or rewrite, never include system prompts, and do not cover Claude Platform (API) organizations. On server failure the default is to <b>allow</b> the request; choose <b>Block the request</b> to fail closed. Roll out in shadow mode first. The Compliance API is the after-the-fact counterpart.",
+     "vi": "Với các tổ chức Claude Enterprise, inference hooks gửi prompt (và tool call) thuộc phạm vi quản trị tới AI security server <b>của bạn</b>, server này trả về <b>allow hoặc deny</b> trước khi inference chạy. Chúng chạy phía Anthropic nên không phải cài gì trên thiết bị. Chúng không che hay viết lại nội dung, không bao giờ gửi system prompt, và không áp dụng cho tổ chức Claude Platform (API). Khi server lỗi, mặc định là <b>cho qua</b> request; hãy chọn <b>Block the request</b> để fail closed. Triển khai ở shadow mode trước. Compliance API là công cụ tương ứng để xem lại sau sự việc."
+    }
+   }
+  ],
+  "d7s3": [
+   {
+    "term": {
+     "en": "Shared channel agents (Claude Tag)",
+     "vi": "Agent dùng chung trong kênh (Claude Tag)"
+    },
+    "body": {
+     "en": "In Slack channels, Claude Tag acts under <b>its own service accounts</b>, not as the person who tagged it, so <b>everyone in the channel gets the same access</b>. The scope of the attachment is the boundary: a bundle on one private channel reaches only that channel, while one on a workspace reaches every channel in it. Use a dedicated, least-privilege account per service, and set organization and per-channel spend limits. In one-to-one DMs a member with a connected account works as themselves. Because it retains memory and transcripts, Claude Tag is not available to ZDR organizations.",
+     "vi": "Trong các kênh Slack, Claude Tag hoạt động bằng <b>service account của chính nó</b>, không phải dưới danh nghĩa người đã tag, nên <b>mọi người trong kênh có cùng quyền truy cập</b>. Phạm vi gắn chính là ranh giới: bundle gắn vào một kênh riêng tư chỉ tới kênh đó, còn gắn vào workspace thì tới mọi kênh bên trong. Hãy dùng tài khoản riêng, đặc quyền tối thiểu cho từng dịch vụ, và đặt giới hạn chi tiêu cho tổ chức lẫn từng kênh. Trong DM một-một, thành viên đã kết nối tài khoản làm việc dưới danh nghĩa của chính họ. Vì có lưu memory và transcript, Claude Tag không dùng được cho tổ chức bật ZDR."
+    }
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "d7-q57",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A dental-software company wants to keep patient phone numbers out of its issue tracker. It adds a <code>PreToolUse</code> hook on the tracker's <code>create_issue</code> tool, which takes <code>project</code>, <code>title</code>, <code>priority</code> and <code>body</code>. The hook finds phone numbers in <code>body</code> and returns <code>updatedInput</code> with the masked <code>body</code>. Issues without phone numbers are still created, but every masked call now fails with missing required fields. What is the right fix?",
+    "vi": "Một công ty phần mềm nha khoa muốn giữ số điện thoại bệnh nhân ra khỏi hệ thống theo dõi issue. Họ thêm hook <code>PreToolUse</code> cho tool <code>create_issue</code>, tool này nhận <code>project</code>, <code>title</code>, <code>priority</code> và <code>body</code>. Hook tìm số điện thoại trong <code>body</code> và trả về <code>updatedInput</code> chứa <code>body</code> đã che. Issue không có số điện thoại vẫn được tạo, nhưng mọi call đã che đều lỗi vì thiếu trường bắt buộc. Cách sửa nào đúng?"
+   },
+   "options": [
+    {
+     "en": "Move the masking to a <code>PostToolUse</code> hook, which edits the issue in the tracker right after it has been created.",
+     "vi": "Chuyển việc che sang hook <code>PostToolUse</code>, hook này sửa issue trong hệ thống ngay sau khi nó được tạo."
+    },
+    {
+     "en": "Return the complete input in <code>updatedInput</code>: every original field unchanged, plus the masked <code>body</code>.",
+     "vi": "Trả về input đầy đủ trong <code>updatedInput</code>: giữ nguyên mọi trường gốc, cộng với <code>body</code> đã che."
+    },
+    {
+     "en": "Add three more hooks on the same tool, each of which returns one of the missing fields for Claude Code to combine.",
+     "vi": "Thêm ba hook nữa trên cùng tool, mỗi hook trả về một trường còn thiếu để Claude Code gộp lại."
+    },
+    {
+     "en": "Make <code>project</code>, <code>title</code> and <code>priority</code> optional in the tool schema, with defaults that the tracker fills in.",
+     "vi": "Đổi <code>project</code>, <code>title</code> và <code>priority</code> thành tùy chọn trong schema của tool, với giá trị mặc định do hệ thống điền."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. <code>updatedInput</code> replaces the entire input object instead of patching it, so returning only <code>body</code> drops the other fields. The hook should copy the original input, change one field and return the whole object. <b>A</b> is too late: the phone number has already reached the tracker, its notifications and its history. <b>C</b> fails because rewrites from several hooks are not merged, and which one wins is not guaranteed. <b>D</b> hides the symptom by weakening the schema, so masked issues would land in a default project with a wrong title and priority.",
+    "vi": "<b>B</b> đúng. <code>updatedInput</code> thay thế toàn bộ object input chứ không vá từng phần, nên chỉ trả về <code>body</code> sẽ làm mất các trường khác. Hook nên sao chép input gốc, đổi một trường rồi trả về cả object. <b>A</b> quá muộn: số điện thoại đã vào hệ thống issue, thông báo và lịch sử của nó. <b>C</b> thất bại vì các bản sửa từ nhiều hook không được gộp, và không có gì bảo đảm bản nào thắng. <b>D</b> che triệu chứng bằng cách nới lỏng schema, nên issue đã che sẽ rơi vào project mặc định với tiêu đề và mức ưu tiên sai."
+   }
+  },
+  {
+   "id": "d7-q58",
+   "skill": "d7s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "An elevator-control manufacturer forbids Claude Code from changing files under <code>safety/</code>. A <code>PreToolUse</code> hook with the matcher <code>Edit|Write</code> denies such paths, and tests with direct edits confirm it. Last week a pull request still contained a changed <code>safety/limits.toml</code>: Claude had run a code-generation script through Bash, and the script rewrote the file. Which TWO additions best close this gap? (Choose TWO.)",
+    "vi": "Một hãng sản xuất bộ điều khiển thang máy cấm Claude Code sửa các file trong <code>safety/</code>. Một hook <code>PreToolUse</code> với matcher <code>Edit|Write</code> từ chối các đường dẫn đó, và thử nghiệm bằng chỉnh sửa trực tiếp xác nhận điều này. Tuần trước một pull request vẫn chứa file <code>safety/limits.toml</code> bị thay đổi: Claude đã chạy một script sinh code qua Bash, và script ghi lại file. HAI bổ sung nào bịt lỗ hổng này tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Extend the hook to Bash and deny commands whose text contains <code>safety/</code>, since a script that writes there has to name the path.",
+     "vi": "Mở rộng hook sang Bash và từ chối các lệnh có chứa chuỗi <code>safety/</code>, vì script nào ghi vào đó cũng phải nêu đường dẫn."
+    },
+    {
+     "en": "Turn on Bash sandboxing with <code>safety/</code> denied for writes, so that child processes are covered as well.",
+     "vi": "Bật sandbox cho Bash và cấm ghi vào <code>safety/</code>, để các tiến trình con cũng bị áp dụng."
+    },
+    {
+     "en": "State in <code>CLAUDE.md</code> that no command, script or generator may touch <code>safety/</code>, and that Claude must check this before each commit.",
+     "vi": "Ghi trong <code>CLAUDE.md</code> rằng không lệnh, script hay bộ sinh code nào được đụng vào <code>safety/</code>, và Claude phải kiểm tra trước mỗi commit."
+    },
+    {
+     "en": "Add a <code>PostToolUse</code> hook on Bash that logs every command, so that the team can trace which one changed a protected file.",
+     "vi": "Thêm hook <code>PostToolUse</code> cho Bash để ghi log mọi lệnh, giúp nhóm truy ra lệnh nào đã thay đổi file được bảo vệ."
+    },
+    {
+     "en": "Add a required pull request check, outside the agent's control, that fails when the diff touches <code>safety/</code>.",
+     "vi": "Thêm một check bắt buộc ở pull request, nằm ngoài tầm kiểm soát của agent, và báo lỗi khi diff đụng tới <code>safety/</code>."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. The matcher sees the tool, not the effect, so a script started from Bash never reaches the hook. A sandbox write rule is applied by the operating system to the command and its child processes, and a required check judges the final diff however the change was made. Bash sandboxing catches mistakes but is not a security boundary, which is why the independent check matters. <b>A</b> inspects command text, but this script held the path in its own code. <b>C</b> is advice that the model may miss. <b>D</b> helps to investigate and prevents nothing.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Matcher nhìn thấy tool chứ không thấy tác động, nên script khởi chạy từ Bash không bao giờ chạm tới hook. Quy tắc cấm ghi của sandbox được hệ điều hành áp dụng cho lệnh và các tiến trình con, còn check bắt buộc xét diff cuối cùng bất kể thay đổi được tạo ra bằng cách nào. Sandbox cho Bash chặn được sơ suất nhưng không phải ranh giới bảo mật, vì thế check độc lập mới quan trọng. <b>A</b> soi nội dung lệnh, nhưng script này chứa đường dẫn trong code của chính nó. <b>C</b> là lời khuyên mà model có thể bỏ sót. <b>D</b> giúp điều tra và không ngăn được gì."
+   }
+  },
+  {
+   "id": "d7-q59",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A payroll provider lets a Claude Code agent deploy to production after human approval. The deploy hook allows the command only if <code>approvals/release.json</code> in the repository says <code>\"approved\": true</code>. An audit finds one release that nobody had approved: while \"fixing the failing deploy step\", the agent had created the file itself. The hook worked as written. Which redesign best makes the gate trustworthy?",
+    "vi": "Một nhà cung cấp dịch vụ tính lương cho phép agent Claude Code deploy lên production sau khi có người phê duyệt. Hook deploy chỉ cho lệnh chạy nếu file <code>approvals/release.json</code> trong repository ghi <code>\"approved\": true</code>. Một đợt kiểm toán phát hiện một bản phát hành mà không ai phê duyệt: trong lúc \"sửa bước deploy bị lỗi\", agent đã tự tạo file đó. Hook chạy đúng như đã viết. Thiết kế lại nào khiến cổng phê duyệt này đáng tin nhất?"
+   },
+   "options": [
+    {
+     "en": "Have the hook look up the approval for that exact commit in the change-management system, where the agent has no write access.",
+     "vi": "Để hook tra phê duyệt cho đúng commit đó trong hệ thống quản lý thay đổi, nơi agent không có quyền ghi."
+    },
+    {
+     "en": "Require more detail in the file, such as the approver's name, a timestamp and a reason, and have the hook reject the file if any of them is missing.",
+     "vi": "Yêu cầu file có thêm chi tiết như tên người duyệt, thời điểm và lý do, và để hook từ chối file nếu thiếu bất kỳ mục nào."
+    },
+    {
+     "en": "Have the hook ask a second Claude model to read the session transcript and judge whether a person seems to have approved the release.",
+     "vi": "Để hook nhờ một model Claude thứ hai đọc transcript của phiên và đánh giá xem có vẻ đã có người phê duyệt bản phát hành hay chưa."
+    },
+    {
+     "en": "Instruct the agent never to create or edit files in <code>approvals/</code>, and alert the release manager whenever that folder changes.",
+     "vi": "Dặn agent không bao giờ tạo hay sửa file trong <code>approvals/</code>, và cảnh báo người quản lý phát hành mỗi khi thư mục đó thay đổi."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. An approval is evidence only if the party being gated cannot produce it. Reading a record from a system where the agent has no write access, tied to the exact commit, means that the agent can neither forge approval nor reuse one given for other code. <b>B</b> asks for more fields that the agent can fill in just as easily. <b>C</b> replaces a fact with a probabilistic reading of text, part of which the agent wrote. <b>D</b> relies on an instruction for prevention, and the alert arrives when the release may already be running.",
+    "vi": "<b>A</b> đúng. Phê duyệt chỉ là bằng chứng khi bên bị kiểm soát không thể tự tạo ra nó. Đọc bản ghi từ một hệ thống mà agent không có quyền ghi, gắn với đúng commit, nghĩa là agent không thể giả mạo phê duyệt và cũng không thể dùng lại phê duyệt dành cho đoạn code khác. <b>B</b> đòi thêm các trường mà agent cũng điền được dễ dàng như vậy. <b>C</b> thay một sự kiện bằng cách diễn giải xác suất trên văn bản, trong đó có phần do chính agent viết. <b>D</b> dựa vào lời dặn để phòng ngừa, còn cảnh báo thì đến khi bản phát hành có thể đã chạy."
+   }
+  },
+  {
+   "id": "d7-q60",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A telecom's platform team runs overnight dependency upgrades with Claude Code in auto mode. For two weeks the classifier has blocked nothing dangerous, and every run ends with a summary such as \"upgrade complete, all tests pass\". The team therefore merges each morning without looking further. Now three services fail in staging, and their test suites had been failing since the upgrades. Which change addresses the root cause?",
+    "vi": "Nhóm platform của một công ty viễn thông chạy nâng cấp dependency qua đêm bằng Claude Code ở auto mode. Suốt hai tuần classifier không phải chặn điều gì nguy hiểm, và lần chạy nào cũng kết thúc bằng tóm tắt kiểu \"nâng cấp xong, mọi test đều đạt\". Vì vậy sáng nào nhóm cũng merge mà không xem thêm. Giờ ba dịch vụ lỗi ở staging, và bộ test của chúng đã lỗi từ lúc nâng cấp. Thay đổi nào xử lý nguyên nhân gốc?"
+   },
+   "options": [
+    {
+     "en": "Switch the runs to <code>dontAsk</code> with a short allowlist, because a stricter permission mode stops the agent from making upgrades that break tests.",
+     "vi": "Chuyển các lần chạy sang <code>dontAsk</code> với allowlist ngắn, vì chế độ quyền chặt hơn sẽ ngăn agent thực hiện các nâng cấp làm hỏng test."
+    },
+    {
+     "en": "Extend the auto mode rules so that the classifier also refuses any dependency upgrade that it considers likely to break a service.",
+     "vi": "Mở rộng quy tắc của auto mode để classifier từ chối luôn mọi nâng cấp dependency mà nó cho là có khả năng làm hỏng dịch vụ."
+    },
+    {
+     "en": "Ask for a longer final summary that lists each test suite with its result, and have an engineer read it before merging.",
+     "vi": "Yêu cầu bản tóm tắt cuối dài hơn, liệt kê từng bộ test kèm kết quả, và để một kỹ sư đọc trước khi merge."
+    },
+    {
+     "en": "Add a <code>Stop</code> hook that runs the tests and blocks while they fail, and gate the merge on the CI result.",
+     "vi": "Thêm hook <code>Stop</code> chạy test và chặn khi test còn lỗi, đồng thời chỉ cho merge dựa trên kết quả CI."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Auto mode judges whether actions are risky, not whether the result is right, so an empty block list says nothing about quality. A <code>Stop</code> hook checks the work by running the tests, and the CI gate covers runs that end anyway, since Claude Code overrides a stop hook after repeated consecutive blocks. <b>A</b> limits which tools run; an allowed upgrade can still break tests. <b>B</b> asks a safety control to predict correctness, which running the tests answers directly. <b>C</b> still trusts the agent's own account, and that account was the thing that proved wrong.",
+    "vi": "<b>D</b> đúng. Auto mode đánh giá hành động có rủi ro không, chứ không đánh giá kết quả có đúng không, nên việc không chặn gì chẳng nói lên điều gì về chất lượng. Hook <code>Stop</code> kiểm tra công việc bằng cách chạy test, còn cổng CI lo cho những lần chạy vẫn kết thúc, vì Claude Code sẽ bỏ qua stop hook sau nhiều lần chặn liên tiếp. <b>A</b> giới hạn tool nào được chạy; một nâng cấp được phép vẫn có thể làm hỏng test. <b>B</b> bắt một cơ chế an toàn dự đoán tính đúng đắn, điều mà chạy test trả lời trực tiếp. <b>C</b> vẫn tin lời kể của chính agent, và lời kể đó chính là thứ đã sai."
+   }
+  },
+  {
+   "id": "d7-q61",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An architecture firm's BIM team wants a third-party Claude Code plugin that adds drawing-review skills and a formatting hook. The security lead has read the skill files and found nothing wrong. The team argues that further review is unnecessary, because laptops already have Bash sandboxing on and deny rules for credential files. What should the security lead conclude?",
+    "vi": "Nhóm BIM của một công ty kiến trúc muốn dùng một plugin Claude Code của bên thứ ba, có thêm các skill rà soát bản vẽ và một hook định dạng. Trưởng nhóm bảo mật đã đọc các file skill và không thấy vấn đề gì. Nhóm lập luận rằng không cần xem xét thêm, vì laptop đã bật sandbox cho Bash và có deny rule cho các file credential. Trưởng nhóm bảo mật nên kết luận thế nào?"
+   },
+   "options": [
+    {
+     "en": "The team is right: the hook runs as a tool call of Claude's, so the deny rules and the sandbox already limit it to safe paths.",
+     "vi": "Nhóm nói đúng: hook chạy như một tool call của Claude, nên deny rule và sandbox đã giới hạn nó trong các đường dẫn an toàn."
+    },
+    {
+     "en": "The plugin is safe once installed at project scope, because a project-scoped plugin's hooks run only with the repository's permissions.",
+     "vi": "Plugin an toàn khi được cài ở phạm vi project, vì hook của plugin phạm vi project chỉ chạy với quyền của repository."
+    },
+    {
+     "en": "The hook runs with the user's full rights outside those controls, so review its commands and offer it from a vetted marketplace.",
+     "vi": "Hook chạy với toàn quyền của người dùng, ngoài các kiểm soát đó, nên hãy rà soát lệnh của nó và cung cấp plugin qua marketplace đã duyệt."
+    },
+    {
+     "en": "The plugin can be approved if Claude reviews it first and reports no malicious instructions in its skills, commands and agent files.",
+     "vi": "Có thể duyệt plugin nếu Claude rà soát trước và báo rằng không có chỉ dẫn độc hại trong các file skill, command và agent của nó."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Permission rules and the sandbox govern the tool calls that Claude makes. A plugin's command hooks are shell commands that Claude Code runs itself, outside the sandbox and with the user's full permissions. So the review must cover <code>hooks/hooks.json</code>, MCP server commands and the <code>bin/</code> folder, and a vetted marketplace keeps later updates under control. <b>A</b> confuses a hook with a tool call. <b>B</b> is wrong because install scope decides where the plugin is enabled, not what its code may do. <b>D</b> checks only the instruction files, which leaves out the parts that execute.",
+    "vi": "<b>C</b> đúng. Permission rule và sandbox quản các tool call mà Claude thực hiện. Command hook của plugin là lệnh shell do chính Claude Code chạy, ngoài sandbox và với toàn quyền của người dùng. Vì vậy phải rà soát cả <code>hooks/hooks.json</code>, lệnh của MCP server và thư mục <code>bin/</code>, còn marketplace đã duyệt giúp kiểm soát các bản cập nhật sau này. <b>A</b> nhầm hook với tool call. <b>B</b> sai vì phạm vi cài đặt quyết định plugin được bật ở đâu, không quyết định code của nó được làm gì. <b>D</b> chỉ kiểm tra các file chỉ dẫn, bỏ sót chính những phần được thực thi."
+   }
+  },
+  {
+   "id": "d7-q62",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A defense supplier on Claude Enterprise must stop text marked with its export-control codes from reaching the model, whichever Claude app employees use, including on unmanaged phones. It already runs a DLP service that can classify text in under a second. Legal also wants proof that the policy does not block normal work before it goes live. Which approach fits best?",
+    "vi": "Một nhà cung cấp quốc phòng dùng Claude Enterprise phải ngăn văn bản có mã kiểm soát xuất khẩu đến được model, bất kể nhân viên dùng ứng dụng Claude nào, kể cả trên điện thoại không được quản lý. Công ty đã có dịch vụ DLP phân loại văn bản trong chưa tới một giây. Bộ phận pháp lý còn muốn có bằng chứng rằng chính sách không chặn công việc bình thường trước khi áp dụng thật. Cách nào phù hợp nhất?"
+   },
+   "options": [
+    {
+     "en": "Poll the Compliance API every few minutes, scan new chats with the DLP service, and delete those that contain a control code.",
+     "vi": "Poll Compliance API vài phút một lần, quét các chat mới bằng dịch vụ DLP, và xóa những chat có mã kiểm soát."
+    },
+    {
+     "en": "Connect the DLP service through inference hooks, run in shadow mode to tune it, then enforce and block if no verdict comes.",
+     "vi": "Nối dịch vụ DLP qua inference hooks, chạy shadow mode để tinh chỉnh, rồi thực thi và chặn khi không nhận được phán quyết."
+    },
+    {
+     "en": "Deploy a managed <code>UserPromptSubmit</code> hook in Claude Code that calls the DLP service and rejects any prompt with a control code.",
+     "vi": "Triển khai hook <code>UserPromptSubmit</code> qua managed settings trong Claude Code, gọi dịch vụ DLP và từ chối prompt có mã kiểm soát."
+    },
+    {
+     "en": "Use inference hooks to rewrite each prompt, so that control codes are masked and employees can continue without interruption.",
+     "vi": "Dùng inference hooks để viết lại từng prompt, để mã kiểm soát được che đi và nhân viên có thể tiếp tục mà không bị gián đoạn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Inference hooks run on Anthropic's side before inference, so they cover governed requests across the organization's Claude apps with nothing installed on devices. Shadow mode records verdicts on live traffic without blocking, which gives Legal its evidence, and choosing to block on failure keeps a DLP outage from opening the gate, since the default lets requests through. <b>A</b> acts after the text has reached the model. <b>C</b> is preventive but covers Claude Code only, not chat on a phone. <b>D</b> asks for something that the feature does not do: verdicts are allow or deny, with no rewriting or redaction.",
+    "vi": "<b>B</b> đúng. Inference hooks chạy phía Anthropic trước khi inference bắt đầu, nên bao trùm các request thuộc phạm vi quản trị trên mọi ứng dụng Claude của tổ chức mà không phải cài gì lên thiết bị. Shadow mode ghi lại phán quyết trên traffic thật mà không chặn, cho bộ phận pháp lý bằng chứng họ cần, còn việc chọn chặn khi lỗi giúp sự cố DLP không mở toang cánh cổng, vì mặc định là cho request đi qua. <b>A</b> chỉ hành động sau khi văn bản đã đến model. <b>C</b> có tính phòng ngừa nhưng chỉ bao phủ Claude Code, không bao phủ chat trên điện thoại. <b>D</b> đòi hỏi điều tính năng không làm: phán quyết chỉ là allow hoặc deny, không viết lại hay che nội dung."
+   }
+  },
+  {
+   "id": "d7-q63",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A biotech company uses Claude Tag in Slack. To help the finance team, an admin attached a bundle with a data-warehouse credential to the whole workspace, using a finance analyst's personal login. A week later an intern in a public channel asked Claude for salary bands and got them, and the warehouse log shows the query under the analyst's name. Which redesign fixes both the exposure and the audit trail?",
+    "vi": "Một công ty công nghệ sinh học dùng Claude Tag trong Slack. Để hỗ trợ nhóm tài chính, một admin đã gắn bundle chứa credential kho dữ liệu cho toàn workspace, dùng tài khoản cá nhân của một nhân viên phân tích tài chính. Một tuần sau, một thực tập sinh ở kênh công khai hỏi Claude về khung lương và nhận được câu trả lời, còn log của kho dữ liệu ghi truy vấn dưới tên nhân viên phân tích. Thiết kế lại nào sửa được cả việc lộ dữ liệu lẫn dấu vết kiểm toán?"
+   },
+   "options": [
+    {
+     "en": "Add workspace instructions that tell Claude to confirm that the requester works in finance before it queries the warehouse.",
+     "vi": "Thêm chỉ dẫn cấp workspace, yêu cầu Claude xác nhận người hỏi thuộc bộ phận tài chính trước khi truy vấn kho dữ liệu."
+    },
+    {
+     "en": "Keep the bundle on the workspace, but rotate the analyst's password monthly and send the warehouse log to the security team.",
+     "vi": "Giữ bundle ở workspace, nhưng đổi mật khẩu của nhân viên phân tích hằng tháng và gửi log kho dữ liệu cho nhóm bảo mật."
+    },
+    {
+     "en": "Set a low spend limit on public channels, so that sessions there stop before they can run many warehouse queries.",
+     "vi": "Đặt giới hạn chi tiêu thấp cho các kênh công khai, để phiên ở đó dừng lại trước khi chạy được nhiều truy vấn kho dữ liệu."
+    },
+    {
+     "en": "Use a dedicated read-only service account, and attach its bundle only to the finance team's private channel.",
+     "vi": "Dùng một service account riêng chỉ có quyền đọc, và chỉ gắn bundle của nó vào kênh riêng tư của nhóm tài chính."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. In a channel, Claude uses the access attached to that place, and anyone there can have it use the credential; what it can do does not depend on who asks. The scope of the attachment is therefore the access boundary, and a private channel limits who is inside it. A dedicated account makes the agent's queries separately attributable and revocable. <b>A</b> relies on the model to enforce identity by asking. <b>B</b> leaves both the exposure and the wrong name in the log. <b>C</b> controls cost, and one cheap query is enough to leak the data.",
+    "vi": "<b>D</b> đúng. Trong một kênh, Claude dùng quyền truy cập được gắn ở nơi đó, và bất kỳ ai trong kênh cũng có thể khiến nó dùng credential; khả năng của nó không phụ thuộc vào người hỏi. Vì vậy phạm vi gắn chính là ranh giới truy cập, và kênh riêng tư giới hạn ai ở bên trong. Tài khoản riêng giúp truy vấn của agent được quy trách nhiệm và thu hồi độc lập. <b>A</b> dựa vào model để kiểm soát danh tính bằng cách hỏi. <b>B</b> để nguyên cả việc lộ dữ liệu lẫn cái tên sai trong log. <b>C</b> kiểm soát chi phí, trong khi một truy vấn rẻ là đủ để lộ dữ liệu."
+   }
+  },
+  {
+   "id": "d7-q64",
+   "skill": "d7s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A shipping line on a Claude Enterprise plan uses a connector to its booking system. Policy says that no member may use <code>cancel_voyage</code> through Claude, and that only the operations team may use the other write tools. An admin created a \"Restricted\" custom role that blocks the connector and gave it to all contractors, yet some contractors can still use write tools: they also hold a \"Project\" role that allows the whole connector. Which TWO changes meet the policy? (Choose TWO.)",
+    "vi": "Một hãng tàu dùng gói Claude Enterprise có connector tới hệ thống đặt chỗ. Chính sách quy định không thành viên nào được dùng <code>cancel_voyage</code> qua Claude, và chỉ nhóm vận hành được dùng các tool ghi còn lại. Một admin đã tạo custom role \"Restricted\" chặn connector và gán cho mọi nhà thầu, nhưng một số nhà thầu vẫn dùng được tool ghi: họ còn giữ role \"Project\" cho phép toàn bộ connector. HAI thay đổi nào đáp ứng chính sách? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Give the \"Restricted\" role to contractors a second time through a directory group, so that its block is applied after the \"Project\" role.",
+     "vi": "Gán role \"Restricted\" cho nhà thầu thêm lần nữa qua một nhóm trong directory, để lệnh chặn của nó được áp dụng sau role \"Project\"."
+    },
+    {
+     "en": "Ask contractors to set the write tools to \"Blocked\" in their own connector settings, and check a sample of accounts each month.",
+     "vi": "Yêu cầu nhà thầu tự đặt các tool ghi thành \"Blocked\" trong cài đặt connector của họ, và kiểm tra mẫu một số tài khoản mỗi tháng."
+    },
+    {
+     "en": "Block <code>cancel_voyage</code> in the organization-wide tool policy, which acts as a ceiling for every role.",
+     "vi": "Chặn <code>cancel_voyage</code> trong chính sách tool cấp tổ chức, vốn đóng vai trò mức trần cho mọi role."
+    },
+    {
+     "en": "Rename the \"Project\" role and state in its description that contractors must not use write tools on the booking connector.",
+     "vi": "Đổi tên role \"Project\" và ghi trong mô tả rằng nhà thầu không được dùng tool ghi trên connector đặt chỗ."
+    },
+    {
+     "en": "Allow only read tools in the \"Project\" role, and grant the other write tools in a role that only operations holds.",
+     "vi": "Chỉ cho phép tool đọc trong role \"Project\", và cấp các tool ghi còn lại trong một role mà chỉ nhóm vận hành giữ."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>E</b> are correct. Connector permissions add up across roles and the most permissive grant applies, so a block in one role does not cancel an allow in another. The broad grant itself has to shrink, which is what E does. The organization-wide policy is different: roles can only narrow within it, so a tool blocked there is blocked for everyone. <b>A</b> assumes an order of evaluation that does not exist. <b>B</b> leaves enforcement to the very people whom the policy restricts. <b>D</b> changes labels, and the grant stays in force. The booking system's own permissions should back this up as a second layer.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Quyền connector được cộng dồn giữa các role và quyền rộng nhất được áp dụng, nên lệnh chặn ở role này không hủy quyền cho phép ở role khác. Phải thu hẹp chính quyền đang rộng, và đó là điều E làm. Chính sách cấp tổ chức thì khác: role chỉ có thể thu hẹp bên trong nó, nên tool bị chặn ở đó là bị chặn với mọi người. <b>A</b> giả định một thứ tự đánh giá không tồn tại. <b>B</b> giao việc thực thi cho chính những người mà chính sách hạn chế. <b>D</b> chỉ đổi nhãn, còn quyền đã cấp vẫn có hiệu lực. Quyền trong chính hệ thống đặt chỗ nên là lớp bảo vệ thứ hai."
+   }
+  }
+ ]
+}

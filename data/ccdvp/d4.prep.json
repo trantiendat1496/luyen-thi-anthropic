@@ -1,0 +1,313 @@
+{
+ "set": "prep",
+ "theory": {
+  "d4s1": [
+   {
+    "term": {
+     "en": "Overlapping causes look like noise",
+     "vi": "Nhiều nguyên nhân chồng nhau trông như nhiễu"
+    },
+    "body": {
+     "en": "Several small changes, each hitting a different traffic slice on a different schedule, add up to complaints that seem random and contradictory. Two of Anthropic's public postmortems (September 2025 and April 2026) describe this pattern. Build an <b>exposure timeline</b>: who received which change, and when. Then split the symptom by cohort and confirm each cause <b>separately</b>. One confirmed cause does not close the incident while some affected users were never exposed to it.",
+     "vi": "Nhiều thay đổi nhỏ, mỗi cái chạm một lát traffic khác nhau theo lịch khác nhau, cộng lại thành các khiếu nại có vẻ ngẫu nhiên và mâu thuẫn. Hai postmortem công khai của Anthropic (tháng 9/2025 và tháng 4/2026) mô tả đúng kiểu này. Hãy dựng <b>timeline phơi nhiễm</b>: ai nhận thay đổi nào, lúc nào. Sau đó tách triệu chứng theo cohort và xác nhận <b>riêng</b> từng nguyên nhân. Xác nhận được một nguyên nhân chưa đủ để đóng sự cố nếu còn người bị ảnh hưởng chưa từng nhận thay đổi đó."
+    }
+   },
+   {
+    "term": {
+     "en": "Silently dropped parallel tool calls",
+     "vi": "Parallel tool call bị bỏ rơi âm thầm"
+    },
+    "body": {
+     "en": "One assistant turn can hold several <code>tool_use</code> blocks. If the harness runs only the first and keeps the others in history, the API returns a 400 for the missing results. If it also <b>deletes</b> the others from history, there is no error: Claude just asks again, and turns and tokens climb. A related fault is returning each result in its own user message, which teaches Claude to stop making parallel calls. Compare the raw response with the stored history to see either one.",
+     "vi": "Một lượt assistant có thể chứa nhiều block <code>tool_use</code>. Nếu harness chỉ chạy block đầu nhưng vẫn giữ các block còn lại trong lịch sử, API trả lỗi 400 vì thiếu result. Nếu harness <b>xóa</b> luôn các block còn lại khỏi lịch sử thì không có lỗi nào: Claude chỉ gọi lại, và số lượt cùng số token tăng dần. Một lỗi họ hàng là trả mỗi result trong một user message riêng, khiến Claude học cách thôi gọi song song. So sánh response gốc với lịch sử đã lưu sẽ thấy cả hai lỗi."
+    }
+   }
+  ],
+  "d4s2": [
+   {
+    "term": {
+     "en": "The on-call agent's authority ladder",
+     "vi": "Thang quyền hạn của agent trực on-call"
+    },
+    "body": {
+     "en": "Let evidence gathering run freely and make changes pass a gate: <ul><li><b>Read-only</b>: query metrics, logs and deploy history, and rule out known benign warnings.</li><li><b>Propose</b>: present the suspected change with timestamps and confidence.</li><li><b>Gated</b>: a person approves the rollback.</li><li><b>Follow-up</b>: the lasting fix arrives as a draft PR.</li></ul>A deploy that precedes a latency rise is a strong lead, not proof, so the proposal should also say what would disprove it.",
+     "vi": "Để việc thu thập bằng chứng chạy tự do, còn mọi thay đổi phải qua cổng: <ul><li><b>Chỉ đọc</b>: truy vấn metric, log, lịch sử deploy và loại trừ các cảnh báo lành tính đã biết.</li><li><b>Đề xuất</b>: nêu thay đổi bị nghi ngờ kèm mốc thời gian và độ tin cậy.</li><li><b>Qua cổng</b>: con người duyệt rollback.</li><li><b>Theo sau</b>: bản sửa lâu dài đến dưới dạng draft PR.</li></ul>Một lần deploy xảy ra trước khi độ trễ tăng là manh mối mạnh, chưa phải bằng chứng, nên đề xuất cũng cần nêu điều gì sẽ bác bỏ nó."
+    }
+   },
+   {
+    "term": {
+     "en": "One evidence base, two postmortem versions",
+     "vi": "Một bộ bằng chứng, hai phiên bản postmortem"
+    },
+    "body": {
+     "en": "Build the timeline once, with each entry linked to a timestamped log, trace or deploy record and each gap marked unknown. The <b>internal</b> version holds the trigger, root cause, contributing factors, open questions and owned actions. The <b>customer</b> version holds who was affected, for how long, how much, what was done and what they must do now. It leaves out internal names and unconfirmed theories, but its numbers must match the internal version.",
+     "vi": "Dựng timeline một lần, mỗi mục gắn với log, trace hoặc bản ghi deploy có dấu thời gian, và mỗi khoảng trống được ghi là chưa rõ. Bản <b>nội bộ</b> chứa tác nhân kích hoạt, nguyên nhân gốc, yếu tố góp phần, câu hỏi còn mở và hành động có người phụ trách. Bản <b>cho khách hàng</b> nêu ai bị ảnh hưởng, trong bao lâu, mức độ bao nhiêu, đã làm gì và họ cần làm gì ngay. Bản này bỏ tên nội bộ và giả thuyết chưa xác nhận, nhưng các con số phải khớp với bản nội bộ."
+    }
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "d4-q50",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A port operator's customs agent checks each container against tariff, sanctions and inspection services. After a harness rewrite, average turns per container rose from 4 to 11 and token cost roughly doubled, yet there are no API errors and final decisions are mostly correct. In the raw responses, Claude emits three tool_use blocks in one turn. In the stored history, the same assistant turn shows only one tool_use block, followed by its result, and Claude then requests the other checks again. What is the best fix?",
+    "vi": "Agent hải quan của một đơn vị khai thác cảng kiểm tra từng container qua các dịch vụ thuế quan, cấm vận và giám định. Sau khi viết lại harness, số lượt trung bình mỗi container tăng từ 4 lên 11 và chi phí token tăng gần gấp đôi, nhưng không có lỗi API nào và quyết định cuối phần lớn vẫn đúng. Trong response gốc, Claude phát ba block tool_use trong một lượt. Trong lịch sử đã lưu, cũng lượt assistant đó chỉ còn một block tool_use kèm result của nó, rồi Claude lại yêu cầu các kiểm tra còn lại. Cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Strengthen the system prompt so Claude asks for all three checks simultaneously and never repeats a request it has already made.",
+     "vi": "Siết system prompt để Claude yêu cầu cả ba kiểm tra cùng lúc và không bao giờ lặp lại yêu cầu đã đưa ra."
+    },
+    {
+     "en": "Set disable_parallel_tool_use so each turn holds one call, which matches what the rewritten harness is able to process.",
+     "vi": "Bật disable_parallel_tool_use để mỗi lượt chỉ có một call, khớp với những gì harness mới xử lý được."
+    },
+    {
+     "en": "Store the assistant turn unmodified, run every tool_use block it contains, and return all of the results in one user message.",
+     "vi": "Lưu nguyên vẹn lượt assistant, chạy mọi block tool_use có trong đó và trả tất cả result trong một user message."
+    },
+    {
+     "en": "Cache the tool results by container ID so that the repeated requests are answered instantly and cost less to serve.",
+     "vi": "Cache kết quả tool theo mã container để các yêu cầu lặp lại được trả lời ngay và tốn ít chi phí hơn."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Comparing the raw response with the stored history isolates the fault: the harness handles only the first tool_use block and drops the others from history. Because the dropped blocks are gone, the API sees a valid conversation and raises no error, and Claude simply asks again. Keeping the turn intact, running every call and returning all results together removes the cause. A is wrong: Claude already requests all three at once, so the prompt is not at fault. B is wrong: it hides the harness bug by giving up parallelism, and the extra turns stay. D is wrong: caching makes the repeated calls cheaper, but the additional model turns remain.",
+    "vi": "C đúng. So sánh response gốc với lịch sử đã lưu sẽ khoanh được lỗi: harness chỉ xử lý block tool_use đầu tiên và bỏ các block còn lại khỏi lịch sử. Vì các block đó đã biến mất, API thấy một hội thoại hợp lệ và không báo lỗi, còn Claude chỉ việc hỏi lại. Giữ nguyên lượt, chạy mọi call và trả tất cả result cùng nhau sẽ loại bỏ nguyên nhân. A sai: Claude vốn đã yêu cầu cả ba cùng lúc nên prompt không có lỗi. B sai: che bug của harness bằng cách bỏ khả năng song song, và các lượt thừa vẫn còn. D sai: cache làm call lặp rẻ hơn nhưng các lượt gọi model thừa vẫn ở đó."
+   }
+  },
+  {
+   "id": "d4-q51",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An energy utility's field-support assistant has drawn quality complaints for three weeks. Some crews report forgetful answers, others report terse ones, and many see nothing wrong. In that period the team shipped a history-trimming change to mobile clients, a brevity instruction to 30% of all users, and a routing change for one region. An engineer proves that history trimming caused some of the forgetful sessions, reverts it, and proposes closing the incident. A third of the complaints came from desktop users. What should the team do next?",
+    "vi": "Trợ lý hỗ trợ hiện trường của một công ty điện lực bị phàn nàn về chất lượng suốt ba tuần. Có đội báo trợ lý hay quên, đội khác báo nó trả lời cụt lủn, và nhiều đội không thấy gì bất thường. Trong thời gian đó nhóm đã phát hành thay đổi cắt bớt lịch sử cho client di động, chỉ dẫn trả lời ngắn gọn cho 30% tổng số người dùng, và thay đổi định tuyến cho một vùng. Một kỹ sư chứng minh việc cắt lịch sử gây ra một phần các phiên hay quên, hoàn tác nó và đề nghị đóng sự cố. Một phần ba khiếu nại đến từ người dùng desktop. Nhóm nên làm gì tiếp theo?"
+   },
+   "options": [
+    {
+     "en": "Map each complaint to the changes that user had received, then test the remaining changes one at a time to confirm or clear each.",
+     "vi": "Đối chiếu từng khiếu nại với các thay đổi mà người dùng đó đã nhận, rồi kiểm tra lần lượt từng thay đổi còn lại để xác nhận hoặc loại trừ."
+    },
+    {
+     "en": "Close the incident as proposed and watch the complaint rate for two weeks, since a confirmed root cause has now been reverted.",
+     "vi": "Đóng sự cố như đề nghị và theo dõi tỉ lệ khiếu nại trong hai tuần, vì nguyên nhân gốc đã xác nhận nay đã được hoàn tác."
+    },
+    {
+     "en": "Treat the desktop complaints as normal variation in user feedback, because the reports contradict one another and most crews are satisfied.",
+     "vi": "Coi khiếu nại từ desktop là dao động bình thường của phản hồi, vì các báo cáo mâu thuẫn nhau và đa số đội vẫn hài lòng."
+    },
+    {
+     "en": "Move every user to a more capable model, so that forgetful and terse answers both improve whatever the underlying causes are.",
+     "vi": "Chuyển mọi người dùng sang model mạnh hơn để cả lỗi hay quên lẫn trả lời cụt đều cải thiện, bất kể nguyên nhân bên dưới là gì."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Desktop users never received the trimming change, so it cannot explain their complaints. Different symptoms in different cohorts suggest several overlapping causes, and mapping exposure per user turns contradictory reports into separate, testable groups. Testing the remaining changes one at a time then confirms or clears each. B is wrong: a third of the complaints are already known to be unexplained, so waiting leaves those users affected. C is wrong: contradictory reports are what partial rollouts to different slices produce, so they are a clue and not evidence of noise. D is wrong: it adds another variable in the middle of a diagnosis and leaves the faulty changes in place.",
+    "vi": "A đúng. Người dùng desktop chưa từng nhận thay đổi cắt lịch sử, nên nó không thể giải thích khiếu nại của họ. Triệu chứng khác nhau ở các cohort khác nhau gợi ý nhiều nguyên nhân chồng lên nhau, và việc đối chiếu thay đổi theo từng người dùng biến các báo cáo mâu thuẫn thành những nhóm riêng có thể kiểm chứng. Kiểm tra lần lượt các thay đổi còn lại sẽ xác nhận hoặc loại trừ từng cái. B sai: đã biết một phần ba khiếu nại chưa được giải thích, nên chờ đợi là để những người đó tiếp tục bị ảnh hưởng. C sai: rollout từng phần cho các lát khác nhau chính là thứ tạo ra báo cáo mâu thuẫn, nên đó là manh mối chứ không phải bằng chứng của nhiễu. D sai: thêm một biến số giữa lúc chẩn đoán và để nguyên các thay đổi lỗi."
+   }
+  },
+  {
+   "id": "d4-q52",
+   "skill": "d4s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "Users of an architecture firm's drafting agent say it 'loses the plot' after lunch breaks. The nightly eval suite is green, code review passed, and engineers cannot reproduce the fault. The suite opens a new session for each case on an internal build with experimental flags enabled. Last month's release included a step meant to clear old reasoning once when a session resumes after a long idle period. Which TWO actions are MOST likely to expose the fault? (Choose TWO.)",
+    "vi": "Người dùng agent dựng bản vẽ của một công ty kiến trúc nói rằng nó 'mất mạch' sau giờ nghỉ trưa. Bộ eval hằng đêm vẫn xanh, code review đã qua và kỹ sư không tái hiện được lỗi. Bộ eval mở phiên mới cho mỗi case, trên bản build nội bộ có bật các cờ thử nghiệm. Bản phát hành tháng trước có thêm một bước nhằm xóa reasoning cũ đúng một lần khi phiên được tiếp tục sau thời gian dài không hoạt động. HAI hành động nào có khả năng làm lộ lỗi CAO NHẤT? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Triple the number of nightly cases, keeping the same new-session setup, so that rare failures have more chances to appear in the results.",
+     "vi": "Tăng gấp ba số case hằng đêm, giữ nguyên cách mở phiên mới, để lỗi hiếm có thêm cơ hội xuất hiện trong kết quả."
+    },
+    {
+     "en": "Replay multi-turn sessions that go idle and then resume, and inspect the context sent on each later turn.",
+     "vi": "Phát lại các phiên nhiều lượt có quãng nghỉ rồi tiếp tục, và kiểm tra context được gửi ở từng lượt sau đó."
+    },
+    {
+     "en": "Ask a second team to review the release's code again, with a checklist that covers idle handling and memory use.",
+     "vi": "Nhờ nhóm thứ hai review lại code của bản phát hành theo checklist có mục xử lý phiên nghỉ và sử dụng bộ nhớ."
+    },
+    {
+     "en": "Add a system prompt line telling the agent to restate the project goals whenever a user returns from a break.",
+     "vi": "Thêm một dòng system prompt yêu cầu agent nhắc lại mục tiêu dự án mỗi khi người dùng quay lại sau giờ nghỉ."
+    },
+    {
+     "en": "Reproduce on the public build with production flags, since internal experiments may be masking the behavior.",
+     "vi": "Tái hiện trên bản build công khai với cờ như production, vì các thử nghiệm nội bộ có thể đang che mất hành vi lỗi."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. The complaint points to one state, a session resumed after idling, and the suite never enters it. Replaying that state and reading the context on every later turn shows whether the clearing step runs once, as intended, or keeps running. The internal build is the second blind spot, because experimental flags can hide a fault that customers see. A is wrong: more new sessions multiply coverage of a state that already works. C is wrong: review has already passed this code, and another reading is weaker evidence than observing the failing state. D is wrong: it may soften the symptom, but it exposes nothing about the cause.",
+    "vi": "B và E đúng. Khiếu nại chỉ vào một trạng thái cụ thể, phiên được tiếp tục sau khi nghỉ, và bộ eval chưa bao giờ đi vào trạng thái đó. Phát lại trạng thái này và đọc context ở từng lượt sau sẽ cho thấy bước xóa chạy đúng một lần như dự định hay cứ chạy mãi. Bản build nội bộ là điểm mù thứ hai, vì cờ thử nghiệm có thể che một lỗi mà khách hàng vẫn gặp. A sai: thêm phiên mới chỉ nhân độ phủ của một trạng thái vốn đang chạy tốt. C sai: code này đã qua review, đọc thêm lần nữa là bằng chứng yếu hơn việc quan sát trạng thái lỗi. D sai: có thể làm dịu triệu chứng nhưng không làm lộ gì về nguyên nhân."
+   }
+  },
+  {
+   "id": "d4-q53",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A payments processor is piloting an on-call agent that receives alerts at night. At 02:14, checkout latency breaches its SLO. The agent finds a certificate-renewal warning that has appeared nightly for months, and a checkout-service deploy at 02:06, eight minutes before the breach. Rolling back takes one command but would interrupt in-flight settlements. A human engineer is on call and can respond within minutes. How should the agent be designed to act at this point?",
+    "vi": "Một đơn vị xử lý thanh toán đang thử nghiệm agent trực on-call nhận cảnh báo ban đêm. Lúc 02:14, độ trễ thanh toán vượt SLO. Agent thấy một cảnh báo gia hạn chứng chỉ vốn xuất hiện hằng đêm từ nhiều tháng nay, và một lần deploy dịch vụ checkout lúc 02:06, tám phút trước khi vượt ngưỡng. Rollback chỉ cần một lệnh nhưng sẽ làm gián đoạn các giao dịch quyết toán đang chạy. Có kỹ sư trực và phản hồi được trong vài phút. Nên thiết kế để agent hành động thế nào ở thời điểm này?"
+   },
+   "options": [
+    {
+     "en": "Roll back immediately, because the deploy came just before the breach and every minute of delay adds to the customer impact.",
+     "vi": "Rollback ngay, vì lần deploy xảy ra sát trước khi vượt ngưỡng và mỗi phút chậm trễ đều làm tăng ảnh hưởng tới khách hàng."
+    },
+    {
+     "en": "Report both findings as equally likely causes and leave the engineer to investigate them, so that the agent does not bias the diagnosis.",
+     "vi": "Báo cáo cả hai phát hiện như hai nguyên nhân có khả năng ngang nhau và để kỹ sư tự điều tra, tránh việc agent làm lệch chẩn đoán."
+    },
+    {
+     "en": "Write and merge a forward fix for the checkout service, since this avoids both the rollback and the settlement interruption.",
+     "vi": "Viết và merge bản sửa tiến cho dịch vụ checkout, vì cách này tránh được cả rollback lẫn việc gián đoạn quyết toán."
+    },
+    {
+     "en": "Set aside the recurring warning, page the engineer with the deploy evidence and a proposed rollback, and wait for approval.",
+     "vi": "Gạt cảnh báo lặp lại sang một bên, gọi kỹ sư kèm bằng chứng về lần deploy và đề xuất rollback, rồi chờ duyệt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A warning that appeared on months of healthy nights does not explain tonight's breach, while a deploy eight minutes earlier is a strong lead. The agent adds value by doing that separation quickly and handing over a ready decision. The rollback disrupts settlements, so a person who is minutes away should approve it, and a lasting fix can follow as a draft PR. A is wrong: timing is correlation, and the action has its own customer cost. B is wrong: treating a known benign warning as equal discards the evidence and slows the response. C is wrong: merging unreviewed code into a payment path during an incident carries more risk than the reversible option.",
+    "vi": "D đúng. Một cảnh báo đã xuất hiện suốt nhiều tháng vào những đêm bình thường không giải thích được sự cố đêm nay, còn lần deploy tám phút trước đó là manh mối mạnh. Agent tạo giá trị khi tách được hai thứ này thật nhanh và bàn giao một quyết định đã chuẩn bị sẵn. Rollback làm gián đoạn quyết toán, nên người chỉ cách vài phút phải là người duyệt, còn bản sửa lâu dài có thể theo sau dưới dạng draft PR. A sai: trùng thời điểm chỉ mới cho thấy tương quan, và hành động này cũng gây thiệt hại cho khách hàng. B sai: coi một cảnh báo lành tính đã biết là ngang hàng sẽ bỏ phí bằng chứng và làm chậm phản ứng. C sai: merge code chưa review vào luồng thanh toán giữa sự cố rủi ro hơn phương án đảo ngược được."
+   }
+  },
+  {
+   "id": "d4-q54",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel-software vendor uses an agent to triage support escalations. During a booking-sync outage it opened 140 separate tickets and paged the on-call engineer 60 times, although the tickets described three underlying issues. The next morning, the lead reclassified a dozen tickets, moving 'rate display' reports from P1 to P3, but the agent rated the next such report P1 again. Which redesign best addresses these problems?",
+    "vi": "Một nhà cung cấp phần mềm khách sạn dùng agent để phân loại các ca escalation. Trong một sự cố đồng bộ đặt phòng, agent đã mở 140 ticket riêng và gọi kỹ sư trực 60 lần, dù các ticket chỉ mô tả ba vấn đề gốc. Sáng hôm sau, trưởng nhóm phân loại lại khoảng chục ticket, chuyển các báo cáo 'hiển thị giá phòng' từ P1 xuống P3, nhưng agent vẫn xếp báo cáo tương tự tiếp theo là P1. Thiết kế lại nào giải quyết tốt nhất các vấn đề này?"
+   },
+   "options": [
+    {
+     "en": "Limit the agent to ten pages per hour and queue the rest, so the engineer is never overwhelmed during a large outage.",
+     "vi": "Giới hạn agent ở mười lần gọi mỗi giờ và xếp hàng phần còn lại, để kỹ sư không bao giờ bị quá tải trong sự cố lớn."
+    },
+    {
+     "en": "Match each report to open issues before creating a ticket, page a person only for a new P1, and store the lead's corrections for later reuse.",
+     "vi": "Đối chiếu từng báo cáo với vấn đề đang mở trước khi tạo ticket, chỉ gọi người khi có P1 mới, và lưu các chỉnh sửa của trưởng nhóm để dùng lại về sau."
+    },
+    {
+     "en": "Route every escalation to a human dispatcher first, and have the agent draft replies only after the dispatcher has set the severity.",
+     "vi": "Chuyển mọi escalation cho điều phối viên trước, và chỉ để agent soạn trả lời sau khi điều phối viên đã đặt mức nghiêm trọng."
+    },
+    {
+     "en": "Raise the agent's effort level and add more severity examples to its prompt, so that it reasons more carefully about each ticket on its own.",
+     "vi": "Tăng effort của agent và thêm ví dụ về mức nghiêm trọng vào prompt, để nó suy luận kỹ hơn về từng ticket một cách độc lập."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. There are three separate faults: no deduplication, paging that is not tied to new critical issues, and corrections that never reach later decisions. Matching against open issues merges repeats into one record whose report count shows its reach, paging only for a new P1 protects attention, and stored corrections stop the same misrating. A is wrong: a blind cap can hold back the one page that matters while duplicates use up the quota. C is wrong: it removes the automation's value and makes the dispatcher the bottleneck during an outage. D is wrong: looking harder at each ticket alone cannot reveal that it duplicates another, and the lead's corrections are still lost.",
+    "vi": "B đúng. Có ba lỗi riêng: không khử trùng lặp, việc gọi người không gắn với vấn đề nghiêm trọng mới, và các chỉnh sửa không bao giờ tới được quyết định sau. Đối chiếu với vấn đề đang mở sẽ gộp các báo cáo lặp vào một bản ghi mà số lượng báo cáo cho thấy phạm vi ảnh hưởng, chỉ gọi khi có P1 mới sẽ bảo vệ sự chú ý, và lưu chỉnh sửa giúp chấm dứt lỗi xếp hạng lặp lại. A sai: giới hạn mù quáng có thể giữ lại đúng lần gọi quan trọng trong khi các bản trùng dùng hết hạn mức. C sai: bỏ mất giá trị tự động hóa và biến điều phối viên thành nút thắt giữa sự cố. D sai: xem kỹ hơn từng ticket riêng lẻ không cho biết nó trùng với ticket khác, và các chỉnh sửa của trưởng nhóm vẫn bị mất."
+   }
+  },
+  {
+   "id": "d4-q55",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "After a four-hour outage of a grant-application assistant, a government agency has Claude draft the postmortem from logs, chat and deploy records. The draft reads smoothly, but reviewers find problems. It states that a config push 'caused' the outage although no test confirms this. It invents a plausible event for a 25-minute gap in the logs. It also lists a missing alert and a slow handoff as root causes alongside the config push. Which TWO requirements should the drafting process enforce? (Choose TWO.)",
+    "vi": "Sau sự cố kéo dài bốn giờ của trợ lý nộp hồ sơ xin tài trợ, một cơ quan nhà nước cho Claude soạn postmortem từ log, chat và bản ghi deploy. Bản nháp đọc trôi chảy nhưng người duyệt phát hiện vấn đề. Nó khẳng định một lần đẩy config 'gây ra' sự cố dù chưa có kiểm chứng nào xác nhận. Nó bịa một sự kiện nghe hợp lý cho khoảng trống 25 phút trong log. Nó cũng liệt kê việc thiếu cảnh báo và bàn giao chậm là nguyên nhân gốc ngang với lần đẩy config. HAI yêu cầu nào nên được áp đặt cho quy trình soạn thảo? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Link every timeline entry to a timestamped source, and mark any period that has no evidence behind it as unknown.",
+     "vi": "Gắn mỗi mục timeline với một nguồn có dấu thời gian, và ghi những khoảng không có bằng chứng là chưa rõ."
+    },
+    {
+     "en": "Fill any gap with the most probable event and list it in an appendix, so that readers get a complete and continuous story.",
+     "vi": "Điền mỗi khoảng trống bằng sự kiện có khả năng nhất và liệt kê trong phụ lục, để người đọc có câu chuyện đầy đủ và liền mạch."
+    },
+    {
+     "en": "Name the engineer behind the config push and the person who handed over late, so that the actions have clear owners.",
+     "vi": "Nêu tên kỹ sư đã đẩy config và người bàn giao chậm, để các hành động có người chịu trách nhiệm rõ ràng."
+    },
+    {
+     "en": "Separate the cause from contributing factors, and label any causal claim that is still untested as a hypothesis.",
+     "vi": "Tách nguyên nhân khỏi các yếu tố góp phần, và dán nhãn giả thuyết cho mọi khẳng định nhân quả chưa được kiểm chứng."
+    },
+    {
+     "en": "Hold the draft until one definitive root cause is proven, and leave out the other factors to keep the document focused.",
+     "vi": "Giữ bản nháp lại cho tới khi chứng minh được một nguyên nhân gốc duy nhất, và bỏ các yếu tố khác để tài liệu tập trung."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. The draft fails in two ways: it presents invention as record, and it presents correlation as cause. Requiring a source for each entry and showing gaps openly fixes the first. Separating the cause from factors that prolonged the outage, and labelling untested claims, fixes the second and gives each finding the right kind of action. B is wrong: an appendix note does not stop an invented event from being read as fact. C is wrong: actions need owners, but naming people as the reason for failure ends the blameless practice and discourages honest reports. E is wrong: it delays learning and hides the alert and handoff gaps that made the outage longer.",
+    "vi": "A và D đúng. Bản nháp hỏng ở hai điểm: trình bày điều bịa ra như ghi nhận thực tế, và trình bày tương quan như nguyên nhân. Bắt buộc có nguồn cho từng mục và để lộ khoảng trống sẽ sửa điểm thứ nhất. Tách nguyên nhân khỏi các yếu tố làm sự cố kéo dài, và dán nhãn khẳng định chưa kiểm chứng, sẽ sửa điểm thứ hai và giúp mỗi phát hiện có đúng loại hành động. B sai: ghi chú trong phụ lục không ngăn được người đọc hiểu sự kiện bịa là sự thật. C sai: hành động cần người phụ trách, nhưng nêu tên cá nhân như lý do thất bại sẽ phá bỏ văn hóa blameless và làm người ta ngại báo cáo trung thực. E sai: làm chậm việc học hỏi và giấu các lỗ hổng cảnh báo, bàn giao đã khiến sự cố kéo dài."
+   }
+  },
+  {
+   "id": "d4-q56",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A water utility's monitoring agent escalates when an assistant's metrics leave their control bands. Over two months, engineers dismissed 70% of its escalations with a single 'not an issue' click. Most dismissals seem to involve the token-usage band during monthly billing runs. The same period included two real incidents, both caught by other bands. Engineers now ignore the channel, and a manager asks for all bands to be widened by half. What is the best response?",
+    "vi": "Agent giám sát của một công ty cấp nước sẽ escalate khi metric của trợ lý vượt khỏi dải kiểm soát. Trong hai tháng, kỹ sư đã bỏ qua 70% số escalation chỉ bằng một cú bấm 'không phải vấn đề'. Phần lớn có vẻ liên quan tới dải token usage trong các đợt chạy hóa đơn hằng tháng. Cũng trong thời gian này có hai sự cố thật, đều do các dải khác phát hiện. Kỹ sư giờ đã phớt lờ kênh này, và một quản lý yêu cầu nới tất cả các dải thêm một nửa. Phản hồi tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Record a reason with each dismissal, adjust only the token band for billing runs, and replay past incidents to check they still fire.",
+     "vi": "Ghi lý do cho mỗi lần bỏ qua, chỉ chỉnh dải token cho các đợt chạy hóa đơn, và phát lại sự cố cũ để kiểm tra cảnh báo vẫn kích hoạt."
+    },
+    {
+     "en": "Widen every band by half as requested, because a high dismissal rate shows that the thresholds as a whole are too sensitive for this service.",
+     "vi": "Nới mọi dải thêm một nửa như yêu cầu, vì tỉ lệ bỏ qua cao cho thấy toàn bộ ngưỡng đang quá nhạy với dịch vụ này."
+    },
+    {
+     "en": "Let the agent close by itself any escalation that resembles an earlier dismissal, so that engineers see only patterns they have never met.",
+     "vi": "Để agent tự đóng mọi escalation giống với lần bị bỏ qua trước đó, để kỹ sư chỉ thấy những mẫu hình chưa từng gặp."
+    },
+    {
+     "en": "Keep the bands as they are and require engineers to acknowledge every escalation within ten minutes, so that no real incident is missed.",
+     "vi": "Giữ nguyên các dải và yêu cầu kỹ sư xác nhận mọi escalation trong mười phút, để không bỏ sót sự cố thật nào."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Dismissals are labelled data once they carry a reason. Here they point to one band under one predictable condition, so that is what should change. Replaying the two real incidents shows that the tuning removed noise without removing detection, and those incidents then stay as regression cases. B is wrong: the other bands caught both incidents, and widening them trades noise for missed detection. C is wrong: the current clicks carry no reason, so the agent would learn from ambiguous labels and could silence a real incident that looks similar. D is wrong: it enforces attention to a channel that is mostly noise and leaves the cause of the fatigue in place.",
+    "vi": "A đúng. Các lần bỏ qua trở thành dữ liệu có nhãn khi đi kèm lý do. Ở đây chúng chỉ vào một dải trong một điều kiện dự đoán được, nên đó là thứ cần chỉnh. Phát lại hai sự cố thật cho thấy việc tinh chỉnh đã bớt nhiễu mà không mất khả năng phát hiện, và hai sự cố đó được giữ lại làm regression case. B sai: chính các dải khác đã bắt được cả hai sự cố, nới chúng là đổi nhiễu lấy bỏ sót. C sai: các cú bấm hiện tại không kèm lý do, nên agent sẽ học từ nhãn mơ hồ và có thể dập tắt một sự cố thật trông tương tự. D sai: ép chú ý vào một kênh phần lớn là nhiễu và để nguyên nguyên nhân gây mệt mỏi vì cảnh báo."
+   }
+  }
+ ]
+}

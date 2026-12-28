@@ -1,0 +1,582 @@
+{
+ "set": "prep",
+ "theory": {
+  "d2s1": [
+   {
+    "term": {
+     "en": "Unfinished tool calls: cut streams and deferred server tools",
+     "vi": "Tool call chưa xong: stream bị cắt và server tool bị hoãn"
+    },
+    "body": {
+     "en": "Streamed tool input arrives as <b>partial JSON</b>. If the stream fails mid-call, discard the <code>tool_use</code> block and send the request again; never repair and run it. Execute tools only when the message ends with <code>stop_reason: \"tool_use\"</code>. A second unfinished case is a mixed turn: a <code>server_tool_use</code> block with no result next to a client <code>tool_use</code> block is <b>deferred, not failed</b>. Reply with only the <code>tool_result</code> blocks and the same <code>tools</code>, and the server tool's result opens the next response.",
+     "vi": "Đầu vào tool khi stream đến dưới dạng <b>JSON từng phần</b>. Nếu stream lỗi giữa lời gọi, hãy bỏ khối <code>tool_use</code> và gửi lại request; đừng vá rồi chạy. Chỉ thực thi tool khi message kết thúc với <code>stop_reason: \"tool_use\"</code>. Trường hợp chưa xong thứ hai là lượt hỗn hợp: khối <code>server_tool_use</code> chưa có kết quả nằm cạnh khối <code>tool_use</code> của client nghĩa là <b>bị hoãn, không phải thất bại</b>. Chỉ trả lời bằng các khối <code>tool_result</code> với cùng <code>tools</code>, và kết quả của server tool sẽ mở đầu phản hồi kế tiếp."
+    }
+   }
+  ],
+  "d2s3": [
+   {
+    "term": {
+     "en": "Unattended change runs that fail closed",
+     "vi": "Chạy thay đổi không người trông theo hướng fail closed"
+    },
+    "body": {
+     "en": "In Claude Code, an <b>allow rule names an MCP tool, not its arguments</b>, so run one MCP server per environment with its own credentials. For CI, combine <code>claude -p</code> with <code>dontAsk</code> and a short allowlist, do the read-only judgment before the first write, and make rollback a <b>rehearsed, pre-approved script</b>. Exit code 0 does not prove that the evidence was there: check <code>mcp_servers</code> and <code>mcp_server_errors</code> in the <code>system/init</code> event, and block when something is missing.",
+     "vi": "Trong Claude Code, <b>allow rule nêu tên MCP tool chứ không xét tham số</b>, nên hãy chạy mỗi môi trường một MCP server với credential riêng. Với CI, kết hợp <code>claude -p</code>, chế độ <code>dontAsk</code> và allowlist ngắn, làm phần phán đoán chỉ đọc trước lần ghi đầu tiên, và biến rollback thành <b>script đã diễn tập, được duyệt trước</b>. Mã thoát 0 không chứng minh bằng chứng đã có mặt: hãy kiểm tra <code>mcp_servers</code> và <code>mcp_server_errors</code> trong sự kiện <code>system/init</code>, và chặn khi thiếu."
+    }
+   },
+   {
+    "term": {
+     "en": "Tool, Skill or MCP server: who maintains it?",
+     "vi": "Tool, Skill hay MCP server: ai bảo trì?"
+    },
+    "body": {
+     "en": "Decide by owner and by kind. <ul><li><b>Local tool</b>: a small function that one application owns and changes with its own code.</li><li><b>Skill</b>: knowledge or a procedure, written in Markdown and edited by the people who own the process.</li><li><b>MCP server</b>: a live connection to a system, run by the team that owns that system and reused by many agents.</li></ul>They combine well: MCP provides the connection, and a Skill teaches Claude how to use it.",
+     "vi": "Quyết định theo chủ sở hữu và bản chất. <ul><li><b>Tool cục bộ</b>: hàm nhỏ do một ứng dụng sở hữu và thay đổi cùng code của nó.</li><li><b>Skill</b>: tri thức hoặc quy trình, viết bằng Markdown và do người phụ trách quy trình chỉnh sửa.</li><li><b>MCP server</b>: kết nối sống tới một hệ thống, do team sở hữu hệ thống đó vận hành và nhiều agent dùng lại.</li></ul>Chúng kết hợp tốt: MCP cung cấp kết nối, còn Skill dạy Claude cách dùng."
+    }
+   }
+  ],
+  "d2s4": [
+   {
+    "term": {
+     "en": "Web search as a server tool",
+     "vi": "Web search với vai trò server tool"
+    },
+    "body": {
+     "en": "The <code>type</code> string is a <b>versioned contract</b>. From <code>web_search_20260209</code> on, dynamic filtering runs code that trims results before they reach the context; this saves input tokens but is not ZDR-eligible unless <code>allowed_callers</code> is <code>[\"direct\"]</code>. In <code>allowed_domains</code>, a bare domain covers its subdomains, while a specific subdomain matches only itself. An <b>error object</b> and an <b>empty list</b> mean different things: the search failed, or it ran and matched nothing. Store result blocks unchanged, including <code>encrypted_content</code>, or the next turn fails with a 400.",
+     "vi": "Chuỗi <code>type</code> là một <b>hợp đồng có phiên bản</b>. Từ <code>web_search_20260209</code>, dynamic filtering chạy code để lọc kết quả trước khi vào context; cách này tiết kiệm input token nhưng không đủ điều kiện ZDR trừ khi <code>allowed_callers</code> là <code>[\"direct\"]</code>. Trong <code>allowed_domains</code>, domain trần bao gồm các subdomain, còn subdomain cụ thể chỉ khớp chính nó. <b>Đối tượng lỗi</b> và <b>danh sách rỗng</b> có nghĩa khác nhau: tìm kiếm thất bại, hoặc đã chạy mà không khớp gì. Hãy lưu nguyên các khối kết quả, gồm cả <code>encrypted_content</code>, nếu không lượt sau sẽ lỗi 400."
+    }
+   },
+   {
+    "term": {
+     "en": "Running contextual retrieval in production",
+     "vi": "Vận hành contextual retrieval trong production"
+    },
+    "body": {
+     "en": "First ask whether retrieval is needed at all: a small, stable corpus can go in the prompt with caching. For a large one, add generated context before <b>both</b> embedding and BM25, then rerank the merged list. During indexing, group chunks by document and wait for the first response to start before sending the rest, because a cache entry is not available earlier. Keep the generated context <b>separate from the original text</b>: it helps search, but only the original may be cited.",
+     "vi": "Trước hết hãy hỏi có cần truy xuất không: kho nhỏ và ổn định có thể đưa thẳng vào prompt kèm caching. Với kho lớn, thêm ngữ cảnh do model tạo trước <b>cả hai</b> bước embedding và BM25, rồi rerank danh sách đã gộp. Khi index, gom chunk theo tài liệu và chờ phản hồi đầu tiên bắt đầu rồi mới gửi phần còn lại, vì trước đó cache entry chưa sẵn sàng. Giữ ngữ cảnh được tạo <b>tách khỏi văn bản gốc</b>: nó giúp tìm kiếm, nhưng chỉ văn bản gốc mới được trích dẫn."
+    }
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "d2-q99",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A records-management agent streams its responses and exposes an archive_records tool that takes a list of case IDs. During a busy afternoon, a stream delivers half of the tool's input JSON and then an overloaded_error event. The harness was built to be forgiving: it closes the open brackets, parses the repaired JSON and runs the tool. The audit finds that only some of the intended cases were archived and the agent was never told. What should the harness do instead?",
+    "vi": "Một agent quản lý hồ sơ stream phản hồi và có tool archive_records nhận một danh sách mã hồ sơ. Vào một buổi chiều cao điểm, stream gửi được nửa phần JSON đầu vào của tool rồi trả về sự kiện overloaded_error. Harness được viết theo hướng \"dễ tính\": nó tự đóng các dấu ngoặc còn mở, parse JSON đã vá và chạy tool. Kiểm toán phát hiện chỉ một phần hồ sơ cần lưu trữ được xử lý và agent không hề được báo. Harness nên làm gì thay vào đó?"
+   },
+   "options": [
+    {
+     "en": "Keep the repair step, but validate the repaired JSON against the tool's input schema before the tool is allowed to run.",
+     "vi": "Giữ bước vá, nhưng kiểm tra JSON đã vá theo input schema của tool trước khi cho phép chạy tool."
+    },
+    {
+     "en": "Discard the partial tool call, run tools only once the message ends with stop_reason tool_use, and send the request again.",
+     "vi": "Bỏ tool call dở dang, chỉ chạy tool khi message kết thúc với stop_reason tool_use, và gửi lại request."
+    },
+    {
+     "en": "Rely on the SDK's automatic retries, which replay a failed stream from the last event that the client received successfully.",
+     "vi": "Dựa vào cơ chế retry tự động của SDK, vốn phát lại stream bị lỗi từ sự kiện cuối cùng mà client nhận thành công."
+    },
+    {
+     "en": "Ask the model in a new user message to continue the JSON from the exact character at which the stream was interrupted.",
+     "vi": "Gửi một user message mới yêu cầu model viết tiếp JSON từ đúng ký tự mà stream bị ngắt."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Tool input arrives as partial JSON strings, and an interrupted tool_use block cannot be partially recovered, so an incomplete call must never reach a side-effecting tool. Executing only after the message finishes with stop_reason tool_use makes the boundary explicit, and a fresh request produces a complete call. A is the tempting trap: a shortened list of IDs is still schema-valid, so validation passes while the meaning is wrong. C is false: once a stream has started the API has already returned a 200, and the SDK does not retry an error that arrives inside it. D treats tool input like prose; the docs allow continuing from text, not from a cut tool_use block.",
+    "vi": "B đúng. Đầu vào của tool đến dưới dạng các chuỗi JSON từng phần, và một khối tool_use bị ngắt không thể khôi phục một phần, nên lời gọi chưa hoàn chỉnh không bao giờ được chạm tới tool có tác dụng phụ. Chỉ thực thi khi message kết thúc với stop_reason tool_use tạo ra ranh giới rõ ràng, và một request mới sẽ cho lời gọi đầy đủ. A là bẫy hấp dẫn: danh sách mã bị cắt ngắn vẫn hợp lệ theo schema, nên kiểm tra vẫn qua trong khi ý nghĩa đã sai. C sai: khi stream đã bắt đầu, API đã trả 200 và SDK không retry lỗi xuất hiện bên trong stream. D coi đầu vào tool như văn xuôi; tài liệu cho phép viết tiếp từ text, không phải từ khối tool_use bị cắt."
+   }
+  },
+  {
+   "id": "d2-q100",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A bank runs claude -p in its pipeline to check each release against change records, using a change-records MCP server passed with --mcp-config. A typo in that config made the entry invalid for nine days. Every run still exited with code 0 and printed a confident \"no conflicts found\", so the gate approved every release. CI captures stderr, and nobody saw a warning. Which change best makes this gate trustworthy?",
+    "vi": "Một ngân hàng chạy claude -p trong pipeline để đối chiếu mỗi bản phát hành với hồ sơ thay đổi, dùng một MCP server hồ sơ thay đổi truyền qua --mcp-config. Một lỗi gõ trong cấu hình khiến mục này không hợp lệ suốt chín ngày. Mọi lần chạy vẫn thoát với mã 0 và in ra câu đầy tự tin \"không có xung đột\", nên cổng kiểm tra duyệt mọi bản phát hành. CI có thu stderr nhưng không ai thấy cảnh báo. Thay đổi nào giúp cổng này đáng tin cậy nhất?"
+   },
+   "options": [
+    {
+     "en": "Add an instruction telling Claude to state clearly in its final answer whenever the change-records tools were not available to it.",
+     "vi": "Thêm chỉ dẫn yêu cầu Claude nói rõ trong câu trả lời cuối mỗi khi không có tool hồ sơ thay đổi."
+    },
+    {
+     "en": "Retry the run up to three times and approve the release only when all of the runs return the same \"no conflicts\" conclusion.",
+     "vi": "Chạy lại tối đa ba lần và chỉ duyệt bản phát hành khi tất cả các lần đều cho cùng kết luận \"không có xung đột\"."
+    },
+    {
+     "en": "Raise the MCP startup timeout so the change-records server has more time to connect before the first turn of the run begins.",
+     "vi": "Tăng timeout khởi động MCP để server hồ sơ thay đổi có thêm thời gian kết nối trước lượt đầu tiên."
+    },
+    {
+     "en": "Fail the job unless the run's init event lists the server as connected with no config errors, and block on any missing evidence.",
+     "vi": "Cho job fail nếu sự kiện init không báo server đã kết nối và sạch lỗi cấu hình; thiếu bằng chứng thì chặn."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Claude Code skips an invalid --mcp-config entry and carries on, so exit code 0 says only that the run finished, not that the evidence source was present. The system/init event of stream-json output lists mcp_servers with status and mcp_server_errors for skipped entries; a gate that requires a healthy server fails closed. When stderr is captured, no startup warning is printed, which explains the silence. A asks the model to police its own missing input. B repeats the same blind check three times and gets the same answer. C addresses slow connections, but this entry was rejected by validation and never tried to connect.",
+    "vi": "D đúng. Claude Code bỏ qua mục --mcp-config không hợp lệ và chạy tiếp, nên mã thoát 0 chỉ cho biết lần chạy đã xong, không cho biết nguồn bằng chứng có mặt. Sự kiện system/init trong đầu ra stream-json liệt kê mcp_servers kèm trạng thái và mcp_server_errors cho các mục bị bỏ qua; cổng bắt buộc server phải khỏe sẽ fail closed. Khi stderr bị thu lại, cảnh báo khởi động không được in, điều này giải thích sự im lặng. A bắt model tự canh chừng đầu vào bị thiếu của chính nó. B lặp lại ba lần cùng một phép kiểm tra mù và nhận cùng đáp án. C xử lý kết nối chậm, còn mục này bị loại ở bước kiểm tra cấu hình và chưa hề thử kết nối."
+   }
+  },
+  {
+   "id": "d2-q101",
+   "skill": "d2s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A freight broker's assistant has the web search server tool and its own get_shipment client tool. Sometimes a response ends with stop_reason tool_use and contains both a server_tool_use block with no result and a tool_use block. The harness logs the search as failed, runs get_shipment, and replies with the tool_result plus a text block saying \"search failed, continue\". The next request is rejected with a 400. Which TWO changes fix the handling? (Choose TWO.)",
+    "vi": "Trợ lý của một công ty môi giới vận tải có server tool web search và client tool riêng get_shipment. Đôi khi phản hồi kết thúc với stop_reason tool_use và chứa cả khối server_tool_use chưa có kết quả lẫn khối tool_use. Harness ghi nhận lần tìm kiếm là thất bại, chạy get_shipment, rồi trả lời bằng tool_result kèm một khối text \"tìm kiếm thất bại, tiếp tục đi\". Request kế tiếp bị từ chối với lỗi 400. HAI thay đổi nào sửa đúng cách xử lý? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Reply with a user message that holds only the tool_result blocks, and keep the same tools array.",
+     "vi": "Trả lời bằng một user message chỉ chứa các khối tool_result, và giữ nguyên mảng tools."
+    },
+    {
+     "en": "Run the search yourself with another provider and return its output as a tool_result for the server_tool_use ID.",
+     "vi": "Tự chạy tìm kiếm qua nhà cung cấp khác và trả kết quả dưới dạng tool_result cho ID của server_tool_use."
+    },
+    {
+     "en": "Remove the unanswered server_tool_use block from the history before sending the shipment result back to the API.",
+     "vi": "Xóa khối server_tool_use chưa có trả lời khỏi lịch sử trước khi gửi kết quả lô hàng về API."
+    },
+    {
+     "en": "Treat the search as pending, and match its result by tool_use_id when it arrives in the next response.",
+     "vi": "Coi lần tìm kiếm là đang chờ, và ghép kết quả theo tool_use_id khi nó đến trong phản hồi kế tiếp."
+    },
+    {
+     "en": "Resend the assistant message on its own, exactly as you would do to continue a response that ended in pause_turn.",
+     "vi": "Chỉ gửi lại assistant message, đúng như cách tiếp tục một phản hồi kết thúc bằng pause_turn."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. When Claude calls a server tool and a client tool in the same parallel group, the API returns before running the server tool. The search is deferred, not failed: after you send back only the client tool_result blocks with the same tools, the API runs it and the result opens the next response, paired by tool_use_id. The extra text block told the API the turn was over, which left an unresolved server call and caused the 400. B is wrong because server tool calls are never answered with a tool_result. C rewrites the assistant turn and loses the search Claude asked for. E fits pause_turn, but here a client tool_use is waiting and must be answered.",
+    "vi": "A và D đúng. Khi Claude gọi một server tool và một client tool trong cùng nhóm song song, API trả về trước khi chạy server tool. Lần tìm kiếm bị hoãn chứ không thất bại: sau khi bạn chỉ gửi lại các khối tool_result của client tool với cùng tools, API sẽ chạy nó và kết quả mở đầu phản hồi kế tiếp, ghép theo tool_use_id. Khối text thừa báo cho API rằng lượt đã kết thúc, để lại lời gọi server chưa giải quyết và gây lỗi 400. B sai vì lời gọi server tool không bao giờ được trả lời bằng tool_result. C viết lại lượt của assistant và làm mất lần tìm kiếm Claude yêu cầu. E hợp với pause_turn, nhưng ở đây có một client tool_use đang chờ và phải được trả lời."
+   }
+  },
+  {
+   "id": "d2-q102",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A competitive-intelligence team runs a research agent on the first-party Claude API with web_search_20250305. Request volume is modest, yet the team keeps hitting its input-token rate limit. Traces show that search results make up most of the input tokens in each turn and that the final answers cite only a small part of them. The organization has no zero-data-retention arrangement. Which change addresses the binding constraint most directly?",
+    "vi": "Một team phân tích đối thủ chạy agent nghiên cứu trên Claude API first-party với web_search_20250305. Lượng request khá thấp, nhưng team liên tục chạm giới hạn input token. Trace cho thấy kết quả tìm kiếm chiếm phần lớn input token trong mỗi lượt và câu trả lời cuối chỉ trích dẫn một phần nhỏ. Tổ chức không có thỏa thuận zero data retention. Thay đổi nào xử lý trực tiếp nhất ràng buộc đang giới hạn hệ thống?"
+   },
+   "options": [
+    {
+     "en": "Lower max_tokens on every request, so that each research turn reserves less of the shared token capacity.",
+     "vi": "Giảm max_tokens ở mọi request để mỗi lượt nghiên cứu chiếm ít hơn phần năng lực token dùng chung."
+    },
+    {
+     "en": "Add more worker processes and spread the same research tasks over more concurrent, smaller conversations with their own searches.",
+     "vi": "Thêm worker và trải cùng các tác vụ nghiên cứu ra nhiều hội thoại nhỏ chạy đồng thời, mỗi hội thoại tự tìm kiếm."
+    },
+    {
+     "en": "Move to a web search version with dynamic filtering, then compare input tokens per task and answer quality.",
+     "vi": "Chuyển sang phiên bản web search có dynamic filtering, rồi so sánh input token mỗi tác vụ và chất lượng trả lời."
+    },
+    {
+     "en": "Set response_inclusion to excluded, so that raw search result blocks no longer count toward the input tokens of a turn.",
+     "vi": "Đặt response_inclusion là excluded để các khối kết quả tìm kiếm thô không còn tính vào input token của lượt."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The constraint is input tokens, and the cause is raw search content loaded into context. With web_search_20260209 and later, Claude runs code that filters results before they enter the context window, so irrelevant content is never read; measuring tokens and quality confirms the gain. A acts on output, not on the input-token limit being hit. B multiplies the same searches and raises input demand. D is a plausible misreading: response_inclusion, available from web_search_20260318, trims what the API returns to you, and the documentation states that token usage is unaffected. With a zero-data-retention arrangement the team would also have to check eligibility, because dynamic filtering relies on code execution.",
+    "vi": "C đúng. Ràng buộc là input token, và nguyên nhân là nội dung tìm kiếm thô bị nạp vào context. Từ web_search_20260209 trở đi, Claude chạy code để lọc kết quả trước khi chúng vào context window, nên nội dung không liên quan không bao giờ được đọc; đo token và chất lượng sẽ xác nhận lợi ích. A tác động lên output, không phải giới hạn input token đang bị chạm. B nhân thêm cùng các lần tìm kiếm và làm tăng nhu cầu input. D là cách hiểu nhầm dễ gặp: response_inclusion, có từ web_search_20260318, chỉ cắt bớt phần API trả về cho bạn, và tài liệu nêu rõ lượng token không đổi. Nếu có thỏa thuận zero data retention, team còn phải kiểm tra điều kiện, vì dynamic filtering dựa vào code execution."
+   }
+  },
+  {
+   "id": "d2-q103",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A telecom uses 40 parallel agents to migrate 3,000 router configurations. Each agent reads a config, decides the change, writes it to the live inventory, then moves on. When the fleet hits rate limits, agents stop at arbitrary points: some configs are changed but not logged, and reruns change others twice. Reading and deciding takes about 95% of the tokens. Which redesign best protects both throughput and correctness?",
+    "vi": "Một công ty viễn thông dùng 40 agent song song để chuyển đổi 3.000 cấu hình router. Mỗi agent đọc cấu hình, quyết định thay đổi, ghi vào kho cấu hình đang chạy rồi chuyển sang mục kế tiếp. Khi cả nhóm chạm rate limit, các agent dừng ở những điểm tùy ý: có cấu hình đã đổi nhưng chưa ghi log, và khi chạy lại có mục bị đổi hai lần. Việc đọc và quyết định chiếm khoảng 95% token. Thiết kế lại nào bảo vệ tốt nhất cả throughput lẫn tính đúng đắn?"
+   },
+   "options": [
+    {
+     "en": "Run the read-only analysis in parallel, save each proposed change, then apply them through one small idempotent write stage.",
+     "vi": "Chạy phân tích chỉ đọc song song, lưu từng thay đổi đề xuất, rồi áp dụng qua một giai đoạn ghi nhỏ và idempotent."
+    },
+    {
+     "en": "Reduce the fleet to a single agent that reads, decides and writes one configuration at a time until all 3,000 are finished.",
+     "vi": "Giảm còn một agent duy nhất, đọc, quyết định và ghi từng cấu hình một cho đến khi xong cả 3.000."
+    },
+    {
+     "en": "Keep the current loop and raise the retry count, so that agents interrupted by rate limits eventually finish their own items.",
+     "vi": "Giữ vòng lặp hiện tại và tăng số lần retry, để các agent bị rate limit ngắt cuối cùng cũng làm xong mục của mình."
+    },
+    {
+     "en": "Have each agent write first and analyze afterwards, so that the live change is complete before any rate limit can interrupt it.",
+     "vi": "Cho mỗi agent ghi trước rồi phân tích sau, để thay đổi trên hệ thống thật hoàn tất trước khi rate limit có thể ngắt."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The expensive part, judgment, is read-only, so it can run in parallel and be interrupted or repeated without harm. Saving proposals creates a checkpoint and a point for review, and a narrow idempotent write stage makes a rerun safe and every change logged. B would avoid the collisions but gives up the parallelism that the token-heavy work needs. C keeps reads and writes tangled: more retries of a non-idempotent write means more double changes. D writes before the decision exists, so it applies unreviewed changes. The general rule is to put model judgment before the first irreversible step and to keep the write step short, ordered and repeatable.",
+    "vi": "A đúng. Phần tốn kém, tức phần phán đoán, chỉ đọc dữ liệu, nên có thể chạy song song và bị ngắt hay lặp lại mà không gây hại. Lưu đề xuất tạo ra checkpoint và điểm để review, còn giai đoạn ghi hẹp và idempotent giúp chạy lại an toàn và mọi thay đổi đều có log. B tránh được xung đột nhưng từ bỏ tính song song mà phần việc tốn token cần đến. C vẫn để đọc và ghi lẫn vào nhau: retry nhiều hơn với một thao tác ghi không idempotent nghĩa là nhiều lần đổi trùng hơn. D ghi trước khi có quyết định, tức là áp dụng thay đổi chưa được xem xét. Quy tắc chung: đặt phán đoán của model trước bước không thể đảo ngược đầu tiên, và giữ bước ghi ngắn, có thứ tự và lặp lại được."
+   }
+  },
+  {
+   "id": "d2-q104",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A publisher is indexing 6,000 long manuals and asks Claude to write a short situating context for every chunk. Each call sends the whole manual as a cached prefix plus one chunk. All chunks from all manuals are shuffled into one queue with 200 workers. The job exhausts its input-token limit, and usage shows many cache writes but few cache reads. Which change should the team make first?",
+    "vi": "Một nhà xuất bản đang index 6.000 cuốn cẩm nang dài và nhờ Claude viết một đoạn ngữ cảnh ngắn định vị cho từng chunk. Mỗi lời gọi gửi toàn bộ cuốn cẩm nang làm prefix được cache cùng một chunk. Mọi chunk của mọi cuốn bị trộn vào một hàng đợi với 200 worker. Job dùng hết giới hạn input token, và số liệu usage cho thấy nhiều lần ghi cache nhưng ít lần đọc cache. Team nên thay đổi điều gì đầu tiên?"
+   },
+   "options": [
+    {
+     "en": "Drop the manual from the prompt and generate each chunk's context from the chunk text alone, which removes the large prefix.",
+     "vi": "Bỏ cuốn cẩm nang khỏi prompt và tạo ngữ cảnh chỉ từ nội dung chunk, nhờ đó loại bỏ prefix lớn."
+    },
+    {
+     "en": "Group the queue by manual, let the first call for a manual start responding, then send that manual's other chunks.",
+     "vi": "Gom hàng đợi theo từng cuốn, đợi lời gọi đầu tiên của mỗi cuốn bắt đầu trả lời, rồi mới gửi các chunk khác."
+    },
+    {
+     "en": "Place the chunk before the manual in each prompt, so that the part that changes is processed ahead of the part that stays fixed.",
+     "vi": "Đặt chunk trước cuốn cẩm nang trong mỗi prompt, để phần thay đổi được xử lý trước phần cố định."
+    },
+    {
+     "en": "Raise the number of workers well above 200, so that more calls for the same manual overlap in time and can share one cache entry.",
+     "vi": "Tăng số worker lên hẳn trên 200, để nhiều lời gọi của cùng một cuốn trùng thời điểm và dùng chung một cache entry."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A cache entry becomes available only after the first response starts, so calls sent at the same moment for one manual all write the prefix instead of reading it. Shuffling also spreads a manual's chunks out, so entries can expire before reuse. Grouping by manual and warming the cache with one call turns the remaining calls into cache reads, which cut cost and, on current models, do not count toward the input-token limit. A saves tokens but removes the document that makes the context useful. C puts changing text ahead of the stable part and destroys the shared prefix. D increases simultaneous cold misses, which is the current problem.",
+    "vi": "B đúng. Một cache entry chỉ sẵn sàng sau khi phản hồi đầu tiên bắt đầu, nên các lời gọi gửi cùng lúc cho một cuốn đều ghi prefix thay vì đọc nó. Việc trộn còn làm các chunk của một cuốn nằm rải rác, nên entry có thể hết hạn trước khi được dùng lại. Gom theo từng cuốn và làm nóng cache bằng một lời gọi biến các lời gọi còn lại thành đọc cache, vừa giảm chi phí vừa không tính vào giới hạn input token trên các model hiện tại. A tiết kiệm token nhưng bỏ mất tài liệu giúp ngữ cảnh có ích. C đặt phần thay đổi trước phần ổn định và phá vỡ prefix chung. D làm tăng số cache miss đồng thời, đúng là vấn đề đang gặp."
+   }
+  },
+  {
+   "id": "d2-q105",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A utility company gives Claude Code one release MCP server whose deploy tool takes an environment argument, staging or production. CI agents may deploy to staging unattended, while production needs a person. The team wrote an allow rule for the deploy tool with \"environment:staging\" in parentheses, but in CI every deploy, staging included, is now denied. An engineer suggests allowing the whole tool and explaining the policy in CLAUDE.md. What is the best design?",
+    "vi": "Một công ty điện lực cấp cho Claude Code một MCP server phát hành, trong đó tool deploy nhận tham số môi trường là staging hoặc production. Agent trong CI được tự deploy lên staging, còn production cần có người duyệt. Team viết một allow rule cho tool deploy kèm \"environment:staging\" trong ngoặc, nhưng trong CI mọi lần deploy, kể cả staging, giờ đều bị từ chối. Một kỹ sư đề xuất cho phép toàn bộ tool và giải thích chính sách trong CLAUDE.md. Thiết kế nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Allow the whole deploy tool, and add the staging-only policy to CLAUDE.md and to the tool's own description as well.",
+     "vi": "Cho phép toàn bộ tool deploy, và thêm chính sách chỉ-staging vào CLAUDE.md cùng phần mô tả của tool."
+    },
+    {
+     "en": "Run CI in bypassPermissions mode against the current server, and review the deployment log for production calls every morning.",
+     "vi": "Chạy CI ở chế độ bypassPermissions với server hiện tại, và mỗi sáng xem log deploy để tìm lời gọi production."
+    },
+    {
+     "en": "Run one release server per environment, each with its own credentials, and give the CI job access only to the staging server.",
+     "vi": "Chạy mỗi môi trường một server phát hành với credential riêng, và chỉ cho job CI truy cập server staging."
+    },
+    {
+     "en": "Rename the argument values to codes that Claude cannot interpret, so that it is unable to pick production unless a person helps it.",
+     "vi": "Đổi giá trị tham số thành các mã mà Claude không hiểu, để nó không thể chọn production nếu không có người giúp."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. In Claude Code an allow rule for an MCP tool names the tool and takes no argument specifier; with one added, the rule matches no call, which explains the denials. Splitting servers makes the environment part of the tool's name, so the allowlist can separate the two, and separate credentials mean the CI job could not reach production even if a rule were wrong. Recent versions can match a parameter in deny and ask rules, a useful extra layer, but the shared production credential would remain. A relies on text the model may not follow. B removes the control and finds problems the next day. D is obscurity, not authorization.",
+    "vi": "C đúng. Trong Claude Code, allow rule cho một MCP tool chỉ nêu tên tool và không nhận điều kiện theo tham số; nếu thêm vào, rule không khớp lời gọi nào, đó là lý do mọi thứ bị từ chối. Tách server khiến môi trường trở thành một phần của tên tool, nên allowlist phân biệt được hai bên, và thông tin xác thực riêng khiến job CI không thể chạm production ngay cả khi rule viết sai. Các phiên bản gần đây có thể khớp tham số trong deny rule và ask rule, là lớp bổ sung hữu ích, nhưng credential production dùng chung vẫn còn đó. A dựa vào văn bản mà model có thể không tuân theo. B gỡ bỏ kiểm soát và hôm sau mới phát hiện sự cố. D là che giấu, không phải phân quyền."
+   }
+  },
+  {
+   "id": "d2-q106",
+   "skill": "d2s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "An online grocer wants claude -p to run its nightly canary release with nobody watching: read metrics, promote the canary, or roll back. In a rehearsal the agent met an unexpected error, wrote its own rollback commands and restarted the wrong service. The team still wants automation, but with behavior they can predict at 3 a.m. Which TWO measures should they adopt? (Choose TWO.)",
+    "vi": "Một chuỗi siêu thị trực tuyến muốn claude -p chạy canary release hằng đêm mà không có người theo dõi: đọc metric, mở rộng canary hoặc rollback. Trong buổi diễn tập, agent gặp một lỗi ngoài dự kiến, tự viết lệnh rollback và khởi động lại nhầm service. Team vẫn muốn tự động hóa, nhưng với hành vi có thể đoán trước lúc 3 giờ sáng. Team nên áp dụng HAI biện pháp nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Use bypassPermissions for the nightly run, so that a permission prompt can never leave a rollback stuck halfway through.",
+     "vi": "Dùng bypassPermissions cho lần chạy hằng đêm, để không lời nhắc cấp quyền nào khiến rollback bị kẹt giữa chừng."
+    },
+    {
+     "en": "Use dontAsk mode with a short allowlist, so that any call outside the approved plan is denied without waiting.",
+     "vi": "Dùng chế độ dontAsk với allowlist ngắn, để mọi lời gọi ngoài kế hoạch đã duyệt đều bị từ chối mà không phải chờ."
+    },
+    {
+     "en": "Give the agent a broader production token, so that it can repair neighboring services when a release affects them.",
+     "vi": "Cấp cho agent token production rộng hơn, để nó sửa được các service lân cận khi bản phát hành ảnh hưởng tới chúng."
+    },
+    {
+     "en": "Ask the agent to write a detailed rollback plan from live logs at the moment of failure, and then follow that plan carefully.",
+     "vi": "Yêu cầu agent viết kế hoạch rollback chi tiết từ log ngay lúc xảy ra lỗi, rồi làm theo kế hoạch đó thật cẩn thận."
+    },
+    {
+     "en": "Make rollback one rehearsed script that is approved in advance, allowed by name, and triggered by set limits.",
+     "vi": "Biến rollback thành một script đã diễn tập, được duyệt trước, cho phép theo đúng tên và kích hoạt theo ngưỡng định sẵn."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. In dontAsk mode Claude Code denies calls that would otherwise prompt, so an unattended run can do what was allowed in advance and little else. Making rollback a single rehearsed script moves the risky thinking to daytime: at 3 a.m. the agent only decides whether to call it, not how to do it. A removes the boundary that would have stopped the improvised commands; it trades a stuck job for an unbounded one. C widens the blast radius when a token scoped to this release is needed. D repeats the rehearsal's failure by inventing recovery steps under pressure, untested. If the script itself fails, the run should stop and page a person.",
+    "vi": "B và E đúng. Ở chế độ dontAsk, Claude Code từ chối các lời gọi vốn phải hỏi, nên lần chạy không người trông chỉ làm được những gì đã cho phép trước và rất ít thứ khác. Biến rollback thành một script duy nhất đã diễn tập chuyển phần suy nghĩ rủi ro sang ban ngày: lúc 3 giờ sáng, agent chỉ quyết định có gọi nó hay không, chứ không quyết định làm thế nào. A gỡ bỏ ranh giới lẽ ra đã chặn các lệnh tự chế; nó đổi một job bị kẹt lấy một job không giới hạn. C mở rộng phạm vi thiệt hại trong khi cần token phạm vi hẹp. D lặp lại đúng thất bại trong buổi diễn tập khi bịa ra bước khôi phục chưa kiểm thử dưới áp lực. Nếu script lỗi, hãy dừng và gọi người trực."
+   }
+  },
+  {
+   "id": "d2-q107",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A legal-services firm uses the Claude API under a zero-data-retention arrangement. Its case-research feature runs on web_search_20250305. A routine dependency update proposes web_search_20260318 across all services, described as \"same tool, fewer tokens\", and all functional tests pass. The firm's compliance rules require every feature in this workflow to remain ZDR-eligible. What should the reviewer require before this change is approved?",
+    "vi": "Một công ty dịch vụ pháp lý dùng Claude API theo thỏa thuận zero data retention (ZDR). Tính năng tra cứu án lệ chạy trên web_search_20250305. Một bản cập nhật định kỳ đề xuất chuyển mọi service sang web_search_20260318, mô tả là \"cùng một tool, ít token hơn\", và mọi kiểm thử chức năng đều đạt. Quy định tuân thủ của công ty đòi hỏi mọi tính năng trong luồng này phải đủ điều kiện ZDR. Người review nên yêu cầu điều gì trước khi duyệt?"
+   },
+   "options": [
+    {
+     "en": "Approve it as it stands, because both versions are the same server tool and an arrangement applies to the tool, not to a version.",
+     "vi": "Duyệt nguyên trạng, vì cả hai phiên bản là cùng một server tool và thỏa thuận áp dụng cho tool chứ không theo phiên bản."
+    },
+    {
+     "en": "Approve it with an allowed_domains list, since limiting searches to trusted legal sites is what keeps the feature ZDR-eligible.",
+     "vi": "Duyệt kèm danh sách allowed_domains, vì giới hạn tìm kiếm vào các trang pháp lý tin cậy là thứ giữ tính năng đủ điều kiện ZDR."
+    },
+    {
+     "en": "Reject web search for this workflow altogether, because no version of the tool can be used under a ZDR arrangement.",
+     "vi": "Từ chối hẳn web search trong luồng này, vì không phiên bản nào của tool dùng được theo thỏa thuận ZDR."
+    },
+    {
+     "en": "Stay on the basic version, or set allowed_callers to direct on the new one and drop the token-saving claim from the proposal.",
+     "vi": "Giữ phiên bản cơ bản, hoặc đặt allowed_callers là direct ở bản mới và bỏ lập luận tiết kiệm token khỏi đề xuất."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The type string is a versioned contract. From web_search_20260209 on, the default caller is code execution, which powers dynamic filtering and makes the tool ineligible for ZDR by default. Setting allowed_callers to [\"direct\"] turns filtering off and restores eligibility, but it also removes the promised token savings, so the change needs a new justification. A assumes that versions share a data-handling profile, which is exactly what changed. B improves source quality and has no effect on retention. C overcorrects: the basic version is ZDR-eligible, subject to the model-specific restrictions in the docs. The lesson is to review a server-tool version bump like any other behavior change.",
+    "vi": "D đúng. Chuỗi type là một hợp đồng có phiên bản. Từ web_search_20260209 trở đi, caller mặc định là code execution, thứ vận hành dynamic filtering và khiến tool mặc định không đủ điều kiện ZDR. Đặt allowed_callers thành [\"direct\"] sẽ tắt việc lọc và khôi phục điều kiện, nhưng cũng làm mất phần tiết kiệm token đã hứa, nên thay đổi cần lý do mới. A giả định các phiên bản có cùng cách xử lý dữ liệu, trong khi đó chính là điều đã đổi. B cải thiện chất lượng nguồn và không ảnh hưởng tới lưu giữ dữ liệu. C sửa quá tay: phiên bản cơ bản đủ điều kiện ZDR, trong phạm vi các hạn chế theo model nêu trong tài liệu. Bài học: hãy review việc nâng phiên bản server tool như mọi thay đổi hành vi khác."
+   }
+  },
+  {
+   "id": "d2-q108",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel group has 25 agent projects. Each copied the same three things into its own code: a client for the booking system, whose API the reservations team changes monthly; a two-page refund procedure owned by the guest-care team; and a small date-format function used only inside that project. After each booking API change, several agents break until every copy is fixed. How should ownership be reorganized?",
+    "vi": "Một tập đoàn khách sạn có 25 dự án agent. Mỗi dự án đều chép ba thứ giống nhau vào code của mình: một client cho hệ thống đặt phòng, có API do team đặt phòng thay đổi hằng tháng; một quy trình hoàn tiền dài hai trang do team chăm sóc khách phụ trách; và một hàm nhỏ định dạng ngày chỉ dùng trong nội bộ dự án đó. Sau mỗi lần API đặt phòng thay đổi, nhiều agent bị hỏng cho đến khi mọi bản sao được sửa. Nên tổ chức lại quyền sở hữu thế nào?"
+   },
+   "options": [
+    {
+     "en": "Booking access as an MCP server run by reservations, the refund procedure as a shared Skill, and the date function left as a local tool.",
+     "vi": "Truy cập đặt phòng thành MCP server do team đặt phòng vận hành, quy trình hoàn tiền thành Skill dùng chung, hàm ngày vẫn là tool cục bộ."
+    },
+    {
+     "en": "All three as MCP servers run by a central platform team, so that every agent uses one uniform integration style for each capability it needs.",
+     "vi": "Cả ba thành MCP server do một team platform trung tâm vận hành, để mọi agent dùng một kiểu tích hợp thống nhất cho từng năng lực cần đến."
+    },
+    {
+     "en": "All three as Skills in one shared repository, with the booking API's current request format described in Markdown for Claude to follow.",
+     "vi": "Cả ba thành Skill trong một repository dùng chung, với định dạng request hiện tại của API đặt phòng mô tả bằng Markdown để Claude làm theo."
+    },
+    {
+     "en": "Keep the copies, and add a nightly job that opens a pull request in all 25 projects whenever the booking API's schema changes.",
+     "vi": "Giữ các bản sao, và thêm job hằng đêm mở pull request ở cả 25 dự án mỗi khi schema của API đặt phòng thay đổi."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Choose the mechanism by who maintains the thing and what it is. A live connection owned by another team belongs in an MCP server, so the owner absorbs API changes in one place. A written procedure is knowledge, so it fits a Skill that guest care can edit and version. A trivial function used by one project gains nothing from a network boundary. B adds servers, authentication and latency for a procedure and a formatter, and puts a central team between owners and their content. C leaves Claude composing requests from prose, with no real connection or credential handling. D automates the copying rather than removing it, and agents still break until 25 merges land.",
+    "vi": "A đúng. Hãy chọn cơ chế theo người bảo trì và bản chất của nó. Một kết nối sống do team khác sở hữu nên nằm trong MCP server, để chủ sở hữu xử lý thay đổi API tại một chỗ. Một quy trình bằng văn bản là tri thức, nên hợp với Skill mà team chăm sóc khách có thể sửa và đánh phiên bản. Hàm nhỏ chỉ một dự án dùng thì không cần ranh giới mạng. B thêm server, xác thực và độ trễ cho một quy trình và một hàm định dạng, lại chen team trung tâm vào giữa chủ sở hữu và nội dung của họ. C để Claude tự soạn request từ văn xuôi, không có kết nối hay credential thực sự. D tự động hóa việc sao chép thay vì loại bỏ nó, và agent vẫn hỏng tới khi merge xong."
+   }
+  },
+  {
+   "id": "d2-q109",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A medical-device maker adopted contextual retrieval: Claude writes a two-sentence context for each manual chunk, and that text is stored in front of the chunk. Recall improved clearly. A month later, auditors find answers quoting sentences that appear in no manual. In every case the quoted sentence comes from the generated context, which reached the answering model as part of the source text. What is the best correction?",
+    "vi": "Một hãng thiết bị y tế áp dụng contextual retrieval: Claude viết hai câu ngữ cảnh cho mỗi chunk của tài liệu hướng dẫn, và đoạn này được lưu ngay trước chunk. Recall tăng rõ rệt. Một tháng sau, kiểm toán viên phát hiện câu trả lời trích dẫn những câu không có trong bất kỳ tài liệu nào. Mọi trường hợp đều cho thấy câu được trích đến từ phần ngữ cảnh do model tạo, vốn được đưa tới model trả lời như một phần của văn bản nguồn. Cách sửa nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Remove contextual retrieval and go back to embedding plain chunks, because generated text should never enter a regulated index.",
+     "vi": "Bỏ contextual retrieval và quay lại embed chunk thuần, vì văn bản do model tạo không bao giờ nên có trong index chịu quản lý."
+    },
+    {
+     "en": "Index the context with the chunk, but store them in separate fields and make only the original text citable.",
+     "vi": "Index ngữ cảnh cùng chunk, nhưng lưu ở hai trường riêng và chỉ cho phép trích dẫn văn bản gốc."
+    },
+    {
+     "en": "Regenerate every context with a more capable model, so that the added sentences are accurate enough to be quoted to auditors.",
+     "vi": "Tạo lại mọi ngữ cảnh bằng model mạnh hơn, để các câu thêm vào đủ chính xác cho việc trích dẫn với kiểm toán viên."
+    },
+    {
+     "en": "Tell the answering model to quote only sentences that sound like a manual, and to skip any that read like a summary.",
+     "vi": "Dặn model trả lời chỉ trích những câu nghe giống tài liệu hướng dẫn, và bỏ qua câu nào đọc như bản tóm tắt."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The generated context has one job, which is helping search find the chunk. It should feed the embedding and keyword indexes, while the answer and its citations draw on the original text. Separate fields make that boundary structural, and if the context is shown to the answering model at all, it should be labeled as non-source. A throws away a measured recall gain to fix an assembly mistake. C makes invented sentences more accurate, yet they are still not in the manual, so the citation is still false. D asks the model to guess provenance from style, which fails precisely when the context is well written.",
+    "vi": "B đúng. Ngữ cảnh do model tạo chỉ có một nhiệm vụ là giúp tìm kiếm tìm ra chunk. Nó nên đi vào index embedding và index từ khóa, còn câu trả lời và trích dẫn phải dựa trên văn bản gốc. Tách trường khiến ranh giới này nằm trong cấu trúc, và nếu vẫn đưa ngữ cảnh cho model trả lời thì phải gắn nhãn rõ là không phải nguồn. A vứt bỏ mức tăng recall đã đo được để sửa một lỗi ghép nội dung. C làm câu được tạo chính xác hơn, nhưng chúng vẫn không có trong tài liệu, nên trích dẫn vẫn sai. D bắt model đoán nguồn gốc từ văn phong, và sẽ thất bại đúng lúc phần ngữ cảnh được viết tốt."
+   }
+  },
+  {
+   "id": "d2-q110",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A travel-advice assistant answers with the web search tool. To save database space, an engineer changed the conversation store so that it keeps only the URL and title of each search result. Single-turn chats still work. As soon as a user asks a follow-up in a conversation that included a search, the request fails with a 400 validation error. What is the correct fix?",
+    "vi": "Một trợ lý tư vấn du lịch trả lời bằng tool web search. Để tiết kiệm dung lượng cơ sở dữ liệu, một kỹ sư đổi kho hội thoại để chỉ giữ URL và tiêu đề của mỗi kết quả tìm kiếm. Các cuộc chat một lượt vẫn chạy. Nhưng ngay khi người dùng hỏi tiếp trong hội thoại đã có tìm kiếm, request thất bại với lỗi validation 400. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Retry the failed request with exponential backoff, since validation errors after a search are usually short-lived.",
+     "vi": "Retry request lỗi với exponential backoff, vì lỗi validation sau khi tìm kiếm thường chỉ thoáng qua."
+    },
+    {
+     "en": "Fetch each stored URL again on every follow-up, and paste the fresh page text into the old result blocks in place of the missing content.",
+     "vi": "Tải lại từng URL đã lưu ở mỗi câu hỏi tiếp, và dán nội dung trang mới vào các khối kết quả cũ thay cho phần bị thiếu."
+    },
+    {
+     "en": "Store the assistant's content blocks unmodified, encrypted_content included, and send them back exactly as received.",
+     "vi": "Lưu nguyên vẹn các khối nội dung của assistant, gồm cả encrypted_content, và gửi lại đúng như đã nhận."
+    },
+    {
+     "en": "Remove the web search tool from follow-up requests, so that the API no longer checks search results left in the history.",
+     "vi": "Bỏ tool web search khỏi các request hỏi tiếp, để API không còn kiểm tra kết quả tìm kiếm còn lại trong lịch sử."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Each web search result carries encrypted_content, which the API decrypts on later turns to restore the evidence in Claude's context. If it is missing or modified, the request fails with a 400, so the blocks must be treated as opaque and stored whole. A retries a request that is deterministically invalid. B puts different text into a field the API expects to be its own encrypted payload, so validation still fails, and the page may have changed since it was cited. D leaves the malformed blocks in the history. If storage is the real concern, expire old conversations or start a new one from a written summary instead of editing result blocks.",
+    "vi": "C đúng. Mỗi kết quả web search mang theo encrypted_content, được API giải mã ở các lượt sau để khôi phục bằng chứng trong context của Claude. Nếu phần này thiếu hoặc bị sửa, request sẽ lỗi 400, nên phải coi các khối là dữ liệu opaque (không diễn giải, không chỉnh sửa) và lưu trọn vẹn. A retry một request chắc chắn không hợp lệ. B đặt văn bản khác vào trường mà API mong đợi là dữ liệu mã hóa của chính nó, nên validation vẫn lỗi, và trang có thể đã thay đổi kể từ khi được trích dẫn. D vẫn để các khối sai định dạng trong lịch sử. Nếu dung lượng mới là mối lo thật, hãy cho hội thoại cũ hết hạn hoặc mở hội thoại mới từ một bản tóm tắt thay vì sửa các khối kết quả."
+   }
+  },
+  {
+   "id": "d2-q111",
+   "skill": "d2s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "An engineering consultancy is building two assistants. The first answers questions about its internal design standard, about 90,000 tokens, revised once a year. The second covers 1.5 million project reports, where passages rarely name the project they describe and users often search by exact part codes. The budget allows one retrieval pipeline to be built properly. Which TWO decisions are sound? (Choose TWO.)",
+    "vi": "Một công ty tư vấn kỹ thuật đang xây hai trợ lý. Trợ lý thứ nhất trả lời về bộ tiêu chuẩn thiết kế nội bộ, khoảng 90.000 token, sửa đổi mỗi năm một lần. Trợ lý thứ hai phụ trách 1,5 triệu báo cáo dự án, trong đó các đoạn văn hiếm khi nêu tên dự án mà chúng mô tả và người dùng thường tìm theo mã linh kiện chính xác. Ngân sách chỉ đủ để làm tử tế một pipeline truy xuất. HAI quyết định nào hợp lý? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Put the whole design standard in the prompt with prompt caching, and build no retrieval for it.",
+     "vi": "Đưa toàn bộ bộ tiêu chuẩn vào prompt kèm prompt caching, và không xây truy xuất cho nó."
+    },
+    {
+     "en": "Use one shared vector index for both collections, so that the pipeline budget covers the standard as well as the reports.",
+     "vi": "Dùng chung một vector index cho cả hai kho, để ngân sách pipeline bao phủ cả bộ tiêu chuẩn lẫn các báo cáo."
+    },
+    {
+     "en": "For the reports, add context to each chunk before embedding and BM25 indexing, then rerank the merged results.",
+     "vi": "Với báo cáo, thêm ngữ cảnh cho từng chunk trước khi embed và index BM25, rồi rerank kết quả đã gộp."
+    },
+    {
+     "en": "For the reports, use dense embeddings only, since a strong embedding model makes keyword matching on part codes unnecessary.",
+     "vi": "Với báo cáo, chỉ dùng dense embedding, vì một embedding model mạnh khiến việc khớp từ khóa theo mã linh kiện là không cần thiết."
+    },
+    {
+     "en": "For the reports, skip added context and raise top-k until the right passage is always somewhere in the prompt.",
+     "vi": "Với báo cáo, bỏ qua ngữ cảnh bổ sung và tăng top-k cho đến khi đoạn đúng luôn nằm đâu đó trong prompt."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "A and C are correct. A stable corpus of about 90,000 tokens fits in the context window, so sending it whole removes retrieval errors altogether, and caching keeps repeated reads cheap. The report archive is far too large for that. Its passages lack identifying context, which contextual embeddings and contextual BM25 restore; BM25 also catches exact part codes, and reranking sharpens the short list that reaches the model. B spends the retrieval budget on a corpus that needs none and mixes unrelated material. D misses exact identifiers, a known weakness of dense search. E raises cost and noise without telling the model which project a passage belongs to. Both choices should still be confirmed on a labeled question set.",
+    "vi": "A và C đúng. Một kho ổn định khoảng 90.000 token nằm gọn trong context window, nên gửi trọn vẹn sẽ loại bỏ hẳn lỗi truy xuất, và caching giữ cho các lần đọc lặp lại rẻ. Kho báo cáo thì quá lớn để làm vậy. Các đoạn văn thiếu ngữ cảnh nhận dạng, điều mà contextual embedding và contextual BM25 khôi phục; BM25 còn bắt được mã linh kiện chính xác, và reranking làm danh sách ngắn đưa tới model chuẩn hơn. B tiêu ngân sách truy xuất cho một kho không cần đến và trộn lẫn tài liệu không liên quan. D bỏ sót mã định danh chính xác, điểm yếu đã biết của dense search. E tăng chi phí và nhiễu mà không cho model biết đoạn văn thuộc dự án nào. Cả hai lựa chọn vẫn nên được xác nhận trên bộ câu hỏi có nhãn."
+   }
+  },
+  {
+   "id": "d2-q112",
+   "skill": "d2s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A food-importer assistant uses web search with allowed_domains set to \"www.agency.example\", the site of a regulator. Users complain that it says no recall exists, although notices are published on \"recalls.agency.example\" the same day. Traces show the searches succeed with an empty result list, and Claude then truthfully reports finding nothing. At which stage is the failure, and what should be changed?",
+    "vi": "Trợ lý của một công ty nhập khẩu thực phẩm dùng web search với allowed_domains là \"www.agency.example\", trang của một cơ quan quản lý. Người dùng phàn nàn rằng nó nói không có lệnh thu hồi nào, dù thông báo được đăng trên \"recalls.agency.example\" ngay trong ngày. Trace cho thấy các lần tìm kiếm thành công với danh sách kết quả rỗng, sau đó Claude trung thực báo là không tìm thấy gì. Lỗi nằm ở giai đoạn nào và cần thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Generation: strengthen the prompt so that Claude keeps looking and never tells a user that no recall was found.",
+     "vi": "Sinh câu trả lời: siết prompt để Claude tiếp tục tìm và không bao giờ nói với người dùng là không tìm thấy lệnh thu hồi nào."
+    },
+    {
+     "en": "Search execution: treat the empty list as a tool outage, and retry each query with backoff until some results are returned.",
+     "vi": "Thực thi tìm kiếm: coi danh sách rỗng là tool bị sự cố, và retry từng truy vấn với backoff cho đến khi có kết quả."
+    },
+    {
+     "en": "Source policy: replace the allowlist with a blocklist of known bad sites, so that every other site on the web becomes searchable.",
+     "vi": "Chính sách nguồn: thay allowlist bằng blocklist các trang xấu đã biết, để mọi trang khác trên web đều tìm được."
+    },
+    {
+     "en": "Domain filter: allow the bare domain \"agency.example\", which covers its subdomains, then test with a recall known to exist.",
+     "vi": "Bộ lọc domain: cho phép domain trần \"agency.example\" để gồm cả subdomain, rồi thử với một lệnh thu hồi chắc chắn có."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. An entry for a specific subdomain matches only that subdomain, so www.agency.example excludes recalls.agency.example. A bare domain includes its subdomains, and a known-answer test proves that the filter now lets the right source through. A blames generation, but Claude reported accurately on what it received; pushing it never to say \"not found\" invites invention. B confuses two signals: errors arrive as an error object with a code, while an empty list means the search ran and matched nothing. C gives up the trusted-source policy to fix one overly narrow entry. Diagnose stage by stage, and check filters before blaming the index or the model.",
+    "vi": "D đúng. Một mục là subdomain cụ thể chỉ khớp đúng subdomain đó, nên www.agency.example loại trừ recalls.agency.example. Domain trần bao gồm các subdomain của nó, và phép thử với đáp án biết trước chứng minh bộ lọc giờ đã cho nguồn đúng đi qua. A đổ lỗi cho bước sinh, nhưng Claude đã báo chính xác những gì nhận được; ép nó không bao giờ nói \"không tìm thấy\" chẳng khác nào khuyến khích bịa đặt. B nhầm hai tín hiệu: lỗi đến dưới dạng một đối tượng lỗi có mã, còn danh sách rỗng nghĩa là tìm kiếm đã chạy và không khớp gì. C từ bỏ chính sách nguồn tin cậy chỉ để sửa một mục quá hẹp. Hãy chẩn đoán từng giai đoạn, và kiểm tra bộ lọc trước khi đổ lỗi cho index hay model."
+   }
+  }
+ ]
+}

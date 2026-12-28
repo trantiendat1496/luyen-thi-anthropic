@@ -1,0 +1,327 @@
+{
+ "set": "prep",
+ "theory": {
+  "d8s1": [
+   {
+    "term": {
+     "en": ".worktreeinclude: carry local files into worktrees",
+     "vi": ".worktreeinclude: mang file cục bộ vào worktree"
+    },
+    "body": {
+     "en": "A worktree is a fresh checkout, so gitignored files such as <code>.env.local</code> are absent and dependencies are not installed. A <code>.worktreeinclude</code> file at the project root uses <code>.gitignore</code> syntax; files that match a pattern <b>and</b> are gitignored are copied into each worktree Claude Code creates with git, subagent worktrees included. A custom <code>WorktreeCreate</code> hook replaces this behaviour, so copy the files in the hook. List only development-grade secrets: every parallel agent gets a copy.",
+     "vi": "Worktree là một bản checkout mới, nên các file bị gitignore như <code>.env.local</code> không có mặt và dependency chưa được cài. File <code>.worktreeinclude</code> ở gốc project dùng cú pháp <code>.gitignore</code>; những file khớp pattern <b>và</b> đang bị gitignore sẽ được chép vào mỗi worktree mà Claude Code tạo bằng git, kể cả worktree của subagent. Hook <code>WorktreeCreate</code> tùy chỉnh sẽ thay thế hành vi này, nên phải tự chép file trong hook. Chỉ liệt kê secret cấp development: mọi agent song song đều nhận một bản."
+    }
+   }
+  ],
+  "d8s2": [
+   {
+    "term": {
+     "en": "Managed Code Review vs your own CI review",
+     "vi": "Code Review managed và review trong CI của bạn"
+    },
+    "body": {
+     "en": "<b>Managed Code Review</b> runs on Anthropic infrastructure with read-only access to the repository. It posts findings and a check run that concludes <b>neutral</b>, which GitHub counts as passing, so marking it required does not block a merge. <code>REVIEW.md</code> tunes severity, exclusions and nit caps; Claude Approvals policy or your own branch rules decide merges. It is unavailable with zero data retention. <b>Claude in your own CI</b> runs on your runners with your credentials, so you design the prompt, output and gate, and you maintain them.",
+     "vi": "<b>Managed Code Review</b> chạy trên hạ tầng Anthropic với quyền chỉ đọc repository. Nó đăng phát hiện và một check run có kết luận <b>neutral</b>, được GitHub tính là đạt, nên đặt nó thành required không chặn được merge. <code>REVIEW.md</code> chỉnh severity, phần loại trừ và giới hạn nit; còn policy Claude Approvals hoặc branch rule của bạn quyết định việc merge. Nó không dùng được khi bật zero data retention. <b>Claude trong CI của bạn</b> chạy trên runner và credential của bạn, nên bạn tự thiết kế prompt, đầu ra, cổng chặn và tự bảo trì chúng."
+    }
+   }
+  ],
+  "d8s3": [
+   {
+    "term": {
+     "en": "Pick the mechanism by what starts the next run",
+     "vi": "Chọn cơ chế theo thứ khởi động lần chạy kế tiếp"
+    },
+    "body": {
+     "en": "<ul><li><code>/goal</code>: the previous turn ends. A small model judges the condition from the <b>conversation only</b>; it runs no commands.</li><li><code>/loop</code>: an interval passes, in an open session on your machine.</li><li><b>Stop hook</b>: the turn ends, and your script decides.</li><li><b>Cloud scheduled task</b>: a schedule, API call or GitHub event; fresh clone, <code>claude/</code> branches, at most hourly, no machine needed.</li></ul>Remote Control is not a scheduler: it is a window onto a session that still runs on your computer.",
+     "vi": "<ul><li><code>/goal</code>: lượt trước kết thúc. Một model nhỏ xét điều kiện <b>chỉ từ conversation</b>; nó không chạy lệnh nào.</li><li><code>/loop</code>: hết một khoảng thời gian, trong phiên đang mở trên máy bạn.</li><li><b>Stop hook</b>: lượt kết thúc và script của bạn quyết định.</li><li><b>Cloud scheduled task</b>: theo lịch, API call hoặc sự kiện GitHub; clone mới, nhánh <code>claude/</code>, dày nhất mỗi giờ một lần, không cần máy bật.</li></ul>Remote Control không phải bộ lập lịch: nó là cửa sổ nhìn vào phiên vẫn chạy trên máy tính của bạn."
+    }
+   },
+   {
+    "term": {
+     "en": "Who owns a routine",
+     "vi": "Ai sở hữu một routine"
+    },
+    "body": {
+     "en": "A Claude Code cloud scheduled task belongs to <b>one person's account</b>: its commits and connector actions appear as that person. A Claude Tag routine belongs to <b>the channel</b>: it uses the channel's connections, keeps running if its creator leaves, and anyone in the channel can list or stop it. Put team duties in the channel, and write the posting rule into the job, for example \"post only when something changed\". Silence then needs a separate liveness check.",
+     "vi": "Cloud scheduled task của Claude Code thuộc về <b>tài khoản của một người</b>: commit và thao tác connector hiện dưới tên người đó. Routine của Claude Tag thuộc về <b>channel</b>: nó dùng connection của channel, tiếp tục chạy khi người tạo rời đi, và ai trong channel cũng liệt kê hoặc dừng được. Hãy đặt nhiệm vụ của nhóm ở channel, và ghi quy tắc đăng bài vào job, ví dụ \"chỉ đăng khi có thay đổi\". Khi đó sự im lặng cần một liveness check riêng."
+    }
+   }
+  ],
+  "d8s4": [
+   {
+    "term": {
+     "en": "Skill plus hook, shipped as one versioned plugin",
+     "vi": "Skill cộng hook, phát hành trong một plugin có version"
+    },
+    "body": {
+     "en": "A skill is <b>advice</b> that Claude interprets; a hook <b>fires on its event</b> regardless. Put know-how in the skill and the rule that must always hold in a <code>PreToolUse</code> hook, then package both as a plugin. Plugin skills are namespaced (<code>/plugin:skill</code>), so they do not clash; plain skills with the same name resolve enterprise over personal over project. If a plugin sets <code>version</code>, installed users receive changes only when that string changes.",
+     "vi": "Skill là <b>lời khuyên</b> mà Claude diễn giải; hook thì <b>luôn chạy khi event xảy ra</b>. Đặt kiến thức vào skill và đặt quy tắc phải luôn đúng vào hook <code>PreToolUse</code>, rồi đóng gói cả hai thành plugin. Skill trong plugin có namespace (<code>/plugin:skill</code>) nên không đụng tên; skill thường trùng tên thì enterprise thắng personal, personal thắng project. Nếu plugin đặt <code>version</code>, người đã cài chỉ nhận thay đổi khi chuỗi này đổi."
+    }
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "d8-q50",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A public-transport agency runs five Claude Code sessions in parallel, each started with --worktree. Every session loses its first half hour in the same way: the integration tests cannot start because .env.local and config/dev-keys.json are missing. Two agents invented placeholder values and then \"fixed\" code that was not broken. Both files hold development-only credentials, exist in the main checkout and are listed in .gitignore. What is the most appropriate fix for the fleet?",
+    "vi": "Một cơ quan giao thông công cộng chạy năm phiên Claude Code song song, mỗi phiên khởi động với --worktree. Phiên nào cũng mất nửa giờ đầu theo cùng một cách: integration test không khởi động được vì thiếu .env.local và config/dev-keys.json. Hai agent đã tự bịa giá trị giữ chỗ rồi \"sửa\" đoạn code vốn không hỏng. Cả hai file chỉ chứa credential cho development, có trong checkout chính và nằm trong .gitignore. Cách sửa phù hợp nhất cho cả fleet là gì?"
+   },
+   "options": [
+    {
+     "en": "Remove both files from .gitignore and commit them, so that every checkout and worktree contains the same values.",
+     "vi": "Bỏ cả hai file khỏi .gitignore rồi commit chúng vào repository, để mọi checkout và worktree có cùng giá trị."
+    },
+    {
+     "en": "Add a .worktreeinclude file at the project root that lists both files, so each new worktree receives copies.",
+     "vi": "Thêm file .worktreeinclude ở gốc project liệt kê cả hai file, để mỗi worktree mới nhận được bản sao."
+    },
+    {
+     "en": "Set worktree.baseRef to \"head\" so that new worktrees start from the local HEAD of the main checkout.",
+     "vi": "Đặt worktree.baseRef là \"head\" để worktree mới bắt đầu từ HEAD cục bộ của checkout chính."
+    },
+    {
+     "en": "Tell the agents in CLAUDE.md to skip integration tests whenever a configuration file is missing.",
+     "vi": "Dặn agent trong CLAUDE.md bỏ qua integration test mỗi khi thiếu file cấu hình."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "A worktree is a fresh checkout, so gitignored files are absent. The .worktreeinclude file names patterns to carry over, and files that match and are gitignored are copied into every worktree that Claude Code creates with git (B). This is acceptable here because the credentials are development-only. A puts credentials in the repository history, where they reach every clone. C changes the commit a worktree starts from, but untracked files are in no commit, so they would still be missing. D hides the setup fault by removing the check that shows whether the agents' changes work.",
+    "vi": "Worktree là bản checkout mới nên thiếu các file bị gitignore. File .worktreeinclude nêu các pattern cần mang theo, và những file vừa khớp vừa bị gitignore được chép vào mọi worktree mà Claude Code tạo bằng git (B). Ở đây điều này chấp nhận được vì credential chỉ dùng cho development. A đưa credential vào lịch sử repository, nơi mọi bản clone đều có. C đổi commit mà worktree bắt đầu, nhưng file không được track thì không nằm trong commit nào, nên vẫn thiếu. D che lỗi thiết lập bằng cách bỏ đi phép kiểm tra cho biết thay đổi của agent có hoạt động hay không."
+   }
+  },
+  {
+   "id": "d8-q51",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A ferry operator turned on Anthropic's managed Code Review for its booking repository. Branch protection lists the Claude Code Review check as required, and leaders believed that serious findings would therefore stop a merge. Last week a pull request with an open Important finding about double charging was merged with every required check passing. The finding was correct and had been posted two hours before the merge. What explains this, and what should the team do?",
+    "vi": "Một hãng phà bật Code Review managed của Anthropic cho repository đặt vé. Branch protection liệt kê check Claude Code Review là bắt buộc, và lãnh đạo tin rằng vì thế phát hiện nghiêm trọng sẽ chặn merge. Tuần trước, một pull request còn phát hiện Important đang mở về việc thu tiền hai lần vẫn được merge với mọi check bắt buộc đều đạt. Phát hiện đó đúng và đã được đăng hai giờ trước khi merge. Điều gì giải thích việc này và nhóm nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "The review level is too shallow to block; raise it to Deep so that Important findings fail the required check.",
+     "vi": "Mức review quá nông để chặn; hãy nâng lên Deep để phát hiện Important làm check bắt buộc thất bại."
+    },
+    {
+     "en": "REVIEW.md does not say that Important findings block; add that sentence so that the check run fails on them.",
+     "vi": "REVIEW.md không ghi rằng phát hiện Important sẽ chặn; hãy thêm câu đó để check run thất bại khi gặp chúng."
+    },
+    {
+     "en": "The review ran too late; delay merges by a day so that the reviewer has time to withdraw its approval.",
+     "vi": "Review chạy quá muộn; hãy hoãn merge một ngày để reviewer có thời gian rút lại phê duyệt."
+    },
+    {
+     "en": "Its check concludes neutral, which counts as passing; add a separate merge rule for open findings.",
+     "vi": "Check của nó kết luận neutral, vốn được tính là đạt; hãy thêm một merge rule riêng cho phát hiện đang mở."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "By itself managed Code Review neither approves nor blocks. Its check run concludes neutral, or sometimes skipped, and GitHub treats both as passing for a required check. Blocking has to come from a separate rule, such as required conversation resolution, or from human approval set by a Claude Approvals policy (D). Measure the reviewer's precision before it gains that weight. A changes how thorough the review is, not how the check concludes. B uses REVIEW.md, which adjusts what is reported and at what severity, not merge behaviour. C assumes an approval that the review never gives, and the finding was already there before the merge.",
+    "vi": "Tự thân Code Review managed không phê duyệt cũng không chặn. Check run của nó kết luận neutral, đôi khi là skipped, và GitHub coi cả hai là đạt với check bắt buộc. Việc chặn phải đến từ một quy tắc riêng, như bắt buộc resolve conversation, hoặc từ phê duyệt của con người do policy Claude Approvals quy định (D). Hãy đo precision của reviewer trước khi để nó ảnh hưởng đến quyết định merge. A đổi độ kỹ của review, không đổi kết luận của check. B dùng REVIEW.md, vốn chỉnh nội dung và severity được báo, không chỉnh hành vi merge. C giả định một phê duyệt mà review không hề đưa ra, và phát hiện đã có trước khi merge."
+   }
+  },
+  {
+   "id": "d8-q52",
+   "skill": "d8s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A clinic-software company has coding agents write changes and a verifier subagent check them. Two patterns appear in the data. First, 28% of pull requests receive the same review finding, a query without a clinic_id filter, and authors fix it one pull request at a time. Second, the verifier has Edit access and quietly repairs what it finds, then reports \"verified\", so nobody sees how often the authoring agents fail. Which TWO changes address these patterns at their source? (Choose TWO.)",
+    "vi": "Một công ty phần mềm phòng khám cho coding agent viết thay đổi và một subagent verifier kiểm tra. Dữ liệu cho thấy hai hiện tượng lặp lại. Thứ nhất, 28% pull request nhận cùng một phát hiện review là truy vấn thiếu bộ lọc clinic_id, và tác giả sửa lần lượt từng pull request. Thứ hai, verifier có quyền Edit và lặng lẽ sửa những gì nó tìm thấy rồi báo \"đã xác minh\", nên không ai thấy agent viết code sai thường xuyên đến đâu. HAI thay đổi nào xử lý tận gốc hai hiện tượng này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Write the clinic_id rule into CLAUDE.md for the authoring agents, and back it with an automated check in CI.",
+     "vi": "Ghi quy tắc clinic_id vào CLAUDE.md cho các agent viết code, và củng cố bằng một kiểm tra tự động trong CI."
+    },
+    {
+     "en": "Add a second verifier with the same tools, so that anything the first one repairs is checked and repaired once more.",
+     "vi": "Thêm verifier thứ hai với cùng tool, để mọi thứ verifier đầu sửa được kiểm tra và sửa thêm lần nữa."
+    },
+    {
+     "en": "Remove the verifier's edit tools and have it return its findings with evidence to the author.",
+     "vi": "Bỏ tool chỉnh sửa của verifier và để nó trả phát hiện kèm bằng chứng về cho tác giả."
+    },
+    {
+     "en": "Have the reviewer stop reporting the clinic_id finding, since authors already know about it and it makes the reviews noisy.",
+     "vi": "Để reviewer ngừng báo phát hiện clinic_id, vì tác giả đã biết và nó làm review bị nhiễu."
+    },
+    {
+     "en": "Ask the verifier in its prompt to mention any repairs it makes, and leave its tools and the review process as they are.",
+     "vi": "Yêu cầu verifier trong prompt nhắc tới mọi sửa chữa nó làm, và giữ nguyên tool cùng quy trình review."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "A finding that keeps returning is missing guidance for the author. Moving the rule into CLAUDE.md prevents most cases, and a CI check catches the rest deterministically (A). A verifier that can edit becomes a second author whose work nobody checks. Without edit tools it can only report, so defects stay visible and measurable, and the authoring agent fixes them (C). B adds cost and hides even more repairs. D silences a true finding that could expose one clinic's data to another. E depends on the verifier's own honesty and still lets unreviewed edits into the change.",
+    "vi": "Một phát hiện cứ lặp lại nghĩa là tác giả đang thiếu hướng dẫn. Đưa quy tắc vào CLAUDE.md ngăn được phần lớn trường hợp, và kiểm tra trong CI bắt phần còn lại một cách tất định (A). Verifier có quyền sửa sẽ trở thành tác giả thứ hai mà không ai kiểm tra. Không có tool chỉnh sửa, nó chỉ có thể báo cáo, nên lỗi luôn thấy được và đo được, và agent viết code sẽ sửa (C). B tăng chi phí và còn che thêm nhiều lần sửa. D bịt đi một phát hiện đúng về lỗi có thể làm lộ dữ liệu của phòng khám này cho phòng khám khác. E trông vào sự trung thực của chính verifier và vẫn để những chỉnh sửa chưa review lọt vào thay đổi."
+   }
+  },
+  {
+   "id": "d8-q53",
+   "skill": "d8s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A seismology institute runs a long unattended job: claude -p \"/goal every parser in src/parsers uses the new schema and all parser tests pass\" --permission-mode auto. The goal was reported as met, but CI found six parsers still on the old schema and four failing tests. The transcript shows that Claude wrote \"All parsers are migrated and the tests pass\" without running the test suite in that session. What is the best explanation and correction?",
+    "vi": "Một viện địa chấn chạy một job dài không người giám sát: claude -p \"/goal every parser in src/parsers uses the new schema and all parser tests pass\" --permission-mode auto. Goal được báo là đã đạt, nhưng CI phát hiện sáu parser vẫn dùng schema cũ và bốn test thất bại. Transcript cho thấy Claude viết \"Mọi parser đã được migrate và test đều pass\" mà không chạy bộ test trong phiên đó. Cách giải thích và khắc phục tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "The evaluator ran the tests in a stale checkout; give it a fresh clone so that its own test run matches the one in CI.",
+     "vi": "Evaluator đã chạy test trên checkout cũ; hãy cấp cho nó bản clone mới để lần chạy test của nó khớp với CI."
+    },
+    {
+     "en": "Auto mode approved the goal; switch to a stricter permission mode, so that an unfinished migration cannot be accepted.",
+     "vi": "Auto mode đã duyệt goal; hãy chuyển sang permission mode chặt hơn để migration dở dang không được chấp nhận."
+    },
+    {
+     "en": "The evaluator sees only the conversation; make the condition require the check commands' output, and let CI decide.",
+     "vi": "Evaluator chỉ thấy conversation; hãy buộc điều kiện phải có output của lệnh kiểm tra, và để CI quyết định."
+    },
+    {
+     "en": "The goal was too long for one session; replace it with /loop so that the same prompt repeats until no parser is left.",
+     "vi": "Goal quá dài cho một phiên; hãy thay bằng /loop để cùng một prompt lặp lại đến khi không còn parser nào."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "The /goal evaluator is a model that judges the condition from the conversation. It runs no commands and reads no files, so an unsupported claim can satisfy it. A condition that names the check, such as the test command exiting 0 and a search for the old schema returning nothing, forces evidence into the transcript, and CI remains the independent authority (C). A describes an ability that the evaluator does not have. B confuses permission checks with completion: auto mode decides on tool calls, not on whether a goal is met. D restarts work on a timer and has no better test of completion.",
+    "vi": "Evaluator của /goal là một model xét điều kiện dựa trên conversation. Nó không chạy lệnh và không đọc file, nên một lời khẳng định thiếu căn cứ vẫn có thể làm nó chấp nhận. Điều kiện nêu rõ cách kiểm tra, như lệnh test thoát với mã 0 và lệnh tìm schema cũ không trả về gì, buộc bằng chứng phải xuất hiện trong transcript, còn CI vẫn là thẩm quyền độc lập (C). A mô tả khả năng mà evaluator không có. B nhầm kiểm tra quyền với hoàn thành: auto mode quyết định về tool call, không quyết định goal đã đạt hay chưa. D chỉ khởi động lại công việc theo chu kỳ thời gian và không có phép thử hoàn thành nào tốt hơn."
+   }
+  },
+  {
+   "id": "d8-q54",
+   "skill": "d8s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A two-person team at a seed bank wants Claude Code to update its documentation repository every night at 02:00 and open a pull request. The repository is on GitHub, the job needs no local files, and both laptops are closed at night. The team does not want to run servers or maintain CI workflow files. Its organization allows cloud sessions and does not use zero data retention. One member suggests /loop, and the other suggests Remote Control. Which option fits, and what must they plan for?",
+    "vi": "Một nhóm hai người ở ngân hàng hạt giống muốn Claude Code cập nhật repository tài liệu lúc 02:00 mỗi đêm và mở pull request. Repository nằm trên GitHub, job không cần file cục bộ, và cả hai laptop đều đóng vào ban đêm. Nhóm không muốn vận hành máy chủ hay bảo trì file CI workflow. Tổ chức của họ cho phép cloud session và không dùng zero data retention. Một người đề xuất /loop, người kia đề xuất Remote Control. Phương án nào phù hợp và họ phải lưu ý điều gì?"
+   },
+   "options": [
+    {
+     "en": "A cloud scheduled task: each run uses a fresh clone, pushes to a claude/ branch, and acts as the task's owner.",
+     "vi": "Cloud scheduled task: mỗi lần chạy dùng bản clone mới, push lên nhánh claude/, và hoạt động dưới danh nghĩa chủ task."
+    },
+    {
+     "en": "/loop with a 24-hour interval: the session can be left open on one laptop, and missed runs are replayed when it wakes up.",
+     "vi": "/loop với chu kỳ 24 giờ: phiên có thể để mở trên một laptop, và các lần chạy lỡ sẽ được chạy bù khi máy thức dậy."
+    },
+    {
+     "en": "Remote Control: it moves the session to Anthropic's cloud overnight, and either member can start the update from a phone.",
+     "vi": "Remote Control: nó chuyển phiên lên cloud của Anthropic qua đêm, và cả hai đều khởi động được bản cập nhật từ điện thoại."
+    },
+    {
+     "en": "A Desktop scheduled task: it runs without an open session, so a closed laptop does not affect the nightly run.",
+     "vi": "Desktop scheduled task: nó chạy mà không cần phiên mở, nên laptop đóng không ảnh hưởng tới lần chạy hằng đêm."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "The job must run while every team machine is off, needs only the GitHub repository, and should need no infrastructure. A cloud scheduled task does this. The team should plan for the fresh clone, the default claude/ branch prefix, and the fact that the task belongs to one person, whose identity appears on commits (A). B is wrong because /loop needs a running session on a machine that is on, and missed runs are not replayed. C misdescribes Remote Control, which is a view onto a session still running on the local computer. D needs no open session, but it does need the machine to be on.",
+    "vi": "Job phải chạy khi mọi máy của nhóm đều tắt, chỉ cần repository GitHub, và không cần hạ tầng. Cloud scheduled task làm được điều này. Nhóm cần lưu ý bản clone mới, tiền tố nhánh mặc định claude/, và việc task thuộc về một người, danh tính người đó hiện trên commit (A). B sai vì /loop cần một phiên đang chạy trên máy đang bật, và các lần lỡ không được chạy bù. C mô tả sai Remote Control, vốn là cửa sổ nhìn vào phiên vẫn chạy trên máy cục bộ. D không cần phiên mở, nhưng vẫn cần máy đang bật."
+   }
+  },
+  {
+   "id": "d8-q55",
+   "skill": "d8s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A data-center operator's cooling team relied on a Claude Code cloud scheduled task that an engineer had created under her own account. It checked sensor dashboards every two hours and posted to the team's Slack channel under her name, usually \"all normal.\" Members muted the channel. When she left the company and her account was removed, the checks ended, and nobody noticed for nine days. The company already uses Claude Tag in that channel, with a monitoring connection. Which TWO steps best fix the design? (Choose TWO.)",
+    "vi": "Đội làm mát của một trung tâm dữ liệu dựa vào một cloud scheduled task của Claude Code do một kỹ sư tạo bằng tài khoản riêng. Nó kiểm tra dashboard cảm biến mỗi hai giờ và đăng vào channel Slack của đội dưới tên cô, thường là \"mọi thứ bình thường.\" Các thành viên đã tắt thông báo channel. Khi cô nghỉ việc và tài khoản bị xóa, việc kiểm tra chấm dứt, và chín ngày không ai nhận ra. Công ty đã dùng Claude Tag trong channel đó, có sẵn connection giám sát. HAI bước nào sửa thiết kế tốt nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Recreate the task under the team lead's account, because a manager is less likely than an engineer to leave the company.",
+     "vi": "Tạo lại task dưới tài khoản trưởng nhóm, vì quản lý ít có khả năng nghỉ việc hơn kỹ sư."
+    },
+    {
+     "en": "Recreate the check as a Claude Tag routine in the channel, so that it does not depend on one person's account.",
+     "vi": "Tạo lại việc kiểm tra thành routine của Claude Tag trong channel, để nó không phụ thuộc vào tài khoản của một người."
+    },
+    {
+     "en": "Run the check every ten minutes instead, so that a missing \"all normal\" message is noticed much sooner than before.",
+     "vi": "Chạy kiểm tra mỗi mười phút, để việc thiếu tin \"mọi thứ bình thường\" được nhận ra sớm hơn nhiều."
+    },
+    {
+     "en": "Set up the routine in a one-to-one direct message with Claude, so that the channel stays free of automated posts.",
+     "vi": "Thiết lập routine trong tin nhắn riêng một-một với Claude, để channel không có bài đăng tự động."
+    },
+    {
+     "en": "Post only when a reading changes or needs attention, and monitor separately that the checks still run.",
+     "vi": "Chỉ đăng khi chỉ số thay đổi hoặc cần chú ý, và giám sát riêng để biết việc kiểm tra còn chạy."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "There were two faults: a team duty tied to one person, and messages that taught people to ignore the channel. A Claude Tag routine set up in the channel uses the channel's connections and keeps running if its creator leaves (B). Posting only when something needs attention restores the signal, and because silence is now normal, a separate liveness check is needed to expose a stopped job (E). A repeats the ownership risk with another person. C adds noise to a muted channel, and routines run at most hourly. D ties the work to one account again and hides it from the team.",
+    "vi": "Có hai lỗi: nhiệm vụ của đội gắn với một người, và những tin nhắn khiến mọi người quen bỏ qua channel. Routine Claude Tag lập trong channel dùng connection của channel và vẫn chạy khi người tạo rời đi (B). Chỉ đăng khi có điều cần chú ý sẽ khôi phục tín hiệu, và vì giờ đây im lặng là bình thường, cần một liveness check riêng để phát hiện khi job đã dừng (E). A lặp lại rủi ro sở hữu với một người khác. C thêm nhiễu vào channel đã bị tắt thông báo, và routine chạy dày nhất mỗi giờ một lần. D lại gắn công việc với một tài khoản và giấu nó khỏi cả đội."
+   }
+  },
+  {
+   "id": "d8-q56",
+   "skill": "d8s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A reinsurance group distributes a Claude Code plugin through its private git marketplace, with auto-update turned on. The plugin contains a release-notes skill and a hook that blocks force pushes. Three weeks ago the platform team merged a fix that closes a gap in the hook. New hires have the fixed hook, but engineers who installed the plugin earlier still run the old one. The plugin.json file has said \"version\": \"1.2.0\" since spring. What is the cause, and what should the release process change?",
+    "vi": "Một tập đoàn tái bảo hiểm phân phối plugin Claude Code qua marketplace git riêng, có bật auto-update. Plugin gồm một skill release-notes và một hook chặn force push. Ba tuần trước, nhóm nền tảng merge bản sửa bịt một lỗ hổng trong hook. Nhân viên mới có hook đã sửa, nhưng các kỹ sư cài plugin từ trước vẫn chạy bản cũ. File plugin.json ghi \"version\": \"1.2.0\" từ mùa xuân. Nguyên nhân là gì và quy trình phát hành nên thay đổi ra sao?"
+   },
+   "options": [
+    {
+     "en": "Hooks never update through plugins; move the hook into each repository's settings and keep only the skill in the plugin.",
+     "vi": "Hook không bao giờ cập nhật qua plugin; hãy chuyển hook vào settings của từng repository và chỉ giữ skill trong plugin."
+    },
+    {
+     "en": "The version string never changed, so installed copies stay cached; bump it on each release and verify the rollout.",
+     "vi": "Chuỗi version không đổi nên bản đã cài vẫn nằm trong cache; hãy tăng version mỗi lần phát hành và xác minh rollout."
+    },
+    {
+     "en": "Personal skills override the plugin's copy; ask engineers to delete any personal skill that shares the plugin's name.",
+     "vi": "Skill cá nhân ghi đè bản trong plugin; hãy yêu cầu kỹ sư xóa mọi skill cá nhân trùng tên với plugin."
+    },
+    {
+     "en": "The marketplace is not in strictKnownMarketplaces; add it there so that installed plugins are refreshed automatically.",
+     "vi": "Marketplace không có trong strictKnownMarketplaces; hãy thêm vào đó để plugin đã cài được tự động làm mới."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Users receive a new copy only when the plugin's computed version differs from the one they have. With an unchanged version string, new installs fetch the current files while existing users keep their cached copy, which is exactly the split seen here. Bump the version on each release, or omit it so that commits are tracked, and confirm which version machines load (B). A is false, because plugins carry hooks, and copies spread over repositories would drift. C concerns skill names, but the stale part is a hook, and plugin skills are namespaced anyway. D misuses an allowlist of permitted sources, which does not refresh anything.",
+    "vi": "Người dùng chỉ nhận bản mới khi version mà Claude Code tính cho plugin khác với bản họ đang có. Chuỗi version không đổi thì lượt cài mới lấy file hiện tại, còn người dùng cũ giữ bản trong cache, đúng sự phân tách thấy ở đây. Hãy tăng version mỗi lần phát hành, hoặc bỏ trường này để theo dõi theo commit, và xác nhận máy đang nạp version nào (B). A sai, vì plugin có mang theo hook, và các bản sao rải khắp repository sẽ lệch nhau. C nói về tên skill, trong khi phần cũ là hook, và skill của plugin vốn có namespace. D dùng sai một allowlist về nguồn được phép, vốn không làm mới thứ gì."
+   }
+  }
+ ]
+}

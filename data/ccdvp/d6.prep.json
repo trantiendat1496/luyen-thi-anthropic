@@ -1,0 +1,262 @@
+{
+ "set": "prep",
+ "theory": {
+  "d6s1": [
+   {
+    "term": {
+     "en": "Programmatic tool calling (PTC)",
+     "vi": "Programmatic tool calling (PTC)"
+    },
+    "body": {
+     "en": "Claude writes code in the code execution container that calls your tools; intermediate results go to the code, and only its final output enters context. Opt a tool in with <code>allowed_callers: [\"code_execution_20260120\"]</code>. <ul><li><b>Strong fit</b>: fan-out over many items, large results that code can filter or aggregate.</li><li><b>Weak fit</b>: each call depends on Claude reasoning over the last result, or a few calls with small responses.</li><li><b>Limits</b>: no <code>strict: true</code> tools, no MCP connector tools, not ZDR-eligible.</li></ul><code>allowed_callers</code> is guidance, <b>not a security boundary</b>. Measure billed input tokens with and without it on real traffic first.",
+     "vi": "Claude viết code trong container code execution để gọi tool của bạn; kết quả trung gian đi vào code, chỉ output cuối cùng vào context. Bật cho từng tool bằng <code>allowed_callers: [\"code_execution_20260120\"]</code>. <ul><li><b>Rất hợp</b>: fan-out trên nhiều đối tượng, kết quả lớn mà code có thể lọc hoặc tổng hợp.</li><li><b>Ít hợp</b>: mỗi call phụ thuộc vào việc Claude suy luận trên kết quả trước, hoặc chỉ vài call với response nhỏ.</li><li><b>Giới hạn</b>: không dùng được với tool <code>strict: true</code>, tool của MCP connector, và không đủ điều kiện ZDR.</li></ul><code>allowed_callers</code> chỉ là hướng dẫn, <b>không phải ranh giới bảo mật</b>. Hãy đo input token bị tính phí khi có và không có nó trên traffic thật trước."
+    }
+   },
+   {
+    "term": {
+     "en": "Effort dial or model dial?",
+     "vi": "Vặn effort hay đổi model?"
+    },
+    "body": {
+     "en": "Read the failing traces before spending more. If the model <b>skipped work</b> (too few tool calls, no check, early stop), raise <b>effort</b>: lower effort means fewer and terser tool calls. If it <b>saw all the evidence and still reasoned wrongly</b>, and higher effort does not help, that cohort needs a <b>stronger model</b>. If the evidence never reached the context, neither dial helps: fix the tool or retrieval. Compare candidates on cost per passing task, not on token price.",
+     "vi": "Hãy đọc trace lỗi trước khi chi thêm tiền. Nếu model <b>bỏ bớt việc</b> (quá ít tool call, không kiểm tra, dừng sớm), hãy tăng <b>effort</b>: effort thấp đồng nghĩa với ít tool call hơn và ngắn gọn hơn. Nếu nó <b>đã thấy đủ bằng chứng mà vẫn suy luận sai</b>, và effort cao hơn không giúp được, nhóm đó cần <b>model mạnh hơn</b>. Nếu bằng chứng chưa từng vào context thì cả hai núm đều vô ích: hãy sửa tool hoặc retrieval. So sánh các phương án theo chi phí trên mỗi task đạt, không theo giá token."
+    }
+   }
+  ],
+  "d6s2": [
+   {
+    "term": {
+     "en": "Streaming tool inputs",
+     "vi": "Streaming input của tool"
+    },
+    "body": {
+     "en": "In a stream, <code>content_block_start</code> already names the tool, so a UI can show a status at once; the arguments follow as <code>input_json_delta</code> fragments to concatenate and parse at <code>content_block_stop</code>. By default the API buffers and validates each parameter value, so a large one appears late. <code>eager_input_streaming: true</code> on a tool removes that wait, but the accumulated JSON <b>may be invalid or cut off</b>: guard the parse, check <code>stop_reason</code>, and return unusable input as a <code>tool_result</code> with <code>is_error: true</code>. SDK stream helpers can assemble the final message for you.",
+     "vi": "Trong stream, <code>content_block_start</code> đã cho biết tên tool, nên UI có thể hiện trạng thái ngay; đối số đến sau dưới dạng các mảnh <code>input_json_delta</code> cần nối lại và parse tại <code>content_block_stop</code>. Mặc định API đệm và kiểm tra từng giá trị tham số, nên tham số lớn xuất hiện muộn. <code>eager_input_streaming: true</code> trên một tool bỏ khoảng chờ đó, nhưng JSON ghép lại <b>có thể không hợp lệ hoặc bị cắt</b>: hãy bọc bước parse, kiểm tra <code>stop_reason</code>, và trả input không dùng được bằng <code>tool_result</code> có <code>is_error: true</code>. Các stream helper của SDK có thể ghép message cuối giúp bạn."
+    }
+   }
+  ]
+ },
+ "questions": [
+  {
+   "id": "d6-q43",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel group runs two Claude agents. Agent 1 audits rate parity: for each of 180 properties it fetches a price table of several hundred rows and reports the few that break a pricing rule. Agent 2 handles guest disputes: it makes three or four small lookups per case, and what it reads in each result decides which lookup comes next. Input tokens dominate both bills. An engineer proposes enabling programmatic tool calling on both agents this sprint. What is the best decision?",
+    "vi": "Một tập đoàn khách sạn vận hành hai agent Claude. Agent 1 kiểm tra tính đồng nhất giá: với mỗi cơ sở trong 180 cơ sở, nó lấy một bảng giá vài trăm dòng rồi báo cáo số ít cơ sở vi phạm quy tắc giá. Agent 2 xử lý khiếu nại của khách: mỗi vụ nó thực hiện ba hoặc bốn lần tra cứu nhỏ, và nội dung đọc được ở mỗi kết quả quyết định lần tra cứu tiếp theo. Input token chiếm phần lớn hóa đơn của cả hai. Một kỹ sư đề xuất bật programmatic tool calling cho cả hai agent trong sprint này. Quyết định nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Enable it on both agents, because every tool result kept out of the context lowers the bill regardless of how the calls relate to each other.",
+     "vi": "Bật cho cả hai agent, vì mỗi kết quả tool được giữ ngoài context đều làm giảm hóa đơn, bất kể các call liên quan với nhau thế nào."
+    },
+    {
+     "en": "Enable it on Agent 2 only, because its calls are sequential and a script can run a sequence without going back to the model.",
+     "vi": "Chỉ bật cho Agent 2, vì các call của nó tuần tự và một script có thể chạy cả chuỗi mà không cần quay lại model."
+    },
+    {
+     "en": "Enable it on Agent 1 and measure billed input tokens; keep direct calls on Agent 2, where Claude must reason over each result.",
+     "vi": "Bật cho Agent 1 và đo input token bị tính phí; giữ call trực tiếp ở Agent 2, nơi Claude phải suy luận trên từng kết quả."
+    },
+    {
+     "en": "Enable it on neither agent, and move both to a cheaper model, since the token price is what drives an input-heavy bill.",
+     "vi": "Không bật cho agent nào, và chuyển cả hai sang model rẻ hơn, vì giá token mới là thứ quyết định một hóa đơn nặng về input."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Agent 1 is a fan-out over many independent items with large results that code can filter, so only the violations enter the context; measuring on real traffic confirms the saving. Agent 2 needs model judgment between calls, so a script cannot skip those round trips, and container and script overhead can exceed the saving on a few small responses. <b>A</b> ignores that dependency. <b>B</b> has the fit reversed: a script can run a fixed sequence, but not one where Claude must interpret each result. <b>D</b> leaves the waste of loading full price tables in place and changes models without eval evidence.",
+    "vi": "<b>C</b> đúng. Agent 1 là fan-out trên nhiều đối tượng độc lập với kết quả lớn mà code có thể lọc, nên chỉ các vi phạm mới vào context; đo trên traffic thật sẽ xác nhận mức tiết kiệm. Agent 2 cần model phán đoán giữa các call, nên script không thể bỏ qua các vòng đó, và chi phí thêm của container cùng script có thể vượt phần tiết kiệm trên vài response nhỏ. <b>A</b> bỏ qua sự phụ thuộc này. <b>B</b> hiểu ngược độ phù hợp: script chạy được một chuỗi cố định, nhưng không chạy được chuỗi mà Claude phải diễn giải từng kết quả. <b>D</b> vẫn để nguyên sự lãng phí khi nạp toàn bộ bảng giá và đổi model mà không có bằng chứng từ eval."
+   }
+  },
+  {
+   "id": "d6-q44",
+   "skill": "d6s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A pharmaceutical distributor is moving its inventory agent to programmatic tool calling to cut round trips and latency. The agent runs on the Claude API, and code written by Claude will loop over 300 depots, so that only summaries reach the context. Some tools are custom, one comes from a partner's server, and one involves a human planner. The team reviews each tool before setting <code>allowed_callers</code>. Which TWO tools should stay direct-only? (Choose TWO.)",
+    "vi": "Một nhà phân phối dược phẩm đang chuyển agent tồn kho sang programmatic tool calling để giảm số vòng gọi và độ trễ. Agent chạy trên Claude API, và code do Claude viết sẽ lặp qua 300 kho, để chỉ phần tóm tắt vào context. Một số tool là custom tool, một tool đến từ server của đối tác, và một tool có người lập kế hoạch tham gia. Nhóm rà soát từng tool trước khi đặt <code>allowed_callers</code>. HAI tool nào nên giữ ở chế độ chỉ gọi trực tiếp? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "A shipment-tracking tool that the agent reaches through the Messages API MCP connector rather than as a custom tool.",
+     "vi": "Tool theo dõi lô hàng mà agent truy cập qua MCP connector của Messages API, không phải dưới dạng custom tool."
+    },
+    {
+     "en": "A custom stock-level tool that returns a JSON list of batches for one depot, called once for every depot in the loop.",
+     "vi": "Custom tool xem mức tồn kho, trả về danh sách lô dạng JSON cho một kho, được gọi một lần cho mỗi kho trong vòng lặp."
+    },
+    {
+     "en": "A custom expiry-report tool whose output runs to thousands of rows, of which the agent needs only the rows expiring this month.",
+     "vi": "Custom tool báo cáo hạn dùng có output hàng nghìn dòng, trong đó agent chỉ cần các dòng hết hạn trong tháng này."
+    },
+    {
+     "en": "A stock-transfer tool that shows the planner each proposed move and needs their answer before the next one is chosen.",
+     "vi": "Tool điều chuyển hàng, hiển thị cho người lập kế hoạch từng đề xuất và cần họ trả lời trước khi chọn đề xuất tiếp theo."
+    },
+    {
+     "en": "A custom temperature-log tool that returns plain text, from which code can keep only the lines that report an excursion.",
+     "vi": "Custom tool đọc log nhiệt độ, trả về văn bản thuần, từ đó code có thể chỉ giữ lại các dòng báo vượt ngưỡng."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. Tools provided by an MCP connector cannot be called programmatically, so A has to stay direct. D needs immediate user feedback between calls, which the docs list as a weak fit, and a person who answers slowly would also exceed the roughly four-minute limit on a pending programmatic call. <b>B</b> is the classic fan-out case: many independent lookups with structured output. <b>C</b> gains the most, because code discards the unneeded rows before they reach the context. <b>E</b> is fine too: results reach the code as strings, so plain text can be filtered line by line; JSON is helpful but not required.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Tool do MCP connector cung cấp không thể được gọi từ code, nên A phải giữ trực tiếp. D cần phản hồi ngay của người dùng giữa các call, trường hợp mà tài liệu xếp vào loại ít phù hợp, và người trả lời chậm còn vượt giới hạn khoảng bốn phút của một programmatic call đang chờ. <b>B</b> là trường hợp fan-out điển hình: nhiều lần tra cứu độc lập với output có cấu trúc. <b>C</b> được lợi nhiều nhất, vì code loại các dòng không cần trước khi chúng vào context. <b>E</b> cũng ổn: kết quả đến code dưới dạng chuỗi, nên văn bản thuần có thể lọc theo từng dòng; JSON hữu ích nhưng không bắt buộc."
+   }
+  },
+  {
+   "id": "d6-q45",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A reinsurance company's treaty-review agent runs on Claude Sonnet 5.5 at <code>low</code> effort and passes 81% of its eval against a 93% bar. Trace review splits the failures into two cohorts. In cohort 1, the agent answers without opening the endorsements that its tools could fetch; rerun at <code>high</code>, these cases pass. In cohort 2, it reads every relevant clause but misjudges how they interact, and results are the same at <code>high</code> and <code>xhigh</code>. The two cohorts can be told apart by treaty type. What is the most cost-effective next step?",
+    "vi": "Agent rà soát hợp đồng của một công ty tái bảo hiểm chạy trên Claude Sonnet 5.5 với effort <code>low</code> và đạt 81% eval so với ngưỡng 93%. Việc đọc trace chia các lỗi thành hai nhóm. Ở nhóm 1, agent trả lời mà không mở các phụ lục sửa đổi mà tool của nó có thể lấy; chạy lại ở <code>high</code> thì các ca này đạt. Ở nhóm 2, nó đọc mọi điều khoản liên quan nhưng đánh giá sai cách chúng tác động lẫn nhau, và kết quả không đổi ở <code>high</code> lẫn <code>xhigh</code>. Có thể phân biệt hai nhóm theo loại hợp đồng. Bước tiếp theo nào hiệu quả nhất về chi phí?"
+   },
+   "options": [
+    {
+     "en": "Raise effort for cohort 1, test a stronger model on cohort 2 only, and compare cost per passing case.",
+     "vi": "Tăng effort cho nhóm 1, chỉ thử model mạnh hơn trên nhóm 2, và so sánh chi phí trên mỗi ca đạt."
+    },
+    {
+     "en": "Move every treaty to a stronger model at its default effort, since one change that covers both cohorts is simpler to run and to explain.",
+     "vi": "Chuyển mọi hợp đồng sang model mạnh hơn ở effort mặc định, vì một thay đổi bao trùm cả hai nhóm thì dễ vận hành và dễ giải thích hơn."
+    },
+    {
+     "en": "Set <code>max</code> effort for all treaties on the current model, because cohort 1 has shown that extra effort improves the results.",
+     "vi": "Đặt effort <code>max</code> cho mọi hợp đồng trên model hiện tại, vì nhóm 1 đã cho thấy effort tăng thêm cải thiện kết quả."
+    },
+    {
+     "en": "Keep <code>low</code> effort and tell the agent in the system prompt to read all endorsements and to think carefully about interactions.",
+     "vi": "Giữ effort <code>low</code> và dặn agent trong system prompt phải đọc mọi phụ lục và suy nghĩ kỹ về các tác động qua lại."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. The cohorts fail for different reasons. Cohort 1 skips work, which is what low effort tends to cause, and the rerun proves that effort fixes it. Cohort 2 has all the evidence and still reasons wrongly at higher effort, so the capability of the model is the likely limit; test that on those cases alone. <b>B</b> pays the higher model price for cases that a cheaper dial already fixes. <b>C</b> generalizes from cohort 1, although cohort 2 did not move between <code>high</code> and <code>xhigh</code>. <b>D</b> might help some cohort 1 cases, but it ignores the measured fix and offers nothing proven for cohort 2.",
+    "vi": "<b>A</b> đúng. Hai nhóm sai vì lý do khác nhau. Nhóm 1 bỏ bớt việc, đúng kiểu mà effort thấp thường gây ra, và lần chạy lại chứng minh effort sửa được. Nhóm 2 có đủ bằng chứng mà vẫn suy luận sai ở effort cao hơn, nên giới hạn nhiều khả năng nằm ở năng lực model; hãy thử điều đó chỉ trên các ca này. <b>B</b> trả giá model cao hơn cho những ca mà một núm rẻ hơn đã sửa được. <b>C</b> suy rộng từ nhóm 1, dù nhóm 2 không thay đổi giữa <code>high</code> và <code>xhigh</code>. <b>D</b> có thể giúp một số ca nhóm 1, nhưng bỏ qua cách sửa đã đo được và không có gì được chứng minh cho nhóm 2."
+   }
+  },
+  {
+   "id": "d6-q46",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A property-tax software vendor serves 900 municipalities. Each request carries the same 22,000 tokens of tool definitions, then a 3,000-token system prompt written for that municipality. The only <code>cache_control</code> marker sits at the end of the system prompt. Most municipalities send a request every few hours, but the platform as a whole receives several per second. Usage data shows large cache writes on almost every request and very few reads. Which change most directly cuts the cost?",
+    "vi": "Một nhà cung cấp phần mềm thuế bất động sản phục vụ 900 đô thị. Mỗi request mang cùng 22.000 token định nghĩa tool, rồi đến system prompt 3.000 token viết riêng cho đô thị đó. Dấu <code>cache_control</code> duy nhất nằm ở cuối system prompt. Phần lớn đô thị chỉ gửi một request mỗi vài giờ, nhưng toàn nền tảng nhận vài request mỗi giây. Dữ liệu usage cho thấy gần như request nào cũng ghi cache lớn và rất ít lượt đọc. Thay đổi nào trực tiếp giảm chi phí nhất?"
+   },
+   "options": [
+    {
+     "en": "Remove caching from all requests, because writes cost more than base input and this traffic pattern will never produce enough reads.",
+     "vi": "Bỏ caching ở mọi request, vì ghi cache đắt hơn input cơ bản và kiểu traffic này sẽ không bao giờ tạo đủ lượt đọc."
+    },
+    {
+     "en": "Add a breakpoint on the last tool definition, so that all municipalities read one shared entry for the tools.",
+     "vi": "Thêm một breakpoint ở định nghĩa tool cuối cùng, để mọi đô thị cùng đọc một mục cache chung cho phần tool."
+    },
+    {
+     "en": "Switch the existing marker to the 1-hour TTL, so that each municipality's entry survives longer between its own requests.",
+     "vi": "Chuyển dấu hiện có sang TTL 1 giờ, để mục cache của từng đô thị tồn tại lâu hơn giữa các request của chính nó."
+    },
+    {
+     "en": "Move the municipality text ahead of the tool definitions, so that each customer's most specific content is cached first.",
+     "vi": "Đưa phần văn bản của đô thị lên trước định nghĩa tool, để nội dung đặc thù nhất của từng khách hàng được cache trước."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. The cached prefix runs in the order tools, system, messages. With one marker after the municipality text, the only entry written covers tools plus that text, so it can match only the same municipality. A breakpoint on the last tool writes an entry for the 22,000 shared tokens, and platform-wide traffic of several requests per second keeps it warm. <b>A</b> gives up a saving that the shared prefix makes easy. <b>C</b> still leaves one entry per municipality, and gaps of several hours outlast one hour while writes cost more. <b>D</b> is not how the prefix is built, since tools come first, and putting variable text earlier would destroy sharing.",
+    "vi": "<b>B</b> đúng. Prefix được cache theo thứ tự tools, system, messages. Khi chỉ có một dấu sau phần văn bản của đô thị, mục duy nhất được ghi bao gồm tool cộng với văn bản đó, nên chỉ khớp với chính đô thị ấy. Breakpoint ở tool cuối ghi một mục cho 22.000 token dùng chung, và traffic vài request mỗi giây trên toàn nền tảng giữ cho nó luôn nóng. <b>A</b> từ bỏ khoản tiết kiệm mà prefix chung mang lại dễ dàng. <b>C</b> vẫn để mỗi đô thị một mục, và khoảng cách vài giờ dài hơn một giờ trong khi ghi lại đắt hơn. <b>D</b> không đúng cách prefix được dựng, vì tool luôn đứng đầu, và đưa phần thay đổi lên sớm sẽ phá việc dùng chung."
+   }
+  },
+  {
+   "id": "d6-q47",
+   "skill": "d6s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A grant-writing SaaS product lets Claude draft proposals by calling a <code>save_section</code> tool whose <code>body</code> parameter often holds 2,500 words. The request is already streamed, but users see an empty panel for about 30 seconds and then the whole section at once. Traces show normal TTFT and a fast tool; the wait is the generation of the tool input. The team wants users to see progress without lowering quality. What should it do?",
+    "vi": "Một sản phẩm SaaS viết hồ sơ xin tài trợ cho Claude soạn đề xuất bằng cách gọi tool <code>save_section</code>, có tham số <code>body</code> thường dài 2.500 từ. Request đã được stream, nhưng người dùng thấy một khung trống khoảng 30 giây rồi cả phần hiện ra cùng lúc. Trace cho thấy TTFT bình thường và tool chạy nhanh; khoảng chờ là lúc sinh input của tool. Nhóm muốn người dùng thấy tiến độ mà không giảm chất lượng. Nhóm nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Run <code>save_section</code> each time a new fragment arrives, so that the document store always holds the latest text and the panel can poll it.",
+     "vi": "Chạy <code>save_section</code> mỗi khi có mảnh mới đến, để kho tài liệu luôn giữ văn bản mới nhất và khung hiển thị có thể poll từ đó."
+    },
+    {
+     "en": "Pre-warm the prompt cache before each draft, because a cached prefix shortens the time that Claude needs to write a long tool input.",
+     "vi": "Làm nóng prompt cache trước mỗi bản nháp, vì prefix đã cache rút ngắn thời gian Claude cần để viết một input tool dài."
+    },
+    {
+     "en": "Lower <code>max_tokens</code> to about 800, so that each section is generated in a few seconds and the panel fills sooner.",
+     "vi": "Giảm <code>max_tokens</code> xuống khoảng 800, để mỗi phần được sinh trong vài giây và khung hiển thị đầy sớm hơn."
+    },
+    {
+     "en": "Show a status at <code>content_block_start</code>, enable <code>eager_input_streaming</code> on the tool, and parse the full input with error handling.",
+     "vi": "Hiện trạng thái tại <code>content_block_start</code>, bật <code>eager_input_streaming</code> cho tool, và parse toàn bộ input có xử lý lỗi."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The block start event already names the tool, so the UI can react at once. By default the API buffers and validates each parameter value, which is why one large value appears late; eager input streaming delivers fragments as they are written. The price is that the assembled JSON may be invalid or truncated, so the parse needs a guard before the tool runs. <b>A</b> executes a side effect on incomplete arguments. <b>B</b> helps prefill and TTFT, which are already normal, not generation speed. <b>C</b> cuts the parameter off midway and yields unusable input instead of a shorter section.",
+    "vi": "<b>D</b> đúng. Sự kiện bắt đầu block đã cho biết tên tool, nên UI phản hồi được ngay. Mặc định API đệm và kiểm tra từng giá trị tham số, vì vậy một giá trị lớn xuất hiện muộn; eager input streaming gửi các mảnh ngay khi chúng được viết. Cái giá là JSON ghép lại có thể không hợp lệ hoặc bị cắt, nên cần bọc bước parse trước khi chạy tool. <b>A</b> thực thi một tác dụng phụ trên đối số chưa hoàn chỉnh. <b>B</b> giúp prefill và TTFT, vốn đã bình thường, chứ không giúp tốc độ sinh. <b>C</b> cắt tham số giữa chừng và cho ra input không dùng được thay vì một phần ngắn hơn."
+   }
+  },
+  {
+   "id": "d6-q48",
+   "skill": "d6s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A freight broker's quoting agent asks for eight carrier rates in one turn, and the harness runs the eight read-only calls concurrently. When one carrier's API fails, the harness discards the other seven results, adds nothing to the history and sends the same request again. Turns with a failure take three times as long, and because one carrier or another is often down, p95 latency misses its SLO. What should the harness do instead?",
+    "vi": "Agent báo giá của một công ty môi giới vận tải hỏi giá tám hãng trong một lượt, và harness chạy đồng thời tám call chỉ đọc đó. Khi API của một hãng lỗi, harness bỏ bảy kết quả còn lại, không thêm gì vào lịch sử và gửi lại đúng request cũ. Lượt có lỗi mất gấp ba thời gian, và vì thường xuyên có hãng nào đó ngừng hoạt động, độ trễ p95 không đạt SLO. Harness nên làm gì thay thế?"
+   },
+   "options": [
+    {
+     "en": "Run the eight calls one after another, so that a failing carrier is discovered before the remaining calls are started.",
+     "vi": "Chạy tám call lần lượt, để phát hiện hãng bị lỗi trước khi các call còn lại được khởi động."
+    },
+    {
+     "en": "Return the seven results that succeeded and leave out the failed call, so that Claude does not get distracted by an error message.",
+     "vi": "Trả về bảy kết quả thành công và bỏ call lỗi ra ngoài, để Claude không bị phân tâm bởi một thông báo lỗi."
+    },
+    {
+     "en": "Return all eight results in one user message, marking the failed one with <code>is_error: true</code> and a short reason.",
+     "vi": "Trả cả tám kết quả trong một user message, đánh dấu call lỗi bằng <code>is_error: true</code> kèm lý do ngắn."
+    },
+    {
+     "en": "Set <code>disable_parallel_tool_use</code> to true, so that each turn holds one call and a failure can never affect other results.",
+     "vi": "Đặt <code>disable_parallel_tool_use</code> thành true, để mỗi lượt chỉ có một call và lỗi không bao giờ ảnh hưởng đến kết quả khác."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Each <code>tool_use</code> block needs a matching <code>tool_result</code>, all in the next user message. An error result keeps the seven good answers and lets Claude decide whether to quote without that carrier or to retry only that call. <b>A</b> turns the wait from the slowest call into the sum of eight and still does not say what to do with the failure. <b>B</b> breaks the pairing between calls and results, so the request is malformed, and Claude would not know that a rate is missing. <b>D</b> adds a model round trip for each carrier, which makes latency far worse.",
+    "vi": "<b>C</b> đúng. Mỗi block <code>tool_use</code> cần một <code>tool_result</code> tương ứng, tất cả trong user message kế tiếp. Kết quả lỗi giữ lại bảy câu trả lời tốt và để Claude quyết định báo giá không có hãng đó hay chỉ thử lại riêng call ấy. <b>A</b> biến thời gian chờ từ call chậm nhất thành tổng của tám call mà vẫn không nói phải làm gì với lỗi. <b>B</b> phá vỡ việc ghép cặp giữa call và kết quả, nên request sai định dạng, và Claude không biết là đang thiếu một mức giá. <b>D</b> thêm một vòng gọi model cho mỗi hãng, khiến độ trễ tệ hơn nhiều."
+   }
+  }
+ ]
+}

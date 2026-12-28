@@ -32,7 +32,13 @@ def build_cert(cert):
       did = d.get('id')
       for extra in sorted(glob.glob(os.path.join(base, f'{did}.*.json'))):
           try:
-              d.setdefault('questions', []).extend(json.load(open(extra, encoding='utf-8')).get('questions', []))
+              x = json.load(open(extra, encoding='utf-8'))
+              for q in x.get('questions', []):
+                  if x.get('set'):
+                      q['set'] = x['set']   # named set = its own extra mock form, kept out of the numbered forms
+              d.setdefault('questions', []).extend(x.get('questions', []))
+              for s in d.get('skills', []):
+                  s.setdefault('theory', []).extend(x.get('theory', {}).get(s['id'], []))
           except Exception as e:
               problems.append(f'{os.path.basename(extra)}: JSON error {e}')
       d['questions'] = sorted(d.get('questions', []), key=qnum)
