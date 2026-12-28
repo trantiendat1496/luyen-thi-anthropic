@@ -78,8 +78,8 @@
       "vi": "Cách tính context window"
      },
      "body": {
-      "en": "Current models (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) have a <b>1M-token</b> window and up to <b>128K</b> output tokens on the synchronous API. Everything counts: system prompt, tool definitions, every message (tool results, images, documents), kept thinking blocks and the new output. Cached prefixes still occupy the window — caching changes the price, not the size. More context is not automatically better: recall degrades as it grows (<i>context rot</i>).",
-      "vi": "Các model hiện tại (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5) có cửa sổ <b>1M token</b> và tối đa <b>128K</b> token output trên API đồng bộ. Mọi thứ đều tính: system prompt, định nghĩa tool, mọi message (tool result, ảnh, tài liệu), thinking block được giữ lại và output mới. Prefix đã cache vẫn chiếm chỗ trong cửa sổ — cache đổi giá, không đổi kích thước. Nhiều context hơn không tự động tốt hơn: khả năng nhớ lại giảm khi context phình (<i>context rot</i>)."
+      "en": "Current models (Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5) have a <b>1M-token</b> window and up to <b>128K</b> output tokens on the synchronous API. Everything counts: system prompt, tool definitions, every message (tool results, images, documents), kept thinking blocks and the new output. Cached prefixes still occupy the window — caching changes the price, not the size. More context is not automatically better: recall degrades as it grows (<i>context rot</i>).",
+      "vi": "Các model hiện tại (Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5) có cửa sổ <b>1M token</b> và tối đa <b>128K</b> token output trên API đồng bộ. Mọi thứ đều tính: system prompt, định nghĩa tool, mọi message (tool result, ảnh, tài liệu), thinking block được giữ lại và output mới. Prefix đã cache vẫn chiếm chỗ trong cửa sổ — cache đổi giá, không đổi kích thước. Nhiều context hơn không tự động tốt hơn: khả năng nhớ lại giảm khi context phình (<i>context rot</i>)."
      }
     },
     {
@@ -108,8 +108,8 @@
       "vi": "Adaptive thinking"
      },
      "body": {
-      "en": "Claude decides per request whether to think and how much — a factual question may get no thinking block, a multistep problem a long one. On Opus 5.5 and Fable 5.2 it is <b>always on</b> (<code>thinking: {\"type\": \"disabled\"}</code> returns 400); manual <code>budget_tokens</code> returns 400 on Opus 4.7 and later. Thinking tokens are billed as <b>output</b>, count toward <code>max_tokens</code>, and are reported in <code>usage.output_tokens_details.thinking_tokens</code>. Your code must handle responses with and without thinking blocks.",
-      "vi": "Claude tự quyết định theo từng request có nghĩ hay không và nghĩ bao nhiêu — câu hỏi dữ kiện có thể không có thinking block, bài toán nhiều bước thì có block dài. Trên Opus 5.5 và Fable 5.2 nó <b>luôn bật</b> (<code>thinking: {\"type\": \"disabled\"}</code> trả 400); <code>budget_tokens</code> thủ công trả 400 từ Opus 4.7 trở đi. Token thinking được tính tiền như <b>output</b>, tính vào <code>max_tokens</code>, và được báo trong <code>usage.output_tokens_details.thinking_tokens</code>. Code phải xử lý được cả response có và không có thinking block."
+      "en": "Claude decides per request whether to think and how much — a factual question may get no thinking block, a multistep problem a long one. On Opus 5.6, Sonnet 5.6 and Fable 5.2 it is <b>always on</b> (<code>thinking: {\"type\": \"disabled\"}</code> returns 400); manual <code>budget_tokens</code> returns 400 on Opus 4.7 and later. Thinking tokens are billed as <b>output</b>, count toward <code>max_tokens</code>, and are reported in <code>usage.output_tokens_details.thinking_tokens</code>. Your code must handle responses with and without thinking blocks.",
+      "vi": "Claude tự quyết định theo từng request có nghĩ hay không và nghĩ bao nhiêu — câu hỏi dữ kiện có thể không có thinking block, bài toán nhiều bước thì có block dài. Trên Opus 5.6, Sonnet 5.6 và Fable 5.2 nó <b>luôn bật</b> (<code>thinking: {\"type\": \"disabled\"}</code> trả 400); <code>budget_tokens</code> thủ công trả 400 từ Opus 4.7 trở đi. Token thinking được tính tiền như <b>output</b>, tính vào <code>max_tokens</code>, và được báo trong <code>usage.output_tokens_details.thinking_tokens</code>. Code phải xử lý được cả response có và không có thinking block."
      }
     },
     {
@@ -118,8 +118,8 @@
       "vi": "Các mức effort"
      },
      "body": {
-      "en": "<code>output_config.effort</code> takes <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code> and affects <b>all</b> output tokens — text, tool calls and thinking. Defaults differ: <code>medium</code> on Opus 5.5 and Haiku 5.5, <code>high</code> on Sonnet 5.5 and Fable 5.2. Effort is a behavioral signal, not a strict budget, and it barely changes visible reply length — prompt for length instead. Lower effort means fewer, terser tool calls; on long agent prompts at <code>low</code> the model is more likely to skip a check.",
-      "vi": "<code>output_config.effort</code> nhận <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code> và ảnh hưởng <b>mọi</b> token output — văn bản, tool call và thinking. Mặc định khác nhau: <code>medium</code> trên Opus 5.5 và Haiku 5.5, <code>high</code> trên Sonnet 5.5 và Fable 5.2. Effort là tín hiệu hành vi, không phải ngân sách cứng, và hầu như không đổi độ dài câu trả lời hiển thị — muốn ngắn thì yêu cầu trong prompt. Effort thấp nghĩa là ít tool call hơn và ngắn gọn hơn; với prompt agent dài ở <code>low</code>, model dễ bỏ qua một bước kiểm tra."
+      "en": "<code>output_config.effort</code> takes <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code> and affects <b>all</b> output tokens — text, tool calls and thinking. Defaults differ: <code>medium</code> on Opus 5.6, Sonnet 5.6 and Haiku 5.5, <code>high</code> on Fable 5.2 (the older Sonnet 5.5 also defaults to <code>high</code>). Effort is a behavioral signal, not a strict budget, and it barely changes visible reply length — prompt for length instead. Lower effort means fewer, terser tool calls; on long agent prompts at <code>low</code> the model is more likely to skip a check.",
+      "vi": "<code>output_config.effort</code> nhận <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code> và ảnh hưởng <b>mọi</b> token output — văn bản, tool call và thinking. Mặc định khác nhau: <code>medium</code> trên Opus 5.6, Sonnet 5.6 và Haiku 5.5, <code>high</code> trên Fable 5.2 (Sonnet 5.5 đời trước cũng mặc định <code>high</code>). Effort là tín hiệu hành vi, không phải ngân sách cứng, và hầu như không đổi độ dài câu trả lời hiển thị — muốn ngắn thì yêu cầu trong prompt. Effort thấp nghĩa là ít tool call hơn và ngắn gọn hơn; với prompt agent dài ở <code>low</code>, model dễ bỏ qua một bước kiểm tra."
      }
     },
     {
@@ -128,8 +128,8 @@
       "vi": "Giảm thinking"
      },
      "body": {
-      "en": "Lower the effort level first — it is calibrated, while prompt wording is fragile (on Fable 5.2, Sonnet 5.5 and Haiku 5.5 a prompt does not reliably reduce thinking). Haiku 5.5 accepts <code>thinking: {\"type\": \"disabled\"}</code> at <code>high</code> or below (400 at <code>xhigh</code>/<code>max</code>); Sonnet 5.5 rejects <code>disabled</code> but accepts <code>between_tools</code> at <code>low</code>–<code>high</code>. Check <code>capabilities.thinking.types</code> in the Models API rather than guessing.",
-      "vi": "Hạ mức effort trước — effort đã được hiệu chuẩn, còn câu chữ trong prompt thì dễ “trượt” (trên Fable 5.2, Sonnet 5.5 và Haiku 5.5, prompt không giảm thinking một cách tin cậy). Haiku 5.5 chấp nhận <code>thinking: {\"type\": \"disabled\"}</code> ở <code>high</code> trở xuống (400 ở <code>xhigh</code>/<code>max</code>); Sonnet 5.5 từ chối <code>disabled</code> nhưng chấp nhận <code>between_tools</code> ở <code>low</code>–<code>high</code>. Hãy đọc <code>capabilities.thinking.types</code> trong Models API thay vì đoán."
+      "en": "Lower the effort level first — it is calibrated, while prompt wording is fragile (a prompt does not reliably reduce thinking). Haiku 5.5 accepts <code>thinking: {\"type\": \"disabled\"}</code> at <code>high</code> or below (400 at <code>xhigh</code>/<code>max</code>); Opus 5.6 and Sonnet 5.6 reject every way of turning thinking off. The older Sonnet 5.5 rejects <code>disabled</code> but accepts <code>between_tools</code> at <code>low</code>–<code>high</code>. Check <code>capabilities.thinking.types</code> in the Models API rather than guessing.",
+      "vi": "Hạ mức effort trước — effort đã được hiệu chuẩn, còn câu chữ trong prompt thì dễ “trượt” (prompt không giảm thinking một cách tin cậy). Haiku 5.5 chấp nhận <code>thinking: {\"type\": \"disabled\"}</code> ở <code>high</code> trở xuống (400 ở <code>xhigh</code>/<code>max</code>); Opus 5.6 và Sonnet 5.6 từ chối mọi cách tắt thinking. Sonnet 5.5 đời trước từ chối <code>disabled</code> nhưng chấp nhận <code>between_tools</code> ở <code>low</code>–<code>high</code>. Hãy đọc <code>capabilities.thinking.types</code> trong Models API thay vì đoán."
      }
     },
     {
@@ -245,8 +245,8 @@
      ],
      [
       {
-       "en": "Opus 5.5",
-       "vi": "Opus 5.5"
+       "en": "Opus 5.6",
+       "vi": "Opus 5.6"
       },
       {
        "en": "<code>medium</code>",
@@ -263,20 +263,20 @@
      ],
      [
       {
-       "en": "Sonnet 5.5",
-       "vi": "Sonnet 5.5"
+       "en": "Sonnet 5.6",
+       "vi": "Sonnet 5.6"
       },
       {
-       "en": "<code>high</code>",
-       "vi": "<code>high</code>"
+       "en": "<code>medium</code>",
+       "vi": "<code>medium</code>"
       },
       {
-       "en": "Adaptive",
-       "vi": "Adaptive"
+       "en": "Adaptive, always on",
+       "vi": "Adaptive, luôn bật"
       },
       {
-       "en": "<code>between_tools</code> at low–high; <code>disabled</code> → 400",
-       "vi": "<code>between_tools</code> ở low–high; <code>disabled</code> → 400"
+       "en": "No (<code>disabled</code> and <code>between_tools</code> → 400) — lower effort",
+       "vi": "Không (<code>disabled</code> và <code>between_tools</code> → 400) — hạ effort"
       }
      ],
      [
@@ -317,8 +317,8 @@
       "vi": "Dòng model hiện tại"
      },
      "body": {
-      "en": "<ul><li><b>Fable 5.2</b> — demanding reasoning, long-horizon agentic work; $8 / $40 per MTok; moderate latency.</li><li><b>Opus 5.5</b> — recommended starting point for most workloads, long-running agentic coding and knowledge work; $4 / $20.</li><li><b>Sonnet 5.5</b> — best combination of speed and intelligence; $2 / $10; fast.</li><li><b>Haiku 5.5</b> — high-volume, latency-sensitive classification, extraction, routing; from $0.10 / $0.50; fastest.</li></ul>All have a 1M window and 128K max output.",
-      "vi": "<ul><li><b>Fable 5.2</b> — suy luận khó, việc agentic dài hơi; $8 / $40 mỗi MTok; độ trễ vừa.</li><li><b>Opus 5.5</b> — điểm khởi đầu khuyến nghị cho đa số workload, coding agentic dài và knowledge work; $4 / $20.</li><li><b>Sonnet 5.5</b> — cân bằng tốt nhất giữa tốc độ và trí tuệ; $2 / $10; nhanh.</li><li><b>Haiku 5.5</b> — khối lượng lớn, nhạy độ trễ: phân loại, trích xuất, định tuyến; từ $0.10 / $0.50; nhanh nhất.</li></ul>Tất cả có cửa sổ 1M và output tối đa 128K."
+      "en": "<ul><li><b>Fable 5.2</b> — demanding reasoning, long-horizon agentic work; $8 / $40 per MTok; moderate latency.</li><li><b>Opus 5.6</b> — recommended starting point for most workloads, long-running agentic coding and knowledge work; $4 / $20.</li><li><b>Sonnet 5.6</b> — best combination of speed and intelligence; $2 / $10; fast.</li><li><b>Haiku 5.5</b> — high-volume, latency-sensitive classification, extraction, routing; from $0.10 / $0.50; fastest.</li></ul>All have a 1M window and 128K max output.",
+      "vi": "<ul><li><b>Fable 5.2</b> — suy luận khó, việc agentic dài hơi; $8 / $40 mỗi MTok; độ trễ vừa.</li><li><b>Opus 5.6</b> — điểm khởi đầu khuyến nghị cho đa số workload, coding agentic dài và knowledge work; $4 / $20.</li><li><b>Sonnet 5.6</b> — cân bằng tốt nhất giữa tốc độ và trí tuệ; $2 / $10; nhanh.</li><li><b>Haiku 5.5</b> — khối lượng lớn, nhạy độ trễ: phân loại, trích xuất, định tuyến; từ $0.10 / $0.50; nhanh nhất.</li></ul>Tất cả có cửa sổ 1M và output tối đa 128K."
      }
     },
     {
@@ -337,8 +337,8 @@
       "vi": "Ràng buộc bắt buộc"
      },
      "body": {
-      "en": "Some requirements eliminate options regardless of quality: <ul><li><b>Data retention</b> — Fable/Mythos models are Covered Models requiring 30-day retention, so not available under Legacy ZDR unless authorized (a workspace can opt into 30-day retention).</li><li><b>Data residency</b> — <code>inference_geo: \"us\"</code> works on Claude 4.6+ models at 1.1x price; older models return 400.</li><li><b>Output length</b> — 128K synchronous; up to 300K only on the Batch API with the <code>output-300k-2026-03-24</code> beta.</li><li><b>Latency</b> — tier, effort and fast mode.</li></ul>",
-      "vi": "Một số yêu cầu loại bỏ phương án bất kể chất lượng: <ul><li><b>Lưu giữ dữ liệu</b> — các model Fable/Mythos là Covered Model yêu cầu lưu 30 ngày, nên không dùng được dưới Legacy ZDR trừ khi được cho phép (một workspace có thể bật lưu 30 ngày).</li><li><b>Vị trí xử lý dữ liệu</b> — <code>inference_geo: \"us\"</code> chạy trên model Claude 4.6+ với giá 1.1x; model cũ hơn trả 400.</li><li><b>Độ dài output</b> — 128K ở chế độ đồng bộ; tới 300K chỉ trên Batch API với beta <code>output-300k-2026-03-24</code>.</li><li><b>Độ trễ</b> — tier, effort và fast mode.</li></ul>"
+      "en": "Some requirements eliminate options regardless of quality: <ul><li><b>Data retention</b> — Fable/Mythos models and Opus 5.6 require 30-day retention, so they are not available under Legacy ZDR unless authorized; Opus 5.5 and Sonnet 5.6 don't have this requirement (a workspace can opt into 30-day retention).</li><li><b>Data residency</b> — <code>inference_geo: \"us\"</code> works on Claude 4.6+ models at 1.1x price; older models return 400.</li><li><b>Output length</b> — 128K synchronous; up to 300K only on the Batch API with the <code>output-300k-2026-03-24</code> beta, on models such as Opus 5.5, Sonnet 5.5 and Haiku 5.5 (not Opus 5.6, Sonnet 5.6 or Fable 5.2).</li><li><b>Latency</b> — tier, effort and fast mode.</li></ul>",
+      "vi": "Một số yêu cầu loại bỏ phương án bất kể chất lượng: <ul><li><b>Lưu giữ dữ liệu</b> — các model Fable/Mythos và Opus 5.6 yêu cầu lưu 30 ngày, nên không dùng được dưới Legacy ZDR trừ khi được cho phép; Opus 5.5 và Sonnet 5.6 không có yêu cầu này (một workspace có thể bật lưu 30 ngày).</li><li><b>Vị trí xử lý dữ liệu</b> — <code>inference_geo: \"us\"</code> chạy trên model Claude 4.6+ với giá 1.1x; model cũ hơn trả 400.</li><li><b>Độ dài output</b> — 128K ở chế độ đồng bộ; tới 300K chỉ trên Batch API với beta <code>output-300k-2026-03-24</code>, trên các model như Opus 5.5, Sonnet 5.5 và Haiku 5.5 (không có trên Opus 5.6, Sonnet 5.6 hay Fable 5.2).</li><li><b>Độ trễ</b> — tier, effort và fast mode.</li></ul>"
      }
     },
     {
@@ -367,8 +367,8 @@
       "vi": "Model ID là snapshot được ghim"
      },
      "body": {
-      "en": "From the 4.6 generation on, a dateless ID such as <code>claude-sonnet-5-5</code> <b>is</b> the snapshot — not an evergreen alias. Anthropic never updates the weights behind an ID; new versions ship under new IDs, so upgrades are always an explicit code/config change. Pre-4.6 aliases (e.g. <code>claude-haiku-4-5</code>) pointed to the latest dated snapshot. Minor behavior differences on an unchanged ID usually come from serving-infrastructure updates.",
-      "vi": "Từ thế hệ 4.6 trở đi, ID không có ngày như <code>claude-sonnet-5-5</code> <b>chính là</b> snapshot — không phải alias luôn trỏ tới bản mới nhất. Anthropic không bao giờ cập nhật trọng số đằng sau một ID; phiên bản mới ra dưới ID mới, nên nâng cấp luôn là thay đổi code/config chủ động. Alias trước 4.6 (ví dụ <code>claude-haiku-4-5</code>) trỏ tới snapshot có ngày mới nhất. Khác biệt hành vi nhỏ trên ID không đổi thường do cập nhật hạ tầng phục vụ."
+      "en": "From the 4.6 generation on, a dateless ID such as <code>claude-sonnet-5-6</code> <b>is</b> the snapshot — not an evergreen alias. Anthropic never updates the weights behind an ID; new versions ship under new IDs, so upgrades are always an explicit code/config change. Pre-4.6 aliases (e.g. <code>claude-haiku-4-5</code>) pointed to the latest dated snapshot. Minor behavior differences on an unchanged ID usually come from serving-infrastructure updates.",
+      "vi": "Từ thế hệ 4.6 trở đi, ID không có ngày như <code>claude-sonnet-5-6</code> <b>chính là</b> snapshot — không phải alias luôn trỏ tới bản mới nhất. Anthropic không bao giờ cập nhật trọng số đằng sau một ID; phiên bản mới ra dưới ID mới, nên nâng cấp luôn là thay đổi code/config chủ động. Alias trước 4.6 (ví dụ <code>claude-haiku-4-5</code>) trỏ tới snapshot có ngày mới nhất. Khác biệt hành vi nhỏ trên ID không đổi thường do cập nhật hạ tầng phục vụ."
      }
     },
     {
@@ -484,8 +484,8 @@
      ],
      [
       {
-       "en": "Sonnet 5.5",
-       "vi": "Sonnet 5.5"
+       "en": "Sonnet 5.6",
+       "vi": "Sonnet 5.6"
       },
       {
        "en": "$2 / $10",
@@ -502,8 +502,8 @@
      ],
      [
       {
-       "en": "Opus 5.5",
-       "vi": "Opus 5.5"
+       "en": "Opus 5.6",
+       "vi": "Opus 5.6"
       },
       {
        "en": "$4 / $20",
@@ -566,8 +566,8 @@
       "vi": "Giá cache"
      },
      "body": {
-      "en": "Writes: <b>1.25x</b> base input (5-minute TTL) or <b>2x</b> (1-hour TTL). Reads: <b>0.1x</b> standard, but <b>0.05x</b> on Opus 5.5 and Sonnet 5.5 and <b>0.025x</b> on Fable 5.1/5.2. The 5-minute cache pays off after one read, the 1-hour after two. Each read refreshes the TTL at no extra cost; the lifetime counts from the <b>start</b> of the request. Multipliers stack with the Batch discount and data residency.",
-      "vi": "Ghi: <b>1.25x</b> giá input gốc (TTL 5 phút) hoặc <b>2x</b> (TTL 1 giờ). Đọc: <b>0.1x</b> tiêu chuẩn, nhưng <b>0.05x</b> trên Opus 5.5 và Sonnet 5.5 và <b>0.025x</b> trên Fable 5.1/5.2. Cache 5 phút có lời sau một lần đọc, cache 1 giờ sau hai lần. Mỗi lần đọc làm mới TTL miễn phí; thời gian sống tính từ lúc <b>bắt đầu</b> request. Các hệ số cộng dồn với giảm giá Batch và data residency."
+      "en": "Writes: <b>1.25x</b> base input (5-minute TTL) or <b>2x</b> (1-hour TTL). Reads: <b>0.1x</b> standard, but <b>0.05x</b> on Opus 5.6 and Sonnet 5.6 and <b>0.025x</b> on Fable 5.1/5.2. The 5-minute cache pays off after one read, the 1-hour after two. Each read refreshes the TTL at no extra cost; the lifetime counts from the <b>start</b> of the request. Multipliers stack with the Batch discount and data residency.",
+      "vi": "Ghi: <b>1.25x</b> giá input gốc (TTL 5 phút) hoặc <b>2x</b> (TTL 1 giờ). Đọc: <b>0.1x</b> tiêu chuẩn, nhưng <b>0.05x</b> trên Opus 5.6 và Sonnet 5.6 và <b>0.025x</b> trên Fable 5.1/5.2. Cache 5 phút có lời sau một lần đọc, cache 1 giờ sau hai lần. Mỗi lần đọc làm mới TTL miễn phí; thời gian sống tính từ lúc <b>bắt đầu</b> request. Các hệ số cộng dồn với giảm giá Batch và data residency."
      }
     },
     {
@@ -596,8 +596,8 @@
       "vi": "Giới hạn và yếu tố làm mất cache"
      },
      "body": {
-      "en": "Minimum cacheable length: <b>512 tokens</b> on current models (Fable, Opus 5.5, Sonnet 5.5, Haiku 5.5); 1,024 on Sonnet 4.6/Opus 4.8; 4,096 on Opus 4.6/Haiku 4.5. Shorter prompts are silently not cached (both cache fields 0). An entry exists only after the first response <b>starts</b>, so simultaneous fan-out misses. Changing tool definitions invalidates everything; toggling web search, citations or speed invalidates system + messages; <code>tool_choice</code>, images, thinking config and effort invalidate message blocks. Unstable JSON key order breaks hashes. Caches are isolated per organization and per workspace.",
-      "vi": "Độ dài tối thiểu để cache: <b>512 token</b> trên model hiện tại (Fable, Opus 5.5, Sonnet 5.5, Haiku 5.5); 1.024 trên Sonnet 4.6/Opus 4.8; 4.096 trên Opus 4.6/Haiku 4.5. Prompt ngắn hơn sẽ âm thầm không được cache (hai trường cache bằng 0). Entry chỉ tồn tại sau khi response đầu tiên <b>bắt đầu</b>, nên bắn song song cùng lúc sẽ miss. Đổi định nghĩa tool làm mất toàn bộ; bật/tắt web search, citations hay speed làm mất system + messages; <code>tool_choice</code>, ảnh, cấu hình thinking và effort làm mất các block message. Thứ tự key JSON không ổn định làm hỏng hash. Cache tách biệt theo organization và theo workspace."
+      "en": "Minimum cacheable length: <b>512 tokens</b> on current models (Fable, Opus 5.6, Sonnet 5.6, Haiku 5.5); 1,024 on Sonnet 4.6/Opus 4.8; 4,096 on Opus 4.6/Haiku 4.5. Shorter prompts are silently not cached (both cache fields 0). An entry exists only after the first response <b>starts</b>, so simultaneous fan-out misses. Changing tool definitions invalidates everything; toggling web search, citations or speed invalidates system + messages; <code>tool_choice</code>, images, thinking config and effort invalidate message blocks. Unstable JSON key order breaks hashes. Caches are isolated per organization and per workspace.",
+      "vi": "Độ dài tối thiểu để cache: <b>512 token</b> trên model hiện tại (Fable, Opus 5.6, Sonnet 5.6, Haiku 5.5); 1.024 trên Sonnet 4.6/Opus 4.8; 4.096 trên Opus 4.6/Haiku 4.5. Prompt ngắn hơn sẽ âm thầm không được cache (hai trường cache bằng 0). Entry chỉ tồn tại sau khi response đầu tiên <b>bắt đầu</b>, nên bắn song song cùng lúc sẽ miss. Đổi định nghĩa tool làm mất toàn bộ; bật/tắt web search, citations hay speed làm mất system + messages; <code>tool_choice</code>, ảnh, cấu hình thinking và effort làm mất các block message. Thứ tự key JSON không ổn định làm hỏng hash. Cache tách biệt theo organization và theo workspace."
      }
     },
     {
@@ -626,8 +626,8 @@
       "vi": "Các đòn bẩy chi phí khác"
      },
      "body": {
-      "en": "<ul><li><b>Tool search with deferred loading</b>: hundreds of unused tool definitions are input on every turn; keep the 3–5 most used loaded.</li><li><b>Haiku 5.5 long-prompt pricing</b>: a request whose prompt (including cache reads/writes) exceeds 100,000 tokens pays the higher rate ($0.50/$2.50) on every token — compact before crossing it.</li><li><b>Pre-warming</b>: <code>max_tokens: 0</code> writes the cache with no output (not allowed in batches).</li><li><b>Fast mode</b>: up to 2.5x output speed at premium price; buys latency, not savings.</li></ul>",
-      "vi": "<ul><li><b>Tool search với deferred loading</b>: hàng trăm định nghĩa tool không dùng tới vẫn là input ở mọi lượt; chỉ giữ sẵn 3–5 tool dùng nhiều nhất.</li><li><b>Giá prompt dài của Haiku 5.5</b>: request có prompt (gồm cả cache read/write) vượt 100.000 token trả giá cao hơn ($0.50/$2.50) cho mọi token — hãy compact trước khi vượt ngưỡng.</li><li><b>Pre-warming</b>: <code>max_tokens: 0</code> ghi cache mà không sinh output (không dùng được trong batch).</li><li><b>Fast mode</b>: tốc độ output tới 2.5x với giá cao hơn; mua độ trễ, không phải tiết kiệm.</li></ul>"
+      "en": "<ul><li><b>Tool search with deferred loading</b>: hundreds of unused tool definitions are input on every turn; keep the 3–5 most used loaded.</li><li><b>Haiku 5.5 long-prompt pricing</b>: a request whose prompt (including cache reads/writes) exceeds 100,000 tokens pays the higher rate ($0.50/$2.50) on every token — compact before crossing it.</li><li><b>Pre-warming</b>: <code>max_tokens: 0</code> writes the cache with no output (not allowed in batches).</li><li><b>Fast mode</b>: up to 2.5x output speed at premium price; buys latency, not savings. On the Claude API it covers Fable 5.2 and Opus 5.5, not Opus 5.6.</li></ul>",
+      "vi": "<ul><li><b>Tool search với deferred loading</b>: hàng trăm định nghĩa tool không dùng tới vẫn là input ở mọi lượt; chỉ giữ sẵn 3–5 tool dùng nhiều nhất.</li><li><b>Giá prompt dài của Haiku 5.5</b>: request có prompt (gồm cả cache read/write) vượt 100.000 token trả giá cao hơn ($0.50/$2.50) cho mọi token — hãy compact trước khi vượt ngưỡng.</li><li><b>Pre-warming</b>: <code>max_tokens: 0</code> ghi cache mà không sinh output (không dùng được trong batch).</li><li><b>Fast mode</b>: tốc độ output tới 2.5x với giá cao hơn; mua độ trễ, không phải tiết kiệm. Trên Claude API có cho Fable 5.2 và Opus 5.5, chưa có cho Opus 5.6.</li></ul>"
      }
     }
    ],
@@ -787,8 +787,8 @@
    "select": 1,
    "difficulty": 1,
    "stem": {
-    "en": "An insurance company's claims-triage service moved from Claude Sonnet 4.6 to Claude Opus 5.5. Its request builder still sends <code>temperature: 0</code> because the original developer wanted “deterministic” labels. Since the switch, every request fails with HTTP 400 <code>invalid_request_error</code>, and a teammate proposes <code>temperature: 0.01</code> as a workaround. What should the team do?",
-    "vi": "Một công ty bảo hiểm chuyển dịch vụ phân loại hồ sơ bồi thường từ Claude Sonnet 4.6 sang Claude Opus 5.5. Bộ dựng request vẫn gửi <code>temperature: 0</code> vì developer ban đầu muốn nhãn “tất định”. Từ khi chuyển, mọi request đều lỗi HTTP 400 <code>invalid_request_error</code>, và một đồng nghiệp đề xuất dùng <code>temperature: 0.01</code> để lách. Đội nên làm gì?"
+    "en": "An insurance company's claims-triage service moved from Claude Sonnet 4.6 to Claude Opus 5.6. Its request builder still sends <code>temperature: 0</code> because the original developer wanted “deterministic” labels. Since the switch, every request fails with HTTP 400 <code>invalid_request_error</code>, and a teammate proposes <code>temperature: 0.01</code> as a workaround. What should the team do?",
+    "vi": "Một công ty bảo hiểm chuyển dịch vụ phân loại hồ sơ bồi thường từ Claude Sonnet 4.6 sang Claude Opus 5.6. Bộ dựng request vẫn gửi <code>temperature: 0</code> vì developer ban đầu muốn nhãn “tất định”. Từ khi chuyển, mọi request đều lỗi HTTP 400 <code>invalid_request_error</code>, và một đồng nghiệp đề xuất dùng <code>temperature: 0.01</code> để lách. Đội nên làm gì?"
    },
    "options": [
     {
@@ -859,8 +859,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A logistics startup calls Claude Sonnet 5.5 with default settings and <code>max_tokens: 1024</code> to answer dispatchers' routing questions. Simple questions work, but on multi-constraint questions some responses arrive with an empty text answer: the <code>content</code> array holds only a <code>thinking</code> block and <code>stop_reason</code> is <code>\"max_tokens\"</code>. Usage shows <code>output_tokens: 1024</code>. What is the most appropriate fix?",
-    "vi": "Một startup logistics gọi Claude Sonnet 5.5 với cấu hình mặc định và <code>max_tokens: 1024</code> để trả lời câu hỏi định tuyến của điều phối viên. Câu hỏi đơn giản thì ổn, nhưng với câu hỏi nhiều ràng buộc, một số response không có câu trả lời văn bản: mảng <code>content</code> chỉ chứa một block <code>thinking</code> và <code>stop_reason</code> là <code>\"max_tokens\"</code>. Usage cho thấy <code>output_tokens: 1024</code>. Cách sửa phù hợp nhất là gì?"
+    "en": "A logistics startup calls Claude Sonnet 5.6 with default settings and <code>max_tokens: 1024</code> to answer dispatchers' routing questions. Simple questions work, but on multi-constraint questions some responses arrive with an empty text answer: the <code>content</code> array holds only a <code>thinking</code> block and <code>stop_reason</code> is <code>\"max_tokens\"</code>. Usage shows <code>output_tokens: 1024</code>. What is the most appropriate fix?",
+    "vi": "Một startup logistics gọi Claude Sonnet 5.6 với cấu hình mặc định và <code>max_tokens: 1024</code> để trả lời câu hỏi định tuyến của điều phối viên. Câu hỏi đơn giản thì ổn, nhưng với câu hỏi nhiều ràng buộc, một số response không có câu trả lời văn bản: mảng <code>content</code> chỉ chứa một block <code>thinking</code> và <code>stop_reason</code> là <code>\"max_tokens\"</code>. Usage cho thấy <code>output_tokens: 1024</code>. Cách sửa phù hợp nhất là gì?"
    },
    "options": [
     {
@@ -876,16 +876,16 @@
      "vi": "Thử lại đúng request đó với exponential backoff, vì câu trả lời rỗng cho thấy server đang quá tải tạm thời."
     },
     {
-     "en": "Set <code>thinking: {\"type\": \"disabled\"}</code> on Sonnet 5.5 so the whole 1,024-token budget goes to the visible answer.",
-     "vi": "Đặt <code>thinking: {\"type\": \"disabled\"}</code> trên Sonnet 5.5 để toàn bộ 1.024 token dành cho câu trả lời hiển thị."
+     "en": "Set <code>thinking: {\"type\": \"disabled\"}</code> on Sonnet 5.6 so the whole 1,024-token budget goes to the visible answer.",
+     "vi": "Đặt <code>thinking: {\"type\": \"disabled\"}</code> trên Sonnet 5.6 để toàn bộ 1.024 token dành cho câu trả lời hiển thị."
     }
    ],
    "answer": [
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct. Thinking tokens count toward <code>max_tokens</code>, so on hard questions adaptive thinking used the whole cap before any text; the cut-off tokens are still billed. Give the request room (Anthropic suggests large caps for thinking models and streaming for big responses) and handle <code>stop_reason: \"max_tokens\"</code> explicitly. <b>B</b> relies on wording, and the model cannot see <code>max_tokens</code>; on Sonnet 5.5 prompts don't reliably reduce thinking. <b>C</b> treats a deterministic limit as a transient error — the retry fails the same way. <b>D</b> returns a 400 on Sonnet 5.5, which rejects <code>disabled</code> (lower effort or <code>between_tools</code> are the supported ways to think less).",
-    "vi": "<b>A</b> đúng. Token thinking tính vào <code>max_tokens</code>, nên với câu hỏi khó adaptive thinking dùng hết trần trước khi kịp ra chữ; phần bị cắt vẫn bị tính tiền. Hãy chừa chỗ cho request (Anthropic khuyên đặt trần lớn với model có thinking và stream response lớn) và xử lý <code>stop_reason: \"max_tokens\"</code> một cách tường minh. <b>B</b> dựa vào câu chữ, và model không nhìn thấy <code>max_tokens</code>; trên Sonnet 5.5 prompt không giảm thinking một cách tin cậy. <b>C</b> coi giới hạn tất định như lỗi tạm thời — thử lại vẫn hỏng y như cũ. <b>D</b> trả 400 trên Sonnet 5.5 vì model này từ chối <code>disabled</code> (hạ effort hoặc dùng <code>between_tools</code> mới là cách được hỗ trợ để nghĩ ít hơn)."
+    "en": "<b>A</b> is correct. Thinking tokens count toward <code>max_tokens</code>, so on hard questions adaptive thinking used the whole cap before any text; the cut-off tokens are still billed. Give the request room (Anthropic suggests large caps for thinking models and streaming for big responses) and handle <code>stop_reason: \"max_tokens\"</code> explicitly. <b>B</b> relies on wording, and the model cannot see <code>max_tokens</code>; a prompt is a much less reliable control over thinking than effort. <b>C</b> treats a deterministic limit as a transient error — the retry fails the same way. <b>D</b> returns a 400 on Sonnet 5.6, which rejects <code>disabled</code> (lower effort is the supported way to think less).",
+    "vi": "<b>A</b> đúng. Token thinking tính vào <code>max_tokens</code>, nên với câu hỏi khó adaptive thinking dùng hết trần trước khi kịp ra chữ; phần bị cắt vẫn bị tính tiền. Hãy chừa chỗ cho request (Anthropic khuyên đặt trần lớn với model có thinking và stream response lớn) và xử lý <code>stop_reason: \"max_tokens\"</code> một cách tường minh. <b>B</b> dựa vào câu chữ, và model không nhìn thấy <code>max_tokens</code>; prompt là cách kiểm soát thinking kém tin cậy hơn effort nhiều. <b>C</b> coi giới hạn tất định như lỗi tạm thời — thử lại vẫn hỏng y như cũ. <b>D</b> trả 400 trên Sonnet 5.6 vì model này từ chối <code>disabled</code> (hạ effort mới là cách được hỗ trợ để nghĩ ít hơn)."
    }
   },
   {
@@ -895,8 +895,8 @@
    "select": 2,
    "difficulty": 2,
    "stem": {
-    "en": "A legal-tech team is migrating a contract-review service from Claude Opus 4.6 to Claude Opus 5.5. Its code has two paths: a “deep” path that sends <code>thinking: {\"type\": \"enabled\", \"budget_tokens\": 12000}</code> and a “cheap” path for short clause lookups that sends <code>thinking: {\"type\": \"disabled\"}</code>. In staging, both paths now return HTTP 400. Which TWO changes should the team make? (Choose TWO.)",
-    "vi": "Một đội legal-tech đang chuyển dịch vụ rà soát hợp đồng từ Claude Opus 4.6 sang Claude Opus 5.5. Code có hai nhánh: nhánh “sâu” gửi <code>thinking: {\"type\": \"enabled\", \"budget_tokens\": 12000}</code> và nhánh “rẻ” cho tra cứu điều khoản ngắn gửi <code>thinking: {\"type\": \"disabled\"}</code>. Trên staging, cả hai nhánh giờ đều trả HTTP 400. Đội nên thực hiện HAI thay đổi nào? (Chọn HAI.)"
+    "en": "A legal-tech team is migrating a contract-review service from Claude Opus 4.6 to Claude Opus 5.6. Its code has two paths: a “deep” path that sends <code>thinking: {\"type\": \"enabled\", \"budget_tokens\": 12000}</code> and a “cheap” path for short clause lookups that sends <code>thinking: {\"type\": \"disabled\"}</code>. In staging, both paths now return HTTP 400. Which TWO changes should the team make? (Choose TWO.)",
+    "vi": "Một đội legal-tech đang chuyển dịch vụ rà soát hợp đồng từ Claude Opus 4.6 sang Claude Opus 5.6. Code có hai nhánh: nhánh “sâu” gửi <code>thinking: {\"type\": \"enabled\", \"budget_tokens\": 12000}</code> và nhánh “rẻ” cho tra cứu điều khoản ngắn gửi <code>thinking: {\"type\": \"disabled\"}</code>. Trên staging, cả hai nhánh giờ đều trả HTTP 400. Đội nên thực hiện HAI thay đổi nào? (Chọn HAI.)"
    },
    "options": [
     {
@@ -925,8 +925,8 @@
     3
    ],
    "explanation": {
-    "en": "<b>B</b> and <b>D</b> are correct. Opus 5.5 has adaptive thinking always on: manual <code>budget_tokens</code> and <code>disabled</code> are both rejected with 400. Effort is the control for depth and cost, and the migration guide says to run an effort sweep rather than translate a budget (B); where thinking was disabled to save tokens, use a lower effort (D). <b>A</b> confuses a hard output cap with reasoning depth — a 12,000 cap could even truncate answers. <b>C</b> is wrong: batch requests follow the same model rules. <b>E</b> uses fragile wording instead of the calibrated control, and no prompt sets an exact thinking length.",
-    "vi": "<b>B</b> và <b>D</b> đúng. Opus 5.5 luôn bật adaptive thinking: <code>budget_tokens</code> thủ công và <code>disabled</code> đều bị từ chối với lỗi 400. Effort là công cụ điều khiển độ sâu và chi phí, và migration guide yêu cầu quét effort thay vì quy đổi ngân sách (B); chỗ nào trước đây tắt thinking để tiết kiệm token thì dùng effort thấp hơn (D). <b>A</b> nhầm trần output cứng với độ sâu suy luận — trần 12.000 còn có thể cắt cụt câu trả lời. <b>C</b> sai: request trong batch tuân theo cùng quy tắc của model. <b>E</b> dùng câu chữ dễ trượt thay cho công cụ đã hiệu chuẩn, và không prompt nào đặt được độ dài thinking chính xác."
+    "en": "<b>B</b> and <b>D</b> are correct. Opus 5.6 has adaptive thinking always on: manual <code>budget_tokens</code> and <code>disabled</code> are both rejected with 400. Effort is the control for depth and cost, and the migration guide says to run an effort sweep rather than translate a budget (B); where thinking was disabled to save tokens, use a lower effort (D). <b>A</b> confuses a hard output cap with reasoning depth — a 12,000 cap could even truncate answers. <b>C</b> is wrong: batch requests follow the same model rules. <b>E</b> uses fragile wording instead of the calibrated control, and no prompt sets an exact thinking length.",
+    "vi": "<b>B</b> và <b>D</b> đúng. Opus 5.6 luôn bật adaptive thinking: <code>budget_tokens</code> thủ công và <code>disabled</code> đều bị từ chối với lỗi 400. Effort là công cụ điều khiển độ sâu và chi phí, và migration guide yêu cầu quét effort thay vì quy đổi ngân sách (B); chỗ nào trước đây tắt thinking để tiết kiệm token thì dùng effort thấp hơn (D). <b>A</b> nhầm trần output cứng với độ sâu suy luận — trần 12.000 còn có thể cắt cụt câu trả lời. <b>C</b> sai: request trong batch tuân theo cùng quy tắc của model. <b>E</b> dùng câu chữ dễ trượt thay cho công cụ đã hiệu chuẩn, và không prompt nào đặt được độ dài thinking chính xác."
    }
   },
   {
@@ -977,13 +977,13 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A data-analytics company switches its SQL-generation agent from Claude Opus 5 to Claude Opus 5.5 by changing only the <code>model</code> string; requests never set <code>effort</code>. Simple queries look as good as before, but the regression suite shows more failures on multi-join queries, and output tokens per task dropped noticeably. What is the most likely cause and the best next step?",
-    "vi": "Một công ty phân tích dữ liệu chuyển agent sinh SQL từ Claude Opus 5 sang Claude Opus 5.5 bằng cách chỉ đổi chuỗi <code>model</code>; request không bao giờ đặt <code>effort</code>. Truy vấn đơn giản vẫn tốt như trước, nhưng bộ regression cho thấy nhiều lỗi hơn ở truy vấn join nhiều bảng, và token output mỗi tác vụ giảm rõ rệt. Nguyên nhân khả dĩ nhất và bước tiếp theo tốt nhất là gì?"
+    "en": "A data-analytics company switches its SQL-generation agent from Claude Opus 5 to Claude Opus 5.6 by changing only the <code>model</code> string; requests never set <code>effort</code>. Simple queries look as good as before, but the regression suite shows more failures on multi-join queries, and output tokens per task dropped noticeably. What is the most likely cause and the best next step?",
+    "vi": "Một công ty phân tích dữ liệu chuyển agent sinh SQL từ Claude Opus 5 sang Claude Opus 5.6 bằng cách chỉ đổi chuỗi <code>model</code>; request không bao giờ đặt <code>effort</code>. Truy vấn đơn giản vẫn tốt như trước, nhưng bộ regression cho thấy nhiều lỗi hơn ở truy vấn join nhiều bảng, và token output mỗi tác vụ giảm rõ rệt. Nguyên nhân khả dĩ nhất và bước tiếp theo tốt nhất là gì?"
    },
    "options": [
     {
-     "en": "Opus 5.5 has a smaller context window, so the schema is truncated; split the schema into several requests.",
-     "vi": "Opus 5.5 có context window nhỏ hơn nên schema bị cắt; chia schema ra nhiều request."
+     "en": "Opus 5.6 has a smaller context window, so the schema is truncated; split the schema into several requests.",
+     "vi": "Opus 5.6 có context window nhỏ hơn nên schema bị cắt; chia schema ra nhiều request."
     },
     {
      "en": "The new tokenizer counts SQL differently and drops tokens; reduce the size of the schema description.",
@@ -994,16 +994,16 @@
      "vi": "Bỏ trống effort giờ có nghĩa là <code>medium</code> thay vì <code>high</code>; quét effort trên bộ test và đặt giá trị tường minh."
     },
     {
-     "en": "Adaptive thinking is off by default on Opus 5.5; send <code>thinking: {\"type\": \"enabled\"}</code> to restore reasoning.",
-     "vi": "Adaptive thinking mặc định tắt trên Opus 5.5; gửi <code>thinking: {\"type\": \"enabled\"}</code> để khôi phục suy luận."
+     "en": "Adaptive thinking is off by default on Opus 5.6; send <code>thinking: {\"type\": \"enabled\"}</code> to restore reasoning.",
+     "vi": "Adaptive thinking mặc định tắt trên Opus 5.6; gửi <code>thinking: {\"type\": \"enabled\"}</code> để khôi phục suy luận."
     }
    ],
    "answer": [
     2
    ],
    "explanation": {
-    "en": "<b>C</b> is correct. Opus 5 and earlier Opus models default to <code>high</code>, while Opus 5.5 defaults to <code>medium</code>, so the unchanged request runs one level lower — less thinking and fewer output tokens, which shows up on the hardest queries. Anthropic advises setting effort explicitly and sweeping levels rather than carrying settings over. <b>A</b> is wrong: both models have a 1M-token window. <b>B</b> is wrong: the tokenizer changes token counts and cost, it doesn't drop content. <b>D</b> is wrong: adaptive thinking is always on for Opus 5.5, and <code>enabled</code> (manual extended thinking) is rejected.",
-    "vi": "<b>C</b> đúng. Opus 5 và các Opus trước mặc định <code>high</code>, còn Opus 5.5 mặc định <code>medium</code>, nên request không đổi gì sẽ chạy thấp hơn một mức — ít thinking và ít token output hơn, lộ ra ở các truy vấn khó nhất. Anthropic khuyên đặt effort tường minh và quét các mức thay vì mang thiết lập cũ sang. <b>A</b> sai: cả hai model đều có cửa sổ 1M token. <b>B</b> sai: tokenizer làm đổi số token và chi phí chứ không làm rơi nội dung. <b>D</b> sai: adaptive thinking luôn bật trên Opus 5.5, và <code>enabled</code> (extended thinking thủ công) bị từ chối."
+    "en": "<b>C</b> is correct. Opus 5 and earlier Opus models default to <code>high</code>, while Opus 5.6 defaults to <code>medium</code>, so the unchanged request runs one level lower — less thinking and fewer output tokens, which shows up on the hardest queries. Anthropic advises setting effort explicitly and sweeping levels rather than carrying settings over. <b>A</b> is wrong: both models have a 1M-token window. <b>B</b> is wrong: the tokenizer changes token counts and cost, it doesn't drop content. <b>D</b> is wrong: adaptive thinking is always on for Opus 5.6, and <code>enabled</code> (manual extended thinking) is rejected.",
+    "vi": "<b>C</b> đúng. Opus 5 và các Opus trước mặc định <code>high</code>, còn Opus 5.6 mặc định <code>medium</code>, nên request không đổi gì sẽ chạy thấp hơn một mức — ít thinking và ít token output hơn, lộ ra ở các truy vấn khó nhất. Anthropic khuyên đặt effort tường minh và quét các mức thay vì mang thiết lập cũ sang. <b>A</b> sai: cả hai model đều có cửa sổ 1M token. <b>B</b> sai: tokenizer làm đổi số token và chi phí chứ không làm rơi nội dung. <b>D</b> sai: adaptive thinking luôn bật trên Opus 5.6, và <code>enabled</code> (extended thinking thủ công) bị từ chối."
    }
   },
   {
@@ -1013,8 +1013,8 @@
    "select": 1,
    "difficulty": 1,
    "stem": {
-    "en": "A travel agency's itinerary assistant on Claude Opus 5.5 writes replies of 600–900 words, but product research shows customers want about 150 words. To shorten replies and save cost, an engineer changes <code>output_config.effort</code> from <code>high</code> to <code>low</code>. Thinking tokens fall sharply, yet the visible replies are still roughly the same length. What should the team do to get shorter replies?",
-    "vi": "Trợ lý lập lịch trình của một đại lý du lịch chạy trên Claude Opus 5.5 viết câu trả lời 600–900 từ, nhưng nghiên cứu sản phẩm cho thấy khách muốn khoảng 150 từ. Để rút ngắn và tiết kiệm, một kỹ sư đổi <code>output_config.effort</code> từ <code>high</code> sang <code>low</code>. Token thinking giảm mạnh, nhưng câu trả lời hiển thị vẫn dài gần như cũ. Đội nên làm gì để có câu trả lời ngắn hơn?"
+    "en": "A travel agency's itinerary assistant on Claude Opus 5.6 writes replies of 600–900 words, but product research shows customers want about 150 words. To shorten replies and save cost, an engineer changes <code>output_config.effort</code> from <code>high</code> to <code>low</code>. Thinking tokens fall sharply, yet the visible replies are still roughly the same length. What should the team do to get shorter replies?",
+    "vi": "Trợ lý lập lịch trình của một đại lý du lịch chạy trên Claude Opus 5.6 viết câu trả lời 600–900 từ, nhưng nghiên cứu sản phẩm cho thấy khách muốn khoảng 150 từ. Để rút ngắn và tiết kiệm, một kỹ sư đổi <code>output_config.effort</code> từ <code>high</code> sang <code>low</code>. Token thinking giảm mạnh, nhưng câu trả lời hiển thị vẫn dài gần như cũ. Đội nên làm gì để có câu trả lời ngắn hơn?"
    },
    "options": [
     {
@@ -1049,13 +1049,13 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A research-tools vendor admits a document into its Claude Sonnet 4.6 pipeline only if a stored token count, measured once at upload time with <code>count_tokens</code> on Sonnet 4.6, is below 900,000. After moving the pipeline to Claude Sonnet 5.5, a few large documents that passed the gate now fail with 400 “prompt is too long”, and monthly input spend rose more than the price table suggested. What should the team change?",
-    "vi": "Một nhà cung cấp công cụ nghiên cứu chỉ nhận tài liệu vào pipeline Claude Sonnet 4.6 nếu số token đã lưu — đo một lần lúc upload bằng <code>count_tokens</code> trên Sonnet 4.6 — dưới 900.000. Sau khi chuyển pipeline sang Claude Sonnet 5.5, vài tài liệu lớn đã qua cổng giờ lỗi 400 “prompt is too long”, và chi phí input hằng tháng tăng nhiều hơn bảng giá gợi ý. Đội nên thay đổi gì?"
+    "en": "A research-tools vendor admits a document into its Claude Sonnet 4.6 pipeline only if a stored token count, measured once at upload time with <code>count_tokens</code> on Sonnet 4.6, is below 900,000. After moving the pipeline to Claude Sonnet 5.6, a few large documents that passed the gate now fail with 400 “prompt is too long”, and monthly input spend rose more than the price table suggested. What should the team change?",
+    "vi": "Một nhà cung cấp công cụ nghiên cứu chỉ nhận tài liệu vào pipeline Claude Sonnet 4.6 nếu số token đã lưu — đo một lần lúc upload bằng <code>count_tokens</code> trên Sonnet 4.6 — dưới 900.000. Sau khi chuyển pipeline sang Claude Sonnet 5.6, vài tài liệu lớn đã qua cổng giờ lỗi 400 “prompt is too long”, và chi phí input hằng tháng tăng nhiều hơn bảng giá gợi ý. Đội nên thay đổi gì?"
    },
    "options": [
     {
-     "en": "Request a larger context window for Sonnet 5.5 through the beta header used for long-context access.",
-     "vi": "Yêu cầu context window lớn hơn cho Sonnet 5.5 qua beta header dùng cho truy cập long-context."
+     "en": "Request a larger context window for Sonnet 5.6 through the beta header used for long-context access.",
+     "vi": "Yêu cầu context window lớn hơn cho Sonnet 5.6 qua beta header dùng cho truy cập long-context."
     },
     {
      "en": "Keep the stored counts but apply a fixed 10% safety margin, since tokenizers differ only slightly between versions.",
@@ -1066,16 +1066,16 @@
      "vi": "Ước lượng token từ độ dài ký tự của từng tài liệu thay thế, vì số ký tự ổn định giữa các model và tokenizer."
     },
     {
-     "en": "Recount documents with <code>count_tokens</code> using the Sonnet 5.5 model ID, and rebuild the gate and cost model on those counts.",
-     "vi": "Đếm lại tài liệu bằng <code>count_tokens</code> với model ID Sonnet 5.5, và dựng lại cổng kiểm tra lẫn mô hình chi phí trên số đếm đó."
+     "en": "Recount documents with <code>count_tokens</code> using the Sonnet 5.6 model ID, and rebuild the gate and cost model on those counts.",
+     "vi": "Đếm lại tài liệu bằng <code>count_tokens</code> với model ID Sonnet 5.6, và dựng lại cổng kiểm tra lẫn mô hình chi phí trên số đếm đó."
     }
    ],
    "answer": [
     3
    ],
    "explanation": {
-    "en": "<b>D</b> is correct. Claude Opus 4.7 and later models, including Sonnet 5.5, use a newer tokenizer that produces roughly 30% more tokens for the same text (varying by content). Counts measured on Sonnet 4.6 under-estimate both context use and cost; the endpoint counts under the tokenizer of the <code>model</code> you pass, so recount with the target ID. <b>A</b> is wrong: Sonnet 5.5 already has a 1M window and no header enlarges it. <b>B</b> guesses: a 10% margin is smaller than the typical difference. <b>C</b> is less accurate than counting, because the characters-per-token ratio itself changed with the tokenizer.",
-    "vi": "<b>D</b> đúng. Claude Opus 4.7 trở về sau, gồm cả Sonnet 5.5, dùng tokenizer mới tạo ra khoảng 30% token nhiều hơn cho cùng văn bản (tùy nội dung). Số đếm trên Sonnet 4.6 đánh giá thấp cả mức dùng context lẫn chi phí; endpoint đếm theo tokenizer của <code>model</code> bạn truyền vào, nên hãy đếm lại với ID đích. <b>A</b> sai: Sonnet 5.5 vốn đã có cửa sổ 1M và không header nào nới rộng thêm. <b>B</b> là đoán mò: biên 10% nhỏ hơn mức chênh điển hình. <b>C</b> kém chính xác hơn việc đếm, vì chính tỉ lệ ký tự trên token đã đổi theo tokenizer."
+    "en": "<b>D</b> is correct. Claude Opus 4.7 and later models, including Sonnet 5.6, use a newer tokenizer that produces roughly 30% more tokens for the same text (varying by content). Counts measured on Sonnet 4.6 under-estimate both context use and cost; the endpoint counts under the tokenizer of the <code>model</code> you pass, so recount with the target ID. <b>A</b> is wrong: Sonnet 5.6 already has a 1M window and no header enlarges it. <b>B</b> guesses: a 10% margin is smaller than the typical difference. <b>C</b> is less accurate than counting, because the characters-per-token ratio itself changed with the tokenizer.",
+    "vi": "<b>D</b> đúng. Claude Opus 4.7 trở về sau, gồm cả Sonnet 5.6, dùng tokenizer mới tạo ra khoảng 30% token nhiều hơn cho cùng văn bản (tùy nội dung). Số đếm trên Sonnet 4.6 đánh giá thấp cả mức dùng context lẫn chi phí; endpoint đếm theo tokenizer của <code>model</code> bạn truyền vào, nên hãy đếm lại với ID đích. <b>A</b> sai: Sonnet 5.6 vốn đã có cửa sổ 1M và không header nào nới rộng thêm. <b>B</b> là đoán mò: biên 10% nhỏ hơn mức chênh điển hình. <b>C</b> kém chính xác hơn việc đếm, vì chính tỉ lệ ký tự trên token đã đổi theo tokenizer."
    }
   },
   {
@@ -1085,8 +1085,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A code-migration agent on Claude Opus 5.5 keeps appending file contents to one long conversation. Late in a session a response ends mid-function with <code>stop_reason: \"model_context_window_exceeded\"</code>. The request was accepted even though its input tokens plus <code>max_tokens: 128000</code> exceeded the 1M window. A developer asks why the API didn't reject the request up front. Which statement is accurate?",
-    "vi": "Một agent migration code trên Claude Opus 5.5 liên tục nối nội dung file vào một hội thoại dài. Cuối session, một response dừng giữa hàm với <code>stop_reason: \"model_context_window_exceeded\"</code>. Request vẫn được chấp nhận dù token input cộng <code>max_tokens: 128000</code> vượt cửa sổ 1M. Một developer hỏi tại sao API không từ chối request ngay từ đầu. Phát biểu nào chính xác?"
+    "en": "A code-migration agent on Claude Opus 5.6 keeps appending file contents to one long conversation. Late in a session a response ends mid-function with <code>stop_reason: \"model_context_window_exceeded\"</code>. The request was accepted even though its input tokens plus <code>max_tokens: 128000</code> exceeded the 1M window. A developer asks why the API didn't reject the request up front. Which statement is accurate?",
+    "vi": "Một agent migration code trên Claude Opus 5.6 liên tục nối nội dung file vào một hội thoại dài. Cuối session, một response dừng giữa hàm với <code>stop_reason: \"model_context_window_exceeded\"</code>. Request vẫn được chấp nhận dù token input cộng <code>max_tokens: 128000</code> vượt cửa sổ 1M. Một developer hỏi tại sao API không từ chối request ngay từ đầu. Phát biểu nào chính xác?"
    },
    "options": [
     {
@@ -1121,8 +1121,8 @@
    "select": 2,
    "difficulty": 2,
    "stem": {
-    "en": "A multi-tenant API gateway wants to reject requests that would exceed a tenant's per-request input budget before forwarding them to Claude Opus 5.5. The team plans to call <code>POST /v1/messages/count_tokens</code> on every request, including those with base64 PDFs and client-side tool definitions. Before building it, they list their assumptions. Which TWO are accurate? (Choose TWO.)",
-    "vi": "Một API gateway đa tenant muốn từ chối các request vượt ngân sách input mỗi request của tenant trước khi chuyển tiếp tới Claude Opus 5.5. Đội dự định gọi <code>POST /v1/messages/count_tokens</code> cho mọi request, kể cả request có PDF base64 và định nghĩa tool phía client. Trước khi xây, họ liệt kê các giả định. HAI giả định nào chính xác? (Chọn HAI.)"
+    "en": "A multi-tenant API gateway wants to reject requests that would exceed a tenant's per-request input budget before forwarding them to Claude Opus 5.6. The team plans to call <code>POST /v1/messages/count_tokens</code> on every request, including those with base64 PDFs and client-side tool definitions. Before building it, they list their assumptions. Which TWO are accurate? (Choose TWO.)",
+    "vi": "Một API gateway đa tenant muốn từ chối các request vượt ngân sách input mỗi request của tenant trước khi chuyển tiếp tới Claude Opus 5.6. Đội dự định gọi <code>POST /v1/messages/count_tokens</code> cho mọi request, kể cả request có PDF base64 và định nghĩa tool phía client. Trước khi xây, họ liệt kê các giả định. HAI giả định nào chính xác? (Chọn HAI.)"
    },
    "options": [
     {
@@ -1162,8 +1162,8 @@
    "select": 1,
    "difficulty": 1,
    "stem": {
-    "en": "A finance team reviewing Claude Opus 5.5 usage for an internal analyst assistant notices that <code>output_tokens</code> per response averages about 2,400, while the visible answers average only about 350 words. They suspect a billing error. The application sends no <code>thinking</code> field and uses the default effort. Which explanation is correct, and where can they confirm it?",
-    "vi": "Một đội tài chính xem usage Claude Opus 5.5 của trợ lý phân tích nội bộ và thấy <code>output_tokens</code> trung bình khoảng 2.400 mỗi response, trong khi câu trả lời hiển thị chỉ trung bình khoảng 350 từ. Họ nghi tính tiền sai. Ứng dụng không gửi trường <code>thinking</code> và dùng effort mặc định. Giải thích nào đúng, và họ có thể xác nhận ở đâu?"
+    "en": "A finance team reviewing Claude Opus 5.6 usage for an internal analyst assistant notices that <code>output_tokens</code> per response averages about 2,400, while the visible answers average only about 350 words. They suspect a billing error. The application sends no <code>thinking</code> field and uses the default effort. Which explanation is correct, and where can they confirm it?",
+    "vi": "Một đội tài chính xem usage Claude Opus 5.6 của trợ lý phân tích nội bộ và thấy <code>output_tokens</code> trung bình khoảng 2.400 mỗi response, trong khi câu trả lời hiển thị chỉ trung bình khoảng 350 từ. Họ nghi tính tiền sai. Ứng dụng không gửi trường <code>thinking</code> và dùng effort mặc định. Giải thích nào đúng, và họ có thể xác nhận ở đâu?"
    },
    "options": [
     {
@@ -1187,8 +1187,8 @@
     2
    ],
    "explanation": {
-    "en": "<b>C</b> is correct. On Opus 5.5 adaptive thinking is always on, and thinking tokens are billed as output tokens even though they are not part of the visible answer. The response's <code>usage.output_tokens_details.thinking_tokens</code> shows how much of the output was thinking; effort is the lever if that share is too high. <b>A</b> is wrong: system-prompt tokens are input. <b>B</b> is wrong: billing is per token. <b>D</b> is wrong: cache writes appear in <code>cache_creation_input_tokens</code>, an input field, and caching has no effect on output.",
-    "vi": "<b>C</b> đúng. Trên Opus 5.5 adaptive thinking luôn bật, và token thinking được tính tiền như token output dù không thuộc câu trả lời hiển thị. Trường <code>usage.output_tokens_details.thinking_tokens</code> của response cho biết bao nhiêu phần output là thinking; effort là đòn bẩy nếu tỉ lệ đó quá cao. <b>A</b> sai: token system prompt là input. <b>B</b> sai: tính tiền theo token. <b>D</b> sai: lượt ghi cache nằm trong <code>cache_creation_input_tokens</code>, một trường input, và cache không ảnh hưởng output."
+    "en": "<b>C</b> is correct. On Opus 5.6 adaptive thinking is always on, and thinking tokens are billed as output tokens even though they are not part of the visible answer. The response's <code>usage.output_tokens_details.thinking_tokens</code> shows how much of the output was thinking; effort is the lever if that share is too high. <b>A</b> is wrong: system-prompt tokens are input. <b>B</b> is wrong: billing is per token. <b>D</b> is wrong: cache writes appear in <code>cache_creation_input_tokens</code>, an input field, and caching has no effect on output.",
+    "vi": "<b>C</b> đúng. Trên Opus 5.6 adaptive thinking luôn bật, và token thinking được tính tiền như token output dù không thuộc câu trả lời hiển thị. Trường <code>usage.output_tokens_details.thinking_tokens</code> của response cho biết bao nhiêu phần output là thinking; effort là đòn bẩy nếu tỉ lệ đó quá cao. <b>A</b> sai: token system prompt là input. <b>B</b> sai: tính tiền theo token. <b>D</b> sai: lượt ghi cache nằm trong <code>cache_creation_input_tokens</code>, một trường input, và cache không ảnh hưởng output."
    }
   },
   {
@@ -1198,8 +1198,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A tutoring platform runs long study sessions on Claude Sonnet 5.5 with prompt caching on the conversation. Early turns get careful step-by-step reasoning, but late in 60-turn sessions students report shallow answers to hard proof questions. Logs show few or no thinking tokens on those late turns. The team wants deeper reasoning on such turns without invalidating the cached prefix. What should they do?",
-    "vi": "Một nền tảng gia sư chạy các buổi học dài trên Claude Sonnet 5.5 với prompt caching cho hội thoại. Các lượt đầu có suy luận cẩn thận từng bước, nhưng cuối các buổi 60 lượt, học viên phản ánh câu trả lời hời hợt với bài chứng minh khó. Log cho thấy rất ít hoặc không có token thinking ở các lượt cuối đó. Đội muốn suy luận sâu hơn ở những lượt này mà không làm mất prefix đã cache. Họ nên làm gì?"
+    "en": "A tutoring platform runs long study sessions on Claude Sonnet 5.6 with prompt caching on the conversation. Early turns get careful step-by-step reasoning, but late in 60-turn sessions students report shallow answers to hard proof questions. Logs show few or no thinking tokens on those late turns. The team wants deeper reasoning on such turns without invalidating the cached prefix. What should they do?",
+    "vi": "Một nền tảng gia sư chạy các buổi học dài trên Claude Sonnet 5.6 với prompt caching cho hội thoại. Các lượt đầu có suy luận cẩn thận từng bước, nhưng cuối các buổi 60 lượt, học viên phản ánh câu trả lời hời hợt với bài chứng minh khó. Log cho thấy rất ít hoặc không có token thinking ở các lượt cuối đó. Đội muốn suy luận sâu hơn ở những lượt này mà không làm mất prefix đã cache. Họ nên làm gì?"
    },
    "options": [
     {
@@ -1223,8 +1223,8 @@
     3
    ],
    "explanation": {
-    "en": "<b>D</b> is correct. Adaptive thinking decides per request and tends to think less as a conversation grows, so a late hard turn should be steered. Ending the user message with “Please think hard before responding.” or using per-message effort (supported on Sonnet 5.5) keeps the cache. <b>A</b> is wrong: changing top-level effort between requests can invalidate cached message blocks, and on some models more. <b>B</b> is wrong: the system prompt is part of the cached prefix, so editing it invalidates the cache. <b>C</b> is wrong: manual <code>budget_tokens</code> is rejected on current models.",
-    "vi": "<b>D</b> đúng. Adaptive thinking quyết định theo từng request và có xu hướng nghĩ ít hơn khi hội thoại dài ra, nên lượt khó ở cuối cần được điều hướng. Kết thúc user message bằng “Please think hard before responding.” hoặc dùng effort theo từng message (Sonnet 5.5 hỗ trợ) sẽ giữ được cache. <b>A</b> sai: đổi effort top-level giữa các request có thể làm mất cache của block message, và trên một số model còn nhiều hơn. <b>B</b> sai: system prompt là một phần của prefix đã cache, sửa nó sẽ làm mất cache. <b>C</b> sai: <code>budget_tokens</code> thủ công bị từ chối trên model hiện tại."
+    "en": "<b>D</b> is correct. Adaptive thinking decides per request and tends to think less as a conversation grows, so a late hard turn should be steered. Ending the user message with “Please think hard before responding.” or using per-message effort (supported on Sonnet 5.6) keeps the cache. <b>A</b> is wrong: changing top-level effort between requests can invalidate cached message blocks, and on some models more. <b>B</b> is wrong: the system prompt is part of the cached prefix, so editing it invalidates the cache. <b>C</b> is wrong: manual <code>budget_tokens</code> is rejected on current models.",
+    "vi": "<b>D</b> đúng. Adaptive thinking quyết định theo từng request và có xu hướng nghĩ ít hơn khi hội thoại dài ra, nên lượt khó ở cuối cần được điều hướng. Kết thúc user message bằng “Please think hard before responding.” hoặc dùng effort theo từng message (Sonnet 5.6 hỗ trợ) sẽ giữ được cache. <b>A</b> sai: đổi effort top-level giữa các request có thể làm mất cache của block message, và trên một số model còn nhiều hơn. <b>B</b> sai: system prompt là một phần của prefix đã cache, sửa nó sẽ làm mất cache. <b>C</b> sai: <code>budget_tokens</code> thủ công bị từ chối trên model hiện tại."
    }
   },
   {
@@ -1234,8 +1234,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "An IT-operations copilot on Claude Opus 5.5 runs long, cached incident sessions at <code>medium</code> effort. When an on-call engineer types <code>/deep</code>, the app re-sends the conversation with top-level <code>output_config.effort</code> set to <code>high</code> for that turn. Cost reports show those turns writing most of the conversation back to the cache. Which change keeps the deeper turns while preserving cache reads?",
-    "vi": "Một copilot vận hành IT trên Claude Opus 5.5 chạy các session sự cố dài, có cache, ở effort <code>medium</code>. Khi kỹ sư trực gõ <code>/deep</code>, ứng dụng gửi lại hội thoại với <code>output_config.effort</code> top-level đặt <code>high</code> cho lượt đó. Báo cáo chi phí cho thấy các lượt này ghi lại phần lớn hội thoại vào cache. Thay đổi nào giữ được lượt suy luận sâu mà vẫn bảo toàn lượt đọc cache?"
+    "en": "An IT-operations copilot on Claude Opus 5.6 runs long, cached incident sessions at <code>medium</code> effort. When an on-call engineer types <code>/deep</code>, the app re-sends the conversation with top-level <code>output_config.effort</code> set to <code>high</code> for that turn. Cost reports show those turns writing most of the conversation back to the cache. Which change keeps the deeper turns while preserving cache reads?",
+    "vi": "Một copilot vận hành IT trên Claude Opus 5.6 chạy các session sự cố dài, có cache, ở effort <code>medium</code>. Khi kỹ sư trực gõ <code>/deep</code>, ứng dụng gửi lại hội thoại với <code>output_config.effort</code> top-level đặt <code>high</code> cho lượt đó. Báo cáo chi phí cho thấy các lượt này ghi lại phần lớn hội thoại vào cache. Thay đổi nào giữ được lượt suy luận sâu mà vẫn bảo toàn lượt đọc cache?"
    },
    "options": [
     {
@@ -1259,8 +1259,8 @@
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct. Top-level effort shapes the rendered prompt, so changing it between requests can invalidate cached prefixes. Opus 5.5 supports per-message effort, which sets a new level with a message in the conversation and preserves the prompt cache. <b>B</b> is wrong: TTL doesn't change what invalidates the cache — both durations hash the same prefix. <b>C</b> marks a block that changes every turn, which creates writes, not reads, and doesn't address the invalidation. <b>D</b> keeps the cache but multiplies thinking cost on every routine turn, the opposite of the goal.",
-    "vi": "<b>A</b> đúng. Effort top-level định hình prompt được render, nên đổi nó giữa các request có thể làm mất prefix đã cache. Opus 5.5 hỗ trợ effort theo từng message, đặt mức mới bằng một message trong hội thoại và giữ nguyên prompt cache. <b>B</b> sai: TTL không đổi những gì làm mất cache — cả hai thời hạn đều băm cùng một prefix. <b>C</b> đánh dấu block thay đổi mỗi lượt, tạo ra lượt ghi chứ không phải đọc, và không xử lý việc mất cache. <b>D</b> giữ được cache nhưng nhân chi phí thinking ở mọi lượt thường, ngược với mục tiêu."
+    "en": "<b>A</b> is correct. Top-level effort shapes the rendered prompt, so changing it between requests can invalidate cached prefixes. Opus 5.6 supports per-message effort, which sets a new level with a message in the conversation and preserves the prompt cache. <b>B</b> is wrong: TTL doesn't change what invalidates the cache — both durations hash the same prefix. <b>C</b> marks a block that changes every turn, which creates writes, not reads, and doesn't address the invalidation. <b>D</b> keeps the cache but multiplies thinking cost on every routine turn, the opposite of the goal.",
+    "vi": "<b>A</b> đúng. Effort top-level định hình prompt được render, nên đổi nó giữa các request có thể làm mất prefix đã cache. Opus 5.6 hỗ trợ effort theo từng message, đặt mức mới bằng một message trong hội thoại và giữ nguyên prompt cache. <b>B</b> sai: TTL không đổi những gì làm mất cache — cả hai thời hạn đều băm cùng một prefix. <b>C</b> đánh dấu block thay đổi mỗi lượt, tạo ra lượt ghi chứ không phải đọc, và không xử lý việc mất cache. <b>D</b> giữ được cache nhưng nhân chi phí thinking ở mọi lượt thường, ngược với mục tiêu."
    }
   },
   {
@@ -1270,8 +1270,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A manufacturer's maintenance assistant on Claude Sonnet 5.5 answers technicians' questions. Because the model has a 1M-token window, the team now sends the entire 650,000-token equipment manual set with every question, replacing a retrieval step that sent about 15,000 relevant tokens. Answer accuracy on their eval set fell from 91% to 84%, and cost rose sharply. What best explains the accuracy drop?",
-    "vi": "Trợ lý bảo trì của một nhà sản xuất chạy trên Claude Sonnet 5.5 trả lời câu hỏi của kỹ thuật viên. Vì model có cửa sổ 1M token, đội giờ gửi toàn bộ bộ tài liệu thiết bị 650.000 token cùng mỗi câu hỏi, thay cho bước retrieval trước đây gửi khoảng 15.000 token liên quan. Độ chính xác trên bộ eval giảm từ 91% xuống 84%, và chi phí tăng mạnh. Điều gì giải thích tốt nhất việc giảm độ chính xác?"
+    "en": "A manufacturer's maintenance assistant on Claude Sonnet 5.6 answers technicians' questions. Because the model has a 1M-token window, the team now sends the entire 650,000-token equipment manual set with every question, replacing a retrieval step that sent about 15,000 relevant tokens. Answer accuracy on their eval set fell from 91% to 84%, and cost rose sharply. What best explains the accuracy drop?",
+    "vi": "Trợ lý bảo trì của một nhà sản xuất chạy trên Claude Sonnet 5.6 trả lời câu hỏi của kỹ thuật viên. Vì model có cửa sổ 1M token, đội giờ gửi toàn bộ bộ tài liệu thiết bị 650.000 token cùng mỗi câu hỏi, thay cho bước retrieval trước đây gửi khoảng 15.000 token liên quan. Độ chính xác trên bộ eval giảm từ 91% xuống 84%, và chi phí tăng mạnh. Điều gì giải thích tốt nhất việc giảm độ chính xác?"
    },
    "options": [
     {
@@ -1295,8 +1295,8 @@
     2
    ],
    "explanation": {
-    "en": "<b>C</b> is correct. Anthropic's context-window guidance notes that more context isn't automatically better: as token count grows, accuracy and recall degrade (“context rot”). For a large corpus with specific questions, retrieving the relevant passages is often both more accurate and far cheaper. <b>A</b> is wrong: there is no lower-quality long-context variant, and Sonnet 5.5 bills the full window at standard rates. <b>B</b> is wrong: an over-window input returns a 400, it is never silently trimmed. <b>D</b> is wrong: adaptive thinking still decides per request regardless of prompt length.",
-    "vi": "<b>C</b> đúng. Hướng dẫn về context window của Anthropic lưu ý nhiều context hơn không tự động tốt hơn: khi số token tăng, độ chính xác và khả năng nhớ lại giảm (“context rot”). Với kho tài liệu lớn và câu hỏi cụ thể, truy xuất đoạn liên quan thường vừa chính xác hơn vừa rẻ hơn nhiều. <b>A</b> sai: không có biến thể long-context chất lượng thấp, và Sonnet 5.5 tính toàn bộ cửa sổ theo giá chuẩn. <b>B</b> sai: input vượt cửa sổ trả lỗi 400, không bao giờ bị cắt âm thầm. <b>D</b> sai: adaptive thinking vẫn quyết định theo từng request bất kể độ dài prompt."
+    "en": "<b>C</b> is correct. Anthropic's context-window guidance notes that more context isn't automatically better: as token count grows, accuracy and recall degrade (“context rot”). For a large corpus with specific questions, retrieving the relevant passages is often both more accurate and far cheaper. <b>A</b> is wrong: there is no lower-quality long-context variant, and Sonnet 5.6 bills the full window at standard rates. <b>B</b> is wrong: an over-window input returns a 400, it is never silently trimmed. <b>D</b> is wrong: adaptive thinking still decides per request regardless of prompt length.",
+    "vi": "<b>C</b> đúng. Hướng dẫn về context window của Anthropic lưu ý nhiều context hơn không tự động tốt hơn: khi số token tăng, độ chính xác và khả năng nhớ lại giảm (“context rot”). Với kho tài liệu lớn và câu hỏi cụ thể, truy xuất đoạn liên quan thường vừa chính xác hơn vừa rẻ hơn nhiều. <b>A</b> sai: không có biến thể long-context chất lượng thấp, và Sonnet 5.6 tính toàn bộ cửa sổ theo giá chuẩn. <b>B</b> sai: input vượt cửa sổ trả lỗi 400, không bao giờ bị cắt âm thầm. <b>D</b> sai: adaptive thinking vẫn quyết định theo từng request bất kể độ dài prompt."
    }
   },
   {
@@ -1311,8 +1311,8 @@
    },
    "options": [
     {
-     "en": "Haiku 5.5 has a smaller context window than Haiku 4.5; move long conversations to Sonnet 5.5 instead.",
-     "vi": "Haiku 5.5 có context window nhỏ hơn Haiku 4.5; chuyển các hội thoại dài sang Sonnet 5.5."
+     "en": "Haiku 5.5 has a smaller context window than Haiku 4.5; move long conversations to Sonnet 5.6 instead.",
+     "vi": "Haiku 5.5 có context window nhỏ hơn Haiku 4.5; chuyển các hội thoại dài sang Sonnet 5.6."
     },
     {
      "en": "Haiku 5.5 keeps earlier thinking blocks in context as input; plan compaction or thinking-block clearing.",
@@ -1342,8 +1342,8 @@
    "select": 2,
    "difficulty": 2,
    "stem": {
-    "en": "A developer is sizing requests for a document-QA agent on Claude Opus 5.5. Each request has 40 tool definitions, a 30,000-token system prompt marked with <code>cache_control</code>, the conversation history and an uploaded PDF. She writes down several statements about what consumes the 1M-token context window. Which TWO statements are correct? (Choose TWO.)",
-    "vi": "Một developer đang ước lượng kích thước request cho agent hỏi đáp tài liệu trên Claude Opus 5.5. Mỗi request có 40 định nghĩa tool, system prompt 30.000 token được đánh dấu <code>cache_control</code>, lịch sử hội thoại và một PDF tải lên. Cô ghi lại vài phát biểu về những gì chiếm context window 1M token. HAI phát biểu nào đúng? (Chọn HAI.)"
+    "en": "A developer is sizing requests for a document-QA agent on Claude Opus 5.6. Each request has 40 tool definitions, a 30,000-token system prompt marked with <code>cache_control</code>, the conversation history and an uploaded PDF. She writes down several statements about what consumes the 1M-token context window. Which TWO statements are correct? (Choose TWO.)",
+    "vi": "Một developer đang ước lượng kích thước request cho agent hỏi đáp tài liệu trên Claude Opus 5.6. Mỗi request có 40 định nghĩa tool, system prompt 30.000 token được đánh dấu <code>cache_control</code>, lịch sử hội thoại và một PDF tải lên. Cô ghi lại vài phát biểu về những gì chiếm context window 1M token. HAI phát biểu nào đúng? (Chọn HAI.)"
    },
    "options": [
     {
@@ -1419,8 +1419,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "A platform team builds an internal gateway that lets product teams call several Claude models with one request shape. For “fast mode”, the gateway currently adds <code>thinking: {\"type\": \"disabled\"}</code> to every request. That works on Haiku 5.5 but returns 400 on Sonnet 5.5 and Opus 5.5, and the team expects new models to keep arriving. What is the most robust design?",
-    "vi": "Một đội nền tảng xây gateway nội bộ cho phép các đội sản phẩm gọi nhiều model Claude với cùng một dạng request. Cho “chế độ nhanh”, gateway hiện thêm <code>thinking: {\"type\": \"disabled\"}</code> vào mọi request. Cách này chạy trên Haiku 5.5 nhưng trả 400 trên Sonnet 5.5 và Opus 5.5, và đội dự đoán sẽ còn model mới ra tiếp. Thiết kế bền vững nhất là gì?"
+    "en": "A platform team builds an internal gateway that lets product teams call several Claude models with one request shape. For “fast mode”, the gateway currently adds <code>thinking: {\"type\": \"disabled\"}</code> to every request. That works on Haiku 5.5 but returns 400 on Sonnet 5.6 and Opus 5.6, and the team expects new models to keep arriving. What is the most robust design?",
+    "vi": "Một đội nền tảng xây gateway nội bộ cho phép các đội sản phẩm gọi nhiều model Claude với cùng một dạng request. Cho “chế độ nhanh”, gateway hiện thêm <code>thinking: {\"type\": \"disabled\"}</code> vào mọi request. Cách này chạy trên Haiku 5.5 nhưng trả 400 trên Sonnet 5.6 và Opus 5.6, và đội dự đoán sẽ còn model mới ra tiếp. Thiết kế bền vững nhất là gì?"
    },
    "options": [
     {
@@ -1468,12 +1468,12 @@
      "vi": "Claude Haiku 5.5 ở effort thấp, được kiểm chứng trên bộ eval so với tỉ lệ đạt 99% trước khi triển khai."
     },
     {
-     "en": "Claude Opus 5.5 at <code>xhigh</code> effort, then downgrade only if the monthly invoice is over budget.",
-     "vi": "Claude Opus 5.5 ở effort <code>xhigh</code>, rồi chỉ hạ cấp nếu hóa đơn hằng tháng vượt ngân sách."
+     "en": "Claude Opus 5.6 at <code>xhigh</code> effort, then downgrade only if the monthly invoice is over budget.",
+     "vi": "Claude Opus 5.6 ở effort <code>xhigh</code>, rồi chỉ hạ cấp nếu hóa đơn hằng tháng vượt ngân sách."
     },
     {
-     "en": "Claude Sonnet 5.5 through the Batch API, since a 50% discount outweighs any per-token price difference.",
-     "vi": "Claude Sonnet 5.5 qua Batch API, vì giảm giá 50% lớn hơn mọi chênh lệch giá theo token."
+     "en": "Claude Sonnet 5.6 through the Batch API, since a 50% discount outweighs any per-token price difference.",
+     "vi": "Claude Sonnet 5.6 qua Batch API, vì giảm giá 50% lớn hơn mọi chênh lệch giá theo token."
     }
    ],
    "answer": [
@@ -1568,13 +1568,13 @@
    "select": 1,
    "difficulty": 1,
    "stem": {
-    "en": "A healthcare-scheduling vendor's change-advisory board requires that model behavior in production change only through a reviewed and approved release, with a rollback plan. An engineer worries that hard-coding <code>claude-sonnet-5-5</code> is risky because, like older aliases such as <code>claude-haiku-4-5</code>, it might start pointing to a newer snapshot without warning. What is the accurate guidance?",
-    "vi": "Hội đồng kiểm soát thay đổi của một nhà cung cấp phần mềm đặt lịch y tế yêu cầu hành vi model trên production chỉ được đổi qua một bản phát hành đã được xem xét và phê duyệt, kèm kế hoạch rollback. Một kỹ sư lo rằng hard-code <code>claude-sonnet-5-5</code> là rủi ro vì, giống các alias cũ như <code>claude-haiku-4-5</code>, nó có thể bắt đầu trỏ tới snapshot mới hơn mà không báo trước. Hướng dẫn chính xác là gì?"
+    "en": "A healthcare-scheduling vendor's change-advisory board requires that model behavior in production change only through a reviewed and approved release, with a rollback plan. An engineer worries that hard-coding <code>claude-sonnet-5-6</code> is risky because, like older aliases such as <code>claude-haiku-4-5</code>, it might start pointing to a newer snapshot without warning. What is the accurate guidance?",
+    "vi": "Hội đồng kiểm soát thay đổi của một nhà cung cấp phần mềm đặt lịch y tế yêu cầu hành vi model trên production chỉ được đổi qua một bản phát hành đã được xem xét và phê duyệt, kèm kế hoạch rollback. Một kỹ sư lo rằng hard-code <code>claude-sonnet-5-6</code> là rủi ro vì, giống các alias cũ như <code>claude-haiku-4-5</code>, nó có thể bắt đầu trỏ tới snapshot mới hơn mà không báo trước. Hướng dẫn chính xác là gì?"
    },
    "options": [
     {
-     "en": "Append a date suffix such as <code>claude-sonnet-5-5-20261001</code>, because only dated IDs are guaranteed to stay fixed.",
-     "vi": "Thêm hậu tố ngày như <code>claude-sonnet-5-5-20261001</code>, vì chỉ ID có ngày mới được đảm bảo cố định."
+     "en": "Append a date suffix such as <code>claude-sonnet-5-6-20261001</code>, because only dated IDs are guaranteed to stay fixed.",
+     "vi": "Thêm hậu tố ngày như <code>claude-sonnet-5-6-20261001</code>, vì chỉ ID có ngày mới được đảm bảo cố định."
     },
     {
      "en": "Call the Models API at startup and use whichever Sonnet ID it lists first, so the service tracks the latest snapshot safely.",
@@ -1593,8 +1593,8 @@
     3
    ],
    "explanation": {
-    "en": "<b>D</b> is correct. From the 4.6 generation on, a dateless ID such as <code>claude-sonnet-5-5</code> is the canonical, pinned snapshot; Anthropic doesn't update the weights or configuration behind an existing ID, and updated versions ship under new IDs. The pre-4.6 aliases were convenience pointers to the latest dated snapshot, which is the behavior the engineer remembers. <b>A</b> invents an ID format that doesn't exist for this model. <b>B</b> builds in exactly the unreviewed change the board prohibits. <b>C</b> is wrong: the pinning guarantee covers model IDs on the Claude API.",
-    "vi": "<b>D</b> đúng. Từ thế hệ 4.6 trở đi, ID không có ngày như <code>claude-sonnet-5-5</code> là snapshot chính thức được ghim; Anthropic không cập nhật trọng số hay cấu hình đằng sau một ID đã có, và phiên bản cập nhật ra dưới ID mới. Alias trước 4.6 là con trỏ tiện lợi tới snapshot có ngày mới nhất — chính là hành vi mà kỹ sư nhớ tới. <b>A</b> bịa ra định dạng ID không tồn tại cho model này. <b>B</b> cài sẵn đúng loại thay đổi không được duyệt mà hội đồng cấm. <b>C</b> sai: đảm bảo ghim áp dụng cho model ID trên Claude API."
+    "en": "<b>D</b> is correct. From the 4.6 generation on, a dateless ID such as <code>claude-sonnet-5-6</code> is the canonical, pinned snapshot; Anthropic doesn't update the weights or configuration behind an existing ID, and updated versions ship under new IDs. The pre-4.6 aliases were convenience pointers to the latest dated snapshot, which is the behavior the engineer remembers. <b>A</b> invents an ID format that doesn't exist for this model. <b>B</b> builds in exactly the unreviewed change the board prohibits. <b>C</b> is wrong: the pinning guarantee covers model IDs on the Claude API.",
+    "vi": "<b>D</b> đúng. Từ thế hệ 4.6 trở đi, ID không có ngày như <code>claude-sonnet-5-6</code> là snapshot chính thức được ghim; Anthropic không cập nhật trọng số hay cấu hình đằng sau một ID đã có, và phiên bản cập nhật ra dưới ID mới. Alias trước 4.6 là con trỏ tiện lợi tới snapshot có ngày mới nhất — chính là hành vi mà kỹ sư nhớ tới. <b>A</b> bịa ra định dạng ID không tồn tại cho model này. <b>B</b> cài sẵn đúng loại thay đổi không được duyệt mà hội đồng cấm. <b>C</b> sai: đảm bảo ghim áp dụng cho model ID trên Claude API."
    }
   },
   {
@@ -1604,13 +1604,13 @@
    "select": 2,
    "difficulty": 2,
    "stem": {
-    "en": "A retail company plans to move its returns-assistant agent from Claude Opus 5 to Claude Opus 5.5. The current requests use <code>tool_choice: {\"type\": \"any\"}</code>, a tuned system prompt full of “double-check everything” instructions, and effort <code>high</code>. The team has a 400-case regression suite with outcome checks. Which TWO steps belong in the upgrade plan before cutover? (Choose TWO.)",
-    "vi": "Một công ty bán lẻ dự định chuyển agent hỗ trợ đổi trả từ Claude Opus 5 sang Claude Opus 5.5. Request hiện dùng <code>tool_choice: {\"type\": \"any\"}</code>, một system prompt đã tinh chỉnh đầy chỉ dẫn “kiểm tra lại mọi thứ”, và effort <code>high</code>. Đội có bộ regression 400 case có kiểm tra kết quả. HAI bước nào thuộc kế hoạch nâng cấp trước khi chuyển hẳn? (Chọn HAI.)"
+    "en": "A retail company plans to move its returns-assistant agent from Claude Opus 5 to Claude Opus 5.6. The current requests use <code>tool_choice: {\"type\": \"any\"}</code>, a tuned system prompt full of “double-check everything” instructions, and effort <code>high</code>. The team has a 400-case regression suite with outcome checks. Which TWO steps belong in the upgrade plan before cutover? (Choose TWO.)",
+    "vi": "Một công ty bán lẻ dự định chuyển agent hỗ trợ đổi trả từ Claude Opus 5 sang Claude Opus 5.6. Request hiện dùng <code>tool_choice: {\"type\": \"any\"}</code>, một system prompt đã tinh chỉnh đầy chỉ dẫn “kiểm tra lại mọi thứ”, và effort <code>high</code>. Đội có bộ regression 400 case có kiểm tra kết quả. HAI bước nào thuộc kế hoạch nâng cấp trước khi chuyển hẳn? (Chọn HAI.)"
    },
    "options": [
     {
-     "en": "Work through the Opus 5.5 migration guide, since changing only the model ID can produce 400 errors on settings like <code>tool_choice</code>.",
-     "vi": "Làm theo migration guide của Opus 5.5, vì chỉ đổi model ID có thể gây lỗi 400 với các thiết lập như <code>tool_choice</code>."
+     "en": "Work through the Opus 5.6 migration guide, since changing only the model ID can produce 400 errors on settings like <code>tool_choice</code>.",
+     "vi": "Làm theo migration guide của Opus 5.6, vì chỉ đổi model ID có thể gây lỗi 400 với các thiết lập như <code>tool_choice</code>."
     },
     {
      "en": "Keep effort at <code>high</code> because the suite already passed at that level on Opus 5, so the setting is proven.",
@@ -1625,8 +1625,8 @@
      "vi": "Audit prompt để bỏ các câu bù cho model cũ, rồi quét effort trên bộ test, so tỉ lệ đạt và chi phí mỗi tác vụ."
     },
     {
-     "en": "Rely on Anthropic's published benchmark gains for Opus 5.5 as sufficient evidence that the returns workflow will improve too.",
-     "vi": "Dựa vào mức cải thiện benchmark Anthropic công bố cho Opus 5.5 làm bằng chứng đủ rằng quy trình đổi trả cũng sẽ tốt hơn."
+     "en": "Rely on Anthropic's published benchmark gains for Opus 5.6 as sufficient evidence that the returns workflow will improve too.",
+     "vi": "Dựa vào mức cải thiện benchmark Anthropic công bố cho Opus 5.6 làm bằng chứng đủ rằng quy trình đổi trả cũng sẽ tốt hơn."
     }
    ],
    "answer": [
@@ -1634,8 +1634,8 @@
     3
    ],
    "explanation": {
-    "en": "<b>A</b> and <b>D</b> are correct. Anthropic's upgrade method is: check data-retention requirements, follow the migration guide (Opus 5.5 rejects <code>tool_choice</code> <code>any</code>/<code>tool</code> with a 400, among other changes), audit prompts, sweep effort, and compare score and cost per completed task (A, D). Instructions like “double-check everything” make newer models do extra tool rounds you pay for. <b>B</b> carries a setting over; defaults and calibration differ between models, and the guidance is to re-sweep. <b>C</b> uses customers as the test suite. <b>E</b> substitutes generic benchmarks for the team's own workload.",
-    "vi": "<b>A</b> và <b>D</b> đúng. Quy trình nâng cấp của Anthropic là: kiểm tra yêu cầu lưu giữ dữ liệu, làm theo migration guide (Opus 5.5 từ chối <code>tool_choice</code> <code>any</code>/<code>tool</code> với lỗi 400, cùng các thay đổi khác), audit prompt, quét effort, và so điểm cùng chi phí mỗi tác vụ hoàn thành (A, D). Chỉ dẫn như “kiểm tra lại mọi thứ” khiến model mới chạy thêm vòng tool mà bạn phải trả tiền. <b>B</b> mang thiết lập cũ sang; mặc định và cách hiệu chuẩn khác nhau giữa các model, nên cần quét lại. <b>C</b> biến khách hàng thành bộ test. <b>E</b> thay workload của đội bằng benchmark chung chung."
+    "en": "<b>A</b> and <b>D</b> are correct. Anthropic's upgrade method is: check data-retention requirements, follow the migration guide (Opus 5.6 rejects <code>tool_choice</code> <code>any</code>/<code>tool</code> with a 400, among other changes), audit prompts, sweep effort, and compare score and cost per completed task (A, D). Instructions like “double-check everything” make newer models do extra tool rounds you pay for. <b>B</b> carries a setting over; defaults and calibration differ between models, and the guidance is to re-sweep. <b>C</b> uses customers as the test suite. <b>E</b> substitutes generic benchmarks for the team's own workload.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Quy trình nâng cấp của Anthropic là: kiểm tra yêu cầu lưu giữ dữ liệu, làm theo migration guide (Opus 5.6 từ chối <code>tool_choice</code> <code>any</code>/<code>tool</code> với lỗi 400, cùng các thay đổi khác), audit prompt, quét effort, và so điểm cùng chi phí mỗi tác vụ hoàn thành (A, D). Chỉ dẫn như “kiểm tra lại mọi thứ” khiến model mới chạy thêm vòng tool mà bạn phải trả tiền. <b>B</b> mang thiết lập cũ sang; mặc định và cách hiệu chuẩn khác nhau giữa các model, nên cần quét lại. <b>C</b> biến khách hàng thành bộ test. <b>E</b> thay workload của đội bằng benchmark chung chung."
    }
   },
   {
@@ -1681,8 +1681,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A news organization's headline-suggestion service has been pinned to <code>claude-opus-5-5</code> since launch. Its weekly regression run, unchanged prompts included, shows a small shift: average headline length grew by about two words and the style-check pass rate moved from 97.8% to 97.1%. No code, prompt or configuration changed. What is the most accurate interpretation?",
-    "vi": "Dịch vụ gợi ý tiêu đề của một tổ chức tin tức được ghim vào <code>claude-opus-5-5</code> từ khi ra mắt. Lượt regression hằng tuần, với prompt không đổi, cho thấy một dịch chuyển nhỏ: độ dài tiêu đề trung bình tăng khoảng hai từ và tỉ lệ đạt kiểm tra văn phong từ 97,8% xuống 97,1%. Không có code, prompt hay cấu hình nào thay đổi. Cách hiểu chính xác nhất là gì?"
+    "en": "A news organization's headline-suggestion service has been pinned to <code>claude-opus-5-6</code> since launch. Its weekly regression run, unchanged prompts included, shows a small shift: average headline length grew by about two words and the style-check pass rate moved from 97.8% to 97.1%. No code, prompt or configuration changed. What is the most accurate interpretation?",
+    "vi": "Dịch vụ gợi ý tiêu đề của một tổ chức tin tức được ghim vào <code>claude-opus-5-6</code> từ khi ra mắt. Lượt regression hằng tuần, với prompt không đổi, cho thấy một dịch chuyển nhỏ: độ dài tiêu đề trung bình tăng khoảng hai từ và tỉ lệ đạt kiểm tra văn phong từ 97,8% xuống 97,1%. Không có code, prompt hay cấu hình nào thay đổi. Cách hiểu chính xác nhất là gì?"
    },
    "options": [
     {
@@ -1722,8 +1722,8 @@
    },
    "options": [
     {
-     "en": "Claude Sonnet 5.5 at <code>low</code> or <code>medium</code> effort with streaming, measured on both the fee cases and time to first token.",
-     "vi": "Claude Sonnet 5.5 ở effort <code>low</code> hoặc <code>medium</code> có streaming, đo trên cả các case phí lẫn thời gian tới token đầu tiên."
+     "en": "Claude Sonnet 5.6 at <code>low</code> or <code>medium</code> effort with streaming, measured on both the fee cases and time to first token.",
+     "vi": "Claude Sonnet 5.6 ở effort <code>low</code> hoặc <code>medium</code> có streaming, đo trên cả các case phí lẫn thời gian tới token đầu tiên."
     },
     {
      "en": "Claude Fable 5.2 at <code>high</code>, because the hardest reasoning model makes the fewest fee mistakes in every possible situation.",
@@ -1734,16 +1734,16 @@
      "vi": "Claude Haiku 5.5 ở effort <code>max</code>, vì thinking tối đa luôn thu hẹp khoảng cách với tier lớn hơn với chi phí thấp hơn."
     },
     {
-     "en": "Claude Opus 5.5 through the Message Batches API, so that reasoning quality is high and the price is halved.",
-     "vi": "Claude Opus 5.5 qua Message Batches API, để chất lượng suy luận cao và giá giảm một nửa."
+     "en": "Claude Opus 5.6 through the Message Batches API, so that reasoning quality is high and the price is halved.",
+     "vi": "Claude Opus 5.6 qua Message Batches API, để chất lượng suy luận cao và giá giảm một nửa."
     }
    ],
    "answer": [
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct. Sonnet 5.5 is positioned as the best combination of speed and intelligence, and its guidance for chat and other latency-sensitive work is to start at <code>medium</code> or <code>low</code> effort; streaming delivers the first sentence early. Measuring both quality and time to first token checks the two binding requirements together. <b>B</b> is the slowest, most expensive tier and is meant for when strong models at higher effort still fall short. <b>C</b> trades latency away — <code>max</code> thinks the most and the slowest. <b>D</b> is asynchronous with up to 24-hour turnaround, impossible for live voice.",
-    "vi": "<b>A</b> đúng. Sonnet 5.5 được định vị là cân bằng tốt nhất giữa tốc độ và trí tuệ, và hướng dẫn cho chat cùng các việc nhạy độ trễ là bắt đầu ở effort <code>medium</code> hoặc <code>low</code>; streaming đưa câu đầu tiên ra sớm. Đo cả chất lượng lẫn thời gian tới token đầu tiên kiểm tra cùng lúc hai yêu cầu bắt buộc. <b>B</b> là tier chậm và đắt nhất, dành cho khi model mạnh ở effort cao vẫn chưa đủ. <b>C</b> hy sinh độ trễ — <code>max</code> nghĩ nhiều nhất và chậm nhất. <b>D</b> là bất đồng bộ với thời gian trả kết quả tới 24 giờ, không thể dùng cho giọng nói trực tiếp."
+    "en": "<b>A</b> is correct. Sonnet 5.6 is positioned as the best combination of speed and intelligence, and its guidance is to start at <code>medium</code> effort and test other levels, with <code>low</code> using fewer tokens; streaming delivers the first sentence early. Measuring both quality and time to first token checks the two binding requirements together. <b>B</b> is the slowest, most expensive tier and is meant for when strong models at higher effort still fall short. <b>C</b> trades latency away — <code>max</code> thinks the most and the slowest. <b>D</b> is asynchronous with up to 24-hour turnaround, impossible for live voice.",
+    "vi": "<b>A</b> đúng. Sonnet 5.6 được định vị là cân bằng tốt nhất giữa tốc độ và trí tuệ, và hướng dẫn là bắt đầu ở effort <code>medium</code> rồi thử các mức khác, trong đó <code>low</code> dùng ít token hơn; streaming đưa câu đầu tiên ra sớm. Đo cả chất lượng lẫn thời gian tới token đầu tiên kiểm tra cùng lúc hai yêu cầu bắt buộc. <b>B</b> là tier chậm và đắt nhất, dành cho khi model mạnh ở effort cao vẫn chưa đủ. <b>C</b> hy sinh độ trễ — <code>max</code> nghĩ nhiều nhất và chậm nhất. <b>D</b> là bất đồng bộ với thời gian trả kết quả tới 24 giờ, không thể dùng cho giọng nói trực tiếp."
    }
   },
   {
@@ -1753,8 +1753,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A semiconductor company uses Claude Opus 5.5 for a long-horizon agent that diagnoses failing chip-verification runs over several hours. On its 120-task eval, Opus 5.5 at <code>high</code> solves 71% and at <code>xhigh</code> 74%, but the business target is 85%, and each solved task is worth far more than its token cost. The organization has no data-retention restrictions. What is the most reasonable next step?",
-    "vi": "Một công ty bán dẫn dùng Claude Opus 5.5 cho agent dài hơi chẩn đoán các lượt kiểm chứng chip thất bại, kéo dài nhiều giờ. Trên bộ eval 120 tác vụ, Opus 5.5 ở <code>high</code> giải được 71% và ở <code>xhigh</code> 74%, nhưng mục tiêu kinh doanh là 85%, và mỗi tác vụ giải được có giá trị lớn hơn nhiều so với tiền token. Tổ chức không có ràng buộc lưu giữ dữ liệu. Bước tiếp theo hợp lý nhất là gì?"
+    "en": "A semiconductor company uses Claude Opus 5.6 for a long-horizon agent that diagnoses failing chip-verification runs over several hours. On its 120-task eval, Opus 5.6 at <code>high</code> solves 71% and at <code>xhigh</code> 74%, but the business target is 85%, and each solved task is worth far more than its token cost. The organization has no data-retention restrictions. What is the most reasonable next step?",
+    "vi": "Một công ty bán dẫn dùng Claude Opus 5.6 cho agent dài hơi chẩn đoán các lượt kiểm chứng chip thất bại, kéo dài nhiều giờ. Trên bộ eval 120 tác vụ, Opus 5.6 ở <code>high</code> giải được 71% và ở <code>xhigh</code> 74%, nhưng mục tiêu kinh doanh là 85%, và mỗi tác vụ giải được có giá trị lớn hơn nhiều so với tiền token. Tổ chức không có ràng buộc lưu giữ dữ liệu. Bước tiếp theo hợp lý nhất là gì?"
    },
    "options": [
     {
@@ -1766,20 +1766,20 @@
      "vi": "Chuyển sang subagent Claude Haiku 5.5 cho mọi bước, vì nhiều model nhỏ song song vượt trội một model lớn ở tác vụ dài."
     },
     {
-     "en": "Raise <code>max_tokens</code> on Opus 5.5 to 300,000 with the extended-output beta on synchronous requests.",
-     "vi": "Nâng <code>max_tokens</code> của Opus 5.5 lên 300.000 bằng beta extended-output cho request đồng bộ."
+     "en": "Raise <code>max_tokens</code> on Opus 5.6 to 300,000 with the extended-output beta on synchronous requests.",
+     "vi": "Nâng <code>max_tokens</code> của Opus 5.6 lên 300.000 bằng beta extended-output cho request đồng bộ."
     },
     {
-     "en": "Evaluate Claude Fable 5.2 on the same suite and compare pass rate and cost per solved task against Opus 5.5.",
-     "vi": "Đánh giá Claude Fable 5.2 trên cùng bộ test và so tỉ lệ đạt cùng chi phí mỗi tác vụ giải được với Opus 5.5."
+     "en": "Evaluate Claude Fable 5.2 on the same suite and compare pass rate and cost per solved task against Opus 5.6.",
+     "vi": "Đánh giá Claude Fable 5.2 trên cùng bộ test và so tỉ lệ đạt cùng chi phí mỗi tác vụ giải được với Opus 5.6."
     }
    ],
    "answer": [
     3
    ],
    "explanation": {
-    "en": "<b>D</b> is correct. Anthropic positions Fable 5.2 for demanding reasoning and long-horizon agentic work, specifically when evals on Opus 5.5 at higher effort still fall short — the situation here. Evaluating it on the same suite with cost per solved task keeps the decision evidence-based, and there is no retention restriction blocking a Covered Model. <b>A</b> lowers capability on a capability-bound problem. <b>B</b> lacks support: subagents paid off mainly for work larger than one context or routine work with a long cost tail. <b>C</b> is wrong: the 300K output beta applies only to the Message Batches API, and output length isn't the bottleneck.",
-    "vi": "<b>D</b> đúng. Anthropic định vị Fable 5.2 cho suy luận khó và việc agentic dài hơi, cụ thể là khi eval trên Opus 5.5 ở effort cao vẫn chưa đạt — đúng tình huống này. Đánh giá trên cùng bộ test kèm chi phí mỗi tác vụ giải được giữ quyết định dựa trên bằng chứng, và không có ràng buộc lưu giữ nào chặn một Covered Model. <b>A</b> giảm năng lực trong khi vấn đề bị giới hạn bởi năng lực. <b>B</b> thiếu cơ sở: subagent chủ yếu có lợi cho việc lớn hơn một context hoặc việc thường quy có đuôi chi phí dài. <b>C</b> sai: beta output 300K chỉ áp dụng cho Message Batches API, và độ dài output không phải nút thắt."
+    "en": "<b>D</b> is correct. Anthropic positions Fable 5.2 for demanding reasoning and long-horizon agentic work, specifically when evals on Opus 5.6 at higher effort still fall short — the situation here. Evaluating it on the same suite with cost per solved task keeps the decision evidence-based, and there is no retention restriction blocking a Covered Model. <b>A</b> lowers capability on a capability-bound problem. <b>B</b> lacks support: subagents paid off mainly for work larger than one context or routine work with a long cost tail. <b>C</b> is wrong: the 300K output beta applies only to the Message Batches API, and output length isn't the bottleneck.",
+    "vi": "<b>D</b> đúng. Anthropic định vị Fable 5.2 cho suy luận khó và việc agentic dài hơi, cụ thể là khi eval trên Opus 5.6 ở effort cao vẫn chưa đạt — đúng tình huống này. Đánh giá trên cùng bộ test kèm chi phí mỗi tác vụ giải được giữ quyết định dựa trên bằng chứng, và không có ràng buộc lưu giữ nào chặn một Covered Model. <b>A</b> giảm năng lực trong khi vấn đề bị giới hạn bởi năng lực. <b>B</b> thiếu cơ sở: subagent chủ yếu có lợi cho việc lớn hơn một context hoặc việc thường quy có đuôi chi phí dài. <b>C</b> sai: beta output 300K chỉ áp dụng cho Message Batches API, và độ dài output không phải nút thắt."
    }
   },
   {
@@ -1825,8 +1825,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A database-tooling startup uses Claude Opus 5.5 to write schema-migration scripts. Every script is validated by running it against a disposable copy of the database plus a test suite. At <code>high</code> effort the pass rate is 93% at a cost the CFO finds too high; at <code>low</code> it is 85% at well under half the cost. Users can tolerate extra latency on the occasional hard migration. Which policy best balances cost and quality?",
-    "vi": "Một startup công cụ cơ sở dữ liệu dùng Claude Opus 5.5 để viết script migration schema. Mọi script được kiểm chứng bằng cách chạy trên bản sao database dùng một lần cộng bộ test. Ở effort <code>high</code> tỉ lệ đạt là 93% với chi phí mà CFO thấy quá cao; ở <code>low</code> là 85% với chi phí chưa tới một nửa. Người dùng chấp nhận độ trễ thêm cho những migration khó thỉnh thoảng gặp. Chính sách nào cân bằng tốt nhất chi phí và chất lượng?"
+    "en": "A database-tooling startup uses Claude Opus 5.6 to write schema-migration scripts. Every script is validated by running it against a disposable copy of the database plus a test suite. At <code>high</code> effort the pass rate is 93% at a cost the CFO finds too high; at <code>low</code> it is 85% at well under half the cost. Users can tolerate extra latency on the occasional hard migration. Which policy best balances cost and quality?",
+    "vi": "Một startup công cụ cơ sở dữ liệu dùng Claude Opus 5.6 để viết script migration schema. Mọi script được kiểm chứng bằng cách chạy trên bản sao database dùng một lần cộng bộ test. Ở effort <code>high</code> tỉ lệ đạt là 93% với chi phí mà CFO thấy quá cao; ở <code>low</code> là 85% với chi phí chưa tới một nửa. Người dùng chấp nhận độ trễ thêm cho những migration khó thỉnh thoảng gặp. Chính sách nào cân bằng tốt nhất chi phí và chất lượng?"
    },
    "options": [
     {
@@ -1861,8 +1861,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A consulting firm's research agent on Claude Opus 5.5 at default effort answers client questions through a single chain of dependent web searches that fits comfortably in one context window. An architect proposes an orchestrator design — Opus 5.5 delegating every search to Claude Haiku 5.5 subagents — to cut cost by about 40%. No effort tuning has been done yet. What should the team do first?",
-    "vi": "Agent nghiên cứu của một công ty tư vấn chạy trên Claude Opus 5.5 ở effort mặc định, trả lời câu hỏi khách hàng qua một chuỗi tìm kiếm web phụ thuộc nhau, vừa gọn trong một context window. Một kiến trúc sư đề xuất thiết kế orchestrator — Opus 5.5 giao mọi lượt tìm kiếm cho subagent Claude Haiku 5.5 — để cắt khoảng 40% chi phí. Chưa ai tinh chỉnh effort. Đội nên làm gì trước tiên?"
+    "en": "A consulting firm's research agent on Claude Opus 5.6 at default effort answers client questions through a single chain of dependent web searches that fits comfortably in one context window. An architect proposes an orchestrator design — Opus 5.6 delegating every search to Claude Haiku 5.5 subagents — to cut cost by about 40%. No effort tuning has been done yet. What should the team do first?",
+    "vi": "Agent nghiên cứu của một công ty tư vấn chạy trên Claude Opus 5.6 ở effort mặc định, trả lời câu hỏi khách hàng qua một chuỗi tìm kiếm web phụ thuộc nhau, vừa gọn trong một context window. Một kiến trúc sư đề xuất thiết kế orchestrator — Opus 5.6 giao mọi lượt tìm kiếm cho subagent Claude Haiku 5.5 — để cắt khoảng 40% chi phí. Chưa ai tinh chỉnh effort. Đội nên làm gì trước tiên?"
    },
    "options": [
     {
@@ -1874,8 +1874,8 @@
      "vi": "Xây orchestrator ngay, vì giao việc cho model rẻ hơn luôn giảm chi phí ở các tác vụ nghiên cứu nhiều bước."
     },
     {
-     "en": "Replace Opus 5.5 entirely with Claude Haiku 5.5 at <code>max</code> effort, which matches Opus quality at a lower price.",
-     "vi": "Thay hẳn Opus 5.5 bằng Claude Haiku 5.5 ở effort <code>max</code>, vốn bằng chất lượng Opus với giá thấp hơn."
+     "en": "Replace Opus 5.6 entirely with Claude Haiku 5.5 at <code>max</code> effort, which matches Opus quality at a lower price.",
+     "vi": "Thay hẳn Opus 5.6 bằng Claude Haiku 5.5 ở effort <code>max</code>, vốn bằng chất lượng Opus với giá thấp hơn."
     },
     {
      "en": "Add Claude Fable 5.2 as an advisor so that subagent mistakes are caught, then measure the combined cost.",
@@ -2051,8 +2051,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "After upgrading its procurement agent from Claude Opus 4.7 to Claude Opus 5.5, a manufacturer sees the same pass rate on its eval but 45% more tool calls and output tokens per task. The system prompt, written two years ago, says “Always verify every figure twice by re-querying the source” and “Write out a numbered step-by-step plan before every action.” What is the most effective first change?",
-    "vi": "Sau khi nâng cấp agent mua sắm từ Claude Opus 4.7 lên Claude Opus 5.5, một nhà sản xuất thấy tỉ lệ đạt eval không đổi nhưng số tool call và token output mỗi tác vụ tăng 45%. System prompt viết từ hai năm trước có câu “Luôn kiểm tra mọi con số hai lần bằng cách truy vấn lại nguồn” và “Viết kế hoạch từng bước có đánh số trước mọi hành động.” Thay đổi đầu tiên hiệu quả nhất là gì?"
+    "en": "After upgrading its procurement agent from Claude Opus 4.7 to Claude Opus 5.6, a manufacturer sees the same pass rate on its eval but 45% more tool calls and output tokens per task. The system prompt, written two years ago, says “Always verify every figure twice by re-querying the source” and “Write out a numbered step-by-step plan before every action.” What is the most effective first change?",
+    "vi": "Sau khi nâng cấp agent mua sắm từ Claude Opus 4.7 lên Claude Opus 5.6, một nhà sản xuất thấy tỉ lệ đạt eval không đổi nhưng số tool call và token output mỗi tác vụ tăng 45%. System prompt viết từ hai năm trước có câu “Luôn kiểm tra mọi con số hai lần bằng cách truy vấn lại nguồn” và “Viết kế hoạch từng bước có đánh số trước mọi hành động.” Thay đổi đầu tiên hiệu quả nhất là gì?"
    },
    "options": [
     {
@@ -2060,8 +2060,8 @@
      "vi": "Quay lại Opus 4.7, vì model mới về bản chất kém hiệu quả hơn khi dùng tool."
     },
     {
-     "en": "Audit the prompt against Opus 5.5, remove compensations written for older models, and re-run the eval to confirm.",
-     "vi": "Audit prompt theo Opus 5.5, bỏ các câu bù viết cho model cũ, và chạy lại eval để xác nhận."
+     "en": "Audit the prompt against Opus 5.6, remove compensations written for older models, and re-run the eval to confirm.",
+     "vi": "Audit prompt theo Opus 5.6, bỏ các câu bù viết cho model cũ, và chạy lại eval để xác nhận."
     },
     {
      "en": "Cap tool calls per task at a fixed number in the harness so the agent can never exceed its old per-task average.",
@@ -2087,13 +2087,13 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "An airline's rebooking assistant passed offline evals on Claude Sonnet 5.5 after migrating from Claude Sonnet 5. Production traffic includes rare edge cases (multi-leg partner itineraries, minors travelling alone) that the eval covers thinly. The model ID is set in a config file deployed separately from code. Which rollout plan best manages the behavior-change risk?",
-    "vi": "Trợ lý đổi vé của một hãng hàng không đã qua eval offline trên Claude Sonnet 5.5 sau khi migration từ Claude Sonnet 5. Traffic production có các case biên hiếm (hành trình nhiều chặng với hãng đối tác, trẻ vị thành niên đi một mình) mà bộ eval chỉ bao phủ mỏng. Model ID được đặt trong file config triển khai tách rời khỏi code. Kế hoạch triển khai nào quản lý tốt nhất rủi ro thay đổi hành vi?"
+    "en": "An airline's rebooking assistant passed offline evals on Claude Sonnet 5.6 after migrating from Claude Sonnet 5. Production traffic includes rare edge cases (multi-leg partner itineraries, minors travelling alone) that the eval covers thinly. The model ID is set in a config file deployed separately from code. Which rollout plan best manages the behavior-change risk?",
+    "vi": "Trợ lý đổi vé của một hãng hàng không đã qua eval offline trên Claude Sonnet 5.6 sau khi migration từ Claude Sonnet 5. Traffic production có các case biên hiếm (hành trình nhiều chặng với hãng đối tác, trẻ vị thành niên đi một mình) mà bộ eval chỉ bao phủ mỏng. Model ID được đặt trong file config triển khai tách rời khỏi code. Kế hoạch triển khai nào quản lý tốt nhất rủi ro thay đổi hành vi?"
    },
    "options": [
     {
-     "en": "Shadow Sonnet 5.5 on a slice of live traffic against Sonnet 5, then cut over by config and keep the suite running.",
-     "vi": "Chạy shadow Sonnet 5.5 trên một phần traffic thật so với Sonnet 5, rồi chuyển hẳn bằng config và giữ bộ test chạy tiếp."
+     "en": "Shadow Sonnet 5.6 on a slice of live traffic against Sonnet 5, then cut over by config and keep the suite running.",
+     "vi": "Chạy shadow Sonnet 5.6 trên một phần traffic thật so với Sonnet 5, rồi chuyển hẳn bằng config và giữ bộ test chạy tiếp."
     },
     {
      "en": "Switch all traffic at once on a low-traffic night, since offline evals already passed and edge cases are rare.",
@@ -2123,8 +2123,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "An online grocer's shopping assistant on Claude Sonnet 5.5 builds its <code>system</code> array as: a block with the signed-in customer's name, cart contents and loyalty tier, then a 35,000-token block of store policies and recipes, which carries <code>cache_control</code>. Usage shows a large <code>cache_creation_input_tokens</code> on nearly every request and <code>cache_read_input_tokens</code> near zero. What is the most effective fix?",
-    "vi": "Trợ lý mua sắm của một siêu thị trực tuyến trên Claude Sonnet 5.5 dựng mảng <code>system</code> như sau: một block chứa tên khách đăng nhập, giỏ hàng và hạng thành viên, sau đó là block 35.000 token về chính sách cửa hàng và công thức nấu ăn, có gắn <code>cache_control</code>. Usage cho thấy <code>cache_creation_input_tokens</code> lớn ở gần như mọi request và <code>cache_read_input_tokens</code> gần bằng 0. Cách sửa hiệu quả nhất là gì?"
+    "en": "An online grocer's shopping assistant on Claude Sonnet 5.6 builds its <code>system</code> array as: a block with the signed-in customer's name, cart contents and loyalty tier, then a 35,000-token block of store policies and recipes, which carries <code>cache_control</code>. Usage shows a large <code>cache_creation_input_tokens</code> on nearly every request and <code>cache_read_input_tokens</code> near zero. What is the most effective fix?",
+    "vi": "Trợ lý mua sắm của một siêu thị trực tuyến trên Claude Sonnet 5.6 dựng mảng <code>system</code> như sau: một block chứa tên khách đăng nhập, giỏ hàng và hạng thành viên, sau đó là block 35.000 token về chính sách cửa hàng và công thức nấu ăn, có gắn <code>cache_control</code>. Usage cho thấy <code>cache_creation_input_tokens</code> lớn ở gần như mọi request và <code>cache_read_input_tokens</code> gần bằng 0. Cách sửa hiệu quả nhất là gì?"
    },
    "options": [
     {
@@ -2184,8 +2184,8 @@
     0
    ],
    "explanation": {
-    "en": "<b>A</b> is correct. Each model has a minimum cacheable prompt length: 4,096 tokens on Opus 4.6 (and Haiku 4.5), 1,024 on Sonnet 4.6 and Opus 4.8, and 512 on current models such as Opus 5.5. Below the minimum the API processes the prompt without caching and returns no error — both usage fields are 0. Anthropic suggests expanding a frequently reused prompt to reach the minimum (reads are cheap enough that it can cost less overall), and current models' lower minimum is another path. <b>B</b> is wrong: no header is needed. <b>C</b> would mark a block that varies. <b>D</b> is wrong: TTL doesn't change the minimum.",
-    "vi": "<b>A</b> đúng. Mỗi model có độ dài prompt tối thiểu để cache: 4.096 token trên Opus 4.6 (và Haiku 4.5), 1.024 trên Sonnet 4.6 và Opus 4.8, và 512 trên các model hiện tại như Opus 5.5. Dưới mức tối thiểu, API xử lý prompt mà không cache và không báo lỗi — cả hai trường usage bằng 0. Anthropic gợi ý mở rộng prompt dùng thường xuyên cho đủ mức tối thiểu (lượt đọc đủ rẻ để tổng chi phí có thể thấp hơn), và mức tối thiểu thấp hơn của model hiện tại là một hướng khác. <b>B</b> sai: không cần header nào. <b>C</b> sẽ đánh dấu một block thay đổi liên tục. <b>D</b> sai: TTL không đổi mức tối thiểu."
+    "en": "<b>A</b> is correct. Each model has a minimum cacheable prompt length: 4,096 tokens on Opus 4.6 (and Haiku 4.5), 1,024 on Sonnet 4.6 and Opus 4.8, and 512 on current models such as Opus 5.6. Below the minimum the API processes the prompt without caching and returns no error — both usage fields are 0. Anthropic suggests expanding a frequently reused prompt to reach the minimum (reads are cheap enough that it can cost less overall), and current models' lower minimum is another path. <b>B</b> is wrong: no header is needed. <b>C</b> would mark a block that varies. <b>D</b> is wrong: TTL doesn't change the minimum.",
+    "vi": "<b>A</b> đúng. Mỗi model có độ dài prompt tối thiểu để cache: 4.096 token trên Opus 4.6 (và Haiku 4.5), 1.024 trên Sonnet 4.6 và Opus 4.8, và 512 trên các model hiện tại như Opus 5.6. Dưới mức tối thiểu, API xử lý prompt mà không cache và không báo lỗi — cả hai trường usage bằng 0. Anthropic gợi ý mở rộng prompt dùng thường xuyên cho đủ mức tối thiểu (lượt đọc đủ rẻ để tổng chi phí có thể thấp hơn), và mức tối thiểu thấp hơn của model hiện tại là một hướng khác. <b>B</b> sai: không cần header nào. <b>C</b> sẽ đánh dấu một block thay đổi liên tục. <b>D</b> sai: TTL không đổi mức tối thiểu."
    }
   },
   {
@@ -2195,8 +2195,8 @@
    "select": 2,
    "difficulty": 2,
    "stem": {
-    "en": "A B2B insurance SaaS answers one broker question per request on Claude Opus 5.5. Each request contains: 30 tool definitions and a system prompt (change about monthly), then that broker firm's 60,000-token underwriting guide (changes when the firm updates it, a few times a year), then the broker's question with a timestamp. Hundreds of firms each send many questions per hour. Where should the cache breakpoints go? (Choose TWO.)",
-    "vi": "Một SaaS bảo hiểm B2B trả lời một câu hỏi của môi giới cho mỗi request trên Claude Opus 5.5. Mỗi request gồm: 30 định nghĩa tool và system prompt (đổi khoảng hằng tháng), sau đó là cẩm nang thẩm định 60.000 token của công ty môi giới đó (đổi khi công ty cập nhật, vài lần mỗi năm), rồi đến câu hỏi của môi giới kèm timestamp. Hàng trăm công ty, mỗi công ty gửi nhiều câu hỏi mỗi giờ. Nên đặt cache breakpoint ở đâu? (Chọn HAI.)"
+    "en": "A B2B insurance SaaS answers one broker question per request on Claude Opus 5.6. Each request contains: 30 tool definitions and a system prompt (change about monthly), then that broker firm's 60,000-token underwriting guide (changes when the firm updates it, a few times a year), then the broker's question with a timestamp. Hundreds of firms each send many questions per hour. Where should the cache breakpoints go? (Choose TWO.)",
+    "vi": "Một SaaS bảo hiểm B2B trả lời một câu hỏi của môi giới cho mỗi request trên Claude Opus 5.6. Mỗi request gồm: 30 định nghĩa tool và system prompt (đổi khoảng hằng tháng), sau đó là cẩm nang thẩm định 60.000 token của công ty môi giới đó (đổi khi công ty cập nhật, vài lần mỗi năm), rồi đến câu hỏi của môi giới kèm timestamp. Hàng trăm công ty, mỗi công ty gửi nhiều câu hỏi mỗi giờ. Nên đặt cache breakpoint ở đâu? (Chọn HAI.)"
    },
    "options": [
     {
@@ -2236,8 +2236,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "A code-search agent on Claude Sonnet 5.5 marks only the last content block of each request with <code>cache_control</code>. Its harness records every step as a short text note followed by a single tool call and result, so one agent turn adds about 25 non-consecutive blocks. The cost dashboard shows near-zero cache reads on every turn after the first, although the earlier history never changes. What change restores cache hits?",
-    "vi": "Một agent tìm kiếm code trên Claude Sonnet 5.5 chỉ đánh dấu <code>cache_control</code> ở content block cuối của mỗi request. Harness ghi mỗi bước thành một ghi chú văn bản ngắn rồi tới một tool call và kết quả, nên mỗi lượt agent thêm khoảng 25 block không liên tiếp. Dashboard chi phí cho thấy lượt đọc cache gần bằng 0 ở mọi lượt sau lượt đầu, dù lịch sử trước đó không bao giờ thay đổi. Thay đổi nào khôi phục cache hit?"
+    "en": "A code-search agent on Claude Sonnet 5.6 marks only the last content block of each request with <code>cache_control</code>. Its harness records every step as a short text note followed by a single tool call and result, so one agent turn adds about 25 non-consecutive blocks. The cost dashboard shows near-zero cache reads on every turn after the first, although the earlier history never changes. What change restores cache hits?",
+    "vi": "Một agent tìm kiếm code trên Claude Sonnet 5.6 chỉ đánh dấu <code>cache_control</code> ở content block cuối của mỗi request. Harness ghi mỗi bước thành một ghi chú văn bản ngắn rồi tới một tool call và kết quả, nên mỗi lượt agent thêm khoảng 25 block không liên tiếp. Dashboard chi phí cho thấy lượt đọc cache gần bằng 0 ở mọi lượt sau lượt đầu, dù lịch sử trước đó không bao giờ thay đổi. Thay đổi nào khôi phục cache hit?"
    },
    "options": [
     {
@@ -2272,8 +2272,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "An insurance analytics team runs a nightly eval: 400 requests to Claude Opus 5.5 that share an identical 50,000-token prefix with a breakpoint at its end, each followed by a different test question. The runner fires all 400 requests at the same instant. Usage shows <code>cache_creation_input_tokens</code> of about 50,000 on almost every request and almost no reads. What is the best fix?",
-    "vi": "Một đội phân tích bảo hiểm chạy eval hằng đêm: 400 request tới Claude Opus 5.5 dùng chung prefix 50.000 token giống hệt nhau với breakpoint ở cuối, mỗi request theo sau là một câu hỏi test khác nhau. Trình chạy bắn cả 400 request cùng một lúc. Usage cho thấy <code>cache_creation_input_tokens</code> khoảng 50.000 ở gần như mọi request và gần như không có lượt đọc. Cách sửa tốt nhất là gì?"
+    "en": "An insurance analytics team runs a nightly eval: 400 requests to Claude Opus 5.6 that share an identical 50,000-token prefix with a breakpoint at its end, each followed by a different test question. The runner fires all 400 requests at the same instant. Usage shows <code>cache_creation_input_tokens</code> of about 50,000 on almost every request and almost no reads. What is the best fix?",
+    "vi": "Một đội phân tích bảo hiểm chạy eval hằng đêm: 400 request tới Claude Opus 5.6 dùng chung prefix 50.000 token giống hệt nhau với breakpoint ở cuối, mỗi request theo sau là một câu hỏi test khác nhau. Trình chạy bắn cả 400 request cùng một lúc. Usage cho thấy <code>cache_creation_input_tokens</code> khoảng 50.000 ở gần như mọi request và gần như không có lượt đọc. Cách sửa tốt nhất là gì?"
    },
    "options": [
     {
@@ -2308,8 +2308,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "A Go service drives a multi-turn agent on Claude Sonnet 5.5. Between turns it decodes each assistant message into Go maps and re-encodes the history before the next request. Cache reads fluctuate unpredictably: some turns read the whole history, others only up to the first <code>tool_use</code> block. Prompts, tools and settings are otherwise identical. What is the most likely cause and fix?",
-    "vi": "Một service Go điều khiển agent nhiều lượt trên Claude Sonnet 5.5. Giữa các lượt, nó giải mã từng assistant message thành map của Go rồi mã hóa lại lịch sử trước request tiếp theo. Lượt đọc cache dao động khó đoán: có lượt đọc được toàn bộ lịch sử, có lượt chỉ tới block <code>tool_use</code> đầu tiên. Ngoài ra prompt, tool và thiết lập đều giống hệt. Nguyên nhân khả dĩ nhất và cách sửa là gì?"
+    "en": "A Go service drives a multi-turn agent on Claude Sonnet 5.6. Between turns it decodes each assistant message into Go maps and re-encodes the history before the next request. Cache reads fluctuate unpredictably: some turns read the whole history, others only up to the first <code>tool_use</code> block. Prompts, tools and settings are otherwise identical. What is the most likely cause and fix?",
+    "vi": "Một service Go điều khiển agent nhiều lượt trên Claude Sonnet 5.6. Giữa các lượt, nó giải mã từng assistant message thành map của Go rồi mã hóa lại lịch sử trước request tiếp theo. Lượt đọc cache dao động khó đoán: có lượt đọc được toàn bộ lịch sử, có lượt chỉ tới block <code>tool_use</code> đầu tiên. Ngoài ra prompt, tool và thiết lập đều giống hệt. Nguyên nhân khả dĩ nhất và cách sửa là gì?"
    },
    "options": [
     {
@@ -2317,8 +2317,8 @@
      "vi": "Mã hóa lại làm xáo thứ tự key JSON trong input của <code>tool_use</code>; dùng thứ tự key ổn định hoặc gửi lại block như đã nhận."
     },
     {
-     "en": "Sonnet 5.5 does not cache <code>tool_use</code> blocks at all; mark the first tool call with its own breakpoint to include it.",
-     "vi": "Sonnet 5.5 không cache block <code>tool_use</code>; đánh dấu tool call đầu tiên bằng breakpoint riêng để đưa nó vào."
+     "en": "Sonnet 5.6 does not cache <code>tool_use</code> blocks at all; mark the first tool call with its own breakpoint to include it.",
+     "vi": "Sonnet 5.6 không cache block <code>tool_use</code>; đánh dấu tool call đầu tiên bằng breakpoint riêng để đưa nó vào."
     },
     {
      "en": "The 5-minute TTL is expiring mid-conversation; move to the 1-hour TTL to stabilize reads across turns.",
@@ -2344,8 +2344,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A legal-research assistant on Claude Opus 5.5 keeps a 120,000-token case file in each conversation's cached prefix. Lawyers typically ask a question, read for 10 to 40 minutes, then ask a follow-up; few gaps exceed an hour. With the default cache, most follow-ups show a full cache write instead of a read. Which change most directly reduces this cost?",
-    "vi": "Một trợ lý nghiên cứu pháp lý trên Claude Opus 5.5 giữ hồ sơ vụ án 120.000 token trong prefix đã cache của mỗi hội thoại. Luật sư thường hỏi một câu, đọc 10 đến 40 phút, rồi hỏi tiếp; ít khoảng nghỉ nào vượt quá một giờ. Với cache mặc định, đa số câu hỏi tiếp theo cho thấy ghi cache toàn bộ thay vì đọc. Thay đổi nào giảm chi phí này trực tiếp nhất?"
+    "en": "A legal-research assistant on Claude Opus 5.6 keeps a 120,000-token case file in each conversation's cached prefix. Lawyers typically ask a question, read for 10 to 40 minutes, then ask a follow-up; few gaps exceed an hour. With the default cache, most follow-ups show a full cache write instead of a read. Which change most directly reduces this cost?",
+    "vi": "Một trợ lý nghiên cứu pháp lý trên Claude Opus 5.6 giữ hồ sơ vụ án 120.000 token trong prefix đã cache của mỗi hội thoại. Luật sư thường hỏi một câu, đọc 10 đến 40 phút, rồi hỏi tiếp; ít khoảng nghỉ nào vượt quá một giờ. Với cache mặc định, đa số câu hỏi tiếp theo cho thấy ghi cache toàn bộ thay vì đọc. Thay đổi nào giảm chi phí này trực tiếp nhất?"
    },
    "options": [
     {
@@ -2380,8 +2380,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "A telecom's support bot on Claude Sonnet 5.5 ($2 per MTok input) sends a 20,000-token prefix of tools and policies with every request. It handles 10,000 requests a day, spread evenly, and today uses no caching. The team adds a breakpoint at the end of the prefix; traffic is steady enough that the entry essentially never expires. Ignoring the handful of writes, what will that prefix cost per day after the change?",
-    "vi": "Bot hỗ trợ của một nhà mạng trên Claude Sonnet 5.5 ($2 mỗi MTok input) gửi prefix 20.000 token gồm tool và chính sách cùng mọi request. Bot xử lý 10.000 request mỗi ngày, rải đều, và hiện không dùng cache. Đội thêm breakpoint ở cuối prefix; traffic đều tới mức entry gần như không bao giờ hết hạn. Bỏ qua vài lượt ghi, chi phí cho prefix đó mỗi ngày sau thay đổi là bao nhiêu?"
+    "en": "A telecom's support bot on Claude Sonnet 5.6 ($2 per MTok input) sends a 20,000-token prefix of tools and policies with every request. It handles 10,000 requests a day, spread evenly, and today uses no caching. The team adds a breakpoint at the end of the prefix; traffic is steady enough that the entry essentially never expires. Ignoring the handful of writes, what will that prefix cost per day after the change?",
+    "vi": "Bot hỗ trợ của một nhà mạng trên Claude Sonnet 5.6 ($2 mỗi MTok input) gửi prefix 20.000 token gồm tool và chính sách cùng mọi request. Bot xử lý 10.000 request mỗi ngày, rải đều, và hiện không dùng cache. Đội thêm breakpoint ở cuối prefix; traffic đều tới mức entry gần như không bao giờ hết hạn. Bỏ qua vài lượt ghi, chi phí cho prefix đó mỗi ngày sau thay đổi là bao nhiêu?"
    },
    "options": [
     {
@@ -2389,8 +2389,8 @@
      "vi": "Khoảng $40 mỗi ngày, vì lượt đọc cache tốn 10% giá input gốc trên mọi model."
     },
     {
-     "en": "About $20 per day, because Sonnet 5.5 cache reads cost 0.05x the input price, or $0.10 per MTok.",
-     "vi": "Khoảng $20 mỗi ngày, vì lượt đọc cache của Sonnet 5.5 tốn 0.05x giá input, tức $0.10 mỗi MTok."
+     "en": "About $20 per day, because Sonnet 5.6 cache reads cost 0.05x the input price, or $0.10 per MTok.",
+     "vi": "Khoảng $20 mỗi ngày, vì lượt đọc cache của Sonnet 5.6 tốn 0.05x giá input, tức $0.10 mỗi MTok."
     },
     {
      "en": "About $500 per day, because every request pays the 1.25x cache-write price for the prefix.",
@@ -2405,8 +2405,8 @@
     1
    ],
    "explanation": {
-    "en": "<b>B</b> is correct. The prefix volume is 20,000 × 10,000 = 200M tokens a day, which costs $400 uncached at $2/MTok. Sonnet 5.5 (like Opus 5.5) prices cache hits at 0.05x base input, $0.10/MTok, so 200M reads cost about $20 — a 95% cut on that component. <b>A</b> uses the standard 0.1x multiplier, which applies to other models but not Sonnet 5.5. <b>C</b> describes a broken cache where every request writes; it would cost more than no caching. <b>D</b> confuses caching with batch pricing; the two discounts are different and can stack.",
-    "vi": "<b>B</b> đúng. Khối lượng prefix là 20.000 × 10.000 = 200 triệu token mỗi ngày, tốn $400 khi không cache với giá $2/MTok. Sonnet 5.5 (giống Opus 5.5) tính cache hit ở 0.05x giá input gốc, $0.10/MTok, nên 200 triệu token đọc tốn khoảng $20 — giảm 95% cho phần này. <b>A</b> dùng hệ số 0.1x tiêu chuẩn, áp dụng cho model khác chứ không phải Sonnet 5.5. <b>C</b> mô tả cache hỏng khi request nào cũng ghi; còn đắt hơn không cache. <b>D</b> nhầm cache với giá batch; hai mức giảm khác nhau và có thể cộng dồn."
+    "en": "<b>B</b> is correct. The prefix volume is 20,000 × 10,000 = 200M tokens a day, which costs $400 uncached at $2/MTok. Sonnet 5.6 (like Opus 5.6) prices cache hits at 0.05x base input, $0.10/MTok, so 200M reads cost about $20 — a 95% cut on that component. <b>A</b> uses the standard 0.1x multiplier, which applies to other models but not Sonnet 5.6. <b>C</b> describes a broken cache where every request writes; it would cost more than no caching. <b>D</b> confuses caching with batch pricing; the two discounts are different and can stack.",
+    "vi": "<b>B</b> đúng. Khối lượng prefix là 20.000 × 10.000 = 200 triệu token mỗi ngày, tốn $400 khi không cache với giá $2/MTok. Sonnet 5.6 (giống Opus 5.6) tính cache hit ở 0.05x giá input gốc, $0.10/MTok, nên 200 triệu token đọc tốn khoảng $20 — giảm 95% cho phần này. <b>A</b> dùng hệ số 0.1x tiêu chuẩn, áp dụng cho model khác chứ không phải Sonnet 5.6. <b>C</b> mô tả cache hỏng khi request nào cũng ghi; còn đắt hơn không cache. <b>D</b> nhầm cache với giá batch; hai mức giảm khác nhau và có thể cộng dồn."
    }
   },
   {
@@ -2416,8 +2416,8 @@
    "select": 2,
    "difficulty": 2,
    "stem": {
-    "en": "A commercial-property firm must summarize about 40,000 lease documents each night with Claude Sonnet 5.5; analysts read the summaries after 9 a.m. Every request shares the same 8,000-token instructions and examples, followed by one lease. The team is building the job on the Message Batches API. Which TWO design choices are correct? (Choose TWO.)",
-    "vi": "Một công ty bất động sản thương mại phải tóm tắt khoảng 40.000 hợp đồng thuê mỗi đêm bằng Claude Sonnet 5.5; chuyên viên đọc bản tóm tắt sau 9 giờ sáng. Mọi request dùng chung 8.000 token chỉ dẫn và ví dụ, rồi tới một hợp đồng. Đội đang xây job trên Message Batches API. HAI lựa chọn thiết kế nào đúng? (Chọn HAI.)"
+    "en": "A commercial-property firm must summarize about 40,000 lease documents each night with Claude Sonnet 5.6; analysts read the summaries after 9 a.m. Every request shares the same 8,000-token instructions and examples, followed by one lease. The team is building the job on the Message Batches API. Which TWO design choices are correct? (Choose TWO.)",
+    "vi": "Một công ty bất động sản thương mại phải tóm tắt khoảng 40.000 hợp đồng thuê mỗi đêm bằng Claude Sonnet 5.6; chuyên viên đọc bản tóm tắt sau 9 giờ sáng. Mọi request dùng chung 8.000 token chỉ dẫn và ví dụ, rồi tới một hợp đồng. Đội đang xây job trên Message Batches API. HAI lựa chọn thiết kế nào đúng? (Chọn HAI.)"
    },
    "options": [
     {
@@ -2457,8 +2457,8 @@
    "select": 2,
    "difficulty": 3,
    "stem": {
-    "en": "A law firm processes client documents on Claude Sonnet 5.5 under a Legacy zero data retention (ZDR) arrangement. A nightly job classifies 30,000 documents with the same 12,000-token instructions, and the partners want the bill cut substantially. Results are needed by morning. Which TWO levers can the firm use without breaking its data-handling arrangement? (Choose TWO.)",
-    "vi": "Một công ty luật xử lý tài liệu khách hàng trên Claude Sonnet 5.5 theo thỏa thuận Legacy zero data retention (ZDR). Một job hằng đêm phân loại 30.000 tài liệu với cùng 12.000 token chỉ dẫn, và các luật sư điều hành muốn giảm hóa đơn đáng kể. Kết quả cần có trước buổi sáng. HAI đòn bẩy nào công ty dùng được mà không phá vỡ thỏa thuận xử lý dữ liệu? (Chọn HAI.)"
+    "en": "A law firm processes client documents on Claude Sonnet 5.6 under a Legacy zero data retention (ZDR) arrangement. A nightly job classifies 30,000 documents with the same 12,000-token instructions, and the partners want the bill cut substantially. Results are needed by morning. Which TWO levers can the firm use without breaking its data-handling arrangement? (Choose TWO.)",
+    "vi": "Một công ty luật xử lý tài liệu khách hàng trên Claude Sonnet 5.6 theo thỏa thuận Legacy zero data retention (ZDR). Một job hằng đêm phân loại 30.000 tài liệu với cùng 12.000 token chỉ dẫn, và các luật sư điều hành muốn giảm hóa đơn đáng kể. Kết quả cần có trước buổi sáng. HAI đòn bẩy nào công ty dùng được mà không phá vỡ thỏa thuận xử lý dữ liệu? (Chọn HAI.)"
    },
    "options": [
     {
@@ -2498,8 +2498,8 @@
    "select": 2,
    "difficulty": 2,
    "stem": {
-    "en": "A wealth-management firm generates client portfolio reviews with Claude Sonnet 5.5 at <code>xhigh</code> effort. Usage analysis shows output tokens are about 70% of spend: responses average 3,800 output tokens, of which about 2,900 are thinking, and the reviews themselves follow a fixed one-page template that advisors say is longer than they read. Which TWO changes target the dominant cost driver? (Choose TWO.)",
-    "vi": "Một công ty quản lý tài sản tạo báo cáo danh mục cho khách bằng Claude Sonnet 5.5 ở effort <code>xhigh</code>. Phân tích usage cho thấy token output chiếm khoảng 70% chi phí: response trung bình 3.800 token output, trong đó khoảng 2.900 là thinking, và bản báo cáo theo mẫu một trang cố định mà cố vấn nói là dài hơn mức họ đọc. HAI thay đổi nào nhắm đúng yếu tố chi phí lớn nhất? (Chọn HAI.)"
+    "en": "A wealth-management firm generates client portfolio reviews with Claude Sonnet 5.6 at <code>xhigh</code> effort. Usage analysis shows output tokens are about 70% of spend: responses average 3,800 output tokens, of which about 2,900 are thinking, and the reviews themselves follow a fixed one-page template that advisors say is longer than they read. Which TWO changes target the dominant cost driver? (Choose TWO.)",
+    "vi": "Một công ty quản lý tài sản tạo báo cáo danh mục cho khách bằng Claude Sonnet 5.6 ở effort <code>xhigh</code>. Phân tích usage cho thấy token output chiếm khoảng 70% chi phí: response trung bình 3.800 token output, trong đó khoảng 2.900 là thinking, và bản báo cáo theo mẫu một trang cố định mà cố vấn nói là dài hơn mức họ đọc. HAI thay đổi nào nhắm đúng yếu tố chi phí lớn nhất? (Chọn HAI.)"
    },
    "options": [
     {
@@ -2528,8 +2528,8 @@
     4
    ],
    "explanation": {
-    "en": "<b>B</b> and <b>E</b> are correct. Thinking tokens are billed as output and are most of it here, and effort is the calibrated control for how much the model thinks; step down only as far as evals allow (B). Output costs five times input on current models, so asking for the answer people read cuts the rest (E). <b>A</b> is wrong: the model can't see <code>max_tokens</code>, so responses get truncated (often mid-thinking) and are still billed. <b>C</b> is wrong: caching applies to prompt prefixes, never to generated output. <b>D</b> doubles every token price versus Sonnet 5.5 with no evidence of savings.",
-    "vi": "<b>B</b> và <b>E</b> đúng. Token thinking được tính như output và chiếm phần lớn ở đây, và effort là công cụ đã hiệu chuẩn để điều khiển lượng thinking; chỉ hạ tới mức eval cho phép (B). Output đắt gấp năm lần input trên model hiện tại, nên yêu cầu đúng câu trả lời người ta đọc sẽ cắt phần còn lại (E). <b>A</b> sai: model không nhìn thấy <code>max_tokens</code>, nên response bị cắt cụt (thường giữa lúc thinking) mà vẫn bị tính tiền. <b>C</b> sai: cache áp dụng cho prefix của prompt, không bao giờ cho output được sinh ra. <b>D</b> nhân đôi mọi đơn giá token so với Sonnet 5.5 mà không có bằng chứng tiết kiệm."
+    "en": "<b>B</b> and <b>E</b> are correct. Thinking tokens are billed as output and are most of it here, and effort is the calibrated control for how much the model thinks; step down only as far as evals allow (B). Output costs five times input on current models, so asking for the answer people read cuts the rest (E). <b>A</b> is wrong: the model can't see <code>max_tokens</code>, so responses get truncated (often mid-thinking) and are still billed. <b>C</b> is wrong: caching applies to prompt prefixes, never to generated output. <b>D</b> doubles every token price versus Sonnet 5.6 with no evidence of savings.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Token thinking được tính như output và chiếm phần lớn ở đây, và effort là công cụ đã hiệu chuẩn để điều khiển lượng thinking; chỉ hạ tới mức eval cho phép (B). Output đắt gấp năm lần input trên model hiện tại, nên yêu cầu đúng câu trả lời người ta đọc sẽ cắt phần còn lại (E). <b>A</b> sai: model không nhìn thấy <code>max_tokens</code>, nên response bị cắt cụt (thường giữa lúc thinking) mà vẫn bị tính tiền. <b>C</b> sai: cache áp dụng cho prefix của prompt, không bao giờ cho output được sinh ra. <b>D</b> nhân đôi mọi đơn giá token so với Sonnet 5.6 mà không có bằng chứng tiết kiệm."
    }
   },
   {
@@ -2539,8 +2539,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A DevOps company's incident agent on Claude Opus 5.5 runs 30–50 tool-calling turns per task. The request builder sends no <code>cache_control</code> anywhere. Cost per task grows much faster than the number of turns, and usage shows <code>input_tokens</code> near the full conversation size on every turn, with both cache fields at 0. Which single change should come first?",
-    "vi": "Agent xử lý sự cố của một công ty DevOps trên Claude Opus 5.5 chạy 30–50 lượt gọi tool mỗi tác vụ. Bộ dựng request không gửi <code>cache_control</code> ở đâu cả. Chi phí mỗi tác vụ tăng nhanh hơn nhiều so với số lượt, và usage cho thấy <code>input_tokens</code> gần bằng toàn bộ kích thước hội thoại ở mọi lượt, hai trường cache đều bằng 0. Thay đổi nào nên làm trước tiên?"
+    "en": "A DevOps company's incident agent on Claude Opus 5.6 runs 30–50 tool-calling turns per task. The request builder sends no <code>cache_control</code> anywhere. Cost per task grows much faster than the number of turns, and usage shows <code>input_tokens</code> near the full conversation size on every turn, with both cache fields at 0. Which single change should come first?",
+    "vi": "Agent xử lý sự cố của một công ty DevOps trên Claude Opus 5.6 chạy 30–50 lượt gọi tool mỗi tác vụ. Bộ dựng request không gửi <code>cache_control</code> ở đâu cả. Chi phí mỗi tác vụ tăng nhanh hơn nhiều so với số lượt, và usage cho thấy <code>input_tokens</code> gần bằng toàn bộ kích thước hội thoại ở mọi lượt, hai trường cache đều bằng 0. Thay đổi nào nên làm trước tiên?"
    },
    "options": [
     {
@@ -2564,8 +2564,8 @@
     3
    ],
    "explanation": {
-    "en": "<b>D</b> is correct. Every turn resends the whole growing conversation, so without caching a task's cost grows roughly with the square of its turn count. Automatic caching moves the breakpoint to the last cacheable block each request, so earlier history is read at 0.05x on Opus 5.5 and only the new part is written; Anthropic calls caching the first and usually largest lever. <b>A</b> may hurt quality and leaves the quadratic resend in place. <b>B</b> cuts tasks off rather than reducing waste. <b>C</b> is wrong: <code>max_tokens</code> limits output, not input history.",
-    "vi": "<b>D</b> đúng. Mỗi lượt gửi lại toàn bộ hội thoại đang dài ra, nên không có cache thì chi phí tác vụ tăng xấp xỉ theo bình phương số lượt. Automatic caching dời breakpoint tới block có thể cache cuối cùng ở mỗi request, nên lịch sử cũ được đọc với giá 0.05x trên Opus 5.5 và chỉ phần mới bị ghi; Anthropic coi cache là đòn bẩy đầu tiên và thường lớn nhất. <b>A</b> có thể làm giảm chất lượng và vẫn giữ việc gửi lại kiểu bình phương. <b>B</b> cắt ngang tác vụ thay vì giảm lãng phí. <b>C</b> sai: <code>max_tokens</code> giới hạn output, không phải lịch sử input."
+    "en": "<b>D</b> is correct. Every turn resends the whole growing conversation, so without caching a task's cost grows roughly with the square of its turn count. Automatic caching moves the breakpoint to the last cacheable block each request, so earlier history is read at 0.05x on Opus 5.6 and only the new part is written; Anthropic calls caching the first and usually largest lever. <b>A</b> may hurt quality and leaves the quadratic resend in place. <b>B</b> cuts tasks off rather than reducing waste. <b>C</b> is wrong: <code>max_tokens</code> limits output, not input history.",
+    "vi": "<b>D</b> đúng. Mỗi lượt gửi lại toàn bộ hội thoại đang dài ra, nên không có cache thì chi phí tác vụ tăng xấp xỉ theo bình phương số lượt. Automatic caching dời breakpoint tới block có thể cache cuối cùng ở mỗi request, nên lịch sử cũ được đọc với giá 0.05x trên Opus 5.6 và chỉ phần mới bị ghi; Anthropic coi cache là đòn bẩy đầu tiên và thường lớn nhất. <b>A</b> có thể làm giảm chất lượng và vẫn giữ việc gửi lại kiểu bình phương. <b>B</b> cắt ngang tác vụ thay vì giảm lãng phí. <b>C</b> sai: <code>max_tokens</code> giới hạn output, không phải lịch sử input."
    }
   },
   {
@@ -2611,8 +2611,8 @@
    "select": 2,
    "difficulty": 3,
    "stem": {
-    "en": "A travel-booking agent on Claude Opus 5.5 caches its tool definitions and a 25,000-token system prompt, and the conversation history is cached with automatic caching. The team wants to know which mid-session changes will force the cached <b>system prompt</b> to be written again rather than read. Which TWO changes will do that? (Choose TWO.)",
-    "vi": "Một agent đặt chỗ du lịch trên Claude Opus 5.5 cache định nghĩa tool và system prompt 25.000 token, còn lịch sử hội thoại được cache bằng automatic caching. Đội muốn biết thay đổi nào giữa session sẽ buộc <b>system prompt</b> đã cache phải ghi lại thay vì được đọc. HAI thay đổi nào gây ra điều đó? (Chọn HAI.)"
+    "en": "A travel-booking agent on Claude Opus 5.6 caches its tool definitions and a 25,000-token system prompt, and the conversation history is cached with automatic caching. The team wants to know which mid-session changes will force the cached <b>system prompt</b> to be written again rather than read. Which TWO changes will do that? (Choose TWO.)",
+    "vi": "Một agent đặt chỗ du lịch trên Claude Opus 5.6 cache định nghĩa tool và system prompt 25.000 token, còn lịch sử hội thoại được cache bằng automatic caching. Đội muốn biết thay đổi nào giữa session sẽ buộc <b>system prompt</b> đã cache phải ghi lại thay vì được đọc. HAI thay đổi nào gây ra điều đó? (Chọn HAI.)"
    },
    "options": [
     {
@@ -2652,8 +2652,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A sales-operations agent on Claude Sonnet 5.5 connects to six MCP servers exposing about 320 tools, all loaded on every request; logs show it regularly uses about five of them. Input tokens per turn are dominated by tool schemas, the context fills quickly in long sessions, and cost tracks the size of the tool catalog. Which change most directly addresses this?",
-    "vi": "Một agent vận hành bán hàng trên Claude Sonnet 5.5 kết nối sáu MCP server cung cấp khoảng 320 tool, tất cả đều được nạp ở mọi request; log cho thấy nó thường xuyên chỉ dùng khoảng năm tool. Token input mỗi lượt bị chi phối bởi schema của tool, context đầy nhanh trong session dài, và chi phí tăng theo kích thước danh mục tool. Thay đổi nào xử lý trực tiếp nhất vấn đề này?"
+    "en": "A sales-operations agent on Claude Sonnet 5.6 connects to six MCP servers exposing about 320 tools, all loaded on every request; logs show it regularly uses about five of them. Input tokens per turn are dominated by tool schemas, the context fills quickly in long sessions, and cost tracks the size of the tool catalog. Which change most directly addresses this?",
+    "vi": "Một agent vận hành bán hàng trên Claude Sonnet 5.6 kết nối sáu MCP server cung cấp khoảng 320 tool, tất cả đều được nạp ở mọi request; log cho thấy nó thường xuyên chỉ dùng khoảng năm tool. Token input mỗi lượt bị chi phối bởi schema của tool, context đầy nhanh trong session dài, và chi phí tăng theo kích thước danh mục tool. Thay đổi nào xử lý trực tiếp nhất vấn đề này?"
    },
    "options": [
     {
@@ -2688,8 +2688,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "A property-management chatbot on Claude Sonnet 5.5 has a long system prompt that is reused all day but sees quiet gaps of 20–30 minutes overnight, and per-tenant conversations where replies arrive within a minute or two. An engineer configures <code>\"ttl\": \"5m\"</code> on the system-prompt breakpoint and <code>\"ttl\": \"1h\"</code> on the conversation's latest breakpoint. How should the TTLs be arranged?",
-    "vi": "Chatbot quản lý bất động sản trên Claude Sonnet 5.5 có system prompt dài dùng lại cả ngày nhưng có những khoảng vắng 20–30 phút về đêm, và hội thoại theo từng người thuê mà câu trả lời đến trong vòng một hai phút. Một kỹ sư cấu hình <code>\"ttl\": \"5m\"</code> trên breakpoint của system prompt và <code>\"ttl\": \"1h\"</code> trên breakpoint mới nhất của hội thoại. Nên sắp xếp TTL như thế nào?"
+    "en": "A property-management chatbot on Claude Sonnet 5.6 has a long system prompt that is reused all day but sees quiet gaps of 20–30 minutes overnight, and per-tenant conversations where replies arrive within a minute or two. An engineer configures <code>\"ttl\": \"5m\"</code> on the system-prompt breakpoint and <code>\"ttl\": \"1h\"</code> on the conversation's latest breakpoint. How should the TTLs be arranged?",
+    "vi": "Chatbot quản lý bất động sản trên Claude Sonnet 5.6 có system prompt dài dùng lại cả ngày nhưng có những khoảng vắng 20–30 phút về đêm, và hội thoại theo từng người thuê mà câu trả lời đến trong vòng một hai phút. Một kỹ sư cấu hình <code>\"ttl\": \"5m\"</code> trên breakpoint của system prompt và <code>\"ttl\": \"1h\"</code> trên breakpoint mới nhất của hội thoại. Nên sắp xếp TTL như thế nào?"
    },
    "options": [
     {
@@ -2724,8 +2724,8 @@
    "select": 1,
    "difficulty": 2,
    "stem": {
-    "en": "A ride-hailing company's driver-support assistant on Claude Opus 5.5 has a 40,000-token system prompt and tools. The first question after each morning deploy is noticeably slow because the cache is cold. An engineer adds a startup request with a placeholder user message “ping”, <code>max_tokens: 0</code>, and <code>cache_control</code> on that placeholder message. The first real question is still slow. What should change?",
-    "vi": "Trợ lý hỗ trợ tài xế của một công ty gọi xe trên Claude Opus 5.5 có system prompt và tool dài 40.000 token. Câu hỏi đầu tiên sau mỗi lần deploy buổi sáng chậm rõ rệt vì cache còn lạnh. Một kỹ sư thêm request lúc khởi động với user message giữ chỗ “ping”, <code>max_tokens: 0</code>, và <code>cache_control</code> trên message giữ chỗ đó. Câu hỏi thật đầu tiên vẫn chậm. Cần thay đổi gì?"
+    "en": "A ride-hailing company's driver-support assistant on Claude Opus 5.6 has a 40,000-token system prompt and tools. The first question after each morning deploy is noticeably slow because the cache is cold. An engineer adds a startup request with a placeholder user message “ping”, <code>max_tokens: 0</code>, and <code>cache_control</code> on that placeholder message. The first real question is still slow. What should change?",
+    "vi": "Trợ lý hỗ trợ tài xế của một công ty gọi xe trên Claude Opus 5.6 có system prompt và tool dài 40.000 token. Câu hỏi đầu tiên sau mỗi lần deploy buổi sáng chậm rõ rệt vì cache còn lạnh. Một kỹ sư thêm request lúc khởi động với user message giữ chỗ “ping”, <code>max_tokens: 0</code>, và <code>cache_control</code> trên message giữ chỗ đó. Câu hỏi thật đầu tiên vẫn chậm. Cần thay đổi gì?"
    },
    "options": [
     {
@@ -2796,8 +2796,8 @@
    "select": 1,
    "difficulty": 3,
    "stem": {
-    "en": "An insurer runs a nightly Message Batches job on Claude Opus 5.5 ($4 per MTok input): 50,000 requests that each begin with the same 30,000-token rulebook, followed by a short claim. Today the rulebook is sent without caching. The team adds identical <code>cache_control</code> to the rulebook in every request. In the best case where every request after the first reads the cache, what does the rulebook portion cost per night?",
-    "vi": "Một công ty bảo hiểm chạy job Message Batches hằng đêm trên Claude Opus 5.5 ($4 mỗi MTok input): 50.000 request, mỗi request bắt đầu bằng cùng bộ quy tắc 30.000 token, rồi tới một hồ sơ bồi thường ngắn. Hiện bộ quy tắc được gửi không có cache. Đội thêm <code>cache_control</code> giống hệt cho bộ quy tắc ở mọi request. Trong trường hợp tốt nhất khi mọi request sau request đầu đều đọc được cache, phần bộ quy tắc tốn bao nhiêu mỗi đêm?"
+    "en": "An insurer runs a nightly Message Batches job on Claude Opus 5.6 ($4 per MTok input): 50,000 requests that each begin with the same 30,000-token rulebook, followed by a short claim. Today the rulebook is sent without caching. The team adds identical <code>cache_control</code> to the rulebook in every request. In the best case where every request after the first reads the cache, what does the rulebook portion cost per night?",
+    "vi": "Một công ty bảo hiểm chạy job Message Batches hằng đêm trên Claude Opus 5.6 ($4 mỗi MTok input): 50.000 request, mỗi request bắt đầu bằng cùng bộ quy tắc 30.000 token, rồi tới một hồ sơ bồi thường ngắn. Hiện bộ quy tắc được gửi không có cache. Đội thêm <code>cache_control</code> giống hệt cho bộ quy tắc ở mọi request. Trong trường hợp tốt nhất khi mọi request sau request đầu đều đọc được cache, phần bộ quy tắc tốn bao nhiêu mỗi đêm?"
    },
    "options": [
     {
@@ -2809,8 +2809,8 @@
      "vi": "Khoảng $150, vì giá đọc cache 0.05x và mức giảm 50% của batch cộng dồn thành $0.10 mỗi MTok."
     },
     {
-     "en": "About $300, because cache reads cost $0.20 per MTok on Opus 5.5 and the batch discount doesn't stack with them.",
-     "vi": "Khoảng $300, vì đọc cache tốn $0.20 mỗi MTok trên Opus 5.5 và giảm giá batch không cộng dồn với nó."
+     "en": "About $300, because cache reads cost $0.20 per MTok on Opus 5.6 and the batch discount doesn't stack with them.",
+     "vi": "Khoảng $300, vì đọc cache tốn $0.20 mỗi MTok trên Opus 5.6 và giảm giá batch không cộng dồn với nó."
     },
     {
      "en": "About $3,750, because each request in a batch writes its own cache entry at 1.25x the batch input price.",
@@ -2821,8 +2821,8 @@
     1
    ],
    "explanation": {
-    "en": "<b>B</b> is correct. The rulebook volume is 30,000 × 50,000 = 1.5 billion tokens. Uncached at standard prices that is $6,000; batch alone halves it to $3,000. Cache multipliers stack with the batch discount: Opus 5.5 reads at 0.05x of $4 = $0.20, halved to $0.10 per MTok, so 1,500 MTok ≈ $150 in the best case. Real batch hit rates are best-effort (Anthropic cites 30–98%), so the actual figure lands between $150 and $3,000. <b>A</b> and <b>C</b> wrongly claim the discounts don't combine. <b>D</b> describes a cache that never hits, which is the worst case, not the best.",
-    "vi": "<b>B</b> đúng. Khối lượng bộ quy tắc là 30.000 × 50.000 = 1,5 tỷ token. Không cache với giá chuẩn là $6.000; chỉ dùng batch giảm còn $3.000. Hệ số cache cộng dồn với giảm giá batch: Opus 5.5 đọc ở 0.05x của $4 = $0.20, giảm nửa còn $0.10 mỗi MTok, nên 1.500 MTok ≈ $150 trong trường hợp tốt nhất. Tỉ lệ hit thực tế trong batch là best-effort (Anthropic nêu 30–98%), nên con số thật nằm giữa $150 và $3.000. <b>A</b> và <b>C</b> sai khi cho rằng các mức giảm không kết hợp. <b>D</b> mô tả cache không bao giờ trúng, là trường hợp xấu nhất chứ không phải tốt nhất."
+    "en": "<b>B</b> is correct. The rulebook volume is 30,000 × 50,000 = 1.5 billion tokens. Uncached at standard prices that is $6,000; batch alone halves it to $3,000. Cache multipliers stack with the batch discount: Opus 5.6 reads at 0.05x of $4 = $0.20, halved to $0.10 per MTok, so 1,500 MTok ≈ $150 in the best case. Real batch hit rates are best-effort (Anthropic cites 30–98%), so the actual figure lands between $150 and $3,000. <b>A</b> and <b>C</b> wrongly claim the discounts don't combine. <b>D</b> describes a cache that never hits, which is the worst case, not the best.",
+    "vi": "<b>B</b> đúng. Khối lượng bộ quy tắc là 30.000 × 50.000 = 1,5 tỷ token. Không cache với giá chuẩn là $6.000; chỉ dùng batch giảm còn $3.000. Hệ số cache cộng dồn với giảm giá batch: Opus 5.6 đọc ở 0.05x của $4 = $0.20, giảm nửa còn $0.10 mỗi MTok, nên 1.500 MTok ≈ $150 trong trường hợp tốt nhất. Tỉ lệ hit thực tế trong batch là best-effort (Anthropic nêu 30–98%), nên con số thật nằm giữa $150 và $3.000. <b>A</b> và <b>C</b> sai khi cho rằng các mức giảm không kết hợp. <b>D</b> mô tả cache không bao giờ trúng, là trường hợp xấu nhất chứ không phải tốt nhất."
    }
   },
   {
