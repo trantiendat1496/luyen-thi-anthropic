@@ -1,0 +1,500 @@
+{
+ "questions": [
+  {
+   "id": "d6-q49",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A port operator switched its container audit to programmatic tool calling. Claude now writes one script that fetches 300 container records, and the number of requests fell from 60 to 3. The input tokens fell too, but far less than planned: the last request alone is still huge. The script works without errors, and its last lines print every record it has fetched, one after another. Claude then reads them and names the seven containers that are overdue. What should the team change to get the saving it expected?",
+    "vi": "Một đơn vị khai thác cảng chuyển việc kiểm tra container sang programmatic tool calling. Giờ Claude viết một script lấy 300 hồ sơ container, và số request giảm từ 60 xuống 3. Input token cũng giảm, nhưng ít hơn nhiều so với dự kiến: riêng request cuối vẫn rất lớn. Script chạy không lỗi, và các dòng cuối in ra lần lượt mọi hồ sơ đã lấy. Sau đó Claude đọc chúng và nêu tên bảy container quá hạn. Nhóm nên thay đổi gì để đạt mức tiết kiệm như mong đợi?"
+   },
+   "options": [
+    {
+     "en": "Split the audit into 60 requests again, so that each of them carries fewer records than the script prints.",
+     "vi": "Chia việc kiểm tra thành 60 request như cũ, để mỗi request mang ít hồ sơ hơn phần script in ra."
+    },
+    {
+     "en": "Put a cache point on the last tool definition, since the tool list is what fills the three requests.",
+     "vi": "Đặt điểm cache ở định nghĩa tool cuối cùng, vì danh sách tool chính là thứ lấp đầy ba request."
+    },
+    {
+     "en": "Have the script pick out the overdue containers itself and print those alone, not the full records.",
+     "vi": "Để script tự lọc ra các container quá hạn và chỉ in những container đó, không in toàn bộ hồ sơ."
+    },
+    {
+     "en": "Have the script fetch the records in parallel, so that they reach Claude at the same moment.",
+     "vi": "Để script lấy các hồ sơ song song, sao cho chúng đến với Claude vào cùng một thời điểm."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. The saving comes from what stays inside the script. Claude reads whatever the script prints, so a script that prints all 300 records puts them straight back into the input. When the code does the filtering, seven short lines are enough. <b>A</b> returns to the loop in which earlier results are sent again with every request. <b>B</b> targets a small part: the records dominate here, not the tool list. <b>D</b> may shorten the wait, but the same records would be printed and read, so the token count would not change.",
+    "vi": "<b>C</b> đúng. Khoản tiết kiệm đến từ những gì được giữ lại trong script. Claude đọc mọi thứ script in ra, nên một script in cả 300 hồ sơ lại đưa chúng thẳng vào input. Khi code tự lọc, bảy dòng ngắn là đủ. <b>A</b> quay về vòng lặp mà kết quả trước đó bị gửi lại trong mỗi request. <b>B</b> nhắm vào một phần nhỏ: ở đây hồ sơ mới chiếm phần lớn, không phải danh sách tool. <b>D</b> có thể rút ngắn thời gian chờ, nhưng vẫn in và đọc chừng ấy hồ sơ, nên số token không đổi."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d6-q50",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A home-repair service caches the long manual that belongs to each customer's boiler. A customer sends a question about once a minute for some 20 minutes and then does not come back. An engineer noticed that these sessions last longer than the default cache lifetime of five minutes, so he set the one-hour lifetime on every manual. Cache reads stayed the same as before, but the cost of cache writes went up. What should the team do, and why?",
+    "vi": "Một dịch vụ sửa chữa nhà cửa cache cuốn sổ tay dài ứng với nồi hơi của từng khách. Mỗi khách gửi khoảng một câu hỏi mỗi phút trong chừng 20 phút rồi không quay lại. Một kỹ sư nhận thấy các phiên này dài hơn thời gian sống mặc định năm phút của cache, nên đặt thời gian sống một giờ cho mọi sổ tay. Lượng đọc cache vẫn như trước, nhưng chi phí ghi cache tăng lên. Nhóm nên làm gì, và vì sao?"
+   },
+   "options": [
+    {
+     "en": "Keep the one-hour lifetime, because a session of 20 minutes would lose its cached manual three times.",
+     "vi": "Giữ thời gian sống một giờ, vì một phiên 20 phút sẽ mất sổ tay đã cache tới ba lần."
+    },
+    {
+     "en": "Go back to the default lifetime, because each question renews the entry long before it can expire.",
+     "vi": "Quay về thời gian sống mặc định, vì mỗi câu hỏi đều gia hạn mục cache trước khi hết hạn."
+    },
+    {
+     "en": "Turn off caching for the manuals, because an entry that serves only one customer is never worth writing.",
+     "vi": "Tắt cache cho các sổ tay, vì một mục chỉ phục vụ một khách thì không bao giờ đáng để ghi."
+    },
+    {
+     "en": "Keep the one-hour lifetime and shorten the manuals, because the write price depends on their length only.",
+     "vi": "Giữ thời gian sống một giờ và rút ngắn sổ tay, vì giá ghi chỉ phụ thuộc vào độ dài của chúng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. The five minutes count from the last use, not from the first write. With a question every minute, the entry stays alive for the whole session, so the longer lifetime adds nothing except its higher write price. That matches the figures: reads unchanged, writes more expensive. The one-hour option is for requests that lie further apart. <b>A</b> treats the lifetime as a fixed limit and ignores the renewal. <b>C</b> forgets that some 20 questions read the same manual, which repays one write. <b>D</b> is wrong because the chosen lifetime also affects the write price.",
+    "vi": "<b>B</b> đúng. Năm phút được tính từ lần dùng gần nhất, không phải từ lần ghi đầu tiên. Với một câu hỏi mỗi phút, mục cache sống suốt cả phiên, nên thời gian sống dài hơn chẳng thêm gì ngoài giá ghi cao hơn. Điều đó khớp với số liệu: lượng đọc không đổi, chi phí ghi đắt hơn. Lựa chọn một giờ dành cho các request cách xa nhau hơn. <b>A</b> coi thời gian sống là giới hạn cố định và bỏ qua việc gia hạn. <b>C</b> quên rằng khoảng 20 câu hỏi cùng đọc một sổ tay, đủ bù cho một lần ghi. <b>D</b> sai vì thời gian sống được chọn cũng ảnh hưởng tới giá ghi."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d6-q51",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A stadium operator enables programmatic tool calling for an agent that compares ticket scans across ninety gates. The code execution tool is present, the lookup tool is marked as callable from code, and the calls succeed. Yet about half of the scripts that Claude writes stop with a parsing error or read a field that does not exist, and Claude has to rewrite them. The lookup tool's description says only \"Gets gate data.\" What should the team change first?",
+    "vi": "Một đơn vị vận hành sân vận động bật programmatic tool calling cho agent so sánh lượt quét vé ở chín mươi cổng. Code execution tool đã có, tool tra cứu đã được đánh dấu là gọi được từ mã, và các call đều thành công. Vậy mà khoảng một nửa số script Claude viết dừng vì lỗi parse hoặc đọc một trường không tồn tại, và Claude phải viết lại. Mô tả của tool tra cứu chỉ ghi \"Lấy dữ liệu cổng.\" Nhóm nên thay đổi điều gì trước?"
+   },
+   "options": [
+    {
+     "en": "Return a longer explanation in prose with each result, so that Claude can understand the data when it reads it.",
+     "vi": "Trả về kèm mỗi kết quả một đoạn văn xuôi giải thích dài hơn, để Claude hiểu dữ liệu khi đọc."
+    },
+    {
+     "en": "Describe the result in the tool's description: its format, its field names and the type of each value.",
+     "vi": "Mô tả kết quả ngay trong phần mô tả của tool: định dạng, tên các trường và kiểu của từng giá trị."
+    },
+    {
+     "en": "Go back to direct calls for all ninety gates, because a script cannot handle the results of custom tools reliably.",
+     "vi": "Quay lại gọi trực tiếp cho cả chín mươi cổng, vì script không thể xử lý ổn định kết quả của tool tự viết."
+    },
+    {
+     "en": "Raise the effort level, so that Claude thinks for longer about each script before it runs the code.",
+     "vi": "Nâng mức effort, để Claude suy nghĩ lâu hơn về từng script trước khi chạy mã."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Claude writes the script before it has seen any result, so it must know the shape in advance. When the description states the format, the fields and the types, the script can parse the data on the first attempt. A is wrong: the script receives the result, not Claude, and prose is harder to parse. C is wrong: independent lookups suit scripts well, and direct calls would put ninety results back into the context. D is wrong: more thought cannot reveal a format that nothing in the request describes.",
+    "vi": "B đúng. Claude viết script trước khi thấy bất kỳ kết quả nào, nên phải biết trước hình dạng dữ liệu. Khi phần mô tả nêu rõ định dạng, các trường và kiểu dữ liệu, script có thể parse đúng ngay lần đầu. A sai: script mới là bên nhận kết quả chứ không phải Claude, và văn xuôi còn khó parse hơn. C sai: các tra cứu độc lập rất hợp với script, còn gọi trực tiếp sẽ đưa chín mươi kết quả trở lại context. D sai: suy nghĩ nhiều hơn cũng không thể biết được định dạng mà request không hề mô tả."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d6-q52",
+   "skill": "d6s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A district-heating company wants Claude to check 140 substations with one script instead of 140 separate calls. An engineer documents the shape of the tool's results and writes code that sends the container ID back with each set of results. In testing nothing changes: Claude still requests the lookup directly, a few calls at a time, and every result enters its context. The request lists only the lookup tool, with a name, a description and a schema. Which TWO changes are missing? (Choose TWO.)",
+    "vi": "Một công ty cấp nhiệt khu vực muốn Claude kiểm tra 140 trạm bằng một script thay vì 140 call riêng lẻ. Một kỹ sư ghi rõ hình dạng kết quả của tool và viết mã gửi lại container ID cùng mỗi lô kết quả. Khi thử nghiệm, không có gì thay đổi: Claude vẫn yêu cầu tra cứu trực tiếp, mỗi lần vài call, và mọi kết quả đều đi vào context. Request chỉ liệt kê tool tra cứu, với tên, mô tả và schema. Còn thiếu HAI thay đổi nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Put a cache_control marker on the lookup tool, so that its results are stored between calls.",
+     "vi": "Đặt cache_control lên tool tra cứu, để kết quả của nó được lưu lại giữa các call."
+    },
+    {
+     "en": "Add the code execution tool to the tools list of the request.",
+     "vi": "Thêm code execution tool vào danh sách tools của request."
+    },
+    {
+     "en": "Use tool_choice to force Claude to call the lookup tool from inside a script.",
+     "vi": "Dùng tool_choice để buộc Claude gọi tool tra cứu từ bên trong một script."
+    },
+    {
+     "en": "Mark the lookup tool as callable from the code execution tool, using allowed_callers.",
+     "vi": "Dùng allowed_callers để đánh dấu tool tra cứu là gọi được từ code execution tool."
+    },
+    {
+     "en": "Set disable_parallel_tool_use, so that Claude gathers all of its calls into a single script.",
+     "vi": "Đặt disable_parallel_tool_use, để Claude gom mọi call của mình vào một script duy nhất."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "B and D are correct. Claude needs a place to run a script and permission for that script to use the tool. The code execution tool provides the first and allowed_callers the second. The result description and the container handling are already done. A is wrong: it caches the definition as part of the prefix and does not move calls into a script. C is wrong: tool_choice cannot force a call from a script. E is wrong: it limits each response to one call, and programmatic tool calling does not support it.",
+    "vi": "B và D đúng. Claude cần một nơi để chạy script và quyền để script đó dùng tool. Code execution tool cung cấp điều thứ nhất, allowed_callers cung cấp điều thứ hai. Phần mô tả kết quả và xử lý container đã xong. A sai: cách này cache phần định nghĩa như một phần của prefix, không chuyển các call vào script. C sai: tool_choice không thể ép một call phát sinh từ script. E sai: thiết lập này giới hạn mỗi response một call, và programmatic tool calling không hỗ trợ nó."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d6-q53",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A tax software firm runs Claude Code at a high effort level for all work. Requests such as \"rename this column\" are done correctly, but Claude also rewrites nearby functions, adds documents nobody asked for and checks its work many times. Simple tasks take minutes and cost far more than expected. The team lead plans to move these tasks to a less capable model, because \"the current one is too clever for them\". The code it writes is always right. What should the team try first?",
+    "vi": "Một công ty phần mềm thuế chạy Claude Code ở mức effort cao cho mọi việc. Các yêu cầu như \"đổi tên cột này\" được làm đúng, nhưng Claude còn viết lại các hàm gần đó, thêm tài liệu không ai yêu cầu và kiểm tra đi kiểm tra lại nhiều lần. Việc đơn giản mất hàng phút và tốn hơn nhiều so với dự kiến. Trưởng nhóm định chuyển các việc này sang model kém năng lực hơn, vì \"model hiện tại quá thông minh cho chúng\". Code nó viết luôn đúng. Nhóm nên thử điều gì trước?"
+   },
+   "options": [
+    {
+     "en": "Move to the less capable model and keep the effort level, since only the model decides how much work is done.",
+     "vi": "Chuyển sang model kém năng lực hơn và giữ nguyên effort, vì chỉ model mới quyết định khối lượng việc được làm."
+    },
+    {
+     "en": "Raise the effort to its maximum, so that Claude has enough room to see that the request is a small one.",
+     "vi": "Tăng effort lên tối đa, để Claude có đủ không gian nhận ra rằng yêu cầu này là một việc nhỏ."
+    },
+    {
+     "en": "Keep both settings, and give Claude longer requests, so that the extra work is at least described in advance.",
+     "vi": "Giữ nguyên cả hai thiết lập và viết yêu cầu dài hơn, để phần việc thừa ít nhất cũng được mô tả trước."
+    },
+    {
+     "en": "Keep the model and lower the effort for these tasks, one level at a time, as long as the results stay good.",
+     "vi": "Giữ nguyên model và hạ effort cho các việc này, mỗi lần một mức, miễn là kết quả vẫn tốt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Correct code shows that the model knows enough. What goes wrong is the amount of work: extra tasks, repeated checks and long runs are the typical signs of an effort level that is too high for the task. So effort is the dial to turn, step by step. <b>A</b> changes the wrong dial. The model sets the level of capability, and effort sets how hard it works, so a weaker model could still overwork and might also make mistakes. <b>B</b> strengthens the signal that the job is difficult. <b>C</b> accepts the waste and adds writing work for people.",
+    "vi": "<b>D</b> đúng. Code đúng cho thấy model biết đủ. Vấn đề là khối lượng công việc: làm thêm việc, kiểm tra lặp lại và chạy lâu là dấu hiệu điển hình của mức effort quá cao so với tác vụ. Vì vậy effort mới là núm cần vặn, từng bước một. <b>A</b> vặn sai núm. Model quyết định năng lực, còn effort quyết định mức độ làm việc, nên một model yếu hơn vẫn có thể làm quá tay mà còn dễ mắc lỗi. <b>B</b> càng nhấn mạnh tín hiệu rằng công việc này khó. <b>C</b> chấp nhận sự lãng phí và bắt con người viết thêm."
+   },
+   "lesson": "489407"
+  },
+  {
+   "id": "d6-q54",
+   "skill": "d6s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A developer at a map publisher tries to make the least expensive model solve a hard label-placement task. She raises the effort step by step to max, and the output is still not good enough. She then switches to a more capable model and leaves the effort at max \"to be safe\". The task now succeeds, but each run is slow and uses far more tokens than planned. What should she do next?",
+    "vi": "Một lập trình viên ở nhà xuất bản bản đồ cố dùng model rẻ nhất để giải một bài toán đặt nhãn khó. Cô tăng effort từng mức cho tới max mà kết quả vẫn chưa đủ tốt. Sau đó cô chuyển sang model mạnh hơn và để nguyên effort ở max \"cho chắc\". Task giờ thành công, nhưng mỗi lần chạy đều chậm và tốn token hơn dự tính rất nhiều. Bước tiếp theo cô nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Reset the new model to its default effort, rerun the task, and move one level at a time only if the result requires it.",
+     "vi": "Đưa model mới về mức effort mặc định, chạy lại task, và chỉ chỉnh từng mức một nếu kết quả đòi hỏi."
+    },
+    {
+     "en": "Keep max effort on the new model, because a task always needs the same level.",
+     "vi": "Giữ effort max trên model mới, vì một task luôn cần cùng một mức."
+    },
+    {
+     "en": "Return to the cheaper model at max effort, because its price per token is lower.",
+     "vi": "Quay lại model rẻ hơn ở effort max, vì giá mỗi token của nó thấp hơn."
+    },
+    {
+     "en": "Set the new model to its lowest effort, because a capable model need not work hard.",
+     "vi": "Đặt model mới ở mức effort thấp nhất, vì model mạnh không cần làm việc nhiều."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Effort has to be tuned again for each model. The default is the level at which most tasks finish without overspending, and a more capable model may solve this one there. The old model's max setting carries no information about the new one. B is wrong: the same level name can stand for a different workload on another model. C is wrong: that combination already failed to reach the quality that she needs. D is wrong: capability and effort are separate, and a hard task can come back unfinished at the lowest level.",
+    "vi": "A đúng. Effort phải được tinh chỉnh lại cho từng model. Mức mặc định là nơi phần lớn task hoàn thành mà không chi quá tay, và model mạnh hơn có thể giải được bài toán này ở mức đó. Thiết lập max của model cũ không nói lên điều gì về model mới. B sai: cùng một tên mức không có nghĩa là cùng một khối lượng công việc trên model khác. C sai: tổ hợp đó đã không đạt được chất lượng mà cô cần. D sai: năng lực và effort là hai thứ riêng, và một task khó có thể trả về dở dang ở mức thấp nhất."
+   },
+   "lesson": "489407"
+  },
+  {
+   "id": "d6-q55",
+   "skill": "d6s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "An engineer at a grocery chain had one difficult schema migration. Before starting it, she typed /effort xhigh in Claude Code, and the migration went well. Three weeks later, her manager asks why her token use has been much higher since that day, although she has only made small edits. She has changed nothing else and starts a new session every morning. What happened, and what should she do for the next one-off task?",
+    "vi": "Một kỹ sư ở chuỗi siêu thị thực phẩm có một đợt migration schema khó. Trước khi bắt đầu, cô gõ /effort xhigh trong Claude Code, và đợt migration diễn ra tốt đẹp. Ba tuần sau, quản lý hỏi vì sao từ hôm đó lượng token của cô cao hơn hẳn, dù cô chỉ sửa những thứ nhỏ. Cô không thay đổi gì khác và sáng nào cũng mở phiên mới. Chuyện gì đã xảy ra, và cô nên làm gì với công việc đơn lẻ lần sau?"
+   },
+   "options": [
+    {
+     "en": "The migration's history is resent in every new session; delete that old session and start each later task in a new folder.",
+     "vi": "Lịch sử của đợt migration được gửi lại trong mọi phiên mới; hãy xóa phiên cũ đó và bắt đầu mỗi việc sau trong thư mục mới."
+    },
+    {
+     "en": "The model has learned to work harder because of the migration; switch to another model for a few days to clear the habit.",
+     "vi": "Model đã học cách làm việc nhiều hơn sau đợt migration; hãy đổi sang model khác vài ngày để xóa thói quen đó."
+    },
+    {
+     "en": "The high level applies to one run only, so the small edits must be the cause; group them into fewer and larger sessions.",
+     "vi": "Mức cao chỉ áp dụng cho một lần chạy, nên nguyên nhân phải là các chỉnh sửa nhỏ; hãy gom chúng vào ít phiên lớn hơn."
+    },
+    {
+     "en": "The level persisted into later sessions; reset it with /effort auto, and use the --effort flag for a single run next time.",
+     "vi": "Mức effort được giữ sang các phiên sau; đặt lại bằng /effort auto, và lần sau dùng cờ --effort cho một lần chạy."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A level set with /effort, up to xhigh, carries over into later sessions, so every small edit has been running at the migration's level. Resetting to the model default ends that, and the launch flag suits a task that needs a level only once. A is wrong: a new session starts without the old conversation. B is wrong: the extra work comes from a setting, not from something the model learned. C is wrong: it confuses the command with the launch flag, and only the flag is limited to one session.",
+    "vi": "D đúng. Mức đặt bằng /effort, cho tới xhigh, được giữ sang các phiên sau, nên mọi chỉnh sửa nhỏ đều chạy ở mức của đợt migration. Đưa về mặc định của model sẽ chấm dứt điều đó, còn cờ khởi động phù hợp với việc chỉ cần mức đó một lần. A sai: phiên mới bắt đầu mà không có cuộc hội thoại cũ. B sai: khối lượng công việc tăng thêm đến từ một thiết lập, không phải từ điều gì model học được. C sai: phương án này nhầm lệnh với cờ khởi động, và chỉ cờ mới giới hạn trong một phiên."
+   },
+   "lesson": "489407"
+  },
+  {
+   "id": "d6-q56",
+   "skill": "d6s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A team at a tram manufacturer uses one Claude Code session for routine documentation edits at a moderate effort level. The session delegates one step to a subagent that checks wiring diagrams against safety rules. That step is hard to verify by hand and benefits from much more self-checking. To help the subagent, developers raise the effort of the entire session, and the routine edits have become slow and expensive. What is the best configuration?",
+    "vi": "Một nhóm ở hãng sản xuất tàu điện dùng một phiên Claude Code cho các chỉnh sửa tài liệu thường ngày ở mức effort vừa phải. Phiên này giao một bước cho subagent kiểm tra sơ đồ đi dây theo quy tắc an toàn. Bước đó khó kiểm chứng thủ công và cần tự kiểm tra kỹ hơn nhiều. Để hỗ trợ subagent, lập trình viên nâng effort của cả phiên, và các chỉnh sửa thường ngày trở nên chậm và tốn kém. Cấu hình nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Keep the session at the higher level, because a subagent can only work at the level chosen for the main conversation.",
+     "vi": "Giữ phiên ở mức cao hơn, vì subagent chỉ có thể làm việc ở mức đã chọn cho cuộc hội thoại chính."
+    },
+    {
+     "en": "Move the diagram check into the main conversation, so that one effort level is right for all of the work that it does.",
+     "vi": "Chuyển việc kiểm tra sơ đồ vào cuộc hội thoại chính, để một mức effort phù hợp với mọi việc ở đó."
+    },
+    {
+     "en": "Set a higher effort in the subagent's own frontmatter, and return the session to its moderate level.",
+     "vi": "Đặt effort cao hơn trong frontmatter của chính subagent, và đưa phiên trở lại mức vừa phải."
+    },
+    {
+     "en": "Keep the moderate level, and tell the subagent that it is an electrical safety expert.",
+     "vi": "Giữ mức vừa phải, và bảo subagent rằng nó là chuyên gia an toàn điện."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Effort should match each task. Setting it in the subagent's frontmatter gives the difficult check the extra work it needs only while it runs, and the routine edits go back to being quick and cheap. A is wrong: a subagent can run at a level of its own, set in its file. B is wrong: the two kinds of work need different levels, wherever they run. D is wrong: a claim of expertise adds no capability and does not make the subagent check more.",
+    "vi": "C đúng. Effort nên khớp với từng task. Đặt nó trong frontmatter của subagent giúp phần kiểm tra khó có thêm công sức cần thiết chỉ trong lúc nó chạy, còn các chỉnh sửa thường ngày lại nhanh và rẻ như trước. A sai: subagent có thể chạy ở mức effort riêng, đặt trong file của nó. B sai: hai loại công việc cần hai mức khác nhau, dù chạy ở đâu. D sai: tự nhận là chuyên gia không thêm năng lực và không khiến subagent kiểm tra kỹ hơn."
+   },
+   "lesson": "489407"
+  },
+  {
+   "id": "d6-q57",
+   "skill": "d6s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 1,
+   "stem": {
+    "en": "A language-services group uses extended thinking on every request, and finance asks where it can be switched off. Five workloads run on the same model. The team agrees to keep thinking only where step-by-step reasoning is likely to improve the result, and to skip it where it would mostly add delay and tokens. Which TWO workloads should keep it? (Choose TWO.)",
+    "vi": "Một tập đoàn dịch vụ ngôn ngữ dùng extended thinking cho mọi request, và bộ phận tài chính hỏi có thể tắt nó ở đâu. Năm loại công việc chạy trên cùng một model. Nhóm thống nhất chỉ giữ thinking ở nơi suy luận từng bước có khả năng cải thiện kết quả, và bỏ ở nơi nó chủ yếu làm tăng độ trễ và token. HAI loại công việc nào nên giữ? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Weighing three supplier offers that trade price against delivery risk.",
+     "vi": "Cân nhắc ba báo giá của nhà cung cấp, đánh đổi giữa giá và rủi ro giao hàng."
+    },
+    {
+     "en": "Sorting incoming emails into one of six fixed folders by their subject line and first sentence.",
+     "vi": "Phân loại email đến vào một trong sáu thư mục cố định theo dòng tiêu đề và câu đầu tiên."
+    },
+    {
+     "en": "Extracting the number, date and total from standard invoices.",
+     "vi": "Trích số, ngày và tổng tiền từ các hóa đơn theo mẫu chuẩn."
+    },
+    {
+     "en": "Filling a confirmation letter template with the customer's name, the booking date and the room number.",
+     "vi": "Điền tên khách hàng, ngày đặt và số phòng vào mẫu thư xác nhận."
+    },
+    {
+     "en": "Finding out why a scheduling program gives wrong results in leap years.",
+     "vi": "Tìm hiểu vì sao một chương trình xếp lịch cho kết quả sai vào năm nhuận."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "A and E are correct. Comparing options that trade one advantage against another, and debugging a fault with several possible causes, both reward working through intermediate steps. Thinking earns its tokens on problems of this kind. B is wrong: simple classification gains delay and cost from thinking, not accuracy. C is wrong: the values stand on the page and need no chain of reasoning. D is wrong: this is boilerplate, where the result is the same without thinking.",
+    "vi": "A và E đúng. So sánh các phương án có đánh đổi lợi ích và gỡ một lỗi có nhiều nguyên nhân khả dĩ đều được lợi khi đi qua các bước trung gian. Thinking đáng đồng token ở những bài toán như vậy. B sai: với phân loại đơn giản, thinking chỉ làm tăng độ trễ và chi phí chứ không tăng độ chính xác. C sai: các giá trị nằm sẵn trên trang và không cần chuỗi suy luận nào. D sai: đây là văn bản theo mẫu, có hay không có thinking thì kết quả vẫn vậy."
+   },
+   "lesson": "489408"
+  },
+  {
+   "id": "d6-q58",
+   "skill": "d6s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "An engineer at a map publisher wants to see what three effort levels cost for the same task, a script that finds duplicate place names. She opens one Claude Code session in one folder, gives the prompt at medium, then at high, then at xhigh, and runs /usage at the end. The later runs find the script from the first run and only polish it, and the report shows a single total for all of it. Which TWO changes give her a comparison that she can trust? (Choose TWO.)",
+    "vi": "Một kỹ sư ở nhà xuất bản bản đồ muốn biết ba mức effort tốn bao nhiêu cho cùng một tác vụ: viết script tìm địa danh bị trùng. Chị mở một session Claude Code trong một thư mục, đưa prompt ở mức medium, rồi high, rồi xhigh, và chạy /usage khi xong. Các lần chạy sau thấy script của lần đầu và chỉ trau chuốt thêm, còn báo cáo chỉ hiện một tổng số chung. HAI thay đổi nào giúp chị có một phép so sánh đáng tin? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Give the xhigh run a harder prompt than the others, so that it has a reason to use its extra effort.",
+     "vi": "Đưa cho lần chạy ở mức xhigh một prompt khó hơn, để nó có lý do dùng phần effort thêm."
+    },
+    {
+     "en": "Start a fresh session in an empty folder of its own for each level, with exactly the same prompt.",
+     "vi": "Mở session mới trong một thư mục trống riêng cho từng mức, với prompt giống hệt nhau."
+    },
+    {
+     "en": "Run the xhigh level first, so that the two lower levels can build on the most complete script.",
+     "vi": "Chạy mức xhigh trước, để hai mức thấp hơn có thể dựa trên script hoàn chỉnh nhất."
+    },
+    {
+     "en": "Compare the three token totals only, since the scripts themselves say nothing about the levels.",
+     "vi": "Chỉ so sánh ba tổng số token, vì bản thân các script không nói lên điều gì về các mức."
+    },
+    {
+     "en": "Read the usage report at the end of each run and write the total down before leaving the session.",
+     "vi": "Đọc báo cáo sử dụng khi kết thúc mỗi lần chạy và ghi lại tổng số trước khi rời session."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. Each level has to start from nothing, otherwise a later run profits from files and conversation left by an earlier one (<b>B</b>). The usage report covers only the current session, so she has to note each total herself and put the comparison together (<b>E</b>). <b>A</b> changes two things at once, and the difference could no longer be put down to effort. <b>C</b> keeps the same contamination and merely reverses its direction. <b>D</b> leaves out half of the question: only the finished scripts show whether the extra tokens bought anything useful.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Mỗi mức phải bắt đầu từ con số không, nếu không lần chạy sau sẽ hưởng lợi từ file và hội thoại do lần trước để lại (<b>B</b>). Báo cáo sử dụng chỉ bao gồm session hiện tại, nên chị phải tự ghi từng tổng số rồi ghép thành bảng so sánh (<b>E</b>). <b>A</b> thay đổi hai thứ cùng lúc, nên không thể quy khác biệt cho effort nữa. <b>C</b> vẫn bị nhiễm chéo như cũ, chỉ đảo chiều. <b>D</b> bỏ mất một nửa câu hỏi: chỉ các script hoàn chỉnh mới cho thấy phần token thêm có mua được gì hữu ích không."
+   },
+   "lesson": "489407"
+  },
+  {
+   "id": "d6-q59",
+   "skill": "d6s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "Every evening, a regional news agency runs the same Claude Code job, which renames image files and updates an index. It has always run at the model's default effort, and the results are good. The editor wants to know whether the job could cost less without becoming worse. An intern suggests going straight to the lowest level for all evening jobs, including several that nobody has examined. How should the team find the right setting?",
+    "vi": "Mỗi tối, một hãng tin khu vực chạy cùng một công việc bằng Claude Code: đổi tên file ảnh và cập nhật chỉ mục. Việc này luôn chạy ở mức effort mặc định của model và kết quả tốt. Biên tập viên muốn biết liệu có thể giảm chi phí mà không làm kết quả kém đi. Một thực tập sinh đề nghị chuyển thẳng mọi việc buổi tối xuống mức thấp nhất, kể cả vài việc chưa ai xem xét. Nhóm nên tìm thiết lập phù hợp bằng cách nào?"
+   },
+   "options": [
+    {
+     "en": "Switch all evening jobs to the lowest level at once, and raise it again only if a reader complains about an image.",
+     "vi": "Chuyển ngay mọi việc buổi tối xuống mức thấp nhất, và chỉ nâng lại nếu độc giả phàn nàn về một bức ảnh."
+    },
+    {
+     "en": "Lower the effort of this job by one level, compare the quality, and continue downward until a difference appears.",
+     "vi": "Hạ effort của việc này một mức, so sánh chất lượng, và tiếp tục hạ cho tới khi thấy khác biệt."
+    },
+    {
+     "en": "Stay at the default, because it has already been tuned for each model.",
+     "vi": "Giữ mức mặc định, vì nó đã được tinh chỉnh sẵn cho từng model."
+    },
+    {
+     "en": "Raise the effort by one level first, because a job that is done more thoroughly also needs fewer tokens in the end.",
+     "vi": "Nâng effort thêm một mức trước, vì một việc được làm kỹ hơn rốt cuộc cũng cần ít token hơn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The default is the right starting point, and this simple job has a known good result to compare with. Lowering the effort step by step finds the lowest setting that still holds the quality, without guessing. A is wrong: it changes unexamined jobs as well and leaves the detection of errors to readers. C is wrong: the default suits most tasks, and a simple, well-known job may do as well below it. D is wrong: the job already succeeds, so more effort would add tokens and time without any need.",
+    "vi": "B đúng. Mức mặc định là điểm xuất phát đúng, và công việc đơn giản này đã có kết quả tốt để đối chiếu. Hạ từng mức một sẽ tìm ra thiết lập thấp nhất vẫn giữ được chất lượng mà không phải đoán mò. A sai: cách này thay đổi cả những việc chưa được xem xét và để độc giả đi phát hiện lỗi. C sai: mức mặc định hợp với phần lớn task, còn một việc đơn giản và quen thuộc có thể tốt ngang bằng ở mức thấp hơn. D sai: việc này vốn đã thành công, nên tăng effort chỉ thêm token và thời gian một cách không cần thiết."
+   },
+   "lesson": "489407"
+  },
+  {
+   "id": "d6-q60",
+   "skill": "d6s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A ski resort's assistant asks for the snow depth of four slopes in one response. To cut waiting time, the harness was changed to run the four lookups in separate threads. It collects the results in the order in which they finish, then gives the first result the ID of the first call, the second result the ID of the second call, and so on. Latency fell. No request is rejected, but on busy mornings the assistant sometimes reports one slope's depth for another. What should be fixed?",
+    "vi": "Trợ lý của một khu trượt tuyết hỏi độ dày tuyết của bốn đường trượt trong cùng một response. Để giảm thời gian chờ, harness được đổi để chạy bốn lượt tra cứu trên các thread riêng. Nó gom kết quả theo thứ tự hoàn thành, rồi gán cho kết quả đầu tiên ID của lời gọi đầu tiên, kết quả thứ hai ID của lời gọi thứ hai, và cứ thế. Độ trễ đã giảm. Không request nào bị từ chối, nhưng vào các buổi sáng đông khách, đôi khi trợ lý báo độ dày của đường trượt này cho đường trượt khác. Cần sửa điều gì?"
+   },
+   "options": [
+    {
+     "en": "Return to one lookup at a time, since calls that only read data are not safe to run together.",
+     "vi": "Quay lại tra cứu từng lượt một, vì các lời gọi chỉ đọc dữ liệu không an toàn khi chạy cùng nhau."
+    },
+    {
+     "en": "Send each result in a user message of its own, so that Claude can tell the four slopes apart.",
+     "vi": "Gửi mỗi kết quả trong một user message riêng, để Claude phân biệt được bốn đường trượt."
+    },
+    {
+     "en": "Mark any result that finishes out of order with is_error, so that Claude asks for that slope again.",
+     "vi": "Đánh dấu is_error cho kết quả nào hoàn thành sai thứ tự, để Claude hỏi lại đường trượt đó."
+    },
+    {
+     "en": "Label each result with the ID of the call that produced it, whatever the order in which they finish.",
+     "vi": "Gắn cho mỗi kết quả ID của chính lời gọi đã tạo ra nó, bất kể thứ tự hoàn thành ra sao."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The ID in a tool result tells Claude which call it answers. Threads finish in any order, so pairing by position attaches a depth to the wrong slope whenever one lookup is slow. Setting the ID where the call is run keeps the pair together and preserves the speed. <b>A</b> gives up the gain for no reason, because independent reads are the usual safe case. <b>B</b> leaves the wrong IDs in place and tends to reduce parallel calls later. <b>C</b> reports good data as failed and adds another round trip.",
+    "vi": "<b>D</b> đúng. ID trong tool result cho Claude biết kết quả này trả lời lời gọi nào. Các thread hoàn thành theo thứ tự bất kỳ, nên ghép theo vị trí sẽ gán độ dày cho sai đường trượt mỗi khi một lượt tra cứu bị chậm. Đặt ID ngay tại nơi chạy lời gọi sẽ giữ đúng cặp mà vẫn nhanh. <b>A</b> bỏ mất phần cải thiện một cách vô cớ, vì các lượt đọc độc lập chính là trường hợp thường an toàn. <b>B</b> vẫn để nguyên các ID sai và về sau dễ làm giảm số lời gọi song song. <b>C</b> báo dữ liệu tốt là lỗi và thêm một vòng đi về."
+   },
+   "lesson": "489410"
+  },
+  {
+   "id": "d6-q61",
+   "skill": "d6s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A postal service is about to build a feature that turns customers' complaints into a short internal note. Nothing is in production yet. One engineer wants to launch on the largest model and look for savings later. Another wants to choose from published benchmark tables. A third wants the smallest model at once, because notes are short. The product owner asks for a decision that rests on evidence and keeps cost in view. What should the team do before it writes production code?",
+    "vi": "Một công ty bưu chính sắp xây tính năng biến khiếu nại của khách thành ghi chú nội bộ ngắn. Chưa có gì chạy trong production. Một kỹ sư muốn ra mắt với model lớn nhất rồi tìm cách tiết kiệm sau. Người khác muốn chọn theo bảng benchmark đã công bố. Người thứ ba muốn dùng ngay model nhỏ nhất vì ghi chú ngắn. Chủ sản phẩm yêu cầu một quyết định dựa trên bằng chứng mà vẫn tính đến chi phí. Nhóm nên làm gì trước khi viết code production?"
+   },
+   "options": [
+    {
+     "en": "Score a few dozen real complaints on the smallest model first, and move up a tier only if the notes fall short.",
+     "vi": "Chấm điểm vài chục khiếu nại thật trên model nhỏ nhất trước, và chỉ lên một bậc nếu ghi chú chưa đạt."
+    },
+    {
+     "en": "Score a few dozen real complaints on the largest model only, and adopt it if every one of the notes is good.",
+     "vi": "Chấm điểm vài chục khiếu nại thật chỉ trên model lớn nhất, và dùng nó nếu mọi ghi chú đều tốt."
+    },
+    {
+     "en": "Pick the model with the best benchmark result, and test it on real complaints after the feature has launched.",
+     "vi": "Chọn model có kết quả benchmark cao nhất, rồi thử trên khiếu nại thật sau khi tính năng đã ra mắt."
+    },
+    {
+     "en": "Launch with the smallest model, and let the number of angry customers decide whether a larger one is needed.",
+     "vi": "Ra mắt với model nhỏ nhất, và để số khách hàng bực bội quyết định có cần model lớn hơn không."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. A small set drawn from the real workload shows what quality means here, and testing from the bottom up finds the cheapest model whose notes the team would really use. <b>B</b> uses good examples but never learns whether a cheaper tier would have been enough. <b>C</b> relies on tasks that are not the team's own, and it moves the useful test to a time when mistakes already reach staff. <b>D</b> may end with the same model, but without evidence, and customers would pay for the experiment.",
+    "vi": "<b>A</b> đúng. Một bộ nhỏ lấy từ công việc thật cho thấy chất lượng ở đây nghĩa là gì, và thử từ dưới lên sẽ tìm ra model rẻ nhất có ghi chú mà nhóm thật sự dùng được. <b>B</b> dùng ví dụ tốt nhưng không bao giờ biết liệu bậc rẻ hơn đã đủ hay chưa. <b>C</b> dựa vào những bài toán không phải của nhóm, và đẩy phép thử hữu ích tới lúc sai sót đã đến tay nhân viên. <b>D</b> có thể rốt cuộc chọn đúng model đó, nhưng không có bằng chứng, và khách hàng phải trả giá cho cuộc thử nghiệm."
+   },
+   "lesson": "489406"
+  }
+ ]
+}

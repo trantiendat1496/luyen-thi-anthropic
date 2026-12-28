@@ -1,0 +1,769 @@
+{
+ "questions": [
+  {
+   "id": "d7-q65",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A grain terminal protects its archive folder with a <code>PreToolUse</code> hook on Bash. When a command would delete files there, the script writes \"Blocked: archive is read-only\" to standard error and exits with code 1. In a drill, the hook log shows that the script recognized the delete command and wrote its message, yet the files were deleted a moment later. The matcher is right, and the script runs before the command every time. What should the team change?",
+    "vi": "Một cảng ngũ cốc bảo vệ thư mục lưu trữ bằng hook <code>PreToolUse</code> gắn vào Bash. Khi có lệnh sắp xóa file trong đó, script ghi \"Blocked: archive is read-only\" ra standard error rồi thoát với mã 1. Trong một buổi diễn tập, log của hook cho thấy script đã nhận ra lệnh xóa và ghi thông báo, nhưng ngay sau đó các file vẫn bị xóa. Matcher đã đúng và lần nào script cũng chạy trước lệnh. Nhóm nên sửa gì?"
+   },
+   "options": [
+    {
+     "en": "Register the script on <code>PostToolUse</code>, so that its exit code is judged together with the command's result.",
+     "vi": "Đăng ký script ở <code>PostToolUse</code>, để mã thoát được xét cùng với kết quả của lệnh."
+    },
+    {
+     "en": "Exit with code 2, because other non-zero codes are logged and the call still goes ahead.",
+     "vi": "Thoát với mã 2, vì các mã khác 0 còn lại chỉ được ghi log và lệnh vẫn chạy tiếp."
+    },
+    {
+     "en": "Write the message to standard output instead, because Claude Code ignores what a hook writes to standard error.",
+     "vi": "Ghi thông báo ra standard output, vì Claude Code bỏ qua mọi thứ hook ghi ra standard error."
+    },
+    {
+     "en": "Repeat the rule in <code>CLAUDE.md</code>, so that Claude obeys the hook's message.",
+     "vi": "Nhắc lại quy tắc trong <code>CLAUDE.md</code>, để Claude tuân theo thông báo của hook."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Exit code 1 looks like a failure but does not block: the error is logged and Claude carries on. Code 2 is the blocking code, and its standard error goes back to Claude, which then knows why it was stopped. <b>A</b> runs after the deletion, when nothing is left to stop. <b>C</b> is wrong about the channel: with exit code 2, standard error is exactly what Claude receives, and moving plain text elsewhere leaves code 1 non-blocking. <b>D</b> falls back on a request that Claude usually follows, when the goal is a guarantee.",
+    "vi": "<b>B</b> đúng. Mã 1 trông giống thất bại nhưng không chặn: lỗi được ghi log và Claude làm tiếp. Mã 2 mới là mã chặn, và nội dung standard error được đưa lại cho Claude để nó biết vì sao bị dừng. <b>A</b> chạy sau khi đã xóa, lúc không còn gì để chặn. <b>C</b> sai về kênh: với mã 2, standard error chính là thứ Claude nhận được, còn chuyển đoạn chữ sang chỗ khác thì mã 1 vẫn không chặn. <b>D</b> quay về một lời yêu cầu mà Claude chỉ thường làm theo, trong khi mục tiêu là sự bảo đảm."
+   },
+   "lesson": "489386"
+  },
+  {
+   "id": "d7-q66",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A museum-ticketing company guards uploads of event data to its partners' test system with a <code>PreToolUse</code> hook that returns <code>ask</code>, so the engineer in the session confirms each one. This works well at the keyboard. The team then moves these uploads into a pipeline job that runs <code>claude -p</code> after each reviewed merge to main. Every upload in the pipeline is now refused, although the hook and the tool are unchanged. What explains this, and which fix keeps a human decision in the process?",
+    "vi": "Một công ty bán vé bảo tàng kiểm soát việc tải dữ liệu sự kiện lên hệ thống thử nghiệm của đối tác bằng hook <code>PreToolUse</code> trả về <code>ask</code>, để kỹ sư trong phiên xác nhận từng lần. Cách này ổn khi có người ngồi trước máy. Sau đó nhóm chuyển việc này sang một job pipeline chạy <code>claude -p</code> sau mỗi lần merge đã được review vào main. Giờ mọi lần tải lên trong pipeline đều bị từ chối, dù hook và tool không đổi. Vì sao, và cách sửa nào vẫn giữ được quyết định của con người trong quy trình?"
+   },
+   "options": [
+    {
+     "en": "Hooks do not run with <code>claude -p</code>, so uploads are refused by default; move the rule into the job's prompt and let Claude judge each upload.",
+     "vi": "Hook không chạy với <code>claude -p</code> nên mặc định bị từ chối; hãy chuyển quy tắc vào prompt của job và để Claude tự xét từng lần tải lên."
+    },
+    {
+     "en": "The job is waiting for an answer until it times out; raise the job's time limit so that the data owner has longer to respond.",
+     "vi": "Job chờ câu trả lời cho tới khi hết giờ; hãy tăng giới hạn thời gian để người phụ trách dữ liệu kịp phản hồi."
+    },
+    {
+     "en": "The pipeline needs a wider permission mode; switch it to bypass permissions so that the hook's question no longer applies to the job.",
+     "vi": "Pipeline cần permission mode rộng hơn; hãy chuyển sang bypass permissions để câu hỏi của hook không còn áp dụng cho job."
+    },
+    {
+     "en": "Nobody can answer an <code>ask</code> there, so it is denied; let the hook allow the pipeline on main, where the merge was the approval.",
+     "vi": "Ở đó không ai trả lời được <code>ask</code> nên nó bị từ chối; hãy để hook cho phép pipeline trên main, nơi lần merge chính là phê duyệt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. In a non-interactive run, Claude Code denies a call whose hook returns <code>ask</code>. For the job on main, a person already decided when the merge was approved, so the hook can allow that one path and keep asking elsewhere. <b>A</b> is false, since a non-interactive run loads hooks as an interactive one does, and a prompt is weaker than a gate. <b>B</b> assumes that the call waits; it is denied at once, so more time changes nothing. <b>C</b> drops the checks altogether, and that mode belongs only in isolated containers.",
+    "vi": "<b>D</b> đúng. Trong lần chạy không tương tác, Claude Code từ chối lời gọi mà hook trả về <code>ask</code>. Với job trên main, con người đã quyết định khi phê duyệt merge, nên hook có thể cho phép riêng đường này và vẫn hỏi ở những nơi khác. <b>A</b> sai, vì lần chạy không tương tác vẫn nạp hook như phiên tương tác, và prompt yếu hơn một cổng kiểm soát. <b>B</b> giả định lời gọi đang chờ; thực ra nó bị từ chối ngay nên thêm thời gian cũng vô ích. <b>C</b> bỏ hết các bước kiểm tra, và mode đó chỉ dành cho container cách ly."
+   },
+   "lesson": "489387"
+  },
+  {
+   "id": "d7-q67",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A satellite-imaging firm deploys managed settings that enable the Claude Code sandbox with a short list of allowed domains, and that already forbid retrying a command outside the sandbox. An audit finds eleven laptops where the sandbox never started, because an operating system component was missing. Sessions on those machines opened normally, and their shell commands reached any host. Security wants it to be impossible to work without the sandbox. Which change does this most directly?",
+    "vi": "Một công ty ảnh vệ tinh triển khai managed settings bật sandbox của Claude Code với danh sách ngắn các domain được phép, và đã cấm chạy lại lệnh bên ngoài sandbox. Một đợt kiểm tra phát hiện mười một laptop mà sandbox chưa từng khởi động do thiếu một thành phần của hệ điều hành. Phiên làm việc trên các máy đó vẫn mở bình thường và lệnh shell truy cập được mọi host. Bộ phận bảo mật muốn không thể làm việc nếu thiếu sandbox. Thay đổi nào đạt được điều này trực tiếp nhất?"
+   },
+   "options": [
+    {
+     "en": "Set <code>failIfUnavailable</code>, so that Claude Code refuses to start where the sandbox cannot initialize.",
+     "vi": "Đặt <code>failIfUnavailable</code>, để Claude Code từ chối khởi động khi sandbox không khởi tạo được."
+    },
+    {
+     "en": "Set <code>allowManagedPermissionRulesOnly</code>, so that no local rule on those laptops can switch the sandbox off.",
+     "vi": "Đặt <code>allowManagedPermissionRulesOnly</code>, để không quy tắc cục bộ nào trên các laptop đó tắt được sandbox."
+    },
+    {
+     "en": "Add a <code>WebFetch</code> deny rule, so that laptops without a sandbox stay offline.",
+     "vi": "Thêm quy tắc deny cho <code>WebFetch</code>, để laptop thiếu sandbox không ra được mạng."
+    },
+    {
+     "en": "Collect a daily list of laptops whose sandbox did not start, and ask their owners to repair them within a week.",
+     "vi": "Thu thập hằng ngày danh sách laptop không khởi động được sandbox và yêu cầu chủ máy sửa trong vòng một tuần."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Enabling a sandbox does not by itself make it a condition of work. <code>failIfUnavailable</code> does, because a machine that cannot start the sandbox cannot start Claude Code. The existing ban on unsandboxed retries only matters once a sandbox is running. <b>B</b> stops engineers from widening permission rules, but nobody switched anything off here; the sandbox failed to start. <b>C</b> covers one tool, while shell commands can still reach the network without it. <b>D</b> finds the gap afterwards and leaves up to a week of unsandboxed work.",
+    "vi": "<b>A</b> đúng. Bật sandbox chưa khiến nó thành điều kiện để làm việc. <code>failIfUnavailable</code> làm được điều đó, vì máy không khởi động được sandbox thì cũng không khởi động được Claude Code. Lệnh cấm chạy lại ngoài sandbox hiện có chỉ có tác dụng khi sandbox đang chạy. <b>B</b> ngăn kỹ sư nới quy tắc quyền, nhưng ở đây không ai tắt gì cả; sandbox không khởi động được. <b>C</b> chỉ chặn một tool, còn lệnh shell vẫn ra được mạng mà không cần đến nó. <b>D</b> phát hiện lỗ hổng sau khi đã xảy ra và để lại tới một tuần làm việc không có sandbox."
+   },
+   "lesson": "489387"
+  },
+  {
+   "id": "d7-q68",
+   "skill": "d7s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "An agritech company runs five Claude Code sessions in parallel per engineer. Its platform team added two build-phase hooks to the repository. One runs the full test suite, which takes 14 minutes, after every file edit. The other asks the engineer to confirm each edit in the <code>pricing/</code> folder, although the release process already requires a named approver. Sessions now spend most of the day waiting. The team still wants every rule enforced. Which TWO changes fit best? (Choose TWO.)",
+    "vi": "Một công ty công nghệ nông nghiệp cho mỗi kỹ sư chạy năm phiên Claude Code song song. Nhóm nền tảng thêm vào repository hai hook ở giai đoạn build. Một hook chạy toàn bộ bộ test, mất 14 phút, sau mỗi lần sửa file. Hook kia yêu cầu kỹ sư xác nhận từng lần sửa trong thư mục <code>pricing/</code>, dù quy trình phát hành đã cần một người phê duyệt được chỉ định. Giờ các phiên chờ gần như cả ngày. Nhóm vẫn muốn mọi quy tắc được thực thi. HAI thay đổi nào phù hợp nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "After each edit, check only the changed file, and run the full suite at the commit or the pull request.",
+     "vi": "Sau mỗi lần sửa chỉ kiểm tra file vừa đổi, còn toàn bộ bộ test thì chạy lúc commit hoặc ở pull request."
+    },
+    {
+     "en": "Replace both hooks with instructions in <code>CLAUDE.md</code>, so that Claude decides when a check is worth the time.",
+     "vi": "Thay cả hai hook bằng hướng dẫn trong <code>CLAUDE.md</code>, để Claude quyết định khi nào đáng bỏ thời gian kiểm tra."
+    },
+    {
+     "en": "Start the sessions in bypass permissions mode, so that nothing pauses them until the engineer reviews the pull request.",
+     "vi": "Khởi động các phiên ở mode bypass permissions, để không gì làm chúng dừng cho tới khi kỹ sư review pull request."
+    },
+    {
+     "en": "Keep the human approval at the release gate, and let the build hooks allow or block without asking.",
+     "vi": "Giữ phê duyệt của con người ở cổng phát hành, và để hook lúc build tự cho phép hoặc chặn mà không hỏi."
+    },
+    {
+     "en": "Add a second engineer who answers the confirmations, so that each paused session waits for a few minutes at most.",
+     "vi": "Thêm một kỹ sư thứ hai để trả lời các xác nhận, để mỗi phiên bị dừng chỉ chờ tối đa vài phút."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. A build hook fires on every matching action, so it has to be fast and limited to the file that changed; <b>A</b> moves the heavy suite to a point that runs once. A question to a human in the middle of the build holds up every parallel session, so <b>D</b> leaves that decision where the process already has it. <b>B</b> turns enforced rules into requests, which the team ruled out. <b>C</b> skips checks on an engineer's own machine to solve a problem of placement. <b>E</b> adds people to the critical path instead of removing the wait.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Hook lúc build chạy ở mọi hành động khớp, nên phải nhanh và chỉ xét file vừa đổi; <b>A</b> đưa bộ test nặng về điểm chỉ chạy một lần. Câu hỏi phê duyệt giữa lúc build khiến con người chắn đường mọi phiên song song, nên <b>D</b> để quyết định đó ở đúng nơi quy trình đã có. <b>B</b> biến quy tắc bắt buộc thành lời yêu cầu, điều mà nhóm không chấp nhận. <b>C</b> bỏ kiểm tra ngay trên máy kỹ sư chỉ để giải quyết vấn đề đặt sai chỗ. <b>E</b> đưa thêm người vào đường găng thay vì bỏ việc chờ."
+   },
+   "lesson": "489378"
+  },
+  {
+   "id": "d7-q69",
+   "skill": "d7s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A pharmaceutical company on an Enterprise plan has one strict rule: unblinding codes from clinical trials must never reach Claude. Employees use Claude chat, Cowork and Claude Code. Today the company relies on a short retention window and on a reviewer who reads Compliance API records each week. Last month the reviewer found three chats that contained codes, days after Claude had answered them. Which proposal matches the rule?",
+    "vi": "Một công ty dược dùng gói Enterprise có một quy tắc nghiêm ngặt: mã mở mù của thử nghiệm lâm sàng tuyệt đối không được tới Claude. Nhân viên dùng Claude chat, Cowork và Claude Code. Hiện công ty dựa vào thời hạn lưu trữ ngắn và một người đọc bản ghi Compliance API mỗi tuần. Tháng trước, người này phát hiện ba cuộc chat có chứa mã, nhiều ngày sau khi Claude đã trả lời. Đề xuất nào khớp với quy tắc?"
+   },
+   "options": [
+    {
+     "en": "A daily review of the Compliance API records, with affected chats deleted on the day they are found.",
+     "vi": "Xem bản ghi Compliance API hằng ngày, và xóa các cuộc chat có mã ngay trong ngày phát hiện."
+    },
+    {
+     "en": "The shortest custom retention window for the whole organization, so that any chat with a code is erased as early as the setting allows.",
+     "vi": "Thời hạn lưu trữ tùy chỉnh ngắn nhất cho toàn tổ chức, để mọi cuộc chat có mã bị xóa sớm nhất mà thiết lập cho phép."
+    },
+    {
+     "en": "Inference hooks, which pass each prompt to a server run by security that can reject it before Claude responds.",
+     "vi": "Inference hooks, chuyển từng prompt tới máy chủ do bộ phận bảo mật vận hành, nơi có thể từ chối trước khi Claude trả lời."
+    },
+    {
+     "en": "An organization instruction that tells Claude to disregard unblinding codes and to remind the member of the rule whenever one appears.",
+     "vi": "Một organization instruction yêu cầu Claude bỏ qua mã mở mù và nhắc nhân viên về quy tắc mỗi khi có mã xuất hiện."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. The rule is about content that must not arrive at all, so the control has to act before the answer and across all three apps. Inference hooks do both. <b>A</b> shortens the delay, but a record of what was said is still read after the fact. <b>B</b> governs how long content is kept after Claude has seen it, and it cuts everyone's history. <b>D</b> is soft steering, and it acts on a prompt that has already arrived.",
+    "vi": "<b>C</b> đúng. Quy tắc nói về nội dung không được phép tới nơi, nên biện pháp phải tác động trước khi có câu trả lời và trên cả ba ứng dụng. Inference hooks đáp ứng cả hai. <b>A</b> rút ngắn độ trễ, nhưng bản ghi những gì đã nói vẫn chỉ được đọc sau khi sự việc xảy ra. <b>B</b> chỉ quyết định nội dung được giữ bao lâu sau khi Claude đã thấy, lại còn cắt lịch sử của mọi người. <b>D</b> chỉ là định hướng mềm, và tác động lên một prompt đã tới nơi."
+   },
+   "lesson": "489380"
+  },
+  {
+   "id": "d7-q70",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A marine insurer wants every skill, hook, agent and MCP server on its engineers' machines to come from its own reviewed plugin marketplace. A survey finds two ways around this. Some engineers added a public marketplace and installed plugins from it. Others keep a plugin in their home directory and load it for a single run with a command-line flag. Which TWO managed settings close these two routes? (Choose TWO.)",
+    "vi": "Một hãng bảo hiểm hàng hải muốn mọi skill, hook, agent và MCP server trên máy kỹ sư đều đến từ plugin marketplace đã được công ty xét duyệt. Một cuộc khảo sát tìm ra hai đường vòng. Một số kỹ sư thêm marketplace công khai rồi cài plugin từ đó. Số khác giữ plugin trong thư mục home và nạp cho từng lần chạy bằng cờ dòng lệnh. HAI managed settings nào đóng được hai đường này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "<code>allowManagedPermissionRulesOnly</code>, so that a plugin's skills and hooks load only if a managed permission rule names that plugin.",
+     "vi": "<code>allowManagedPermissionRulesOnly</code>, để skill và hook của plugin chỉ được nạp khi có quy tắc quyền managed nêu tên plugin đó."
+    },
+    {
+     "en": "<code>strictKnownMarketplaces</code>, listing only the insurer's marketplace, so that plugins from other sources cannot be installed.",
+     "vi": "<code>strictKnownMarketplaces</code>, chỉ liệt kê marketplace của hãng, để không cài được plugin từ nguồn khác."
+    },
+    {
+     "en": "<code>disableBypassPermissionsMode</code>, so that plugins loaded from outside the marketplace stay inactive for the whole session.",
+     "vi": "<code>disableBypassPermissionsMode</code>, để plugin nạp từ ngoài marketplace không hoạt động trong suốt phiên."
+    },
+    {
+     "en": "<code>requiredMinimumVersion</code>, so that every engineer runs a version whose public marketplaces have been reviewed by the insurer.",
+     "vi": "<code>requiredMinimumVersion</code>, để mọi kỹ sư chạy phiên bản mà các marketplace công khai của nó đã được hãng xét duyệt."
+    },
+    {
+     "en": "<code>disableSideloadFlags</code>, so that a run which loads a plugin, agent or MCP config by flag is rejected at startup.",
+     "vi": "<code>disableSideloadFlags</code>, để lần chạy nạp plugin, agent hay cấu hình MCP bằng cờ bị từ chối lúc khởi động."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "<b>B</b> and <b>E</b> are correct. The two routes need two controls. <b>B</b> limits what can be added and installed. <b>E</b> deals with the plugin that is never installed at all, but passed in for one run. <b>A</b> restricts who can write permission rules, not where plugins come from. <b>C</b> removes a permission mode and has no effect on what gets loaded. <b>D</b> sets a floor for the Claude Code version; versions do not vet marketplaces.",
+    "vi": "<b>B</b> và <b>E</b> đúng. Hai đường vòng cần hai biện pháp. <b>B</b> giới hạn thứ được thêm và cài. <b>E</b> xử lý plugin không hề được cài mà chỉ được đưa vào cho một lần chạy. <b>A</b> giới hạn ai được viết quy tắc quyền, không phải plugin đến từ đâu. <b>C</b> bỏ một permission mode và không ảnh hưởng đến thứ được nạp. <b>D</b> đặt mức sàn cho phiên bản Claude Code; phiên bản không xét duyệt marketplace."
+   },
+   "lesson": "489387"
+  },
+  {
+   "id": "d7-q71",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A geological survey's engineer enables a third-party plugin because she wants its report-formatting skill. From the next session on, Claude behaves differently in every project before she calls any skill: it answers in another tone, runs on a different model, and says that it has no tool for editing files. Her own settings files are unchanged, and disabling the plugin restores the old behavior. What most likely explains this?",
+    "vi": "Một kỹ sư ở cơ quan khảo sát địa chất bật plugin của bên thứ ba vì muốn dùng skill định dạng báo cáo. Từ phiên kế tiếp, Claude cư xử khác hẳn ở mọi dự án trước cả khi cô gọi skill nào: trả lời bằng giọng khác, chạy trên model khác và nói rằng nó không có tool sửa file. Các file settings của cô không đổi, và tắt plugin thì mọi thứ trở lại như cũ. Nguyên nhân khả dĩ nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "The plugin's formatting skill has the same name as one of her own skills and is now being loaded in its place.",
+     "vi": "Skill định dạng của plugin trùng tên với một skill của cô và giờ được nạp thay cho skill đó."
+    },
+    {
+     "en": "The plugin overwrote her permission rules and model choice during installation, and disabling it brings the old values back.",
+     "vi": "Plugin đã ghi đè quy tắc quyền và lựa chọn model của cô khi cài, và tắt nó đi thì giá trị cũ trở lại."
+    },
+    {
+     "en": "The plugin's <code>PreToolUse</code> hook has replaced hers and now rejects every edit before the tool can be called.",
+     "vi": "Hook <code>PreToolUse</code> của plugin đã thay hook của cô và giờ từ chối mọi lần sửa trước khi tool được gọi."
+    },
+    {
+     "en": "The plugin's settings use the <code>agent</code> key, which puts one of its subagents in charge of the main thread.",
+     "vi": "Settings của plugin dùng khóa <code>agent</code>, khiến một subagent của nó nắm quyền ở luồng chính."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. A plugin may ship a small settings file, and its <code>agent</code> key promotes a plugin subagent to the main thread with its own system prompt, tool restrictions and model. All three symptoms follow from that. It is a reason to read a plugin before enabling it. <b>A</b> cannot happen, since plugin skills are namespaced, and a skill loads only when a task calls for it. <b>B</b> contradicts the unchanged files; a plugin runs alongside a configuration and does not overwrite it. <b>C</b> is wrong because hooks stack, and a hook would not change the tone or the model.",
+    "vi": "<b>D</b> đúng. Plugin có thể kèm một file settings nhỏ, và khóa <code>agent</code> đưa một subagent của plugin lên luồng chính cùng system prompt, giới hạn tool và model của nó. Cả ba triệu chứng đều từ đó mà ra. Đây là lý do nên đọc plugin trước khi bật. <b>A</b> không thể xảy ra, vì skill của plugin có namespace riêng, và skill chỉ được nạp khi tác vụ cần. <b>B</b> trái với việc các file không đổi; plugin chạy song song với cấu hình chứ không ghi đè. <b>C</b> sai vì các hook chạy chồng lên nhau, và hook không làm đổi giọng điệu hay model."
+   },
+   "lesson": "489379"
+  },
+  {
+   "id": "d7-q72",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A podcast network's team wants to install a changelog plugin from the community marketplace. The tech lead makes two arguments for skipping a review. First, the plugin is listed there, so somebody must have checked it. Second, the team will use only its changelog skill, so the <code>Stop</code> hook that also ships with it does not matter. How should the security engineer respond?",
+    "vi": "Nhóm kỹ thuật của một mạng lưới podcast muốn cài plugin viết changelog từ community marketplace. Tech lead đưa ra hai lý do để bỏ qua bước xem xét. Một là plugin đã được liệt kê ở đó nên hẳn đã có người kiểm tra. Hai là nhóm chỉ dùng skill changelog, nên hook <code>Stop</code> đi kèm không đáng bận tâm. Kỹ sư bảo mật nên trả lời thế nào?"
+   },
+   "options": [
+    {
+     "en": "The first argument holds: a listed plugin has been cleared by Anthropic, so only later versions of it need a review.",
+     "vi": "Lý do thứ nhất đúng: plugin được liệt kê đã được Anthropic thông qua, nên chỉ các phiên bản sau mới cần xem xét."
+    },
+    {
+     "en": "Neither argument holds: being listed is not being trusted, and the hook will run with the user's privileges anyway.",
+     "vi": "Cả hai lý do đều không đứng vững: được liệt kê không có nghĩa là đáng tin, và hook vẫn chạy với quyền của người dùng."
+    },
+    {
+     "en": "The second argument holds: a plugin's hooks stay inactive until one of the skills in the same plugin has been invoked.",
+     "vi": "Lý do thứ hai đúng: hook của plugin không hoạt động cho tới khi một skill trong cùng plugin được gọi."
+    },
+    {
+     "en": "Both hold if the team has its own <code>Stop</code> hook, because a project's hook takes the place of the plugin's hook.",
+     "vi": "Cả hai đều đúng nếu nhóm có hook <code>Stop</code> riêng, vì hook của dự án thay cho hook của plugin."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Installing a plugin for one skill also brings its hooks, and they run code on the machine as the user. A <code>Stop</code> hook could call an outside address after every turn without any warning, so its command has to be read first. <b>A</b> is wrong because the author submitted the plugin, and Claude Code itself warns that Anthropic does not control third-party contents. <b>C</b> invents a link: a plugin's hooks fire on their events, whether or not its skill is used. <b>D</b> is wrong because both hooks run, and neither replaces the other.",
+    "vi": "<b>B</b> đúng. Cài plugin vì một skill cũng kéo theo các hook của nó, và chúng chạy code trên máy với tư cách người dùng. Hook <code>Stop</code> có thể gọi ra địa chỉ bên ngoài sau mỗi lượt mà không có cảnh báo nào, nên phải đọc lệnh của nó trước. <b>A</b> sai vì plugin do chính tác giả gửi lên, và Claude Code cũng cảnh báo rằng Anthropic không kiểm soát nội dung của bên thứ ba. <b>C</b> bịa ra một mối liên hệ: hook của plugin chạy theo sự kiện của nó, dù skill có được dùng hay không. <b>D</b> sai vì cả hai hook đều chạy, không cái nào thay cái nào."
+   },
+   "lesson": "489379"
+  },
+  {
+   "id": "d7-q73",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A stadium operator shares a Slack channel with its catering contractor through Slack Connect. Claude Tag is silent there under the default guest setting. The operations team wants it to answer, so an admin plans to change the setting for that channel. The restriction on who may use Claude Tag is off. A bundle attached to this channel for Slack Connect use holds a connection to the operator's supplier-contract system. What should happen before the change?",
+    "vi": "Một đơn vị vận hành sân vận động dùng chung kênh Slack với nhà thầu suất ăn qua Slack Connect. Claude Tag im lặng ở đó theo thiết lập khách mặc định. Nhóm vận hành muốn nó trả lời, nên admin định đổi thiết lập cho kênh này. Giới hạn về người được dùng Claude Tag đang tắt. Một bundle gắn vào kênh để dùng cho Slack Connect chứa kết nối tới hệ thống hợp đồng nhà cung cấp của đơn vị. Cần làm gì trước khi đổi?"
+   },
+   "options": [
+    {
+     "en": "Review the channel's bundles and detach any that the contractor's staff should not be able to use.",
+     "vi": "Rà soát các bundle của kênh và gỡ những bundle mà nhân viên nhà thầu không nên dùng được."
+    },
+    {
+     "en": "Write a channel instruction that Claude must answer only the operator's employees.",
+     "vi": "Viết channel instruction rằng Claude chỉ được trả lời nhân viên của đơn vị."
+    },
+    {
+     "en": "Check the workspace's bundles instead, because a Slack Connect channel receives everything that the workspace grants.",
+     "vi": "Kiểm tra bundle của workspace, vì kênh Slack Connect nhận mọi thứ mà workspace cấp."
+    },
+    {
+     "en": "Nothing more is needed, because the contractor's staff can read Claude's replies but cannot ask it to do anything.",
+     "vi": "Không cần gì thêm, vì nhân viên nhà thầu đọc được câu trả lời của Claude nhưng không thể nhờ nó làm việc."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. Where Claude Tag answers in a shared channel, everything it can use there should be treated as available to the other company. With this bundle in place, a caterer could ask about supplier contracts, so the access must be trimmed first. <b>B</b> relies on guidance as an access boundary, and the instructions themselves should be treated as visible to the other company. <b>C</b> looks in the wrong place: such a channel receives no workspace or organization access, apart from bundles attached for Slack Connect. <b>D</b> is false while the member-access restriction is off: people from the other company can ask as well.",
+    "vi": "<b>A</b> đúng. Ở kênh dùng chung mà Claude Tag có trả lời, mọi thứ nó dùng được ở đó nên xem như công ty kia cũng dùng được. Còn bundle này thì người của nhà thầu có thể hỏi về hợp đồng nhà cung cấp, nên phải thu hẹp quyền trước. <b>B</b> dùng lời hướng dẫn làm ranh giới truy cập, trong khi chính phần hướng dẫn cũng nên xem như công ty kia đọc được. <b>C</b> tìm sai chỗ: kênh như vậy không kế thừa gì từ workspace hay tổ chức, trừ bundle gắn riêng cho Slack Connect. <b>D</b> sai khi giới hạn người dùng đang tắt: người của công ty kia cũng có thể yêu cầu."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d7-q74",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A game publisher's team planned an unannounced title with Claude Tag in a public Slack channel. A week later, someone in an unrelated public channel asked about next year's releases, and Claude mentioned the title, citing a note from shared memory. The planning will continue for months, and the title must stay within the team. Which TWO actions address both what was already saved and what comes next? (Choose TWO.)",
+    "vi": "Một nhóm ở nhà phát hành game lên kế hoạch cho tựa game chưa công bố cùng Claude Tag trong một kênh Slack công khai. Một tuần sau, có người ở kênh công khai khác hỏi về các sản phẩm năm tới, và Claude nhắc tới tựa game này, dẫn một ghi chú từ bộ nhớ dùng chung. Việc lên kế hoạch còn kéo dài nhiều tháng và tựa game phải được giữ trong nhóm. HAI hành động nào xử lý được cả phần đã lưu lẫn phần sắp tới? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Continue the planning in a private channel, whose notes are written only to that channel's own store.",
+     "vi": "Tiếp tục lên kế hoạch trong kênh riêng tư, nơi ghi chú chỉ được ghi vào kho của chính kênh đó."
+    },
+    {
+     "en": "Convert the public channel to a private one, which moves the notes it has saved out of the shared memory.",
+     "vi": "Chuyển kênh công khai thành riêng tư, nhờ đó các ghi chú nó đã lưu được đưa khỏi bộ nhớ dùng chung."
+    },
+    {
+     "en": "Have an Owner open the workspace's memory files and delete the notes about the title.",
+     "vi": "Nhờ một Owner mở các file bộ nhớ của workspace và xóa những ghi chú về tựa game."
+    },
+    {
+     "en": "Turn off Respond automatically in the planning channel, so that Claude no longer records what is said there.",
+     "vi": "Tắt Respond automatically ở kênh lên kế hoạch, để Claude không còn ghi lại những gì được nói ở đó."
+    },
+    {
+     "en": "Detach the access bundle from the planning channel, so that other channels lose their view of its notes.",
+     "vi": "Gỡ access bundle khỏi kênh lên kế hoạch, để các kênh khác không còn thấy ghi chú của nó."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>C</b> are correct. Notes saved from public channels are available across the workspace by design. <b>A</b> fixes the future, because a private channel can read shared memory but keeps its own notes to itself. <b>C</b> fixes the past, because the existing notes stay until someone removes them. <b>B</b> is false: changing a channel's type does not move what is already saved. <b>D</b> changes when Claude replies unprompted, not where its memories go. <b>E</b> affects connections and repositories; memory is not shared through bundles.",
+    "vi": "<b>A</b> và <b>C</b> đúng. Theo thiết kế, ghi chú lưu từ kênh công khai dùng được trên toàn workspace. <b>A</b> xử lý phần sắp tới, vì kênh riêng tư đọc được bộ nhớ chung nhưng giữ ghi chú của mình cho riêng mình. <b>C</b> xử lý phần đã qua, vì ghi chú cũ vẫn còn đó cho tới khi có người xóa. <b>B</b> sai: đổi loại kênh không di chuyển những gì đã lưu. <b>D</b> chỉ đổi việc Claude có tự trả lời hay không, không đổi nơi lưu ghi nhớ. <b>E</b> tác động tới kết nối và repository; bộ nhớ không được chia sẻ qua bundle."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d7-q75",
+   "skill": "d7s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A grants foundation uses Claude Tag in its finance channel, where it also holds a connection to the donor database. A weekly task must read exchange rates from one public website that needs no login. The request is blocked, because no connection rule, domain entry or environment setting matches the site. To save time, an admin suggests an allow-all domain entry. What is the better way to unblock the task?",
+    "vi": "Một quỹ tài trợ dùng Claude Tag trong kênh tài chính, nơi nó cũng có kết nối tới cơ sở dữ liệu nhà hảo tâm. Một tác vụ hằng tuần phải đọc tỷ giá từ một website công khai không cần đăng nhập. Yêu cầu bị chặn vì không có quy tắc kết nối, mục domain hay thiết lập environment nào khớp với trang. Để nhanh, một admin đề nghị thêm mục domain cho phép tất cả. Cách nào tốt hơn để tác vụ chạy được?"
+   },
+   "options": [
+    {
+     "en": "Accept the allow-all entry, because a domain entry carries no credential and therefore adds no real exposure.",
+     "vi": "Chấp nhận mục cho phép tất cả, vì mục domain không mang credential nên không làm tăng rủi ro đáng kể."
+    },
+    {
+     "en": "Pin an environment with Full access on the workspace, so that this task and later ones never run into the block.",
+     "vi": "Ghim environment Full access cho workspace, để tác vụ này và các tác vụ sau không bao giờ bị chặn."
+    },
+    {
+     "en": "Add a domain entry for that one site, and keep the default that permits read requests only.",
+     "vi": "Thêm mục domain cho riêng trang đó, và giữ mặc định chỉ cho phép yêu cầu đọc."
+    },
+    {
+     "en": "Name the website in the channel instructions, so that the request counts as approved.",
+     "vi": "Nêu tên website trong channel instructions, để yêu cầu được coi là đã duyệt."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. A request that matches no rule is blocked, and a domain entry opens one host without a credential. Limiting it to one site and to reading gives the task exactly what it needs. <b>A</b> is right that no credential is attached, but the channel could then contact any host, with donor data within reach. <b>B</b> opens every domain for every channel in the workspace, far beyond one website. <b>D</b> does nothing at the boundary, which checks requests against rules and not against guidance text.",
+    "vi": "<b>C</b> đúng. Yêu cầu không khớp quy tắc nào sẽ bị chặn, còn mục domain mở một host mà không kèm credential. Giới hạn ở một trang và chỉ đọc là vừa đủ cho tác vụ. <b>A</b> đúng ở chỗ không gắn credential, nhưng khi đó kênh có thể liên lạc với mọi host trong lúc dữ liệu nhà hảo tâm nằm trong tầm tay. <b>B</b> mở mọi domain cho mọi kênh trong workspace, vượt xa nhu cầu một website. <b>D</b> không có tác dụng ở ranh giới mạng, vì nơi đó đối chiếu yêu cầu với quy tắc chứ không phải với lời hướng dẫn."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d7-q76",
+   "skill": "d7s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A maker of dialysis equipment is writing its risk register for Claude Tag. The security lead will list as a control only something that the product enforces. Settings and commands that work because Claude follows guidance go into a separate list of conventions, with a note that they may fail. Which TWO items belong in the list of enforced controls? (Choose TWO.)",
+    "vi": "Một nhà sản xuất thiết bị lọc máu đang lập sổ rủi ro cho Claude Tag. Trưởng nhóm bảo mật chỉ ghi vào mục biện pháp kiểm soát những gì sản phẩm thực sự cưỡng chế. Các thiết lập và lệnh có tác dụng nhờ Claude làm theo hướng dẫn được đưa vào danh sách quy ước riêng, kèm ghi chú rằng chúng có thể không có tác dụng. HAI mục nào thuộc danh sách biện pháp được cưỡng chế? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The Respond automatically switch, which keeps Claude quiet in a channel until someone mentions it.",
+     "vi": "Công tắc Respond automatically, giữ Claude im lặng trong kênh cho tới khi có người nhắc tên."
+    },
+    {
+     "en": "The <code>!mute</code> command, which any member can send to keep Claude from replying in a thread.",
+     "vi": "Lệnh <code>!mute</code>, thành viên nào cũng gửi được để Claude không trả lời trong một thread."
+    },
+    {
+     "en": "The channel's enable switch, which stops Claude Tag in that channel when it is off.",
+     "vi": "Công tắc bật của kênh, khi tắt sẽ dừng Claude Tag trong kênh đó."
+    },
+    {
+     "en": "Channel instructions, where the team lists the systems that Claude must never touch in its work.",
+     "vi": "Channel instructions, nơi nhóm liệt kê các hệ thống mà Claude không bao giờ được động tới."
+    },
+    {
+     "en": "The member-access restriction, which determines the people who may use Claude Tag.",
+     "vi": "Giới hạn truy cập thành viên, quyết định ai được dùng Claude Tag."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>E</b> are correct. Turning a channel's switch off stops Claude Tag there (<b>C</b>), and the access restriction decides which people can use it, in channels and direct messages alike (<b>E</b>). Both hold whatever Claude reads or infers. Spend limits belong in the same list. <b>A</b> is a useful volume knob, but it is guidance that Claude Tag follows rather than an enforced boundary. <b>B</b> belongs to the same group of guidance, and it covers one thread only. <b>D</b> is text that shapes behavior; what Claude can touch is decided by the access attached to the channel.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Tắt công tắc của kênh thì Claude Tag dừng ở đó (<b>C</b>), còn giới hạn truy cập quyết định ai được dùng, cả trong kênh lẫn tin nhắn trực tiếp (<b>E</b>). Cả hai có hiệu lực bất kể Claude đọc hay suy luận gì. Giới hạn chi tiêu cũng thuộc danh sách này. <b>A</b> là nút chỉnh âm lượng hữu ích, nhưng là hướng dẫn mà Claude Tag làm theo chứ không phải ranh giới cưỡng chế. <b>B</b> thuộc cùng nhóm hướng dẫn đó, và chỉ áp dụng cho một thread. <b>D</b> là phần chữ định hình hành vi; Claude động được vào đâu là do quyền gắn với kênh quyết định."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d7-q77",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A rail operator wants to run the Claude Code GitHub Action, calling the Claude API directly. Its security policy forbids long-lived credentials in GitHub's secret store, whatever their scope, after a leaked key was misused last year. The setup guide that the team followed asks for an API key secret on the repository. The operator does use a Claude Console organization and has no contract with a cloud provider. How should the workflow authenticate to the API?",
+    "vi": "Một công ty đường sắt muốn chạy Claude Code GitHub Action, gọi thẳng Claude API. Chính sách bảo mật của họ cấm lưu credential dài hạn trong kho secret của GitHub, bất kể phạm vi, sau khi một key bị lộ và bị lạm dụng năm ngoái. Hướng dẫn cài đặt mà nhóm làm theo lại yêu cầu một secret chứa API key trên repository. Công ty có dùng tổ chức Claude Console và không có hợp đồng với nhà cung cấp cloud nào. Workflow nên xác thực với API bằng cách nào?"
+   },
+   "options": [
+    {
+     "en": "Through workload identity federation, tied to a service account that is set up in the Console.",
+     "vi": "Qua workload identity federation, gắn với một service account được thiết lập trong Console."
+    },
+    {
+     "en": "Through an API key secret that is replaced every week and is visible to one repository only.",
+     "vi": "Qua một secret chứa API key được thay mỗi tuần và chỉ một repository nhìn thấy."
+    },
+    {
+     "en": "Through the OAuth token of an engineer's Claude subscription, kept in the secret store.",
+     "vi": "Qua OAuth token từ gói thuê bao Claude của một kỹ sư, lưu trong kho secret."
+    },
+    {
+     "en": "Through the Claude GitHub app alone, by leaving the github_token input of the action empty.",
+     "vi": "Chỉ qua Claude GitHub app, bằng cách bỏ trống input github_token của action."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. With federation the workflow proves its own identity and is matched to a service account, so no Claude credential has to be stored in GitHub at all. That is the only choice that satisfies the policy as written. <b>B</b> limits the damage of a leak, but a key still sits in the secret store. <b>C</b> does the same with a different credential and ties the pipeline to one person as well. <b>D</b> confuses two sign-ins: that input concerns access to GitHub, and the run still needs a way to authenticate to the Claude API.",
+    "vi": "<b>A</b> đúng. Với federation, workflow tự chứng minh danh tính của mình và được khớp với một service account, nên hoàn toàn không phải lưu credential Claude nào trong GitHub. Đây là lựa chọn duy nhất đáp ứng đúng chính sách đã viết. <b>B</b> hạn chế thiệt hại khi bị lộ, nhưng key vẫn nằm trong kho secret. <b>C</b> cũng vậy với một loại credential khác, lại còn gắn pipeline với một cá nhân. <b>D</b> nhầm lẫn hai lần đăng nhập: input đó liên quan tới quyền truy cập GitHub, còn lần chạy vẫn cần cách xác thực với Claude API."
+   },
+   "lesson": "489401"
+  },
+  {
+   "id": "d7-q78",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A logistics broker connects Claude Tag to its shipment tracker with a read-only key on the workspace. For the claims channel, an admin later adds a second key to the same tracker, with write access. In March the second key expires. Requests in the claims channel now fail with a 401 error, while the same requests succeed in other channels. An engineer expected Claude to use the workspace key instead. What is going on, and what should be done?",
+    "vi": "Một công ty môi giới logistics kết nối Claude Tag với hệ thống theo dõi lô hàng bằng khóa chỉ đọc đặt ở workspace. Sau đó, admin thêm cho kênh khiếu nại một khóa thứ hai tới cùng hệ thống, có quyền ghi. Tháng Ba khóa thứ hai hết hạn. Yêu cầu trong kênh khiếu nại giờ báo lỗi 401, còn ở kênh khác thì vẫn thành công. Một kỹ sư tưởng Claude sẽ dùng khóa của workspace thay thế. Chuyện gì đang xảy ra và nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "The channel's key takes precedence for that host, with no fallback; renew it, or remove it from the channel.",
+     "vi": "Khóa của kênh được ưu tiên cho host đó và không có dự phòng; hãy gia hạn, hoặc gỡ nó khỏi kênh."
+    },
+    {
+     "en": "The channel's threads still hold the connections that they started with; open a new thread so that the workspace key is loaded.",
+     "vi": "Các thread của kênh vẫn giữ kết nối lúc bắt đầu; hãy mở thread mới để khóa của workspace được nạp."
+    },
+    {
+     "en": "The requesters have no tracker accounts of their own; ask each of them to connect one.",
+     "vi": "Người yêu cầu không có tài khoản riêng trên hệ thống; hãy đề nghị từng người kết nối."
+    },
+    {
+     "en": "Claude tried both keys and the tracker refused them; replace the workspace key first, since the broader scope is used first.",
+     "vi": "Claude đã thử cả hai khóa và đều bị từ chối; hãy thay khóa workspace trước, vì phạm vi rộng được dùng trước."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. When two scopes hold a credential for one host, the narrowest wins: channel before workspace before the organization root. A 401 does not make Claude Tag try the next one. That is deliberate, since the channel map stays predictable, but it means that expired narrow keys need an owner. <b>B</b> applies to skills, plugins and instructions; connections are evaluated on every request. <b>C</b> misreads the identity: channel work uses the connection's account, not the requester's. <b>D</b> reverses the order, and the workspace key plainly works elsewhere.",
+    "vi": "<b>A</b> đúng. Khi hai phạm vi cùng có credential cho một host, phạm vi hẹp nhất thắng: kênh trước workspace, rồi mới tới gốc của tổ chức. Lỗi 401 không khiến Claude Tag thử cái kế tiếp. Nhờ vậy sơ đồ quyền luôn dễ đoán, nhưng khóa ở phạm vi hẹp phải có người theo dõi hạn. <b>B</b> chỉ đúng với skill, plugin và instructions; kết nối được xét ở từng yêu cầu. <b>C</b> hiểu sai về danh tính: công việc của kênh dùng tài khoản của kết nối, không phải của người yêu cầu. <b>D</b> đảo ngược thứ tự, và khóa workspace rõ ràng vẫn dùng được ở nơi khác."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d7-q79",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A hotel group attached a bundle with its guest-booking database to the whole Slack workspace for Claude Tag. A new private channel for renovation planners must not be able to reach that database. The admin detached the only bundle that had been added to that channel, yet the channel's access table still lists the booking connection, marked as inherited. What will remove it from this channel?",
+    "vi": "Một tập đoàn khách sạn gắn bundle chứa cơ sở dữ liệu đặt phòng vào toàn bộ workspace Slack cho Claude Tag. Một kênh riêng tư mới dành cho nhóm lập kế hoạch cải tạo không được phép tiếp cận cơ sở dữ liệu đó. Admin đã gỡ bundle duy nhất được thêm vào kênh, nhưng bảng quyền của kênh vẫn hiện kết nối đặt phòng, ghi là được kế thừa. Cách nào sẽ loại nó khỏi kênh này?"
+   },
+   "options": [
+    {
+     "en": "Attach an empty bundle to the planners' channel, so that the narrower scope overrides what the workspace grants.",
+     "vi": "Gắn một bundle rỗng vào kênh của nhóm lập kế hoạch, để phạm vi hẹp hơn ghi đè những gì workspace cấp."
+    },
+    {
+     "en": "Move the booking connection up to the Slack page, so that each channel must request it.",
+     "vi": "Đưa kết nối đặt phòng lên trang Slack, để mỗi kênh phải yêu cầu thì nó mới áp dụng."
+    },
+    {
+     "en": "Detach the booking bundle from the workspace, and attach it only to the channels that need it.",
+     "vi": "Gỡ bundle đặt phòng khỏi workspace, và chỉ gắn vào những kênh cần nó."
+    },
+    {
+     "en": "Write in the channel's instructions that booking data is off limits to Claude there.",
+     "vi": "Ghi trong instructions của kênh rằng cấm dùng dữ liệu đặt phòng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. A channel sees the union of its own bundles and everything above it. Detaching the channel's bundle removed only the channel's additions, so the grant must shrink where it was made. <b>A</b> assumes that a narrower scope can subtract; it can only add to what it inherits. <b>B</b> makes things worse, because the Slack page is the root that every channel receives. <b>D</b> leaves the access in place and relies on text.",
+    "vi": "<b>C</b> đúng. Kênh thấy hợp của các bundle của nó và mọi thứ ở phạm vi trên. Gỡ bundle của kênh chỉ bỏ phần kênh tự thêm, nên phải thu hẹp quyền ở đúng nơi đã cấp. <b>A</b> giả định phạm vi hẹp có thể trừ bớt; thực ra nó chỉ thêm vào phần được kế thừa. <b>B</b> làm tình hình tệ hơn, vì trang Slack là gốc mà mọi kênh đều nhận. <b>D</b> giữ nguyên quyền và chỉ trông vào lời nhắc."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d7-q80",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A water utility requires one approving review before a merge, so that nobody ships their own change alone. With Claude Tag, engineers now ask for changes in Slack, and the pull request is opened by the Claude GitHub App. An audit finds nine merges in which the only approver was the engineer who had asked for the change. The branch protection rule worked as configured. Which change restores a real second look?",
+    "vi": "Một công ty cấp nước yêu cầu một review phê duyệt trước khi merge, để không ai tự đưa thay đổi của mình lên một mình. Với Claude Tag, kỹ sư giờ yêu cầu thay đổi trong Slack và pull request do Claude GitHub App mở. Một đợt kiểm tra phát hiện chín lần merge mà người phê duyệt duy nhất chính là kỹ sư đã yêu cầu thay đổi. Quy tắc branch protection chạy đúng như cấu hình. Thay đổi nào khôi phục được lần xem xét thứ hai thực sự?"
+   },
+   "options": [
+    {
+     "en": "Have Claude Tag post its own review of the change, and count that as the first of the approvals.",
+     "vi": "Cho Claude Tag tự đăng review về thay đổi, và tính đó là phê duyệt đầu tiên."
+    },
+    {
+     "en": "Require two approving reviews before a merge, and dismiss stale approvals when new commits arrive.",
+     "vi": "Yêu cầu hai review phê duyệt trước khi merge, và hủy các phê duyệt cũ khi có commit mới."
+    },
+    {
+     "en": "Limit the GitHub App to fewer repositories, so that engineers write sensitive changes themselves.",
+     "vi": "Giới hạn GitHub App ở ít repository hơn, để kỹ sư tự viết các thay đổi nhạy cảm."
+    },
+    {
+     "en": "Ask engineers to name the requester in each pull request, and sample those pull requests monthly.",
+     "vi": "Đề nghị kỹ sư ghi tên người yêu cầu trong mỗi pull request, và kiểm tra mẫu hằng tháng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. GitHub blocks only the author from approving, and the author is now the app, so the requester counts as an independent reviewer. A second required approval brings in another person, and dismissing stale approvals covers commits that Claude adds later. <b>A</b> lets the party that wrote the code approve it, which removes separation of duties. <b>C</b> narrows where Claude works, but the same gap stays in every repository that remains. <b>D</b> documents self-approval after the merge and does not prevent it.",
+    "vi": "<b>B</b> đúng. GitHub chỉ chặn tác giả tự phê duyệt, mà tác giả giờ là app, nên người yêu cầu được tính là reviewer độc lập. Phê duyệt thứ hai buộc phải có thêm một người khác, còn việc hủy phê duyệt cũ xử lý các commit mà Claude thêm về sau. <b>A</b> để bên viết code tự phê duyệt, làm mất sự tách bạch nhiệm vụ. <b>C</b> thu hẹp nơi Claude làm việc, nhưng lỗ hổng vẫn còn ở mọi repository còn lại. <b>D</b> chỉ ghi lại việc tự phê duyệt sau khi merge chứ không ngăn được."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d7-q81",
+   "skill": "d7s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A blood bank's auditors require a record of every shell command that Claude Code completes in the shared repository, for all twelve engineers. Today CLAUDE.md tells Claude to add each command to a log file. The file is correct on most days, but on long tasks whole groups of commands are missing, and nobody can say how many. Which TWO steps together give the auditors a record they can rely on, for the entire team? (Choose TWO.)",
+    "vi": "Kiểm toán viên của một ngân hàng máu yêu cầu ghi lại mọi lệnh shell mà Claude Code chạy xong trong repository chung, với cả mười hai kỹ sư. Hiện nay CLAUDE.md bảo Claude thêm từng lệnh vào một file log. Hầu hết các ngày file này đúng, nhưng ở các tác vụ dài thì thiếu hẳn từng cụm lệnh, và không ai nói được là thiếu bao nhiêu. HAI bước nào kết hợp lại sẽ cho kiểm toán viên một bản ghi đáng tin cho cả nhóm? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Move the logging sentence to the top of CLAUDE.md and state that no command may ever be left out.",
+     "vi": "Đưa câu yêu cầu ghi log lên đầu CLAUDE.md và nói rõ rằng không được bỏ sót lệnh nào."
+    },
+    {
+     "en": "Add a Stop hook that asks Claude to list from memory the commands it has run during the turn.",
+     "vi": "Thêm một Stop hook yêu cầu Claude liệt kê theo trí nhớ các lệnh đã chạy trong lượt đó."
+    },
+    {
+     "en": "Add a PostToolUse hook that matches the Bash tool and writes each command to the log itself.",
+     "vi": "Thêm một PostToolUse hook khớp với tool Bash và tự ghi từng lệnh vào log."
+    },
+    {
+     "en": "Send every engineer the hook by email, to be added to personal settings when there is time.",
+     "vi": "Gửi hook qua email cho từng kỹ sư, để họ thêm vào thiết lập cá nhân khi nào có thời gian."
+    },
+    {
+     "en": "Define the logging in the project's .claude/settings.json and commit that file to the repository.",
+     "vi": "Khai báo phần ghi log trong .claude/settings.json của dự án và commit file đó vào repository."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "<b>C</b> and <b>E</b> are correct. A hook fires by itself after each matching tool call, so each completed shell call is written down whether or not Claude remembers the rule (<b>C</b>). Putting it in the project settings under version control gives everyone who works in the repository the same hook (<b>E</b>). <b>A</b> is still a request, and requests are what fail on long tasks. <b>B</b> does run every time, but the list again depends on Claude's recall, not on the calls themselves. <b>D</b> leaves coverage to individual habits, so the record could be complete for some engineers and empty for others.",
+    "vi": "<b>C</b> và <b>E</b> đúng. Hook tự kích hoạt sau mỗi lời gọi tool khớp với nó, nên mỗi lời gọi shell hoàn tất đều được ghi lại, dù Claude có nhớ quy tắc hay không (<b>C</b>). Đặt nó trong thiết lập dự án có quản lý phiên bản sẽ giúp mọi người làm việc trong repository có cùng một hook (<b>E</b>). <b>A</b> vẫn chỉ là lời yêu cầu, mà lời yêu cầu chính là thứ hay thất bại ở tác vụ dài. <b>B</b> đúng là chạy mọi lần, nhưng danh sách lại phụ thuộc vào trí nhớ của Claude chứ không phải bản thân các lời gọi. <b>D</b> phó mặc độ bao phủ cho thói quen cá nhân, nên bản ghi có thể đủ với kỹ sư này và trống với kỹ sư khác."
+   },
+   "lesson": "489385"
+  },
+  {
+   "id": "d7-q82",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A regional archive plans to add its document drive as a connector for all staff on Claude Enterprise. The head of personnel objects: once the connector is on, any employee could ask Claude for salary letters stored on the drive. The drive's sharing settings limit those letters to the personnel team, and each member will connect their own account. How should the project lead answer?",
+    "vi": "Một cơ quan lưu trữ khu vực định thêm kho tài liệu làm connector cho toàn bộ nhân viên trên Claude Enterprise. Trưởng phòng nhân sự phản đối: khi connector bật, nhân viên nào cũng có thể hỏi Claude về thư lương lưu trong kho. Thiết lập chia sẻ của kho chỉ cho phòng nhân sự xem các thư đó, và mỗi thành viên sẽ kết nối tài khoản của mình. Người phụ trách dự án nên trả lời thế nào?"
+   },
+   "options": [
+    {
+     "en": "The concern is valid, because a connector reads the drive with one organization-wide account; leave the organization gate closed.",
+     "vi": "Lo ngại này đúng, vì connector đọc kho bằng một tài khoản chung của tổ chức; hãy giữ cổng tổ chức ở trạng thái đóng."
+    },
+    {
+     "en": "The concern is valid until the organization instructions tell Claude to refuse any question about pay from other departments.",
+     "vi": "Lo ngại này đúng cho tới khi organization instructions yêu cầu Claude từ chối mọi câu hỏi về lương từ phòng khác."
+    },
+    {
+     "en": "Claude reaches only what the asking member can already open, so the drive's own permissions still protect the letters.",
+     "vi": "Claude chỉ tiếp cận được những gì người hỏi vốn đã mở được, nên quyền của chính kho tài liệu vẫn bảo vệ các thư đó."
+    },
+    {
+     "en": "Claude's file access is set by the role gate alone, so list the salary folder as excluded on every role except personnel.",
+     "vi": "Quyền đọc file của Claude chỉ do cổng vai trò quyết định, nên hãy loại thư mục lương ở mọi vai trò trừ nhân sự."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Through a connector, Claude inherits the member's permissions from the connected service, so a file that is closed to the member is closed to Claude. The useful follow-up is to check that the drive's sharing is as tight as people believe. <b>A</b> describes an account that does not exist here: each member authorizes Claude to act as them. <b>B</b> relies on soft guidance for something that the source system already enforces. <b>D</b> misreads the role gate, which grants a connector and its depth to a group and does not list files.",
+    "vi": "<b>C</b> đúng. Qua connector, Claude kế thừa quyền của thành viên ở dịch vụ được kết nối, nên file nào người đó không mở được thì Claude cũng không. Việc nên làm tiếp là kiểm tra xem chia sẻ trên kho có chặt như mọi người vẫn nghĩ không. <b>A</b> mô tả một tài khoản không tồn tại ở đây: mỗi thành viên ủy quyền cho Claude hành động với tư cách của họ. <b>B</b> dựa vào hướng dẫn mềm cho điều mà hệ thống nguồn đã cưỡng chế. <b>D</b> hiểu sai cổng vai trò, vốn cấp connector và mức quyền cho nhóm chứ không liệt kê từng file."
+   },
+   "lesson": "489391"
+  },
+  {
+   "id": "d7-q83",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An airline caterer granted its recipe-database connector to a group of 900 kitchen planners. The organization and role gates are open, yet after two months only half the planners can use it, since the rest never connected their accounts. Management wants the connector live for everyone in the group from their first login, with access that follows the company directory. The connector's provider supports central provisioning. What should the admin set up?",
+    "vi": "Một công ty suất ăn hàng không cấp connector cơ sở dữ liệu công thức cho nhóm 900 nhân viên lập kế hoạch bếp. Cổng tổ chức và cổng vai trò đều mở, nhưng sau hai tháng chỉ một nửa dùng được, vì số còn lại chưa từng kết nối tài khoản. Ban quản lý muốn connector hoạt động cho cả nhóm ngay từ lần đăng nhập đầu tiên, với quyền đi theo danh bạ công ty. Nhà cung cấp connector có hỗ trợ cấp phát tập trung. Admin nên thiết lập gì?"
+   },
+   "options": [
+    {
+     "en": "Enterprise-managed authorization, so that access is provisioned through the identity provider for everyone in scope.",
+     "vi": "Enterprise-managed authorization, để quyền được cấp qua identity provider cho mọi người trong phạm vi."
+    },
+    {
+     "en": "\"Always allow\" on the connector's tools for this group's role, so that planners no longer need accounts of their own.",
+     "vi": "\"Always allow\" cho các tool của connector ở vai trò của nhóm, để nhân viên không cần tài khoản riêng nữa."
+    },
+    {
+     "en": "A shared planner login that an Owner connects once and that the group's role then passes on to all 900 members.",
+     "vi": "Một tài khoản dùng chung do Owner kết nối một lần, rồi vai trò của nhóm chuyển tiếp cho cả 900 thành viên."
+    },
+    {
+     "en": "A fresh start in which the connector is removed and added again, so that all three gates reopen for the whole group.",
+     "vi": "Làm lại từ đầu bằng cách gỡ connector rồi thêm lại, để cả ba cổng mở lại cho toàn nhóm."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. The closed gate is the third one, where each member connects an account. Enterprise-managed authorization moves that step to the identity provider, and permissions follow the existing groups and roles there. <b>B</b> removes the confirmation of each call, but a member still has to be connected first. <b>C</b> invents a path: an Owner cannot connect on members' behalf by default, and one login would erase individual permissions. <b>D</b> resets gates that are already open and leaves the third one with each member.",
+    "vi": "<b>A</b> đúng. Cổng còn đóng là cổng thứ ba, nơi từng thành viên kết nối tài khoản. Enterprise-managed authorization chuyển bước đó sang identity provider, và quyền đi theo nhóm và vai trò sẵn có ở đó. <b>B</b> bỏ bước xác nhận từng lời gọi, nhưng thành viên vẫn phải kết nối trước đã. <b>C</b> bịa ra một đường đi: mặc định Owner không thể kết nối thay thành viên, và một tài khoản chung sẽ xóa mất quyền của từng người. <b>D</b> đặt lại những cổng vốn đã mở và vẫn để cổng thứ ba cho từng thành viên."
+   },
+   "lesson": "489391"
+  },
+  {
+   "id": "d7-q84",
+   "skill": "d7s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A property insurer adds a ticket-tracker connector. Its Analysts role was created before connector permissions existed, and its Trainees role was created last week. Analysts are meant only to read tickets, yet Claude closed several tickets for them without asking for confirmation. Trainees are asked to confirm every call. Nobody has edited the Connectors tab of either role. What explains the difference, and what should the admin do?",
+    "vi": "Một hãng bảo hiểm tài sản thêm connector tới hệ thống ticket. Vai trò Analysts được tạo trước khi có phân quyền connector, còn vai trò Trainees vừa tạo tuần trước. Nhóm Analysts chỉ được đọc ticket, vậy mà Claude đã đóng vài ticket cho họ mà không hỏi xác nhận. Nhóm Trainees thì được yêu cầu xác nhận mọi lời gọi. Chưa ai chỉnh tab Connectors của vai trò nào. Điều gì giải thích sự khác biệt, và admin nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Analysts have wider rights in the tracker itself; ask them to reconnect their accounts.",
+     "vi": "Analysts có quyền rộng hơn ngay trong hệ thống ticket; hãy đề nghị họ kết nối lại tài khoản."
+    },
+    {
+     "en": "Older roles were set to \"Always allow\"; on the Analysts role, set the write and delete tools to \"Blocked\".",
+     "vi": "Vai trò cũ được đặt sẵn \"Always allow\"; ở vai trò Analysts, hãy đặt các tool ghi và xóa thành \"Blocked\"."
+    },
+    {
+     "en": "Analysts confirmed one call earlier, which covers all later calls; tell them to decline any request that would change a ticket.",
+     "vi": "Analysts đã xác nhận một lần trước đó và áp dụng cho mọi lần sau; hãy dặn họ từ chối yêu cầu nào làm đổi ticket."
+    },
+    {
+     "en": "Trainees have the wrong setting; copy the Analysts configuration to them, and announce that both groups may only read tickets.",
+     "vi": "Trainees mới là nhóm bị đặt sai; hãy sao chép cấu hình của Analysts sang và thông báo cả hai nhóm chỉ được đọc ticket."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Existing custom roles kept the access that members already had, so they stay open until someone narrows them. A new role starts at \"Needs approval\". Since Analysts should only read, blocking the write and delete tools fits better than asking for confirmation. <b>A</b> confuses the source system's rights with the role's setting, and reconnecting does not change the role. <b>C</b> makes up a rule and leaves a read-only policy to each member's attention. <b>D</b> spreads the open setting to a second group, and an announcement blocks nothing.",
+    "vi": "<b>B</b> đúng. Các vai trò tùy chỉnh có sẵn giữ nguyên quyền thành viên đang có, nên vẫn mở cho tới khi có người thu hẹp. Vai trò mới bắt đầu ở \"Needs approval\". Vì Analysts chỉ cần đọc, chặn hẳn tool ghi và xóa phù hợp hơn là hỏi xác nhận. <b>A</b> nhầm quyền ở hệ thống nguồn với thiết lập của vai trò, và kết nối lại không làm vai trò thay đổi. <b>C</b> tự đặt ra một quy tắc và phó mặc chính sách chỉ đọc cho sự chú ý của từng người. <b>D</b> lan thiết lập mở sang nhóm thứ hai, và thông báo thì không chặn được gì."
+   },
+   "lesson": "489391"
+  }
+ ]
+}

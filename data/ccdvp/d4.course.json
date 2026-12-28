@@ -1,0 +1,769 @@
+{
+ "questions": [
+  {
+   "id": "d4-q57",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A platform team adds a PreToolUse hook on Bash to stop Claude from destroying cloud resources. In a drill, Claude runs the destroy command and the test environment is gone. The hook log shows that the script ran first, recognized the command, wrote \"DENY: destroy is not allowed\" to standard output and ended with exit code 0. What should the team change?",
+    "vi": "Một team nền tảng thêm hook PreToolUse trên Bash để ngăn Claude hủy tài nguyên cloud. Trong buổi diễn tập, Claude chạy lệnh destroy và môi trường thử nghiệm bị xóa sạch. Log của hook cho thấy script đã chạy trước, nhận ra lệnh, ghi \"DENY: destroy is not allowed\" ra standard output và kết thúc với exit code 0. Team nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Move the script to PostToolUse, where its plain text is added to the conversation.",
+     "vi": "Chuyển script sang PostToolUse, nơi văn bản thuần của nó được đưa vào hội thoại."
+    },
+    {
+     "en": "Keep exit code 0, but send the same sentence to standard error, so that Claude can read it.",
+     "vi": "Giữ exit code 0, nhưng gửi cùng câu đó ra standard error, để Claude đọc được."
+    },
+    {
+     "en": "Return the decision as a JSON object whose permissionDecision field is set to deny.",
+     "vi": "Trả quyết định dưới dạng một đối tượng JSON có trường permissionDecision đặt là deny."
+    },
+    {
+     "en": "Repeat the ban in CLAUDE.md, so that Claude knows what the word DENY in the output means.",
+     "vi": "Nhắc lại lệnh cấm trong CLAUDE.md, để Claude hiểu chữ DENY trong output có nghĩa gì."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Exit code 0 means success. On this event, Claude Code then looks for a JSON decision, and ordinary text is ignored, so the word DENY had no effect. A structured decision stops the call before it runs. A is too late, because the resources are gone once the command has finished. B still reports success; the message has moved to another stream, and nothing is blocked. D adds a request that Claude may or may not follow, while the point of the hook was a guarantee. The script found the right command, so only the way it answers has to change.",
+    "vi": "C đúng. Exit code 0 nghĩa là thành công. Với sự kiện này, Claude Code khi đó tìm một quyết định dạng JSON, còn văn bản thường bị bỏ qua, nên chữ DENY không có tác dụng gì. Một quyết định có cấu trúc sẽ chặn lệnh gọi trước khi nó chạy. A quá muộn, vì tài nguyên đã mất khi lệnh chạy xong. B vẫn báo thành công; thông điệp chỉ chuyển sang luồng khác và không có gì bị chặn. D thêm một lời yêu cầu mà Claude có thể theo hoặc không, trong khi mục đích của hook là sự bảo đảm. Script đã nhận đúng lệnh, nên chỉ cần đổi cách nó trả lời."
+   },
+   "lesson": "489386"
+  },
+  {
+   "id": "d4-q58",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A geology team uses a SessionStart hook that loads tool paths and refills a local test database with sample data. It works well each morning. In long sessions, however, the survey records that Claude has prepared in this database suddenly vanish, and the samples are back. The hook log shows an extra run each time, seconds after the conversation was compacted. What is the best fix?",
+    "vi": "Một team địa chất dùng hook SessionStart để nạp đường dẫn công cụ và nạp lại dữ liệu mẫu vào database thử nghiệm cục bộ. Mỗi sáng nó chạy tốt. Nhưng trong các phiên dài, những bản ghi khảo sát mà Claude đã chuẩn bị trong database này bỗng biến mất, và dữ liệu mẫu xuất hiện lại. Log của hook cho thấy lần nào cũng có thêm một lượt chạy, vài giây sau khi hội thoại được compact. Cách sửa nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Limit the hook to the startup source, so that it runs only when a session is fresh.",
+     "vi": "Giới hạn hook ở nguồn startup, để nó chỉ chạy khi một phiên mới bắt đầu."
+    },
+    {
+     "en": "Move the refill to PreCompact, so that it is finished before the summary is written.",
+     "vi": "Chuyển việc nạp dữ liệu sang PreCompact, để hoàn tất trước khi bản tóm tắt được viết."
+    },
+    {
+     "en": "Have the script exit with code 2 on its second run, so that the refill is blocked.",
+     "vi": "Cho script kết thúc với exit code 2 ở lần chạy thứ hai, để việc nạp lại bị chặn."
+    },
+    {
+     "en": "Print the list of survey records after compaction, so that Claude can create them again.",
+     "vi": "In danh sách bản ghi khảo sát sau khi compact, để Claude tạo lại chúng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. SessionStart does not fire only when someone opens a session; it also fires after a compaction, which matches the extra runs in the log. The refill belongs only at a real beginning, and the startup source limits the hook to that moment. B would still wipe the records in the middle of the session, just a little earlier. C misunderstands the event: SessionStart ignores blocking, and by the time the script ends it has already done its work. D accepts the data loss and spends tokens on rebuilding records that did not need to disappear.",
+    "vi": "A đúng. SessionStart không chỉ kích hoạt khi có người mở phiên; nó còn kích hoạt sau khi compact, khớp với các lượt chạy thừa trong log. Việc nạp dữ liệu chỉ nên diễn ra ở lúc khởi đầu thật sự, và nguồn startup giới hạn hook đúng thời điểm đó. B vẫn xóa bản ghi giữa phiên, chỉ là sớm hơn một chút. C hiểu sai sự kiện này: SessionStart bỏ qua việc chặn, và khi script kết thúc thì nó đã làm xong việc rồi. D chấp nhận mất dữ liệu và tốn token để dựng lại những bản ghi vốn không cần phải mất."
+   },
+   "lesson": "489386"
+  },
+  {
+   "id": "d4-q59",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A Stop hook runs the type checker and keeps Claude working while there are errors. It has served a robotics team well. Since the team began to delegate modules to subagents, Claude's main thread often receives code that does not type-check, builds on it, and finds the errors only at the very end. The hook log has no entry for the moments when a subagent finishes. What should the team do?",
+    "vi": "Một Stop hook chạy type checker và giữ Claude làm việc tiếp khi còn lỗi. Nó phục vụ tốt một team robot. Từ khi team giao các module cho subagent, luồng chính của Claude thường nhận về code không qua được type check, xây tiếp trên đó, và chỉ phát hiện lỗi vào phút cuối. Log của hook không có mục nào ở thời điểm subagent hoàn thành. Team nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Make the Stop hook exit with code 1, so that it also reaches the subagents.",
+     "vi": "Cho Stop hook kết thúc với exit code 1, để nó áp dụng cả cho subagent."
+    },
+    {
+     "en": "Add a line to each delegation that asks the subagent to be careful with types before it reports.",
+     "vi": "Thêm vào mỗi lần giao việc một dòng nhắc subagent cẩn thận với kiểu dữ liệu trước khi báo cáo."
+    },
+    {
+     "en": "Let the main thread compact its context after each module, so that it notices the errors sooner.",
+     "vi": "Cho luồng chính compact context sau mỗi module, để nhận ra lỗi sớm hơn."
+    },
+    {
+     "en": "Register the same check on the SubagentStop event too, so that it covers delegated work.",
+     "vi": "Đăng ký cùng phép kiểm tra đó cho cả sự kiện SubagentStop, để bao phủ việc được giao."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Stop fires when the main agent wants to end its turn. A subagent that finishes has an event of its own, SubagentStop, and nothing is registered there, which is why the log is silent. With the same check on that event, faulty code is sent back before the main thread builds on it. A changes nothing about when the hook fires, and code 1 does not block at all. B is a reminder without a guarantee, although the team already has a check that can enforce the rule. C shortens the conversation and does not test any code.",
+    "vi": "D đúng. Stop kích hoạt khi agent chính muốn kết thúc lượt. Subagent hoàn thành thì có sự kiện riêng là SubagentStop, mà ở đó chưa đăng ký gì, nên log im lặng. Khi có cùng phép kiểm tra ở sự kiện này, code lỗi bị trả lại trước khi luồng chính xây tiếp trên nó. A không thay đổi thời điểm hook kích hoạt, và code 1 thì không chặn gì cả. B là lời nhắc không có bảo đảm, dù team đã có sẵn phép kiểm tra có thể buộc tuân thủ. C rút ngắn hội thoại và không kiểm tra dòng code nào."
+   },
+   "lesson": "489386"
+  },
+  {
+   "id": "d4-q60",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A land registry processes deeds with Claude Managed Agents. Its application marks a job as finished when the first <code>session.status_idle</code> event arrives. About 12% of the jobs end without an output file. In all of those sessions, the last event before the idle one is a call to a custom tool that checks ownership in the registry's own back end. What should the application do differently?",
+    "vi": "Một cơ quan đăng ký đất đai xử lý giấy tờ bằng Claude Managed Agents. Ứng dụng đánh dấu một job là hoàn tất khi nhận sự kiện <code>session.status_idle</code> đầu tiên. Khoảng 12% job kết thúc mà không có tệp đầu ra. Ở mọi phiên đó, sự kiện cuối cùng trước khi idle là lời gọi tới một custom tool kiểm tra quyền sở hữu trong back end của chính cơ quan. Ứng dụng nên làm khác đi thế nào?"
+   },
+   "options": [
+    {
+     "en": "Wait ten minutes after the idle event before closing the job, so that the agent has time to resume.",
+     "vi": "Đợi mười phút sau sự kiện idle rồi mới đóng job, để agent có thời gian chạy tiếp."
+    },
+    {
+     "en": "Check why the session went idle, and send back the tool result if an action is required.",
+     "vi": "Kiểm tra lý do phiên chuyển sang idle, và gửi trả kết quả tool nếu cần hành động."
+    },
+    {
+     "en": "Add a line to the agent's system prompt saying that it must never stop before the file is written.",
+     "vi": "Thêm một dòng vào system prompt của agent, yêu cầu không được dừng trước khi ghi xong tệp."
+    },
+    {
+     "en": "Start a new session for each job that has no output file.",
+     "vi": "Khởi tạo phiên mới cho mỗi job không có tệp đầu ra."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Idle says only that the agent is waiting; it does not say that the work is done. The stop reason tells the two cases apart: <code>end_turn</code> means the turn is finished, while <code>requires_action</code> signals that a tool call is still waiting for a reply. Custom tools run in the registry's back end, so the application must supply that reply. A waits for an agent that is itself waiting, so the session would stay idle. C treats a pause as a choice by the model, although the agent cannot go on without the result. D meets the same unanswered call every time and wastes the work already done.",
+    "vi": "B đúng. Idle chỉ cho biết agent đang chờ, chứ không cho biết việc đã xong. Lý do dừng giúp phân biệt hai trường hợp: <code>end_turn</code> là lượt đã kết thúc, còn <code>requires_action</code> là một lời gọi tool vẫn đang chờ phản hồi. Custom tool chạy ở back end của cơ quan, nên ứng dụng phải cung cấp phản hồi đó. A chờ một agent mà chính nó cũng đang chờ, nên phiên sẽ vẫn đứng yên. C coi việc tạm dừng là lựa chọn của mô hình, trong khi agent không thể đi tiếp nếu thiếu kết quả. D lần nào cũng gặp đúng lời gọi chưa được trả lời đó và bỏ phí phần việc đã làm."
+   },
+   "lesson": "489373"
+  },
+  {
+   "id": "d4-q61",
+   "skill": "d4s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A university on Slack Enterprise Grid has paired only its central workspace with Claude. Direct messages are allowed, and last Thursday the restriction to organization members was switched on. Ines, whose home workspace is the medical faculty, has a Claude account in the organization but has never had a reply to a direct message. Tomas, in the central workspace, has no Claude account and got replies until Thursday. Which TWO causes fit? (Choose TWO.)",
+    "vi": "Một trường đại học dùng Slack Enterprise Grid mới chỉ ghép nối workspace trung tâm với Claude. Tin nhắn riêng được cho phép, và thứ Năm tuần trước, giới hạn chỉ cho thành viên của tổ chức đã được bật. Ines có workspace chính là khoa y, có tài khoản Claude trong tổ chức nhưng chưa bao giờ nhận được trả lời khi nhắn riêng. Tomas ở workspace trung tâm, không có tài khoản Claude và vẫn nhận được trả lời cho đến thứ Năm. HAI nguyên nhân nào phù hợp? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Tomas has muted Claude in one of the central channels, which also silences his direct messages.",
+     "vi": "Tomas đã tắt tiếng Claude ở một kênh trung tâm, việc này làm im luôn cả tin nhắn riêng của anh."
+    },
+    {
+     "en": "Tomas is no longer among the people who are allowed to use Claude Tag at all.",
+     "vi": "Tomas không còn nằm trong số những người được phép dùng Claude Tag."
+    },
+    {
+     "en": "Ines has used up the limited period that is granted to people without an account.",
+     "vi": "Ines đã dùng hết khoảng thời gian giới hạn dành cho người chưa có tài khoản."
+    },
+    {
+     "en": "The channel spend limit was reached, so all direct messages stopped for both of them.",
+     "vi": "Đã chạm hạn mức chi tiêu theo kênh, nên mọi tin nhắn riêng của cả hai đều dừng."
+    },
+    {
+     "en": "The home workspace of Ines has not been paired with the Claude organization.",
+     "vi": "Workspace chính của Ines chưa được ghép nối với tổ chức Claude của trường."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. Several conditions must all hold before a one-to-one message is answered, so two people can fail for two reasons. Tomas has no account in the organization, and the restriction, which covers direct messages too, shut him out on the day it was switched on. On Enterprise Grid, the person's home workspace must also be paired, and the medical faculty's is not. A is wrong because muting works per thread and does not reach other conversations. C cannot apply, since Ines has an account. D would not explain why Ines never had a reply, nor why the change came exactly with the restriction.",
+    "vi": "B và E đúng. Phải thỏa đồng thời nhiều điều kiện thì tin nhắn riêng một-một mới được trả lời, nên hai người có thể gặp lỗi vì hai lý do. Tomas không có tài khoản trong tổ chức, và giới hạn này, vốn áp dụng cho cả tin nhắn riêng, đã loại anh ra đúng ngày nó được bật. Trên Enterprise Grid, workspace chính của người dùng cũng phải được ghép nối, mà workspace của khoa y thì chưa. A sai vì tắt tiếng chỉ có tác dụng theo từng thread và không ảnh hưởng đến hội thoại khác. C không thể đúng vì Ines có tài khoản. D không giải thích được vì sao Ines chưa từng nhận trả lời, cũng như vì sao thay đổi trùng đúng lúc bật giới hạn."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d4-q62",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hook stops edits to the tariff tables unless the pricing board has approved a change request. It decides correctly every time. In the traces, though, Claude often tries the same edit several times after a block, then tells the engineer that the folder seems to be broken. Engineers write to the platform team to ask what to do. The hook's only message is \"Operation denied.\" What should be changed?",
+    "vi": "Một hook chặn việc sửa các bảng biểu phí trừ khi hội đồng giá đã duyệt yêu cầu thay đổi. Lần nào nó cũng quyết định đúng. Tuy nhiên, trong trace, Claude thường thử lại cùng một chỉnh sửa vài lần sau khi bị chặn, rồi báo kỹ sư rằng thư mục có vẻ bị hỏng. Kỹ sư phải viết cho team nền tảng để hỏi cần làm gì. Thông điệp duy nhất của hook là \"Operation denied.\" Cần thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Turn the block into an ask, so that the engineer in the session can approve the edit.",
+     "vi": "Đổi lệnh chặn thành ask, để kỹ sư trong phiên có thể tự duyệt chỉnh sửa."
+    },
+    {
+     "en": "State in the denial reason which approval is missing and how the engineer can get it.",
+     "vi": "Ghi trong lý do từ chối rằng còn thiếu phê duyệt nào và cách xin phê duyệt đó."
+    },
+    {
+     "en": "Record more detail in the hook's own log file, and tell engineers where to find it.",
+     "vi": "Ghi thêm chi tiết vào file log riêng của hook, và chỉ cho kỹ sư biết chỗ tìm file đó."
+    },
+    {
+     "en": "Remove the tariff folder from the project, so that Claude no longer attempts the edit.",
+     "vi": "Đưa thư mục biểu phí ra khỏi dự án, để Claude không còn thử chỉnh sửa nữa."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The decision is right; its explanation is missing. The reason given with a denial is shown to Claude, so it is the natural place to say which approval is needed and where to get it. Claude can then stop trying and pass the route on to the engineer. A hands the decision to the wrong person: the board has to approve, not whoever runs the session. C helps somebody who reads log files, but Claude and the engineer still see an unexplained refusal. D prevents legitimate, approved changes too, and it solves a problem of wording by removing the work.",
+    "vi": "B đúng. Quyết định thì đúng; thứ thiếu là lời giải thích. Lý do đi kèm lệnh từ chối được hiển thị cho Claude, nên đó là chỗ tự nhiên để nói cần phê duyệt nào và xin ở đâu. Khi đó Claude có thể ngừng thử lại và chỉ đường cho kỹ sư. A trao quyền quyết định nhầm người: phải là hội đồng duyệt, không phải người đang chạy phiên. C chỉ giúp ai chịu đọc file log, còn Claude và kỹ sư vẫn thấy một lời từ chối không giải thích. D chặn luôn cả những thay đổi hợp lệ đã được duyệt, và giải quyết vấn đề câu chữ bằng cách bỏ luôn công việc."
+   },
+   "lesson": "489387"
+  },
+  {
+   "id": "d4-q63",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "In a travel agency's reporting channel, an accountant asks Claude Tag to remember that amounts should be in euros. Claude confirms it, and the entry appears in the channel's memory file. For two weeks, however, each new report has still used US dollars. The channel's Configure page contains a text from last spring: \"Report all amounts in US dollars.\" What explains this, and what should the team do?",
+    "vi": "Trong kênh báo cáo của một công ty du lịch, một kế toán nhờ Claude Tag ghi nhớ rằng số tiền phải tính bằng euro. Claude xác nhận, và mục này có trong file bộ nhớ của kênh. Thế nhưng suốt hai tuần, mỗi báo cáo mới vẫn dùng đô la Mỹ. Trang Configure của kênh có một đoạn viết từ mùa xuân năm ngoái: \"Report all amounts in US dollars.\" Điều gì giải thích việc này, và team nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Channel instructions take priority over memory, so correct the text on the Configure page.",
+     "vi": "Chỉ dẫn của kênh được ưu tiên hơn bộ nhớ, nên hãy sửa đoạn văn trên trang Configure."
+    },
+    {
+     "en": "Memory entries are read only in the thread where they were made, so repeat the request in each one.",
+     "vi": "Mục trong bộ nhớ chỉ được đọc ở thread tạo ra nó, nên hãy nhắc lại yêu cầu trong từng thread."
+    },
+    {
+     "en": "Only an Owner can add an entry that lasts, so ask one to write it into the memory file.",
+     "vi": "Chỉ Owner mới thêm được mục có hiệu lực lâu dài, nên hãy nhờ Owner ghi vào file bộ nhớ."
+    },
+    {
+     "en": "The memory file is damaged, so delete the entry and ask Claude to save it a second time.",
+     "vi": "File bộ nhớ bị hỏng, nên hãy xóa mục đó và nhờ Claude lưu lại lần nữa."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Two pieces of guidance contradict each other. The channel's instructions are read in every session there and outrank what Claude has remembered, so the old sentence wins each time. Changing that sentence removes the conflict for good. B is wrong, because memory exists to carry a point beyond the thread in which it came up. C is wrong as well: anyone in the channel can shape memory by asking, and the entry was in fact saved. D repairs something that works; a second identical entry would lose to the same instruction.",
+    "vi": "A đúng. Hai chỉ dẫn đang mâu thuẫn nhau. Chỉ dẫn của kênh được đọc trong mọi phiên ở đó và đứng trên những gì Claude đã ghi nhớ, nên lần nào câu cũ cũng thắng. Sửa câu đó sẽ xóa bỏ mâu thuẫn hẳn. B sai, vì bộ nhớ tồn tại chính là để mang một điều ra ngoài thread nơi nó được nêu. C cũng sai: ai trong kênh cũng có thể điều chỉnh bộ nhớ bằng cách yêu cầu, và mục này thực tế đã được lưu. D sửa một thứ đang hoạt động bình thường; mục giống hệt lưu lần hai vẫn sẽ thua chỉ dẫn đó."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d4-q64",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "Claude Tag used to comment on unusual build notices in a very busy channel without being asked. On Tuesday, during a flood of notices, these comments stopped, and they have not returned. No setting has changed, both spend limits have plenty of room, and nobody has reacted to its posts. Other channels are fine. When an engineer mentions Claude directly, it answers normally. What most likely happened?",
+    "vi": "Claude Tag trước đây vẫn tự bình luận về các thông báo build bất thường trong một kênh rất đông tin. Hôm thứ Ba, giữa lúc thông báo đổ về dồn dập, các bình luận này ngừng hẳn và chưa trở lại. Không thiết lập nào thay đổi, cả hai hạn mức chi tiêu còn dư nhiều, và không ai thả biểu cảm vào bài của nó. Các kênh khác vẫn bình thường. Khi một kỹ sư nhắc tên Claude trực tiếp, nó trả lời như thường. Chuyện gì có khả năng đã xảy ra nhất?"
+   },
+   "options": [
+    {
+     "en": "The channel reached its spend limit for this month.",
+     "vi": "Kênh đã chạm hạn mức chi tiêu của tháng này."
+    },
+    {
+     "en": "Someone muted one of its threads, which also silences Claude Tag in the rest of the channel.",
+     "vi": "Ai đó đã tắt tiếng một luồng của nó, khiến Claude Tag im lặng trong cả phần còn lại của kênh."
+    },
+    {
+     "en": "The backlog made it stop reading the channel, which it does without an announcement.",
+     "vi": "Lượng tin dồn lại khiến nó ngừng đọc kênh, và nó làm vậy mà không thông báo."
+    },
+    {
+     "en": "Its connection to the build system expired, so it can no longer see any of the build notices.",
+     "vi": "Kết nối của nó tới hệ thống build đã hết hạn, nên không còn thấy thông báo build nào."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. When many messages pile up since its last post, Claude Tag no longer reads the channel, so it has nothing to comment on. A mention starts the reading again. To prevent a repeat, narrow down the posts that it should react to. Silence in a monitoring channel should never be taken as \"all is well\". A conflicts with the unused budget, and a limit would also have blocked the mention, with a notice. B overstates muting, which applies to a single thread. D is not needed to read notices, which are ordinary posts in the channel.",
+    "vi": "C đúng. Khi có quá nhiều tin dồn lại kể từ bài đăng gần nhất của nó, Claude Tag không còn đọc kênh nữa, nên không có gì để bình luận. Một lời nhắc tên sẽ khiến nó đọc trở lại. Để tránh lặp lại, hãy thu hẹp loại bài mà nó cần phản hồi. Sự im lặng trong kênh giám sát không bao giờ nên được hiểu là \"mọi thứ đều ổn\". A mâu thuẫn với phần ngân sách còn dư, và nếu chạm hạn mức thì lời nhắc tên cũng bị từ chối kèm thông báo. B phóng đại tác dụng của việc tắt tiếng, vốn chỉ áp dụng cho một luồng. D không liên quan đến việc đọc thông báo, vốn là các bài đăng bình thường trong kênh."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d4-q65",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A printing company speeds up slow reports with three subagents in sequence: one profiles the report, one chooses the remedy, and one writes the change. In a third of the cases, the change addresses the wrong bottleneck. The transcripts show that the first subagent often noticed a decisive detail, such as a lock held at certain hours, that is missing from the summary it handed on. What is the best change?",
+    "vi": "Một công ty in ấn tăng tốc các báo cáo chạy chậm bằng ba subagent nối tiếp: một phân tích hiệu năng báo cáo, một chọn cách khắc phục và một viết thay đổi. Ở một phần ba số ca, thay đổi nhắm sai điểm nghẽn. Transcript cho thấy subagent đầu tiên thường nhận ra một chi tiết quyết định, chẳng hạn một khóa bị giữ vào những giờ nhất định, nhưng chi tiết đó không có trong bản tóm tắt nó chuyển tiếp. Thay đổi nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Tell each subagent in its prompt that it is a senior performance expert with many years of experience.",
+     "vi": "Ghi trong prompt của từng subagent rằng nó là chuyên gia hiệu năng cấp cao với nhiều năm kinh nghiệm."
+    },
+    {
+     "en": "Do the three dependent steps in one main thread, where each finding stays visible.",
+     "vi": "Thực hiện ba bước phụ thuộc nhau trong một luồng chính, nơi mọi phát hiện vẫn được nhìn thấy."
+    },
+    {
+     "en": "Run the three subagents in parallel, so that none of them depends on another one's summary.",
+     "vi": "Chạy ba subagent song song, để không agent nào phụ thuộc vào bản tóm tắt của agent khác."
+    },
+    {
+     "en": "Add a fourth subagent that reads the final change and estimates how likely it is to help.",
+     "vi": "Thêm subagent thứ tư đọc thay đổi cuối cùng và ước lượng khả năng nó có ích."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Each subagent returns only a compressed summary, so whatever it leaves out is lost to the next step. That is acceptable when tasks are independent, but here each step builds on what the previous one found. If the intermediate work matters, it belongs in the main thread. Subagents still suit separate research questions. A adds a persona, which gives Claude no knowledge it lacked and restores no lost detail. C ignores that a change cannot be written before the bottleneck is known. D adds one more handoff at the end, after the decisive detail has already disappeared.",
+    "vi": "B đúng. Mỗi subagent chỉ trả về bản tóm tắt đã nén, nên những gì bị bỏ ra sẽ mất đối với bước sau. Điều đó chấp nhận được khi các tác vụ độc lập, nhưng ở đây mỗi bước dựa trên phát hiện của bước trước. Nếu phần việc trung gian quan trọng, nó phải nằm trong luồng chính. Subagent vẫn hợp với các câu hỏi nghiên cứu tách biệt. A chỉ thêm một vai diễn, không cho Claude kiến thức mới và cũng không khôi phục chi tiết đã mất. C bỏ qua việc không thể viết thay đổi khi chưa biết điểm nghẽn. D thêm một lần bàn giao nữa ở cuối, khi chi tiết quyết định đã biến mất từ trước."
+   },
+   "lesson": "489370"
+  },
+  {
+   "id": "d4-q66",
+   "skill": "d4s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum network has added a drive connector to its Claude organization. The curators use it every day. Two complaints arrive. Nobody in the education group can see the connector at all. Paulo, a curator, can see it, but it does not work for him, although his curator colleagues have no problem. Which TWO causes fit the evidence? (Choose TWO.)",
+    "vi": "Một mạng lưới bảo tàng đã thêm một connector tới drive vào tổ chức Claude của mình. Các giám tuyển dùng nó hằng ngày. Có hai phàn nàn được gửi đến. Không ai trong nhóm giáo dục nhìn thấy connector. Paulo, một giám tuyển, thì thấy nhưng không dùng được, dù các đồng nghiệp giám tuyển của anh không gặp vấn đề gì. HAI nguyên nhân nào khớp với bằng chứng? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The education group's role does not include the connector.",
+     "vi": "Vai trò của nhóm giáo dục không bao gồm connector này."
+    },
+    {
+     "en": "The connector has not been made available in the organization.",
+     "vi": "Connector chưa được cung cấp trong tổ chức."
+    },
+    {
+     "en": "The education staff lack folder permissions in the drive itself.",
+     "vi": "Nhân viên nhóm giáo dục thiếu quyền trên thư mục ở chính drive."
+    },
+    {
+     "en": "Paulo has not connected his own drive account yet.",
+     "vi": "Paulo chưa kết nối tài khoản drive của chính mình."
+    },
+    {
+     "en": "The drive provider has an outage that affects all of its users.",
+     "vi": "Nhà cung cấp drive đang gặp sự cố ảnh hưởng đến mọi người dùng."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. Connector access passes three gates, and each one fails in its own way. A closed organization gate hides the connector from all, a closed role gate hides it from one group, and a closed member gate leaves it visible but unusable for one person. The curators' normal use shows that the first gate is open. B would hide it from everybody, yet the curators use it daily. C would limit which files they could open, but the connector would still be visible to them. E is ruled out by the other curators, for whom it works.",
+    "vi": "A và D đúng. Quyền dùng connector đi qua ba cổng, và mỗi cổng hỏng theo một cách riêng. Cổng tổ chức đóng thì không ai thấy connector, cổng vai trò đóng thì cả một nhóm không thấy, còn cổng thành viên đóng thì một người thấy mà không dùng được. Việc các giám tuyển dùng bình thường cho thấy cổng đầu tiên đang mở. B sẽ khiến không ai thấy được nó, trong khi các giám tuyển vẫn dùng hằng ngày. C sẽ giới hạn những tệp họ mở được, nhưng connector thì họ vẫn nhìn thấy. E bị loại trừ vì các giám tuyển khác vẫn dùng được."
+   },
+   "lesson": "489391"
+  },
+  {
+   "id": "d4-q67",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "Since new managed settings with a sandbox arrived on Monday, Claude cannot publish packages for a software house. The command reaches the registry, which answers that no credentials were sent. The same command works in the engineer's own terminal, where REGISTRY_TOKEN is set. The settings' sandbox section lists this variable under credentials with mode deny. What is the best explanation and response?",
+    "vi": "Từ khi managed settings mới có sandbox được triển khai hôm thứ Hai, Claude không publish được package cho một công ty phần mềm. Lệnh có tới được registry, và registry trả lời rằng không có thông tin xác thực nào được gửi kèm. Cùng lệnh đó chạy được trong terminal của kỹ sư, nơi đã đặt biến REGISTRY_TOKEN. Phần sandbox trong settings liệt kê biến này ở mục credentials với mode deny. Đâu là lời giải thích và cách xử lý tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "The token has expired; issue a new one and set it again in the engineer's terminal.",
+     "vi": "Token đã hết hạn; hãy cấp token mới và đặt lại trong terminal của kỹ sư."
+    },
+    {
+     "en": "The registry is not on the sandbox's list of allowed domains; add it there and try again.",
+     "vi": "Registry không có trong danh sách domain được phép của sandbox; hãy thêm vào rồi thử lại."
+    },
+    {
+     "en": "A deny rule stops Claude from reading files that hold secrets; remove it for this one project.",
+     "vi": "Một deny rule ngăn Claude đọc các file chứa bí mật; hãy bỏ rule đó riêng cho dự án này."
+    },
+    {
+     "en": "The sandbox withholds the variable from Claude's commands by design; publish from the pipeline.",
+     "vi": "Sandbox chủ ý không đưa biến này cho lệnh của Claude; hãy publish từ pipeline."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A variable listed there is stripped from the environment of sandboxed commands, so Claude's command runs without the token while the engineer's shell still has it. The control is doing its job, and the publishing step should run where the secret is meant to be. A does not fit, because the same token works in the terminal at the same time. B does not fit either: a blocked domain could not have answered, and this registry did. C names a different control. Rules on file reading do not remove environment variables, and weakening them would expose secrets without fixing the failure.",
+    "vi": "D đúng. Biến được liệt kê ở đó bị loại khỏi môi trường của các lệnh chạy trong sandbox, nên lệnh của Claude chạy mà không có token, trong khi shell của kỹ sư vẫn có. Biện pháp kiểm soát đang làm đúng việc của nó, và bước publish nên chạy ở nơi được phép giữ bí mật. A không khớp, vì cùng lúc đó token này vẫn dùng được trong terminal. B cũng không khớp: domain bị chặn thì không thể trả lời, mà registry này đã trả lời. C nói về một biện pháp khác. Rule về đọc file không loại bỏ biến môi trường, và nới lỏng chúng sẽ làm lộ bí mật mà không sửa được lỗi."
+   },
+   "lesson": "489387"
+  },
+  {
+   "id": "d4-q68",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "At 03:10, the on-call engineer of a taxi platform gets a message on her phone. Claude Tag has investigated an alert about failed bookings, names a deploy as the cause, links the change and the dashboard, and asks for approval to run the rollback in the runbook. She trusts the tool but has not looked at anything yet. Which TWO steps belong in her handling of this request? (Choose TWO.)",
+    "vi": "Lúc 03:10, kỹ sư trực của một nền tảng taxi nhận tin nhắn trên điện thoại. Claude Tag đã điều tra một cảnh báo về các lượt đặt xe bị lỗi, chỉ ra một bản deploy là nguyên nhân, đính kèm liên kết tới thay đổi và dashboard, và xin phê duyệt để chạy bước rollback trong runbook. Cô tin công cụ này nhưng chưa xem gì cả. HAI bước nào cần có trong cách cô xử lý yêu cầu? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Approve at once, because Claude has already investigated and every minute counts.",
+     "vi": "Phê duyệt ngay, vì Claude đã điều tra rồi và từng phút đều quý giá."
+    },
+    {
+     "en": "Use the two links to compare the time of the deploy with the start of the failures.",
+     "vi": "Dùng hai liên kết để so thời điểm deploy với lúc các lỗi bắt đầu xuất hiện."
+    },
+    {
+     "en": "After the rollback, have the metric's recovery confirmed in the thread.",
+     "vi": "Sau rollback, yêu cầu xác nhận trong luồng rằng chỉ số đã hồi phục."
+    },
+    {
+     "en": "Ask Claude to merge a permanent fix straight away in place of the rollback.",
+     "vi": "Yêu cầu Claude merge luôn bản sửa lâu dài thay cho việc rollback."
+    },
+    {
+     "en": "Leave the request until the morning review, when the whole team can decide together.",
+     "vi": "Để yêu cầu lại đến buổi họp sáng, khi cả team có thể cùng quyết định."
+    }
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": {
+    "en": "B and C are correct. The approval is valuable only if the person checks the key claim. A deploy can be the cause only if it happened before the failures began, and both links are at hand. The incident also does not end when the command runs: someone has to see the metric return to normal. A turns the approval into a formality, although a quick look at two links would test the claim. D puts unreviewed code into production at night, while the fix can follow as a draft pull request. E leaves users with failing bookings for hours, although a prepared rollback is available.",
+    "vi": "B và C đúng. Phê duyệt chỉ có giá trị khi người duyệt kiểm tra luận điểm chính. Bản deploy chỉ có thể là nguyên nhân nếu nó diễn ra trước khi các lỗi bắt đầu, và cả hai liên kết đều có sẵn. Sự cố cũng chưa kết thúc khi lệnh chạy xong: phải có người thấy chỉ số trở lại bình thường. A biến phê duyệt thành thủ tục hình thức, trong khi chỉ cần xem nhanh hai liên kết là kiểm chứng được. D đưa code chưa review lên production giữa đêm, trong khi bản sửa có thể theo sau dưới dạng draft pull request. E để người dùng gặp lỗi đặt xe hàng giờ, dù đã có sẵn phương án rollback."
+   },
+   "lesson": "489394"
+  },
+  {
+   "id": "d4-q69",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "After a three-hour outage, a payroll-software vendor asks Claude for a customer-facing incident review. The draft is accurate, but it lists four suspect deploys, quotes engineers' guesses from the war room and names two internal systems. Account managers plan to forward it to 200 clients today. The engineers do not want to lose the technical detail. How should the work be restructured?",
+    "vi": "Sau sự cố ngừng dịch vụ ba tiếng, một hãng phần mềm trả lương nhờ Claude soạn bản đánh giá sự cố gửi khách hàng. Bản nháp chính xác, nhưng liệt kê bốn bản deploy bị nghi ngờ, trích lời phỏng đoán của kỹ sư trong war room và nêu tên hai hệ thống nội bộ. Các quản lý khách hàng dự định chuyển tiếp cho 200 khách hàng ngay hôm nay. Kỹ sư thì không muốn mất phần chi tiết kỹ thuật. Nên sắp xếp lại công việc thế nào?"
+   },
+   "options": [
+    {
+     "en": "Send the draft unchanged with a note on top saying that some of its statements are still unconfirmed.",
+     "vi": "Gửi nguyên bản nháp kèm ghi chú ở đầu rằng một số nhận định vẫn chưa được xác nhận."
+    },
+    {
+     "en": "Hold any customer document back until engineering has proved which one of the deploys was responsible.",
+     "vi": "Chưa gửi tài liệu nào cho khách hàng cho đến khi kỹ thuật chứng minh được bản deploy nào gây lỗi."
+    },
+    {
+     "en": "Split it in two: clients get the impact and the repair, and engineers keep an internal annex of suspects.",
+     "vi": "Tách làm hai: khách hàng nhận phần ảnh hưởng và khắc phục, kỹ sư giữ phụ lục nội bộ ghi nghi vấn."
+    },
+    {
+     "en": "Remove the figures on duration and affected clients, so that the text can suit any kind of reader.",
+     "vi": "Bỏ các số liệu về thời lượng và số khách hàng bị ảnh hưởng, để văn bản hợp với mọi đối tượng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Two audiences need two documents. Clients need to know what happened to them, for how long, and what is being done about it. Suspect deploys serve the engineers. Naming the audience and asking for an internal appendix lets one run produce both from the same evidence, so nothing is lost. A publishes internal speculation and leaves clients to sort it out. B delays information about impact that is already known and does not depend on the cause. D deletes the part that clients need most and keeps the problem of mixed audiences.",
+    "vi": "C đúng. Hai đối tượng đọc cần hai tài liệu. Khách hàng cần biết điều gì đã xảy ra với họ, trong bao lâu và đang được khắc phục ra sao. Danh sách deploy bị nghi ngờ phục vụ kỹ sư. Nêu rõ đối tượng và yêu cầu thêm phụ lục nội bộ giúp một lần chạy tạo ra cả hai từ cùng bằng chứng, không mất gì. A công bố suy đoán nội bộ và để khách hàng tự phân biệt. B trì hoãn thông tin về mức ảnh hưởng vốn đã rõ và không phụ thuộc vào nguyên nhân. D xóa đúng phần khách hàng cần nhất mà vẫn giữ nguyên vấn đề lẫn lộn đối tượng đọc."
+   },
+   "lesson": "489397"
+  },
+  {
+   "id": "d4-q70",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ticket-resale site had a 95-minute checkout failure. The first draft of its incident review covers all support tickets from the month and 70 deploys from the past two weeks, and it says that \"some users may have had difficulty\". The customer team must also settle service credits with large partners. Which TWO instructions would most improve the next draft? (Choose TWO.)",
+    "vi": "Một trang bán lại vé gặp lỗi thanh toán kéo dài 95 phút. Bản nháp đầu tiên của tài liệu đánh giá sự cố gom mọi ticket hỗ trợ trong tháng và 70 bản deploy trong hai tuần qua, và viết rằng \"một số người dùng có thể đã gặp khó khăn\". Team khách hàng còn phải thỏa thuận mức bồi hoàn dịch vụ với các đối tác lớn. HAI chỉ dẫn nào cải thiện bản nháp tiếp theo nhiều nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Paraphrase the customers' complaints in neutral terms, so that leaders are not distracted by them.",
+     "vi": "Diễn đạt lại lời phàn nàn của khách hàng bằng giọng trung tính, để lãnh đạo không bị phân tâm."
+    },
+    {
+     "en": "Use only tickets from the impact window and deploys from the 24 hours before it.",
+     "vi": "Chỉ dùng ticket trong khung thời gian ảnh hưởng và các bản deploy trong 24 giờ trước đó."
+    },
+    {
+     "en": "Extend the search to deploys from the whole quarter, so that no possible suspect is left out.",
+     "vi": "Mở rộng tìm kiếm ra các bản deploy của cả quý, để không bỏ sót nghi vấn nào."
+    },
+    {
+     "en": "Keep the impact statement general until each affected user has been contacted one by one.",
+     "vi": "Giữ phần mô tả ảnh hưởng ở mức chung chung cho đến khi liên hệ xong từng người dùng bị ảnh hưởng."
+    },
+    {
+     "en": "State how many customers were affected and for how long.",
+     "vi": "Nêu rõ bao nhiêu khách hàng bị ảnh hưởng và trong bao lâu."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. The draft suffers from too much input and too little precision. Bounding the sources by the incident's own timestamps leaves a short, relevant list of suspects and tickets. A count and a duration give the customer team a figure it can use when it settles credits. A removes the customers' own voice, which is the part that leaders pay attention to. C makes the list of suspects longer and less relevant. D keeps the vagueness that makes the credit discussion impossible.",
+    "vi": "B và E đúng. Bản nháp mắc hai lỗi: đầu vào quá nhiều và thiếu chính xác. Giới hạn nguồn theo chính mốc thời gian của sự cố sẽ còn lại một danh sách nghi vấn và ticket ngắn, liên quan. Số lượng và thời lượng cho team khách hàng con số dùng được khi thỏa thuận bồi hoàn. A bỏ đi tiếng nói của chính khách hàng, phần mà lãnh đạo thật sự chú ý. C khiến danh sách nghi vấn dài hơn và kém liên quan hơn. D duy trì sự mơ hồ khiến không thể bàn về bồi hoàn."
+   },
+   "lesson": "489397"
+  },
+  {
+   "id": "d4-q71",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "During an outage at a ticketing company, the team agreed within five minutes to roll back. The rollback then took two hours. It consisted of eleven manual steps, one of which pointed to a server that was retired five months ago, and nobody had run the procedure since it was written. The faulty release itself has been fixed. Which postmortem action would do most to shorten the next outage?",
+    "vi": "Trong một sự cố ở công ty bán vé, team thống nhất rollback chỉ sau năm phút. Nhưng việc rollback mất hai tiếng. Quy trình gồm mười một bước thủ công, trong đó có một bước trỏ tới máy chủ đã ngừng dùng từ năm tháng trước, và chưa ai chạy quy trình kể từ khi nó được viết. Bản phát hành lỗi đã được sửa. Hành động nào sau sự cố giúp rút ngắn lần ngừng dịch vụ kế tiếp nhiều nhất?"
+   },
+   "options": [
+    {
+     "en": "Reduce the rollback to one command, and exercise it regularly in staging.",
+     "vi": "Rút gọn rollback thành một lệnh duy nhất, và chạy thử thường xuyên trên staging."
+    },
+    {
+     "en": "Rewrite the procedure with screenshots, and ask the on-call engineers to read it every quarter.",
+     "vi": "Viết lại quy trình kèm ảnh chụp màn hình, và yêu cầu kỹ sư trực đọc lại mỗi quý."
+    },
+    {
+     "en": "Give the coding agent standing production credentials, so that it can improvise when a step fails.",
+     "vi": "Cấp cho coding agent credential production thường trực, để nó tự ứng biến khi có bước nào lỗi."
+    },
+    {
+     "en": "Allow one release a month, so that a rollback will hardly ever be needed in future.",
+     "vi": "Chỉ cho phép mỗi tháng một bản phát hành, để về sau hầu như không cần rollback."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The decision was quick; the untested path was the problem. A rollback needs more practice than any other step: one command, used routinely in staging, so that a stale step breaks there and not during an outage. A proven command can also be started safely by an agent as a pre-approved runbook. B improves the text, but reading it would not reveal that a server no longer exists. C adds broad, permanent access, which goes against least privilege for agent jobs. D makes the procedure even less practiced, and slows down all other work.",
+    "vi": "A đúng. Quyết định thì nhanh; vấn đề là con đường chưa từng được thử. Rollback cần được luyện tập nhiều hơn mọi bước khác: một lệnh duy nhất, dùng thường xuyên trên staging, để bước lỗi thời hỏng ở đó chứ không phải giữa sự cố. Một lệnh đã được chứng minh cũng có thể để agent chạy an toàn như runbook duyệt trước. B cải thiện văn bản, nhưng chỉ đọc thì không phát hiện được một máy chủ không còn tồn tại. C mở quyền rộng và lâu dài, trái với nguyên tắc quyền tối thiểu cho job của agent. D khiến quy trình càng ít được luyện tập hơn, và làm chậm mọi công việc khác."
+   },
+   "lesson": "489367"
+  },
+  {
+   "id": "d4-q72",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "Three times this year, the search service of a job board slowed down for the same reason: an expired internal certificate. Each time, a different engineer was on call, and each investigation took over an hour from scratch. The earlier findings exist only as chat messages in old incident threads. Claude helps with each investigation but has no way to know about the previous ones. What is the best improvement?",
+    "vi": "Ba lần trong năm nay, dịch vụ tìm kiếm của một trang tuyển dụng bị chậm vì cùng một lý do: chứng chỉ nội bộ hết hạn. Mỗi lần là một kỹ sư trực khác nhau, và cuộc điều tra nào cũng mất hơn một giờ làm lại từ đầu. Những phát hiện trước đây chỉ tồn tại dưới dạng tin nhắn trong các luồng sự cố cũ. Claude hỗ trợ từng cuộc điều tra nhưng không có cách nào biết về các lần trước. Cải tiến nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Keep the engineer who solved the first case on call permanently.",
+     "vi": "Cho kỹ sư đã giải quyết ca đầu tiên trực thường xuyên."
+    },
+    {
+     "en": "Move the investigations to a more capable model, so that the cause is found faster without any history.",
+     "vi": "Chuyển việc điều tra sang mô hình mạnh hơn, để tìm ra nguyên nhân nhanh hơn mà không cần lịch sử."
+    },
+    {
+     "en": "Keep the old incident threads for longer, so that engineers can scroll back through them if they wish.",
+     "vi": "Giữ các luồng sự cố cũ lâu hơn, để kỹ sư có thể cuộn lại xem nếu muốn."
+    },
+    {
+     "en": "Record each cause and fix in a lessons file kept in Git, and have new investigations start from it.",
+     "vi": "Ghi nguyên nhân và cách sửa vào một tệp bài học trong Git, và bắt đầu mọi điều tra mới từ đó."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The learning loop is open: every incident is solved, but nothing feeds the next one. A lessons file under version control gives both people and Claude the same record, so a known pattern is recognized at the start. The team should also add monitoring or an automatic renewal, so that the cause itself goes away. A keeps the knowledge in one person's head, and fails whenever that person is away. B still begins from nothing, because a larger model does not know the company's past incidents. C stores the text, but depends on someone remembering that a similar case exists.",
+    "vi": "D đúng. Vòng học hỏi đang bị hở: sự cố nào cũng được giải quyết nhưng không để lại gì cho lần sau. Tệp bài học có quản lý phiên bản cho cả con người lẫn Claude cùng một nguồn ghi, nên mẫu lỗi đã biết được nhận ra ngay từ đầu. Team cũng nên thêm giám sát hoặc tự động gia hạn để loại bỏ chính nguyên nhân. A giữ kiến thức trong đầu một người, và thất bại mỗi khi người đó vắng mặt. B vẫn bắt đầu từ con số 0, vì mô hình lớn hơn không biết các sự cố trước đây của công ty. C lưu lại văn bản, nhưng phụ thuộc vào việc có người nhớ ra từng có ca tương tự."
+   },
+   "lesson": "489381"
+  },
+  {
+   "id": "d4-q73",
+   "skill": "d4s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "During a two-hour outage, a utility's support assistant wrote and sent replies to customers by itself. Several replies promised a repair time that nobody had confirmed, and one closed a case that was still open. The agents say the texts saved them a great deal of typing and that most were good. The support lead has to change the process before the next outage. What should she do?",
+    "vi": "Trong một sự cố kéo dài hai tiếng, trợ lý hỗ trợ của một công ty tiện ích tự viết và tự gửi trả lời cho khách hàng. Vài câu trả lời hứa thời điểm khắc phục mà chưa ai xác nhận, và một câu đã đóng một ca vẫn còn mở. Nhân viên hỗ trợ nói các bản viết sẵn giúp họ đỡ gõ rất nhiều và phần lớn là tốt. Trưởng bộ phận hỗ trợ phải thay đổi quy trình trước sự cố kế tiếp. Cô nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Add a rule to the assistant's prompt that it must never state a repair time, and keep the automatic sending.",
+     "vi": "Thêm vào prompt của trợ lý quy tắc không bao giờ nêu thời điểm khắc phục, và vẫn giữ việc gửi tự động."
+    },
+    {
+     "en": "Keep the assistant's drafts, but let only support staff send them, after reading each one.",
+     "vi": "Giữ phần soạn nháp của trợ lý, nhưng chỉ nhân viên hỗ trợ được gửi, sau khi đã đọc từng bản."
+    },
+    {
+     "en": "Switch the assistant off during outages, so that all replies are written by hand when accuracy matters most.",
+     "vi": "Tắt trợ lý khi có sự cố, để mọi câu trả lời đều được viết tay vào lúc độ chính xác quan trọng nhất."
+    },
+    {
+     "en": "Add a line saying that each reply was generated automatically.",
+     "vi": "Thêm một dòng nói rằng câu trả lời được tạo tự động."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Drafting is where the assistant saves time; sending is the step that customers cannot unsee. Splitting the two keeps the benefit and puts a person at the point of commitment. Nothing reaches a customer unless somebody has read it first. A covers one kind of mistake by request, while any other wrong statement still goes out unread. C gives up useful help at the busiest moment, although only the unchecked sending was at fault. D warns customers about wrong promises instead of preventing them.",
+    "vi": "B đúng. Soạn nháp là khâu trợ lý giúp tiết kiệm thời gian; gửi đi là bước không thể rút lại với khách hàng. Tách hai việc này giữ được lợi ích và đặt con người ở đúng điểm đưa ra cam kết. Không câu trả lời nào đến được khách hàng nếu chưa có người đọc trước. A chỉ xử lý một loại lỗi bằng lời yêu cầu, còn mọi phát biểu sai khác vẫn được gửi đi mà không ai đọc. C bỏ đi sự trợ giúp hữu ích vào lúc bận nhất, trong khi lỗi chỉ nằm ở việc gửi không kiểm tra. D cảnh báo khách hàng về lời hứa sai thay vì ngăn chúng xảy ra."
+   },
+   "lesson": "489395"
+  },
+  {
+   "id": "d4-q74",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "Two on-call teams at a payments firm gave Claude Tag the same standing instruction and the same runbook. In the first team's channel, Claude carries out the rollback once the engineer on call approves it. In the second channel, the approval arrives in the same form, but Claude replies with the exact command and asks a person to run it. No error appears. Where should the second team look?",
+    "vi": "Hai team trực sự cố ở một công ty thanh toán giao cho Claude Tag cùng một chỉ dẫn thường trực và cùng một runbook. Trong kênh của team thứ nhất, Claude thực hiện rollback ngay khi kỹ sư trực phê duyệt. Trong kênh thứ hai, lời phê duyệt được gửi đúng như vậy, nhưng Claude trả lời bằng câu lệnh chính xác và nhờ một người chạy. Không có lỗi nào. Team thứ hai nên xem ở đâu?"
+   },
+   "options": [
+    {
+     "en": "At the wording of the approval, which Claude may not have understood as a yes.",
+     "vi": "Ở cách viết lời phê duyệt, có thể Claude không hiểu đó là đồng ý."
+    },
+    {
+     "en": "At the permissions of the deploy connection that the admin gave to their channel.",
+     "vi": "Ở quyền của kết nối deploy mà admin đã cấp cho kênh của họ."
+    },
+    {
+     "en": "At the automatic replies in their channel, which must be on before Claude can run any step.",
+     "vi": "Ở phần trả lời tự động trong kênh, phải bật thì Claude mới chạy được bất kỳ bước nào."
+    },
+    {
+     "en": "At the runbook, which has to state that Claude, and not a person, is the one to act.",
+     "vi": "Ở runbook, nơi phải ghi rõ người thực hiện là Claude chứ không phải con người."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. What Claude can change in a connected tool depends on the access that was set up for that channel. With the right to deploy, it runs the approved step; without it, the most it can do is write the step out for somebody. The instruction and the runbook are identical, so the connection is the difference left to check, and the admin decides whether to widen it. A does not fit, as Claude understood the approval and answered with the right command. C controls whether Claude replies without being asked, not what it may do. D is ruled out because the first team uses the same runbook successfully.",
+    "vi": "B đúng. Claude thay đổi được gì trong một công cụ đã kết nối là tùy quyền truy cập được thiết lập cho kênh đó. Có quyền deploy thì nó chạy bước đã được duyệt; không có quyền thì nhiều nhất nó chỉ viết bước đó ra để người khác làm. Chỉ dẫn và runbook giống hệt nhau, nên điểm khác còn lại cần kiểm tra là kết nối, và admin quyết định có mở rộng quyền hay không. A không khớp, vì Claude đã hiểu lời phê duyệt và trả lời bằng đúng câu lệnh. C chỉ quyết định Claude có trả lời khi không được hỏi hay không, không quyết định nó được làm gì. D bị loại vì team thứ nhất dùng chính runbook đó mà vẫn chạy tốt."
+   },
+   "lesson": "489394"
+  },
+  {
+   "id": "d4-q75",
+   "skill": "d4s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A water utility adds Claude Tag to its on-call channel and asks it to \"look into every alert\". Monitoring, paging and the code host are connected. After a week, the diagnoses are correct, but the engineer on duty finds them in the threads hours later. The proposed recovery steps also differ from the team's own procedure, which nobody has ever linked in the channel. Which TWO additions to the standing request help most? (Choose TWO.)",
+    "vi": "Một công ty cấp nước thêm Claude Tag vào kênh trực sự cố và nhờ nó \"xem xét mọi cảnh báo\". Hệ thống giám sát, paging và kho code đều đã kết nối. Sau một tuần, các chẩn đoán đều đúng, nhưng kỹ sư trực mấy giờ sau mới thấy chúng trong thread. Các bước khôi phục được đề xuất cũng khác quy trình riêng của team, vốn chưa ai từng gửi link trong kênh. HAI bổ sung nào vào yêu cầu thường trực có ích nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Say who has to be mentioned in the thread when something breaks.",
+     "vi": "Nêu rõ cần nhắc tên ai trong thread khi có sự cố."
+    },
+    {
+     "en": "Ask Claude to carry out its proposed recovery at once, so that a late reader no longer matters.",
+     "vi": "Yêu cầu Claude thực hiện ngay cách khôi phục mình đề xuất, để việc đọc muộn không còn quan trọng."
+    },
+    {
+     "en": "Ask Claude to repeat each diagnosis until somebody reacts.",
+     "vi": "Yêu cầu Claude nhắc lại mỗi chẩn đoán cho đến khi có người phản hồi."
+    },
+    {
+     "en": "Link the team's runbook, and tell Claude to base its proposals on it.",
+     "vi": "Gửi link runbook của team, và yêu cầu Claude dựa vào đó khi đề xuất."
+    },
+    {
+     "en": "Have the engineer on duty tag Claude in each alert's thread, so that both start at the same time.",
+     "vi": "Để kỹ sư trực gắn thẻ Claude trong thread của từng cảnh báo, để cả hai bắt đầu cùng lúc."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. The standing request leaves out two things that Claude cannot guess. It mentions people only when its instructions say so, so a correct diagnosis waits unread until the request names whom to alert. And a procedure that is not in the channel is unknown to it, so a link to the runbook is what brings the proposals in line with the team's practice. B removes the human decision before a change to production. C creates noise for the whole channel and still reaches nobody in particular. E gives work back to the engineer: he would have to see the alert first, which is the step that is failing.",
+    "vi": "A và D đúng. Yêu cầu thường trực thiếu hai điều mà Claude không thể tự đoán. Nó chỉ nhắc tên người khi chỉ dẫn nói vậy, nên một chẩn đoán đúng vẫn nằm chờ không ai đọc cho đến khi yêu cầu nêu rõ cần báo cho ai. Và quy trình không có trong kênh thì nó không biết, nên link runbook là thứ giúp đề xuất khớp với cách làm của team. B bỏ mất quyết định của con người trước khi thay đổi production. C gây nhiễu cho cả kênh mà vẫn không đến được người cụ thể nào. E trả việc lại cho kỹ sư: anh phải thấy cảnh báo trước đã, mà đó chính là khâu đang hỏng."
+   },
+   "lesson": "489394"
+  },
+  {
+   "id": "d4-q76",
+   "skill": "d4s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A retail group has three Claude organizations under one parent: stores, logistics and finance. Its SIEM receives records through the Compliance API, which was enabled before any member had access. During an investigation, analysts find complete records for logistics and nothing at all for the other two. No request returns an error. The access key was created by the Owner of the logistics organization. What is the best diagnosis and fix?",
+    "vi": "Một tập đoàn bán lẻ có ba tổ chức Claude dưới cùng một tổ chức mẹ: cửa hàng, kho vận và tài chính. SIEM của họ nhận bản ghi qua Compliance API, vốn được bật trước khi bất kỳ thành viên nào có quyền truy cập. Khi điều tra, chuyên viên thấy bản ghi của kho vận đầy đủ, còn hai tổ chức kia không có gì. Không yêu cầu nào trả về lỗi. Access key do Owner của tổ chức kho vận tạo. Đâu là chẩn đoán và cách sửa tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "The retention window has emptied the other two; set a longer one and wait for new records.",
+     "vi": "Thời hạn lưu giữ đã xóa sạch bản ghi của hai tổ chức kia; hãy đặt thời hạn dài hơn và chờ bản ghi mới."
+    },
+    {
+     "en": "The SIEM received only metadata for them; switch those two organizations to full data exports.",
+     "vi": "SIEM chỉ nhận được metadata của hai tổ chức kia; hãy chuyển hai tổ chức đó sang xuất toàn bộ dữ liệu."
+    },
+    {
+     "en": "The key covers its Owner's organization only; have the Primary Owner create one for the whole parent.",
+     "vi": "Key chỉ bao phủ tổ chức của Owner đó; hãy để Primary Owner tạo key cho toàn bộ tổ chức mẹ."
+    },
+    {
+     "en": "The key has expired for two of the organizations; let the same Owner renew it and run the search again.",
+     "vi": "Key đã hết hạn với hai tổ chức; hãy để chính Owner đó gia hạn rồi chạy lại tìm kiếm."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The scope of a key is fixed when it is created. A key made by an Owner reaches that Owner's organization and no further, which matches full data for one organization, silence for two, and no errors. A Primary Owner can create a key that covers every organization under the parent. A does not fit: deletion would leave recent records, and activity events are kept regardless of the window. B does not fit, because metadata would at least appear, and nothing did. D assumes one key can be valid for part of its scope; renewing it under the same Owner would give the same narrow reach.",
+    "vi": "C đúng. Phạm vi của key được xác định khi tạo. Key do một Owner tạo chỉ bao phủ tổ chức của Owner đó, khớp với việc một tổ chức có đủ dữ liệu, hai tổ chức im lặng và không có lỗi. Primary Owner có thể tạo key bao phủ mọi tổ chức dưới tổ chức mẹ. A không khớp: nếu do xóa thì bản ghi gần đây vẫn còn, và sự kiện hoạt động được giữ bất kể thời hạn. B không khớp, vì nếu là metadata thì ít nhất cũng thấy gì đó, mà ở đây không có gì. D giả định một key có thể còn hiệu lực với một phần phạm vi; để cùng Owner đó gia hạn thì phạm vi vẫn hẹp như cũ."
+   },
+   "lesson": "489380"
+  }
+ ]
+}

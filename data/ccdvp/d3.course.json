@@ -1,0 +1,1223 @@
+{
+ "questions": [
+  {
+   "id": "d3-q65",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A law firm's general counsel needs to know what Claude drafted in chats about one client matter, handled by an associate who has since left. The Compliance API has been on since before launch and nothing has been deleted. The security team already streams audit logs to its SIEM and searches there first. It finds sign-ins, chat creation events and admin changes, but no wording from any conversation. What should the team do next?",
+    "vi": "Tổng cố vấn pháp lý của một hãng luật cần biết Claude đã soạn những gì trong các cuộc chat về hồ sơ của một khách hàng, do một luật sư nay đã nghỉ việc phụ trách. Compliance API được bật từ trước khi triển khai và chưa có gì bị xóa. Team bảo mật vốn đã đẩy audit log vào SIEM nên tìm ở đó trước. Họ thấy các lần đăng nhập, sự kiện tạo chat và thay đổi quản trị, nhưng không thấy câu chữ nào của cuộc trò chuyện. Team nên làm gì tiếp theo?"
+   },
+   "options": [
+    {
+     "en": "Retrieve that person's chats for the period through the Compliance API.",
+     "vi": "Lấy các cuộc chat của người đó trong giai đoạn liên quan qua Compliance API."
+    },
+    {
+     "en": "Search the audit logs again over a longer period.",
+     "vi": "Tìm lại trong audit log với khoảng thời gian dài hơn."
+    },
+    {
+     "en": "Query the OpenTelemetry backend, since usage telemetry holds the reply text by default.",
+     "vi": "Truy vấn backend OpenTelemetry, vì telemetry sử dụng mặc định có lưu nội dung câu trả lời."
+    },
+    {
+     "en": "Ask the Primary Owner for a full export of the organization's data and search all of it.",
+     "vi": "Nhờ Primary Owner xuất toàn bộ dữ liệu của tổ chức rồi tìm kiếm trong toàn bộ dữ liệu đó."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The question is about what was said, so it needs a record that carries content. Audit logs hold metadata about who did what and when. The Compliance API includes those events and also the chat data itself, and it supports case-by-case review. B misreads the audit log: it never carries prompts or completions, whatever the period. C relies on operational telemetry, which shows how the surfaces run and leaves content off by default. D pulls the whole organization's data to answer one case, which exposes far more than the question needs.",
+    "vi": "A đúng. Câu hỏi là \"đã nói gì\", nên cần một nguồn ghi có nội dung. Audit log chỉ giữ metadata về ai làm gì và khi nào. Compliance API gồm cả các sự kiện đó lẫn chính dữ liệu chat, và phù hợp để rà soát theo từng vụ việc. B hiểu sai audit log: loại log này không bao giờ chứa prompt hay câu trả lời, dù tìm trong khoảng thời gian nào. C dựa vào telemetry vận hành, vốn cho biết hệ thống chạy ra sao và mặc định không kèm nội dung. D kéo dữ liệu của cả tổ chức chỉ để trả lời một vụ việc, làm lộ nhiều hơn hẳn mức câu hỏi cần."
+   },
+   "lesson": "489380"
+  },
+  {
+   "id": "d3-q66",
+   "skill": "d3s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A shipping company set a custom retention window of 60 days and turned the Compliance API on before anyone got access. It has no HIPAA configuration and its chats were not kept in projects. On day 200, an investigator asks for records of one employee's activity on day 20. The employee deleted nothing. Which TWO records should still be retrievable? (Choose TWO.)",
+    "vi": "Một công ty vận tải biển đặt thời hạn lưu trữ tùy chỉnh là 60 ngày và bật Compliance API trước khi có người dùng đầu tiên. Công ty không dùng cấu hình HIPAA và các cuộc chat không nằm trong project. Đến ngày 200, một điều tra viên yêu cầu hồ sơ về hoạt động của một nhân viên vào ngày 20. Nhân viên này không xóa gì. HAI loại hồ sơ nào vẫn còn lấy được? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The activity feed events that were recorded for the employee that day.",
+     "vi": "Các sự kiện activity feed đã ghi nhận về nhân viên trong ngày hôm đó."
+    },
+    {
+     "en": "The text of the employee's ordinary chats, because the API keeps its own copy of each message.",
+     "vi": "Nội dung các cuộc chat thông thường của nhân viên, vì API tự giữ một bản sao của từng tin nhắn."
+    },
+    {
+     "en": "The transcript of a Cowork session that ran in the cloud that day.",
+     "vi": "Transcript của một phiên Cowork chạy trên cloud trong ngày hôm đó."
+    },
+    {
+     "en": "The transcript of a Claude Code session that ran on the employee's own laptop.",
+     "vi": "Transcript của một phiên Claude Code chạy trên chính laptop của nhân viên."
+    },
+    {
+     "en": "The files that the employee uploaded to those chats, since uploads are exempt from the window.",
+     "vi": "Các tệp mà nhân viên đã tải lên những cuộc chat đó, vì tệp tải lên được miễn áp dụng thời hạn."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "A and C are correct. Retention differs by record type. Activity feed events are kept for six years whatever window is set, and transcripts of remote sessions are kept just as long if no member removes the session first. The 60-day window governs the rest, so an investigation plan must check each type separately. B assumes a separate copy, but chat content follows the 60-day window and the API cannot return what was removed. D describes a local session, whose transcript follows the custom window once a finite one is set. E invents an exemption: uploaded files follow the same window as the chats.",
+    "vi": "A và C đúng. Thời hạn lưu trữ khác nhau theo loại hồ sơ. Sự kiện activity feed được giữ sáu năm bất kể thời hạn đã đặt, và transcript của phiên chạy từ xa cũng giữ sáu năm trừ khi thành viên xóa. Thời hạn 60 ngày chi phối phần còn lại, nên kế hoạch điều tra phải xét riêng từng loại. B giả định có bản sao riêng, trong khi nội dung chat tuân theo thời hạn 60 ngày và API không thể trả về thứ đã bị xóa. D nói đến phiên cục bộ, mà transcript của loại này theo đúng thời hạn tùy chỉnh khi đã đặt một thời hạn hữu hạn. E tự đặt ra một ngoại lệ: tệp tải lên theo cùng thời hạn với cuộc chat."
+   },
+   "lesson": "489380"
+  },
+  {
+   "id": "d3-q67",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A city government exports Cowork events to its own observability stack. All laptops run a current Claude Desktop version, and a check confirms that no prompts, responses or tool inputs arrive. The staff council has agreed to monitoring only if the stored telemetry does not identify individual employees. The platform lead says the agreement is already met because \"it is metadata only\". What should the team do?",
+    "vi": "Một chính quyền thành phố xuất sự kiện Cowork về hệ thống observability của mình. Mọi laptop đều chạy phiên bản Claude Desktop hiện hành, và kiểm tra xác nhận không có prompt, câu trả lời hay đầu vào tool nào được gửi về. Hội đồng nhân viên chỉ đồng ý giám sát nếu telemetry lưu lại không định danh từng người. Trưởng nhóm nền tảng nói thỏa thuận đã được đáp ứng vì \"đây chỉ là metadata\". Team nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Remove email addresses and connected folder paths in the collector, before events are stored.",
+     "vi": "Loại bỏ địa chỉ email và đường dẫn thư mục đã kết nối ngay tại collector, trước khi lưu sự kiện."
+    },
+    {
+     "en": "Deploy a policy that explicitly turns content capture off, which also strips user identifiers.",
+     "vi": "Triển khai chính sách tắt hẳn việc thu nội dung, vì chính sách này cũng loại bỏ định danh người dùng."
+    },
+    {
+     "en": "Shorten the organization's retention window so that identifying telemetry expires sooner.",
+     "vi": "Rút ngắn thời hạn lưu trữ của tổ chức để telemetry có thông tin định danh hết hạn sớm hơn."
+    },
+    {
+     "en": "Stop the export and use the Compliance API for operational monitoring in place of telemetry.",
+     "vi": "Ngừng xuất dữ liệu và dùng Compliance API để giám sát vận hành thay cho telemetry."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Metadata is not the same as anonymous data. Even with content off, Cowork's export still names people through their email address and shows which folder paths they have connected. The place to remove them is the organization's own collector, so the useful operational signals can still be stored. B changes a setting that is already off, and that setting covers prompts, responses and tool inputs, not identity fields. C governs conversation content held by Claude, not the events already copied to the city's own stack. D replaces a low-content source with one that carries the conversations themselves, which is worse for privacy.",
+    "vi": "A đúng. Metadata không đồng nghĩa với dữ liệu ẩn danh. Bản xuất của Cowork luôn kèm email thành viên và đường dẫn thư mục họ kết nối, kể cả khi đã tắt nội dung. Nơi để loại bỏ chúng là collector của chính tổ chức, nhờ vậy vẫn giữ được các tín hiệu vận hành hữu ích. B chỉnh một thiết lập vốn đã tắt, mà thiết lập đó áp dụng cho prompt, câu trả lời và đầu vào tool chứ không phải trường định danh. C chỉ chi phối nội dung hội thoại lưu ở phía Claude, không phải các sự kiện đã chép về hệ thống của thành phố. D thay một nguồn ít nội dung bằng nguồn chứa chính các cuộc trò chuyện, tức là tệ hơn về quyền riêng tư."
+   },
+   "lesson": "489380"
+  },
+  {
+   "id": "d3-q68",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "An insurance broker sets a 60-day retention window for its Claude organization, because its claims unit may not keep content longer. The advice unit must keep its client chats for two years, in case of complaints. The Compliance API is on, and the head of advice says, \"When a complaint arrives, we will pull the chat then.\" Which step makes the two-year duty achievable?",
+    "vi": "Một công ty môi giới bảo hiểm đặt thời hạn lưu giữ 60 ngày cho tổ chức Claude của mình, vì bộ phận bồi thường không được giữ nội dung lâu hơn. Bộ phận tư vấn lại phải giữ các đoạn chat với khách hàng trong hai năm, phòng khi có khiếu nại. Compliance API đã bật, và trưởng bộ phận tư vấn nói: \"Khi có khiếu nại, chúng ta sẽ lấy đoạn chat ra lúc đó.\" Bước nào giúp thực hiện được nghĩa vụ hai năm này?"
+   },
+   "options": [
+    {
+     "en": "Rely on the activity feed, since its records are held for six years whatever window is set.",
+     "vi": "Dựa vào activity feed, vì bản ghi ở đó được giữ sáu năm bất kể đặt thời hạn nào."
+    },
+    {
+     "en": "Have a reviewer copy the advice chats into the firm's own archive before the window removes them.",
+     "vi": "Giao người rà soát chép các đoạn chat tư vấn vào kho lưu trữ riêng của công ty trước khi hết thời hạn."
+    },
+    {
+     "en": "Give the advice unit a two-year window of its own, and leave the claims unit at 60 days.",
+     "vi": "Đặt riêng cho bộ phận tư vấn thời hạn hai năm, và giữ bộ phận bồi thường ở mức 60 ngày."
+    },
+    {
+     "en": "Raise the window to two years on the day a complaint arrives, then run the search through the API.",
+     "vi": "Nâng thời hạn lên hai năm vào ngày nhận khiếu nại, rồi tìm đoạn chat qua API."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The Compliance API can only return chats that still exist. After 60 days the window deletes them, so whatever must live longer has to be moved into the firm's own archive first, by a person who has that task. A confuses two records: the activity feed does last six years, but it holds events, not the advice that was given. C is not available, because retention is one setting for the whole organization, and the shorter need decides it for everyone. D comes too late: a longer window applies from then on and does not bring deleted chats back.",
+    "vi": "B đúng. Compliance API chỉ trả về được những đoạn chat còn tồn tại. Sau 60 ngày, chúng bị xóa theo thời hạn, nên nội dung nào cần giữ lâu hơn phải được chuyển vào kho lưu trữ riêng của công ty trước đó, do một người được giao việc này thực hiện. A nhầm hai loại bản ghi: activity feed đúng là được giữ sáu năm, nhưng nó chứa sự kiện, không chứa nội dung tư vấn. C không làm được, vì thời hạn lưu giữ là một thiết lập chung cho cả tổ chức, và nhu cầu ngắn hơn quyết định cho tất cả. D quá muộn: thời hạn dài hơn chỉ có hiệu lực từ lúc đổi và không khôi phục được đoạn chat đã xóa."
+   },
+   "lesson": "489380"
+  },
+  {
+   "id": "d3-q69",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A telecom operator enforces four approval gates on agent-driven releases, each implemented as a Claude Code hook. Release lead time has grown by two days since spring. In a meeting, each team blames a different gate, and the release director wants to drop \"the slowest one\" this week. OpenTelemetry export is already enabled, but nobody has looked at the hook data. What should the platform engineer do first?",
+    "vi": "Một nhà mạng áp dụng bốn cổng phê duyệt cho các đợt phát hành do agent thực hiện, mỗi cổng là một hook của Claude Code. Thời gian đưa bản phát hành ra đã tăng thêm hai ngày kể từ mùa xuân. Trong cuộc họp, mỗi team đổ lỗi cho một cổng khác nhau, và giám đốc phát hành muốn bỏ \"cổng chậm nhất\" ngay trong tuần. Việc xuất OpenTelemetry đã bật sẵn, nhưng chưa ai xem dữ liệu hook. Kỹ sư nền tảng nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Survey the four teams about the delay that they feel at each gate, and remove the gate with the most votes.",
+     "vi": "Khảo sát bốn team về độ trễ mà họ cảm nhận ở từng cổng, rồi bỏ cổng bị bình chọn nhiều nhất."
+    },
+    {
+     "en": "Compare token use per release session, because the gate with the most tokens is holding up the work.",
+     "vi": "So sánh lượng token mỗi phiên phát hành, vì cổng tốn nhiều token nhất chính là cổng làm chậm công việc."
+    },
+    {
+     "en": "Use the timestamped allow and block verdicts in the export to work out the wait at each gate.",
+     "vi": "Dùng các kết quả cho phép và chặn có dấu thời gian trong bản xuất để tính thời gian chờ ở từng cổng."
+    },
+    {
+     "en": "Disable one gate a week in production and watch which removal shortens the lead time the most.",
+     "vi": "Mỗi tuần tắt một cổng trên production và xem việc bỏ cổng nào rút ngắn thời gian nhiều nhất."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The export already records when each hook ran and what it decided. The wait can therefore be measured per gate, before anyone changes a control. The data may also show that the delay sits outside all four gates. A measures opinions, and the teams have already shown that they disagree. B uses the wrong signal: waiting for an approval takes time, not tokens. D removes required controls from live releases to learn something that existing records already show.",
+    "vi": "C đúng. Bản xuất đã ghi sẵn mỗi hook chạy lúc nào và quyết định gì. Vì vậy có thể đo thời gian chờ theo từng cổng trước khi thay đổi bất kỳ kiểm soát nào. Dữ liệu cũng có thể cho thấy độ trễ nằm ngoài cả bốn cổng. A chỉ đo ý kiến, mà các team vừa cho thấy họ không thống nhất với nhau. B dùng sai tín hiệu: chờ phê duyệt tốn thời gian chứ không tốn token. D gỡ các kiểm soát bắt buộc khỏi bản phát hành thật để tìm ra điều mà dữ liệu sẵn có đã cho thấy."
+   },
+   "lesson": "489387"
+  },
+  {
+   "id": "d3-q70",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A stock exchange must keep a record of every shell command that Claude Code attempts, including commands that fail. Its platform team added a PostToolUse hook, matched to Bash, which writes each command to a log and exits 0. In a test, 50 commands were attempted and 9 of them failed. The log holds 41 entries, and the missing ones are exactly the failures. Which change fixes the record?",
+    "vi": "Một sở giao dịch chứng khoán phải lưu lại mọi lệnh shell mà Claude Code thử chạy, kể cả lệnh thất bại. Team nền tảng đã thêm một hook PostToolUse, khớp với Bash, ghi từng lệnh vào log và thoát với mã 0. Trong một bài kiểm tra, có 50 lệnh được thử chạy và 9 lệnh thất bại. Log có 41 dòng, và những dòng thiếu đúng là các lệnh thất bại. Thay đổi nào khắc phục được bản ghi?"
+   },
+   "options": [
+    {
+     "en": "Keep the hook where it is, but make it exit 2 so that failed commands are also reported to the log.",
+     "vi": "Giữ nguyên vị trí hook nhưng cho thoát với mã 2, để các lệnh thất bại cũng được báo vào log."
+    },
+    {
+     "en": "Tell Claude in CLAUDE.md to append each failed command to the log before trying anything else.",
+     "vi": "Dặn Claude trong CLAUDE.md phải ghi từng lệnh thất bại vào log trước khi thử việc khác."
+    },
+    {
+     "en": "Add a Stop hook that asks Claude to list the commands it ran.",
+     "vi": "Thêm hook Stop yêu cầu Claude liệt kê lệnh đã chạy."
+    },
+    {
+     "en": "Write the log entry from a PreToolUse hook on Bash, which runs before each command.",
+     "vi": "Ghi log từ một hook PreToolUse trên Bash, vốn chạy trước mỗi lệnh."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. PostToolUse fires only after a tool call succeeds, so failures never reach the logging script. PreToolUse fires before the call, whatever its outcome, and exiting 0 lets the command go ahead. The event has to match what the record promises: attempts, not successes. A changes what the hook returns, not when it fires; it still never runs for a failed command. B is a request that Claude usually follows, which is not enough for a mandatory record. C replaces a record with the model's recollection of its own actions.",
+    "vi": "D đúng. PostToolUse chỉ chạy sau khi lời gọi tool thành công, nên lệnh thất bại không bao giờ tới được script ghi log. PreToolUse chạy trước lời gọi, bất kể kết quả ra sao, và thoát với mã 0 thì lệnh vẫn tiếp tục. Sự kiện được chọn phải khớp với điều bản ghi cam kết: số lần thử, không phải số lần thành công. A thay đổi thứ hook trả về chứ không đổi thời điểm nó chạy; hook vẫn không bao giờ chạy với lệnh thất bại. B là một lời yêu cầu mà Claude thường làm theo, chưa đủ cho một bản ghi bắt buộc. C thay bản ghi bằng trí nhớ của mô hình về hành động của chính nó."
+   },
+   "lesson": "489386"
+  },
+  {
+   "id": "d3-q71",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "Claude Tag has worked for months in a parcel company's returns channel. On Monday the team finds that its scheduled reports have stopped, its notes are gone and its earlier transcripts can no longer be opened. The Owner sees that the channel's scope no longer exists in the admin settings. She wants to know who removed it, and when. Which record should she look at?",
+    "vi": "Claude Tag đã làm việc nhiều tháng trong kênh xử lý hàng trả lại của một công ty chuyển phát. Sáng thứ Hai, team nhận ra các báo cáo định kỳ đã ngừng, ghi chú của nó biến mất và không mở được transcript cũ nữa. Owner thấy scope của kênh không còn trong phần thiết lập quản trị. Chị muốn biết ai đã gỡ nó và vào lúc nào. Chị nên xem bản ghi nào?"
+   },
+   "options": [
+    {
+     "en": "The Claude organization's own audit log, which can be read through the Compliance API.",
+     "vi": "Audit log của chính tổ chức Claude, đọc được thông qua Compliance API."
+    },
+    {
+     "en": "The log of each connected tool, filtered to Claude Tag's service account.",
+     "vi": "Log của từng công cụ đã kết nối, lọc theo service account của Claude Tag."
+    },
+    {
+     "en": "The export of network calls on the Activity page, for the hours before the reports stopped.",
+     "vi": "Bản xuất các lệnh gọi mạng trên trang Activity, trong những giờ trước khi báo cáo ngừng."
+    },
+    {
+     "en": "The Slack threads of the last reports, where the plan and the result were posted.",
+     "vi": "Các thread Slack của những báo cáo cuối, nơi đăng kế hoạch và kết quả."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Removing a scope is an administrative change, not a task that Claude Tag carried out. Changes of this kind, like workspace disconnects and edits by channel managers, are recorded in the organization's own audit log, which can be read through the Compliance API. B shows what Claude Tag did inside connected systems, and it did nothing here. C shows which outside services it called, which says nothing about a change in the settings. D tells the story of tasks that were requested in Slack; nobody asked for this removal there.",
+    "vi": "A đúng. Gỡ một scope là thay đổi quản trị, không phải tác vụ do Claude Tag thực hiện. Loại thay đổi này, cũng như việc ngắt kết nối workspace hay chỉnh sửa của người quản lý kênh, được ghi trong audit log của chính tổ chức và đọc được qua Compliance API. B cho biết Claude Tag đã làm gì trong các hệ thống được kết nối, mà ở đây nó không làm gì cả. C cho biết nó đã gọi dịch vụ bên ngoài nào, không nói gì về thay đổi thiết lập. D kể lại các tác vụ được yêu cầu trong Slack; không ai yêu cầu việc gỡ này ở đó."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d3-q72",
+   "skill": "d3s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A freight broker uses Claude Tag in a dispatch channel, with the channel's own connection to the company's shipment tracker. On Friday, a shipment's delivery date was changed to the wrong week. The operations manager wants to know who asked for the change and exactly which record Claude Tag edited. Which TWO sources answer these questions most directly? (Choose TWO.)",
+    "vi": "Một công ty môi giới vận tải dùng Claude Tag trong kênh điều phối, với kết nối riêng của kênh tới hệ thống theo dõi lô hàng của công ty. Hôm thứ Sáu, ngày giao của một lô hàng bị đổi sang sai tuần. Quản lý vận hành muốn biết ai đã yêu cầu thay đổi và chính xác Claude Tag đã sửa bản ghi nào. HAI nguồn nào trả lời trực tiếp nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The Activity page, which lists every task together with the person who requested it.",
+     "vi": "Trang Activity, nơi liệt kê mọi tác vụ kèm theo người đã yêu cầu."
+    },
+    {
+     "en": "The Slack thread where the task was requested and the work was reported.",
+     "vi": "Luồng Slack nơi tác vụ được yêu cầu và kết quả được báo lại."
+    },
+    {
+     "en": "The Claude organization's audit log, read through the Compliance API.",
+     "vi": "Audit log của tổ chức Claude, đọc qua Compliance API."
+    },
+    {
+     "en": "The channel's memory file, where Claude Tag stores a history of its edits.",
+     "vi": "Tệp memory của kênh, nơi Claude Tag lưu lịch sử các lần chỉnh sửa."
+    },
+    {
+     "en": "The tracker's own audit log, filtered to Claude Tag's service account.",
+     "vi": "Audit log của chính hệ thống theo dõi, lọc theo tài khoản dịch vụ của Claude Tag."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. The task record is spread over several places. The thread shows the request, the plan and the result in the open. The connected tool logs the edit under the service account that was provisioned for Claude Tag, as it would for any user. Together they link the requester to the change. A is described wrongly: the Activity page covers scheduled work, memory files and a network-call export, not each task and requester. C records admin changes such as removed scopes, not the tasks done in a channel. D holds notes meant for later work and can be edited, so it is not an action log.",
+    "vi": "B và E đúng. Dấu vết của tác vụ nằm rải ở nhiều nơi. Luồng Slack thể hiện công khai yêu cầu, kế hoạch và kết quả. Hệ thống được kết nối ghi lần chỉnh sửa dưới tài khoản dịch vụ đã cấp cho Claude Tag, giống như với mọi người dùng khác. Ghép hai nguồn sẽ nối được người yêu cầu với thay đổi. A mô tả sai: trang Activity gồm công việc theo lịch, tệp memory và bản xuất lời gọi mạng, không phải từng tác vụ và người yêu cầu. C ghi lại thay đổi quản trị như việc gỡ phạm vi, không ghi các tác vụ thực hiện trong kênh. D chứa ghi chú phục vụ công việc sau này và có thể bị sửa, nên không phải nhật ký hành động."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d3-q73",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A payroll provider runs Claude Code non-interactively in its CI pipeline. Each job authenticates with the personal token of the engineer whose commit triggered it. After an odd change to a release branch, investigators open the pipeline log and find 60 actions under one engineer's name. They cannot tell which ones she performed and which ones the agent performed. What should change so that the log can answer this?",
+    "vi": "Một nhà cung cấp dịch vụ trả lương chạy Claude Code không tương tác trong pipeline CI. Mỗi job xác thực bằng token cá nhân của kỹ sư có commit kích hoạt job đó. Sau một thay đổi lạ trên nhánh phát hành, nhóm điều tra mở log của pipeline và thấy 60 hành động đứng tên một kỹ sư. Họ không phân biệt được hành động nào do cô ấy làm và hành động nào do agent làm. Cần thay đổi gì để log trả lời được câu hỏi này?"
+   },
+   "options": [
+    {
+     "en": "Move engineers and agents to one shared team account, so that no individual is blamed for a change.",
+     "vi": "Chuyển cả kỹ sư và agent sang một tài khoản chung của team, để không cá nhân nào bị đổ lỗi vì một thay đổi."
+    },
+    {
+     "en": "Run each agent job under the agent's own identity, with a scoped, short-lived token.",
+     "vi": "Chạy từng job của agent dưới danh tính riêng của agent, với token có phạm vi hẹp và thời hạn ngắn."
+    },
+    {
+     "en": "Ask the agent to write \"made by Claude\" in its commit messages, and search the log for that phrase.",
+     "vi": "Yêu cầu agent ghi \"made by Claude\" trong commit message, rồi tìm cụm từ này trong log."
+    },
+    {
+     "en": "Save each job's prompt beside the log and infer the author from it.",
+     "vi": "Lưu prompt của từng job bên cạnh log rồi suy ra tác giả từ đó."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Attribution comes from the identity that performs the action. If automated jobs sign in as the agent, its entries and the engineer's entries carry different names in the log. A scoped, short-lived token also limits what a job can touch. A makes attribution worse, because every human and every agent would now look the same. C depends on the agent remembering a phrase and covers commits only, not its other actions. D turns a recorded fact into guesswork; a prompt shows intent, not who carried out an action.",
+    "vi": "B đúng. Việc quy trách nhiệm dựa vào danh tính thực hiện hành động. Nếu các job tự động đăng nhập với tư cách agent, thao tác của nó và của kỹ sư sẽ mang tên khác nhau trong log. Token hẹp và ngắn hạn cũng giới hạn những gì job chạm tới được. A khiến việc quy trách nhiệm tệ hơn, vì mọi người và mọi agent giờ trông như nhau. C phụ thuộc vào việc agent nhớ ghi một cụm từ và chỉ bao phủ commit, không bao phủ các hành động khác. D biến một dữ kiện có thể ghi lại thành phỏng đoán; prompt cho thấy ý định chứ không cho biết ai thực hiện."
+   },
+   "lesson": "489367"
+  },
+  {
+   "id": "d3-q74",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A software vendor starts 300 headless Claude Code runs a night to update dependencies across its repositories. A dashboard counts a run as good when the word \"completed\" appears in Claude's written summary. Last week, the dashboard showed 98% success, but 35 repositories had not been updated: some runs had ended in an error, and others described partial work in confident prose. How should run status be recorded?",
+    "vi": "Một hãng phần mềm khởi chạy 300 lượt Claude Code ở chế độ headless mỗi đêm để cập nhật dependency cho các repository. Dashboard coi một lượt chạy là tốt khi từ \"completed\" xuất hiện trong phần tóm tắt do Claude viết. Tuần trước dashboard báo thành công 98%, nhưng 35 repository chưa được cập nhật: một số lượt kết thúc bằng lỗi, số khác mô tả phần việc dang dở bằng giọng văn đầy tự tin. Nên ghi nhận trạng thái lượt chạy thế nào?"
+   },
+   "options": [
+    {
+     "en": "Have Claude end each summary with SUCCESS or FAILED.",
+     "vi": "Cho Claude kết thúc mỗi bản tóm tắt bằng SUCCESS hoặc FAILED."
+    },
+    {
+     "en": "Let a second model read all 300 summaries every morning and judge which ones sound complete.",
+     "vi": "Cho một mô hình thứ hai đọc cả 300 bản tóm tắt mỗi sáng và đánh giá bản nào nghe có vẻ hoàn tất."
+    },
+    {
+     "en": "Record each run's JSON result and exit code, and gate the turn on the tests.",
+     "vi": "Ghi lại kết quả JSON và exit code của từng lượt, đồng thời buộc test pass mới được kết thúc lượt."
+    },
+    {
+     "en": "Open a random 5% of the summaries by hand each week and correct the success rate accordingly.",
+     "vi": "Mỗi tuần mở thủ công ngẫu nhiên 5% bản tóm tắt và điều chỉnh tỷ lệ thành công theo đó."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. A tidy summary is not proof of the work. Headless runs should be checked by signals that code can read: the structured result shows whether the run ended in an error, the exit code confirms it, and a test gate catches a run that stopped with the work half done. A still trusts the run's description of itself, and a run that dies early writes no word at all. B adds cost and judges tone, while the underlying text remains unreliable. D may improve an estimate, but it does not tell the team which repositories failed.",
+    "vi": "C đúng. Một bản tóm tắt gọn gàng không phải bằng chứng của công việc. Lượt chạy headless cần được kiểm tra bằng tín hiệu mà code đọc được: kết quả có cấu trúc cho biết lượt chạy có kết thúc bằng lỗi không, exit code xác nhận điều đó, và cổng test chặn những lượt dừng khi việc mới làm một nửa. A vẫn tin vào lời tự mô tả của lượt chạy, và lượt chết sớm thì không viết từ nào cả. B tốn thêm chi phí và chỉ đánh giá giọng văn, trong khi bản thân văn bản vẫn không đáng tin. D có thể cải thiện ước lượng, nhưng không cho team biết repository nào đã thất bại."
+   },
+   "lesson": "489389"
+  },
+  {
+   "id": "d3-q75",
+   "skill": "d3s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A pharmacy chain keeps separate rule files for payments, prescriptions and logistics in one large repository. Reviewers suspect that the prescription rules are missing from context in some Claude Code sessions, because a few changes ignore them. Before rewriting the rules, the tech lead wants evidence, across all sessions, of which instruction files were actually in play. What is the best way to collect it?",
+    "vi": "Một chuỗi nhà thuốc giữ các tệp quy tắc riêng cho thanh toán, đơn thuốc và hậu cần trong cùng một repository lớn. Reviewer nghi rằng ở một số phiên Claude Code, quy tắc về đơn thuốc không có trong context, vì vài thay đổi bỏ qua chúng. Trước khi viết lại quy tắc, tech lead muốn có bằng chứng, trên mọi phiên, về việc tệp hướng dẫn nào thực sự đã được nạp. Cách thu thập nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Ask Claude at the start of every session to list the rules that it is currently following.",
+     "vi": "Yêu cầu Claude ở đầu mỗi phiên liệt kê các quy tắc mà nó đang tuân theo."
+    },
+    {
+     "en": "Print all three rule files from a SessionStart hook.",
+     "vi": "In cả ba tệp quy tắc từ một hook SessionStart."
+    },
+    {
+     "en": "Log every file that Claude opens with the Read tool, using a PostToolUse hook in the project.",
+     "vi": "Ghi log mọi tệp mà Claude mở bằng tool Read, dùng hook PostToolUse trong dự án."
+    },
+    {
+     "en": "Record each load with a hook on the InstructionsLoaded event.",
+     "vi": "Ghi lại từng lần nạp bằng hook trên sự kiện InstructionsLoaded."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. InstructionsLoaded is triggered by the loading of an instruction file, which is exactly the fact in question. As a hook, it runs in every session without relying on the model. If the prescription rules did load where they were ignored, the wording is at fault; if not, the loading is. A collects a self-report, which may be incomplete and also depends on Claude answering each time. B changes the situation being investigated and fills every session with rules it may not need. C watches tool calls, while instruction files are loaded into context without Claude calling a tool.",
+    "vi": "D đúng. InstructionsLoaded được kích hoạt khi một tệp CLAUDE.md hoặc tệp quy tắc được nạp, đúng dữ kiện đang cần. Vì là hook, nó chạy ở mọi phiên mà không phụ thuộc vào mô hình. Nếu quy tắc đơn thuốc đã nạp mà vẫn bị bỏ qua thì lỗi nằm ở cách viết; nếu chưa nạp thì lỗi nằm ở khâu nạp. A chỉ thu được lời tự khai, có thể thiếu sót và còn phụ thuộc vào việc Claude có trả lời mỗi lần hay không. B làm thay đổi chính tình huống đang điều tra và nhồi vào mọi phiên những quy tắc có thể không cần. C theo dõi lời gọi tool, trong khi tệp hướng dẫn được nạp vào context mà Claude không cần gọi tool."
+   },
+   "lesson": "489386"
+  },
+  {
+   "id": "d3-q76",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hotel group wants its first control band: a script that compares each new reading with a rolling baseline and starts Claude when a limit is breached. The group has never run one and wants to trust the result within a month. The platform engineer may pick only one metric to begin with. Which metric is the best first choice?",
+    "vi": "Một tập đoàn khách sạn muốn có control band đầu tiên: một script so sánh từng giá trị mới với baseline trượt và khởi động Claude khi vượt giới hạn. Tập đoàn chưa từng vận hành cơ chế này và muốn tin được kết quả trong vòng một tháng. Kỹ sư nền tảng chỉ được chọn một chỉ số để bắt đầu. Chỉ số nào là lựa chọn đầu tiên tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Daily sign-ups to the loyalty program, which jump whenever marketing launches a campaign.",
+     "vi": "Số đăng ký chương trình khách hàng thân thiết mỗi ngày, vốn tăng vọt mỗi khi marketing tung chiến dịch."
+    },
+    {
+     "en": "Errors from the mobile check-in service, which went live three days ago and is still being tuned.",
+     "vi": "Lỗi từ dịch vụ check-in trên di động, mới chạy được ba ngày và vẫn đang được tinh chỉnh."
+    },
+    {
+     "en": "The hourly 5xx rate of the booking service, which has been steady for months.",
+     "vi": "Tỷ lệ 5xx theo giờ của dịch vụ đặt phòng, đã ổn định trong nhiều tháng."
+    },
+    {
+     "en": "The general tone of guest reviews, which Claude would read each hour and rate as normal or unusual.",
+     "vi": "Giọng điệu chung của các đánh giá từ khách, để Claude đọc mỗi giờ và xếp loại bình thường hay bất thường."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. A band is only as good as its baseline. A metric that has stayed level for months gives a meaningful mean and standard deviation, so a breach says something real. It is also numeric and read every hour, so a plain, testable script can do the detection. A has no steady level: campaigns would trip the band although nothing is wrong. B has almost no history, and its normal level is still moving. D puts a model inside detection, which should be deterministic and give the same answer every time.",
+    "vi": "C đúng. Band chỉ tốt khi baseline tốt. Một chỉ số giữ mức ổn định nhiều tháng cho ra trung bình và độ lệch chuẩn có ý nghĩa, nên khi vượt band thì đó là tín hiệu thật. Chỉ số này cũng là con số và được đọc mỗi giờ, nên một script đơn giản, kiểm thử được là đủ để phát hiện. A không có mức ổn định: các chiến dịch sẽ làm vượt band dù không có gì trục trặc. B gần như chưa có lịch sử, và mức bình thường của nó vẫn đang thay đổi. D đưa mô hình vào khâu phát hiện, trong khi khâu này phải mang tính tất định và luôn cho cùng một kết quả."
+   },
+   "lesson": "489381"
+  },
+  {
+   "id": "d3-q77",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A stock-photo company monitors the failure rate of its export job with a 30-day mean and standard deviation. The job almost never fails, so nearly all readings are exactly 0. This week, single readings of 0.02% and 0.03% each landed far beyond three standard deviations, and the agent proposed a rollback both times. Users saw no effect. Which change best fixes the detection?",
+    "vi": "Một công ty ảnh stock giám sát tỷ lệ thất bại của job xuất ảnh bằng trung bình và độ lệch chuẩn 30 ngày. Job gần như không bao giờ thất bại, nên hầu hết giá trị đúng bằng 0. Tuần này, hai giá trị đơn lẻ 0,02% và 0,03% đều nằm xa ngoài ba độ lệch chuẩn, và cả hai lần agent đều đề xuất rollback. Người dùng không bị ảnh hưởng gì. Thay đổi nào khắc phục khâu phát hiện tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Move the top tier from three to six standard deviations, so that only extreme readings count.",
+     "vi": "Nâng mức cao nhất từ ba lên sáu độ lệch chuẩn, để chỉ các giá trị cực đoan mới được tính."
+    },
+    {
+     "en": "Use only the last 24 hours as the baseline, so that it reflects the most recent behavior.",
+     "vi": "Chỉ dùng 24 giờ gần nhất làm baseline, để phản ánh hành vi mới nhất."
+    },
+    {
+     "en": "Let Claude look at each breach and decide whether the reading is large enough to matter to users.",
+     "vi": "Để Claude xem từng lần vượt ngưỡng và quyết định giá trị đó có đủ lớn để ảnh hưởng người dùng không."
+    },
+    {
+     "en": "Set a minimum value for the standard deviation, in the metric's own units.",
+     "vi": "Đặt giá trị tối thiểu cho độ lệch chuẩn, tính theo đơn vị của chính chỉ số."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. With a flat baseline, the measured standard deviation is close to zero, so any reading above zero looks extreme. A floor in the metric's own units states the smallest spread worth reacting to. Detection stays simple and deterministic, and a real jump still breaches the band. A multiplies a number that is almost zero, so tiny blips would still cross the line. B gives a baseline that is just as flat, with even less data behind it. C patches a calculation error with a judgment that can vary from one run to the next.",
+    "vi": "D đúng. Với baseline phẳng, độ lệch chuẩn đo được gần bằng 0, nên bất kỳ giá trị nào lớn hơn 0 cũng trông cực đoan. Một mức sàn theo đơn vị của chỉ số nêu rõ độ dao động nhỏ nhất đáng để phản ứng. Khâu phát hiện vẫn đơn giản và tất định, và một cú tăng thật vẫn vượt band. A chỉ nhân một con số gần bằng 0, nên các dao động nhỏ xíu vẫn vượt ngưỡng. B cho ra baseline phẳng y như cũ mà lại dựa trên ít dữ liệu hơn. C vá một lỗi tính toán bằng một phán đoán có thể thay đổi theo từng lần chạy."
+   },
+   "lesson": "489381"
+  },
+  {
+   "id": "d3-q78",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A grocery chain reads a steady, roughly bell-shaped error metric every half hour, about 1,440 readings a month. In the last month, 31 readings landed above two standard deviations and 2 above three. There was no lasting rise, and no user reported a problem. A manager sees \"33 breaches\" on a slide and asks for an incident review of the service. What is the best reading of these numbers?",
+    "vi": "Một chuỗi siêu thị đọc một chỉ số lỗi ổn định, phân bố gần hình chuông, cứ nửa giờ một lần, tức khoảng 1.440 giá trị mỗi tháng. Tháng vừa rồi có 31 giá trị vượt hai độ lệch chuẩn và 2 giá trị vượt ba độ lệch chuẩn. Không có đợt tăng kéo dài nào, và không người dùng nào báo sự cố. Một quản lý thấy \"33 lần vượt ngưỡng\" trên slide và yêu cầu rà soát sự cố của dịch vụ. Cách hiểu nào đúng nhất về các con số này?"
+   },
+   "options": [
+    {
+     "en": "They match what chance alone produces; keep the tiers, and look for drift or user impact.",
+     "vi": "Chúng khớp với mức ngẫu nhiên; giữ nguyên các mức phản ứng và để ý drift hoặc ảnh hưởng tới người dùng."
+    },
+    {
+     "en": "The service degraded; open the review, because a healthy metric would stay below two deviations all month.",
+     "vi": "Dịch vụ đã suy giảm; hãy mở rà soát, vì một chỉ số khỏe mạnh sẽ nằm dưới hai độ lệch chuẩn suốt cả tháng."
+    },
+    {
+     "en": "The limits are too tight; widen them until a normal month shows no readings above either of the lines.",
+     "vi": "Giới hạn quá chặt; hãy nới ra cho đến khi một tháng bình thường không còn giá trị nào vượt hai đường này."
+    },
+    {
+     "en": "The middle tier fires often enough to be reliable; let the agent act on production at that level.",
+     "vi": "Mức giữa kích hoạt đủ thường xuyên để đáng tin; hãy cho agent can thiệp vào production ở mức đó."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. For a bell-shaped metric, about one reading in 44 lands above two standard deviations and one in 740 above three. With 1,440 readings, that is roughly 33 and 2, which is what the team saw. The response tiers are designed around this noise. B expects a normal metric never to cross two deviations, although about one reading in 44 does so by chance. C removes expected noise at the price of missing moderate, real changes. D draws the opposite of the right lesson: frequent chance alarms are why that tier only diagnoses, read-only.",
+    "vi": "A đúng. Với chỉ số phân bố hình chuông, khoảng 1 trên 44 giá trị vượt hai độ lệch chuẩn và 1 trên 740 vượt ba. Với 1.440 giá trị, con số kỳ vọng là khoảng 33 và 2, đúng như team đã thấy. Các mức phản ứng được thiết kế có tính đến phần nhiễu này. B kỳ vọng chỉ số bình thường không bao giờ vượt hai độ lệch chuẩn, trong khi khoảng 1 trên 44 giá trị vượt chỉ do ngẫu nhiên. C loại bỏ phần nhiễu vốn dĩ phải có với cái giá là bỏ sót các thay đổi thật ở mức vừa phải. D rút ra bài học ngược: chính vì báo động ngẫu nhiên hay xảy ra nên mức này chỉ chẩn đoán ở chế độ chỉ đọc."
+   },
+   "lesson": "489381"
+  },
+  {
+   "id": "d3-q79",
+   "skill": "d3s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "For one quarter, a rail operator has run a loop in which a script detects metric breaches, Claude writes a diagnosis, a service owner triages it, and each fix adds an eval. The operations director asks two things: does the loop react faster than the old process, and does it stop the same problems from coming back? Which TWO measures answer her? (Choose TWO.)",
+    "vi": "Trong một quý, một công ty đường sắt đã vận hành vòng lặp trong đó script phát hiện chỉ số vượt ngưỡng, Claude viết chẩn đoán, chủ dịch vụ phân loại, và mỗi bản sửa bổ sung một eval. Giám đốc vận hành hỏi hai điều: vòng lặp có phản ứng nhanh hơn quy trình cũ không, và có ngăn được các vấn đề cũ quay lại không? HAI thước đo nào trả lời được? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The number of times that the script started Claude during the quarter.",
+     "vi": "Số lần script khởi động Claude trong quý."
+    },
+    {
+     "en": "The share of readings that stayed within one standard deviation of the mean.",
+     "vi": "Tỷ lệ giá trị nằm trong phạm vi một độ lệch chuẩn quanh trung bình."
+    },
+    {
+     "en": "The time from a breach to a diagnosis in the triage queue.",
+     "vi": "Thời gian từ lúc vượt ngưỡng đến khi có chẩn đoán trong hàng đợi phân loại."
+    },
+    {
+     "en": "The number of repeat incidents of the same class.",
+     "vi": "Số sự cố lặp lại thuộc cùng một loại."
+    },
+    {
+     "en": "The average number of tokens that Claude used for each written diagnosis.",
+     "vi": "Số token trung bình mà Claude dùng cho mỗi bản chẩn đoán."
+    }
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explanation": {
+    "en": "C and D are correct. The first question is about speed, and the detection log already holds the time of each breach, so the delay until a diagnosis is queued can be compared with the old process. The second is about learning: if every fix leaves an eval behind, incidents of a known class should become rarer. A counts activity; a noisy band would raise it without helping anyone. B mostly reflects how the bands are calculated, not how fast or how well people responded. E describes the cost of a diagnosis, which was not her question.",
+    "vi": "C và D đúng. Câu hỏi thứ nhất là về tốc độ; log phát hiện đã có thời điểm mỗi lần vượt ngưỡng, nên có thể so sánh độ trễ đến khi chẩn đoán vào hàng đợi với quy trình cũ. Câu thứ hai là về việc học hỏi: nếu mỗi bản sửa để lại một eval, sự cố thuộc loại đã biết phải ngày càng hiếm. A chỉ đếm hoạt động; một band nhiễu sẽ làm con số này tăng mà chẳng giúp được gì. B chủ yếu phản ánh cách tính band, không cho biết phản ứng nhanh hay tốt đến đâu. E mô tả chi phí của một bản chẩn đoán, không phải điều bà ấy hỏi."
+   },
+   "lesson": "489381"
+  },
+  {
+   "id": "d3-q80",
+   "skill": "d3s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A media group on Claude Enterprise has three recurring needs. Finance wants usage and cost pushed into its own ledger every month for chargeback. Its managers ask occasional questions such as \"which model did we spend most on in May?\". The platform team wants to automate changes to members' caps. Which TWO statements about the tools are correct? (Choose TWO.)",
+    "vi": "Một tập đoàn truyền thông dùng Claude Enterprise có ba nhu cầu lặp lại. Bộ phận tài chính muốn dữ liệu sử dụng và chi phí được đưa vào sổ cái riêng hằng tháng để phân bổ chi phí. Quản lý thỉnh thoảng hỏi những câu như \"tháng Năm ta chi nhiều nhất cho mô hình nào?\". Team nền tảng muốn tự động hóa việc thay đổi hạn mức của thành viên. HAI phát biểu nào về công cụ là đúng? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Analytics chat suits the managers' one-off questions in plain language.",
+     "vi": "Analytics chat phù hợp với các câu hỏi lẻ bằng ngôn ngữ thường của quản lý."
+    },
+    {
+     "en": "The Analytics API suits the cap changes, since it reads and writes limits.",
+     "vi": "Analytics API phù hợp để thay đổi hạn mức, vì nó vừa đọc vừa ghi được giới hạn."
+    },
+    {
+     "en": "The spend CSV gives finance a finished cost report for each department.",
+     "vi": "Tệp CSV chi tiêu cho bộ phận tài chính báo cáo chi phí hoàn chỉnh theo từng phòng ban."
+    },
+    {
+     "en": "The Compliance API is the right source for monthly spend by model.",
+     "vi": "Compliance API là nguồn đúng cho chi tiêu hằng tháng theo mô hình."
+    },
+    {
+     "en": "The Analytics API suits the monthly feed into the finance ledger.",
+     "vi": "Analytics API phù hợp để nạp dữ liệu hằng tháng vào sổ cái tài chính."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "A and E are correct. Each surface answers one kind of question. Analytics chat handles ad-hoc questions that do not need a report. The Analytics API delivers the same usage and cost data to a program, which fits reconciliation and chargeback. Regular trend reviews belong on the dashboard. B gives the Analytics API a power it lacks: it reads usage, and per-member caps are set through the Spend Limits API. C overlooks that the CSV is per member and must be joined to a group mapping first. D picks a record of conversations and activity events, not a cost report.",
+    "vi": "A và E đúng. Mỗi công cụ trả lời một loại câu hỏi. Analytics chat xử lý câu hỏi phát sinh không cần báo cáo. Analytics API cung cấp cùng dữ liệu sử dụng và chi phí cho chương trình, phù hợp để đối soát và phân bổ chi phí. Việc rà soát xu hướng định kỳ thì dùng dashboard. B gán cho Analytics API khả năng nó không có: nó chỉ đọc mức sử dụng, còn hạn mức từng thành viên được đặt qua Spend Limits API. C bỏ qua việc CSV chi tiết theo từng thành viên và phải ghép với bảng ánh xạ nhóm trước đã. D chọn một nguồn ghi hội thoại và sự kiện hoạt động, không phải báo cáo chi phí."
+   },
+   "lesson": "489382"
+  },
+  {
+   "id": "d3-q81",
+   "skill": "d3s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A shipbuilder reviews its Claude spend once a month. Three weeks ago it gave Claude Code to two new departments, and this quarter's budget has no room for surprises. The review covers only the groups that reached their cap. Last month one group stopped work at its cap, while another had used 15% of a much larger one. Which TWO changes to the review fit this situation? (Choose TWO.)",
+    "vi": "Một hãng đóng tàu rà soát chi tiêu Claude mỗi tháng một lần. Ba tuần trước, hãng cấp Claude Code cho hai phòng ban mới, và ngân sách quý này không còn dư địa cho bất ngờ. Buổi rà soát chỉ xem các nhóm đã chạm mức trần. Tháng trước, một nhóm phải dừng việc vì chạm trần, trong khi nhóm khác mới dùng 15% của một mức trần lớn hơn nhiều. HAI thay đổi nào với việc rà soát phù hợp với tình huống này? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Raise every group's cap by a quarter now, so that no team is blocked before the next review.",
+     "vi": "Nâng ngay mức trần của mọi nhóm thêm một phần tư, để không team nào bị chặn trước lần rà soát tới."
+    },
+    {
+     "en": "Review weekly while the new usage is still taking shape, then return to a longer interval.",
+     "vi": "Rà soát hằng tuần khi mức dùng mới còn đang định hình, rồi quay lại chu kỳ dài hơn."
+    },
+    {
+     "en": "Leave the new departments out until they have a full quarter of data to compare.",
+     "vi": "Chưa xét các phòng ban mới cho đến khi họ có đủ dữ liệu một quý để so sánh."
+    },
+    {
+     "en": "Include the groups that stay far below their caps, and shift room to where it is needed.",
+     "vi": "Xem cả những nhóm dùng thấp hơn trần rất nhiều, và chuyển dư địa sang nơi đang cần."
+    },
+    {
+     "en": "Approve increase requests automatically whenever the group has never asked for one before.",
+     "vi": "Tự động duyệt yêu cầu tăng trần nếu nhóm đó trước nay chưa từng yêu cầu."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "B and D are correct. A monthly look is enough once spend is settled, but a new surface, new groups and a budget without headroom all call for a shorter interval until the picture is stable. The review should also run in both directions: a cap that is barely used can give room to a group that is blocked, before that group has to ask. A spends money without asking why anyone reached the limit. C looks away from the departments whose usage is least known. E turns a request into an automatic yes, although each one is a reason to look at what lies behind it.",
+    "vi": "B và D đúng. Khi chi tiêu đã ổn định, xem mỗi tháng một lần là đủ, nhưng công cụ mới, nhóm mới và ngân sách không còn dư địa đều đòi hỏi chu kỳ ngắn hơn cho đến khi bức tranh rõ ràng. Việc rà soát cũng nên đi theo cả hai chiều: mức trần gần như không dùng tới có thể nhường chỗ cho nhóm đang bị chặn, trước khi nhóm đó phải xin. A chi thêm tiền mà không hỏi vì sao có nhóm chạm trần. C bỏ qua đúng những phòng ban có mức dùng ít được biết rõ nhất. E biến yêu cầu thành cái gật đầu tự động, trong khi mỗi yêu cầu là lý do để xem điều gì nằm phía sau."
+   },
+   "lesson": "489382"
+  },
+  {
+   "id": "d3-q82",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A web-hosting company has Claude Tag in its on-call channel, where it investigates each alert that pages. Twice this quarter, a queue grew slowly for five days without crossing any paging threshold, and customers noticed first. The alerting dashboard had shown the change all along. On-call already considers the paging volume to be as high as it can bear. What is the best addition?",
+    "vi": "Một công ty web hosting có Claude Tag trong kênh trực, nơi nó điều tra từng cảnh báo gọi người trực. Hai lần trong quý này, một hàng đợi tăng chậm suốt năm ngày mà không vượt ngưỡng gọi nào, và khách hàng là người phát hiện trước. Dashboard cảnh báo đã thể hiện thay đổi đó từ đầu. Team trực cho rằng số lần bị gọi đã ở mức tối đa chịu được. Bổ sung nào tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Lower all the paging thresholds by a third, so that slow growth reaches the on-call engineer sooner.",
+     "vi": "Hạ mọi ngưỡng gọi xuống một phần ba, để mức tăng chậm đến được kỹ sư trực sớm hơn."
+    },
+    {
+     "en": "Have Claude post a full copy of the dashboard every hour, so that somebody will notice the trend.",
+     "vi": "Cho Claude đăng toàn bộ dashboard mỗi giờ, để sẽ có người nhận ra xu hướng."
+    },
+    {
+     "en": "Schedule a routine that compares the dashboard with its last check and investigates what is new.",
+     "vi": "Lên lịch một routine so sánh dashboard với lần kiểm tra trước và điều tra những gì mới xuất hiện."
+    },
+    {
+     "en": "Ask the engineers to tag Claude whenever they feel that a graph on the dashboard looks unusual.",
+     "vi": "Yêu cầu kỹ sư tag Claude mỗi khi họ cảm thấy một biểu đồ trên dashboard trông bất thường."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The gap is a class of problem that pages nobody. A scheduled check that compares the dashboard with its previous state finds slow changes and runs the same investigation as for an alert. It stays silent when nothing is new, so it adds coverage without adding pages. A raises the paging load for every alert, which the team has already said it cannot absorb. B produces posts that people soon scroll past, and still leaves the finding to luck. D relies on a person looking at the right graph, which is what did not happen twice.",
+    "vi": "C đúng. Lỗ hổng ở đây là loại vấn đề không gọi ai cả. Một lần kiểm tra theo lịch, so sánh dashboard với trạng thái trước đó, sẽ tìm ra thay đổi chậm và điều tra giống như với một cảnh báo. Nó im lặng khi không có gì mới, nên tăng độ bao phủ mà không tăng số lần gọi. A làm tăng số lần gọi ở mọi cảnh báo, trong khi team đã nói không thể gánh thêm. B tạo ra những bài đăng mà mọi người sẽ sớm lướt qua, và việc phát hiện vẫn trông vào may rủi. D dựa vào việc có người nhìn đúng biểu đồ, điều đã hai lần không xảy ra."
+   },
+   "lesson": "489394"
+  },
+  {
+   "id": "d3-q83",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A freight company switched on the Compliance API seven months ago and sends its records to a storage bucket. The risk register lists this as an active control for Claude chats. In November, somebody noticed by chance that staff had been pasting customer lists into chats since May. The records had shown it all along. Security analysts already work through SIEM alerts every day. What should change first?",
+    "vi": "Một công ty vận tải bật Compliance API từ bảy tháng trước và gửi bản ghi vào một storage bucket. Sổ rủi ro ghi đây là biện pháp kiểm soát đang hoạt động cho các đoạn chat với Claude. Đến tháng 11, có người tình cờ phát hiện nhân viên đã dán danh sách khách hàng vào chat từ tháng 5. Bản ghi đã cho thấy điều đó ngay từ đầu. Các chuyên viên bảo mật vốn xử lý cảnh báo SIEM hằng ngày. Cần thay đổi điều gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Feed the records into the SIEM, and name the analyst who is to review them there each day.",
+     "vi": "Đưa bản ghi vào SIEM, và chỉ định chuyên viên rà soát chúng ở đó mỗi ngày."
+    },
+    {
+     "en": "Lengthen the retention window, so that older chats stay available for an investigation.",
+     "vi": "Kéo dài thời hạn lưu giữ, để các đoạn chat cũ vẫn còn khi cần điều tra."
+    },
+    {
+     "en": "Export OpenTelemetry data as well, so that the bucket also shows how much each team uses Claude.",
+     "vi": "Xuất thêm dữ liệu OpenTelemetry, để bucket cũng cho thấy mỗi team dùng Claude bao nhiêu."
+    },
+    {
+     "en": "Ask the Primary Owner for a full data export every month, and keep it next to the records.",
+     "vi": "Đề nghị Primary Owner xuất toàn bộ dữ liệu mỗi tháng, và lưu cạnh các bản ghi."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The evidence was captured in time; what was missing was a reader. A record that nobody looks at does not control anything, whatever the register says. The company already has a place where security data is reviewed daily, so the records should flow there and one person should own them. B keeps more of the same unread material. C adds data about how Claude is being used, and it does not help anyone notice what is in the chats. D produces another large copy that waits in storage, while the gap is still that no one reviews it.",
+    "vi": "A đúng. Bằng chứng đã được ghi lại kịp thời; thứ còn thiếu là người đọc. Một bản ghi không ai xem thì không kiểm soát được gì, dù sổ rủi ro viết thế nào. Công ty đã có sẵn nơi dữ liệu bảo mật được rà soát hằng ngày, nên bản ghi cần chảy về đó và có một người chịu trách nhiệm. B giữ thêm nhiều nội dung cũng không ai đọc. C bổ sung dữ liệu về cách Claude được sử dụng, không giúp ai nhận ra nội dung trong các đoạn chat. D tạo thêm một bản sao lớn nằm chờ trong kho, còn khoảng trống vẫn là không có ai rà soát."
+   },
+   "lesson": "489380"
+  },
+  {
+   "id": "d3-q84",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A sportswear brand has a negotiated discount and uses Claude Tag in 25 Slack channels. For the same month, the Usage page shows clearly higher spend than the billed spend on the Analytics dashboard. No promotional credits were used. Finance suspects a leak and asks the platform team to freeze every channel until the gap is explained. What is the most likely explanation?",
+    "vi": "Một thương hiệu đồ thể thao có mức chiết khấu thỏa thuận và dùng Claude Tag trong 25 kênh Slack. Trong cùng một tháng, trang Usage hiển thị mức chi cao hơn rõ rệt so với chi phí tính tiền trên dashboard Analytics. Không có tín dụng khuyến mãi nào được dùng. Bộ phận tài chính nghi có rò rỉ và yêu cầu team nền tảng đóng băng mọi kênh cho đến khi giải thích được chênh lệch. Giải thích nào hợp lý nhất?"
+   },
+   "options": [
+    {
+     "en": "Each channel's spend is added twice, because it counts toward the channel limit and the organization limit.",
+     "vi": "Chi tiêu của mỗi kênh bị cộng hai lần, vì được tính vào cả hạn mức kênh lẫn hạn mức tổ chức."
+    },
+    {
+     "en": "The Usage page measures list price against limits, while the dashboard shows discounted billed spend.",
+     "vi": "Trang Usage tính theo giá niêm yết để so với hạn mức, còn dashboard thể hiện chi phí sau chiết khấu."
+    },
+    {
+     "en": "Someone outside the company is using the workspace, and only the Usage page can detect that activity.",
+     "vi": "Có người ngoài công ty đang dùng workspace, và chỉ trang Usage mới phát hiện được hoạt động đó."
+    },
+    {
+     "en": "One-to-one messages from staff with connected accounts are billed to the organization on one page only.",
+     "vi": "Tin nhắn riêng của nhân viên đã kết nối tài khoản chỉ được tính cho tổ chức ở một trong hai trang."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Two reports can both be right and still differ. Spend is checked against limits before any discount, so the Usage page answers \"how close are we to a limit?\". Discounts apply on the bill, which is what the dashboard reflects. A company with a discount should therefore expect a steady gap. A confuses counting toward two limits with charging twice; the same spend is simply checked against both. C jumps to a breach with no evidence, when the two pages are known to use different price bases. D does not explain a gap here, because those messages are billed to each person's own seat.",
+    "vi": "B đúng. Hai báo cáo có thể cùng đúng mà vẫn khác nhau. Chi tiêu được đối chiếu với hạn mức trước khi trừ chiết khấu, nên trang Usage trả lời câu \"còn cách hạn mức bao xa?\". Chiết khấu áp dụng trên hóa đơn, và đó là thứ dashboard phản ánh. Vì vậy công ty có chiết khấu nên coi khoảng chênh ổn định là điều bình thường. A nhầm việc tính vào hai hạn mức với việc tính tiền hai lần; cùng một khoản chi chỉ được đối chiếu với cả hai. C vội kết luận có xâm nhập khi không có bằng chứng, trong khi hai trang vốn dùng hai cơ sở giá khác nhau. D không giải thích được chênh lệch, vì các tin nhắn đó được tính vào chính seat của từng người."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d3-q85",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An airport's operations channel receives sensor alarms, deploy notices and a long digest of minor warnings. Claude Tag replies on its own to nearly every post. The engineers rely on its analysis of the sensor alarms, which arrive without a mention of Claude, but say that the other replies bury them. A manager suggests turning off automatic replies in the channel. What is the better first step?",
+    "vi": "Kênh vận hành của một sân bay nhận cảnh báo cảm biến, thông báo deploy và một bản tổng hợp dài gồm các cảnh báo nhỏ. Claude Tag tự trả lời gần như mọi bài đăng. Các kỹ sư dựa vào phần phân tích của nó cho cảnh báo cảm biến, vốn được đăng mà không nhắc tên Claude, nhưng nói rằng những câu trả lời khác che lấp chúng. Một quản lý đề nghị tắt trả lời tự động trong kênh. Bước đầu tiên nào tốt hơn?"
+   },
+   "options": [
+    {
+     "en": "Set a lower monthly spend limit for the channel, so that Claude has to choose its replies carefully.",
+     "vi": "Đặt hạn mức chi tiêu tháng thấp hơn cho kênh, để Claude phải cân nhắc khi trả lời."
+    },
+    {
+     "en": "Mute each digest and deploy thread by hand as soon as it is posted.",
+     "vi": "Tắt tiếng thủ công từng thread tổng hợp và thread deploy ngay khi được đăng."
+    },
+    {
+     "en": "Accept the suggestion, and let an engineer mention Claude whenever a sensor alarm looks serious.",
+     "vi": "Làm theo đề nghị, và để kỹ sư nhắc tên Claude mỗi khi cảnh báo cảm biến có vẻ nghiêm trọng."
+    },
+    {
+     "en": "Tell Claude in the channel to look into the sensor alarms and to ignore the other posts.",
+     "vi": "Nhắn cho Claude trong kênh rằng hãy xem xét cảnh báo cảm biến và bỏ qua các bài đăng khác."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. The channel mixes one valuable kind of post with two noisy ones, so the replies need a filter, not an off switch. A message that names what to investigate and what to skip keeps the useful analysis and removes the rest. A does not separate good replies from bad ones; once the limit is reached, the alarms go unanswered too. B is endless manual work, and the unwanted reply may already be there. C gives up the part the engineers rely on: the alarms do not mention Claude, so each one would wait for a person to notice it first.",
+    "vi": "D đúng. Kênh này trộn một loại bài đăng có giá trị với hai loại gây nhiễu, nên thứ cần là bộ lọc chứ không phải công tắc tắt. Một tin nhắn nêu rõ cần điều tra gì và bỏ qua gì sẽ giữ lại phần phân tích hữu ích và loại phần còn lại. A không phân biệt câu trả lời tốt với câu trả lời thừa; khi chạm hạn mức, cảnh báo cũng không được trả lời. B là việc thủ công không có hồi kết, và câu trả lời thừa có thể đã xuất hiện rồi. C từ bỏ đúng phần các kỹ sư đang dựa vào: cảnh báo không nhắc tên Claude, nên mỗi cảnh báo sẽ phải chờ có người để ý trước."
+   },
+   "lesson": "489394"
+  },
+  {
+   "id": "d3-q86",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A biotech startup set up the Claude Code GitHub Action on a nightly cron trigger, with a prompt that summarizes failing pipelines. After two weeks, the team says the monitoring \"never worked\", because no comment or message has ever appeared. In the Actions tab, every nightly run is green, and each one finished its steps. What is the most likely explanation?",
+    "vi": "Một startup công nghệ sinh học thiết lập GitHub Action của Claude Code chạy theo cron hằng đêm, với prompt tóm tắt các pipeline bị lỗi. Sau hai tuần, team nói việc giám sát \"chưa từng hoạt động\", vì chưa có bình luận hay tin nhắn nào xuất hiện. Trong tab Actions, mọi lượt chạy đêm đều xanh và đều hoàn tất các bước. Giải thích nào hợp lý nhất?"
+   },
+   "options": [
+    {
+     "en": "The summaries are in each run's log, and no step in the workflow sends them elsewhere.",
+     "vi": "Các bản tóm tắt nằm trong log của từng lượt chạy, và không bước nào gửi chúng đi nơi khác."
+    },
+    {
+     "en": "The action is still waiting for its trigger phrase in a comment.",
+     "vi": "Action vẫn đang chờ cụm từ kích hoạt trong một bình luận."
+    },
+    {
+     "en": "The runs hit their turn limit before they could write anything, so the output was dropped.",
+     "vi": "Các lượt chạy chạm giới hạn số lượt trước khi kịp viết gì, nên kết quả bị bỏ."
+    },
+    {
+     "en": "The managed Code Review service has to be enabled first, since it is what publishes all reports.",
+     "vi": "Phải bật dịch vụ Code Review được quản lý trước, vì đây mới là nơi đăng mọi báo cáo."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Green runs with finished steps show that the job worked; what is missing is delivery. The report from a cron-triggered run stays in that run's log unless the workflow sends it somewhere. The team should read the log first, then add a step that puts the summary where people already look. B applies when no prompt is set; with a prompt, the action runs on its event without a mention. C does not fit runs that completed all of their steps every night. D mixes up two products: that service reviews pull requests and is not needed for a scheduled report.",
+    "vi": "A đúng. Lượt chạy xanh và hoàn tất các bước cho thấy job đã hoạt động; thứ còn thiếu là khâu đưa kết quả đến người đọc. Báo cáo của lượt chạy theo cron nằm trong log của lượt đó, trừ khi workflow gửi nó đi đâu đó. Team nên đọc log trước, rồi thêm một bước đưa bản tóm tắt tới nơi mọi người vẫn xem. B chỉ đúng khi không đặt prompt; khi đã có prompt, action chạy theo sự kiện mà không cần nhắc tên. C không khớp với việc lượt chạy nào cũng hoàn tất các bước mỗi đêm. D lẫn lộn hai sản phẩm: dịch vụ đó review pull request và không cần thiết cho báo cáo theo lịch."
+   },
+   "lesson": "489401"
+  },
+  {
+   "id": "d3-q87",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A procurement agent answers one question by calling a supplier-lookup tool about 50 times, one call per turn. Its tool list and system prompt never change. Aggregated logs show the same shape in every run: about 900 input tokens in request 1, 18,000 in request 15 and 64,000 in request 50. Replies stay short. Caching is off. Where is most of the input cost, and what should the team target?",
+    "vi": "Một agent mua hàng trả lời một câu hỏi bằng cách gọi tool tra cứu nhà cung cấp khoảng 50 lần, mỗi lượt một lời gọi. Danh sách tool và system prompt không hề thay đổi. Log tổng hợp cho thấy lượt chạy nào cũng có cùng hình dạng: khoảng 900 token đầu vào ở request 1, 18.000 ở request 15 và 64.000 ở request 50. Câu trả lời luôn ngắn. Cache đang tắt. Phần lớn chi phí đầu vào nằm ở đâu, và team nên nhắm vào điều gì?"
+   },
+   "options": [
+    {
+     "en": "In the tool definitions, which are sent every time; shorten their descriptions as far as possible.",
+     "vi": "Ở định nghĩa tool, vốn được gửi mỗi lần; hãy rút ngắn phần mô tả hết mức có thể."
+    },
+    {
+     "en": "In earlier tool results, which are sent again each time; keep more of them out of what Claude reads.",
+     "vi": "Ở các kết quả tool trước đó, vốn được gửi lại mỗi lần; hãy giảm phần kết quả mà Claude phải đọc."
+    },
+    {
+     "en": "In the final answer, which is written at the end of the run; ask for a much shorter reply.",
+     "vi": "Ở câu trả lời cuối cùng, được viết khi kết thúc lượt chạy; hãy yêu cầu trả lời ngắn hơn nhiều."
+    },
+    {
+     "en": "In the system prompt, whose cost increases with each turn; move its rules into the user message.",
+     "vi": "Ở system prompt, có chi phí tăng dần sau mỗi lượt; hãy chuyển các quy tắc sang tin nhắn người dùng."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Request 1 holds only what every request carries: definitions, system prompt and question. Everything above 900 tokens was added later, and here that means tool results, which are billed again on each later turn. Since the lookups are independent, a script can process them so that only the outcome reaches Claude. A blames a part that fits inside the first 900 tokens and does not grow. C looks at output, but the numbers are input tokens and the replies are already short. D is wrong about growth: the system prompt is resent at a constant size, wherever its rules are placed.",
+    "vi": "B đúng. Request 1 chỉ chứa những gì request nào cũng mang theo: định nghĩa tool, system prompt và câu hỏi. Mọi thứ vượt quá 900 token đều được thêm về sau, ở đây là kết quả tool, và chúng bị tính tiền lại ở mỗi lượt sau. Vì các lần tra cứu độc lập, một script có thể xử lý chúng để chỉ kết luận đến được Claude. A quy lỗi cho phần vốn nằm gọn trong 900 token đầu tiên và không hề tăng. C nhìn vào đầu ra, trong khi các con số là token đầu vào và câu trả lời vốn đã ngắn. D sai về mức tăng: system prompt được gửi lại với kích thước không đổi, dù đặt quy tắc ở đâu."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d3-q88",
+   "skill": "d3s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "At a ferry operator, a monitoring agent files a diagnosis whenever a metric leaves its band. The quarterly slide says \"140 findings\", and the program lead calls it a success. The technical director wants to know how much of this work changed the software, and at which point the rest was lost. Triage decisions are logged with a time. Which TWO analyses answer her? (Choose TWO.)",
+    "vi": "Ở một hãng phà, một agent giám sát gửi bản chẩn đoán mỗi khi một chỉ số ra khỏi dải cho phép. Slide báo cáo quý ghi \"140 phát hiện\", và người phụ trách chương trình xem đó là thành công. Giám đốc kỹ thuật muốn biết bao nhiêu phần trong số này đã thực sự thay đổi phần mềm, và phần còn lại rơi rụng ở khâu nào. Mọi quyết định phân loại đều được ghi log kèm thời gian. HAI phân tích nào trả lời được câu hỏi của bà? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Count the findings per metric, and rank the metrics from the noisiest to the quietest.",
+     "vi": "Đếm số phát hiện theo từng chỉ số, rồi xếp hạng các chỉ số từ nhiều nhiễu nhất đến ít nhiễu nhất."
+    },
+    {
+     "en": "Ask the agent to rate how confident it was in each diagnosis, and report the average.",
+     "vi": "Yêu cầu agent tự chấm độ tin cậy của từng chẩn đoán, rồi báo cáo mức trung bình."
+    },
+    {
+     "en": "Match the triage queue against the pull request history to get the share that ended in a merged fix.",
+     "vi": "Đối chiếu hàng đợi phân loại với lịch sử pull request để biết tỷ lệ kết thúc bằng một bản sửa đã merge."
+    },
+    {
+     "en": "Compare the number of findings with the previous quarter to see whether the agent has become more active.",
+     "vi": "So sánh số phát hiện với quý trước để xem agent có hoạt động tích cực hơn không."
+    },
+    {
+     "en": "Group the findings without a fix by their logged decision: dismissed, scheduled, or never triaged.",
+     "vi": "Nhóm các phát hiện chưa sửa theo quyết định đã ghi: bác bỏ, lên lịch, hay chưa phân loại."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "C and E are correct. A count of findings measures how busy the agent was. The queue compared with merged pull requests shows how many findings became real changes, which is the director's first question. The logged decisions then split the remainder and show where it stopped: judged unimportant, waiting for a slot, or never looked at. Each case needs a different remedy. A shows where findings come from, not what happened to them. B is the agent's opinion of itself, not an outcome. D compares two activity counts; a higher number could mean more value or simply more noise.",
+    "vi": "C và E đúng. Số lượng phát hiện chỉ đo agent bận đến đâu. Đối chiếu hàng đợi với các pull request đã merge cho thấy bao nhiêu phát hiện trở thành thay đổi thật, đúng câu hỏi đầu tiên của giám đốc. Các quyết định đã ghi log sau đó tách phần còn lại và chỉ ra nó dừng ở đâu: bị xem là không quan trọng, đang chờ đến lượt, hay chưa ai xem. Mỗi trường hợp cần cách xử lý khác nhau. A cho biết phát hiện đến từ đâu, không cho biết điều gì đã xảy ra với chúng. B là ý kiến của agent về chính nó, không phải kết quả. D so sánh hai con số hoạt động; số cao hơn có thể là nhiều giá trị hơn hoặc chỉ là nhiều nhiễu hơn."
+   },
+   "lesson": "489381"
+  },
+  {
+   "id": "d3-q89",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A university runs Claude Enterprise for 14 departments, and each department is a group. The analyst has downloaded the spend CSV to show each dean which kinds of use drive cost, but the file has one row per member and no department column. Membership lists for all groups are available from the identity team. The report is due on Friday. What is the soundest way to build it?",
+    "vi": "Một trường đại học dùng Claude Enterprise cho 14 khoa, mỗi khoa là một nhóm. Chuyên viên phân tích đã tải tệp CSV chi tiêu để cho từng trưởng khoa thấy kiểu sử dụng nào làm phát sinh chi phí, nhưng tệp có mỗi thành viên một dòng và không có cột khoa. Danh sách thành viên của mọi nhóm có sẵn từ team định danh. Báo cáo phải nộp vào thứ Sáu. Cách làm nào vững chắc nhất?"
+   },
+   "options": [
+    {
+     "en": "Divide the total spend by headcount, department by department.",
+     "vi": "Chia tổng chi tiêu theo số người của từng khoa."
+    },
+    {
+     "en": "Use the model column as a stand-in, on the assumption that each department prefers one model.",
+     "vi": "Dùng cột mô hình làm đại diện, với giả định mỗi khoa ưa dùng một mô hình."
+    },
+    {
+     "en": "Join the rows to the group membership lists, then total the spend for each department.",
+     "vi": "Ghép các dòng với danh sách thành viên của nhóm, rồi cộng chi tiêu theo từng khoa."
+    },
+    {
+     "en": "Email all members and ask them to estimate their own monthly spend and the purpose of their work.",
+     "vi": "Gửi email cho mọi thành viên, nhờ họ tự ước tính chi tiêu hằng tháng và mục đích công việc."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The data is right but sits at the wrong level. The CSV is per member, so the group view comes from joining it to a mapping of members to groups. The Analytics API also breaks usage and cost down by group, which is the better route if the report becomes regular. A hides the differences the deans want to see, because departments of the same size can use very different amounts. B rests on an unverified link between models and departments. D replaces recorded figures with guesses, and will not be complete by Friday.",
+    "vi": "C đúng. Dữ liệu đúng nhưng nằm ở sai cấp độ. CSV chi tiết theo từng thành viên, nên góc nhìn theo nhóm có được bằng cách ghép với bảng ánh xạ thành viên và nhóm. Analytics API cũng tách mức sử dụng và chi phí theo nhóm, là hướng tốt hơn nếu báo cáo này trở thành định kỳ. A che mất chính sự khác biệt mà các trưởng khoa muốn thấy, vì các khoa có số người bằng nhau vẫn có thể dùng ở mức rất khác nhau. B dựa trên một mối liên hệ chưa được kiểm chứng giữa mô hình và khoa. D thay số liệu đã ghi nhận bằng phỏng đoán, và cũng không thể đầy đủ trước thứ Sáu."
+   },
+   "lesson": "489382"
+  },
+  {
+   "id": "d3-q90",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "At an architecture practice, Claude spend rose 30% in two months while the number of active members stayed flat. Breaking the usage down by hour shows that daytime use has not changed. The growth sits in blocks at the same times each night and at weekends, and part of it belongs to people who are on leave. What is the best interpretation and next step?",
+    "vi": "Tại một văn phòng kiến trúc, chi tiêu cho Claude tăng 30% trong hai tháng trong khi số thành viên hoạt động không đổi. Tách mức sử dụng theo giờ cho thấy phần ban ngày không thay đổi. Phần tăng nằm thành từng khối vào cùng những thời điểm mỗi đêm và cuối tuần, và một phần thuộc về những người đang nghỉ phép. Cách hiểu và bước tiếp theo nào là tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "The default model has become too expensive for everyone; switch the whole organization to a cheaper one.",
+     "vi": "Mô hình mặc định đã trở nên quá đắt với mọi người; hãy chuyển cả tổ chức sang mô hình rẻ hơn."
+    },
+    {
+     "en": "The firm is simply using Claude more; raise the caps so that night work is not interrupted.",
+     "vi": "Văn phòng đơn giản là dùng Claude nhiều hơn; hãy nâng hạn mức để công việc ban đêm không bị gián đoạn."
+    },
+    {
+     "en": "Long prompts are to blame; publish a guide on writing shorter questions during working hours.",
+     "vi": "Nguyên nhân là prompt dài; hãy phát hành hướng dẫn viết câu hỏi ngắn hơn trong giờ làm việc."
+    },
+    {
+     "en": "Scheduled tasks are running unwatched; have the owners review them and delete those not needed.",
+     "vi": "Tác vụ theo lịch đang chạy mà không ai để ý; hãy để chủ sở hữu rà soát và xóa cái không cần."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Fixed times and absent owners point to scheduled tasks, which go on using tokens at every run even when nobody reads the result. The remedy is a member habit: review the schedule and delete what is no longer used. A spend cap on the member serves as a backstop. A would have raised daytime spend as well, and that did not change. B approves the increase before anyone has asked whether the work is still wanted. C targets working hours, where nothing changed.",
+    "vi": "D đúng. Thời điểm cố định và chủ sở hữu vắng mặt cho thấy đây là tác vụ theo lịch, vốn vẫn tốn token ở mỗi lần chạy kể cả khi không ai đọc kết quả. Cách khắc phục là tạo thói quen cho thành viên: rà soát lịch và xóa những gì không còn dùng. Hạn mức chi tiêu của thành viên đóng vai trò chốt chặn cuối. A thì chi tiêu ban ngày cũng phải tăng theo, mà phần này không hề đổi. B chấp thuận mức tăng trước khi có ai hỏi xem công việc đó còn cần hay không. C nhắm vào giờ làm việc, nơi không có gì thay đổi."
+   },
+   "lesson": "489382"
+  },
+  {
+   "id": "d3-q91",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "Three teams at an events company share one busy Slack channel where Claude Tag works. The finance lead likes the per-channel spend breakdown and wants the same view per team, with a separate monthly budget for each. Today, all three teams appear as a single line. The company does not want to build any reporting of its own. What should the admin do?",
+    "vi": "Ba team ở một công ty tổ chức sự kiện dùng chung một kênh Slack bận rộn có Claude Tag hoạt động. Trưởng bộ phận tài chính thích bảng chi tiêu theo kênh và muốn có góc nhìn tương tự theo từng team, mỗi team một ngân sách tháng riêng. Hiện tại cả ba team gộp thành một dòng. Công ty không muốn tự xây dựng báo cáo nào. Quản trị viên nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Give each team its own channel, and set a spend limit on each of the three channels.",
+     "vi": "Cho mỗi team một kênh riêng, và đặt hạn mức chi tiêu cho từng kênh trong ba kênh."
+    },
+    {
+     "en": "Set a spend cap for each member in the shared channel, and add the members up by team.",
+     "vi": "Đặt hạn mức cho từng thành viên trong kênh chung, rồi cộng các thành viên theo team."
+    },
+    {
+     "en": "Ask each team to use its own thread, with a limit on each thread.",
+     "vi": "Yêu cầu mỗi team dùng luồng riêng, mỗi luồng một hạn mức."
+    },
+    {
+     "en": "Count each team's messages every month, and split the channel's bill in the same proportion.",
+     "vi": "Đếm số tin nhắn của từng team mỗi tháng, rồi chia chi phí của kênh theo đúng tỷ lệ đó."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Spend is reported and limited per channel, so the channel structure decides what can be read from the report. When each channel maps to one team, the existing breakdown already shows each team's cost, and each channel's limit caps that team, with nothing to build. B needs per-user caps for channel work, and limits exist only per organization and per channel. C invents a thread-level limit; all threads count toward the same channel. D assumes that all messages cost the same and still provides no budget for any team.",
+    "vi": "A đúng. Chi tiêu được báo cáo và giới hạn theo kênh, nên cấu trúc kênh quyết định đọc được gì từ báo cáo. Khi mỗi kênh ứng với một team, bảng chi tiết sẵn có đã cho thấy chi phí của từng team, và hạn mức của mỗi kênh chặn trần cho team đó, không cần xây dựng gì thêm. B cần hạn mức theo người dùng cho công việc trong kênh, trong khi hạn mức chỉ có ở cấp tổ chức và cấp kênh. C tự đặt ra hạn mức cấp luồng; mọi luồng đều tính vào cùng một kênh. D giả định mọi tin nhắn tốn như nhau và vẫn không tạo ra ngân sách cho team nào."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d3-q92",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A game studio compared two effort levels on 500 similar coding tasks. Tokens per prompt were 40% lower at the low level, so the cost team wants to make it the default. An engineer notes that at the low level Claude often stopped with the work unfinished, and people had to pick up the half-done work with new prompts, sometimes three times. How should the comparison be corrected?",
+    "vi": "Một studio game so sánh hai mức effort trên 500 tác vụ code tương tự nhau. Số token mỗi prompt ở mức thấp ít hơn 40%, nên team chi phí muốn đặt mức này làm mặc định. Một kỹ sư lưu ý rằng ở mức thấp Claude thường dừng khi việc chưa xong, và mọi người phải nối tiếp phần việc dở bằng prompt mới, có khi đến ba lần. Nên sửa phép so sánh thế nào?"
+   },
+   "options": [
+    {
+     "en": "Keep tokens per prompt, but use the median, so that a few long prompts cannot distort the picture.",
+     "vi": "Vẫn dùng token mỗi prompt nhưng lấy trung vị, để vài prompt dài không làm méo bức tranh."
+    },
+    {
+     "en": "Compare total tokens per finished task, with every follow-up prompt included.",
+     "vi": "So sánh tổng token trên mỗi tác vụ hoàn thành, tính cả mọi prompt tiếp nối."
+    },
+    {
+     "en": "Compare tokens per engineer per day, since that is the level at which the monthly budget is planned.",
+     "vi": "So sánh token theo kỹ sư mỗi ngày, vì ngân sách tháng được lập ở cấp độ này."
+    },
+    {
+     "en": "Repeat the test at the maximum level, because the most thorough setting shows the true cost of a task.",
+     "vi": "Lặp lại phép thử ở mức tối đa, vì thiết lập kỹ lưỡng nhất mới cho thấy chi phí thật của một tác vụ."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Effort that is too low can cost more in the end, because unfinished work leads to further prompts. A per-prompt figure splits that cost into small, cheap-looking pieces. Grouping all the prompts that belong to one task shows what a finished result costs at each level. A improves the statistic but keeps the wrong unit, so repeat prompts still look like cheap extra work. C mixes in how many tasks each person did, so it says little about the effort level. D measures a third setting that tends to overwork simple tasks, and leaves the unit problem unsolved.",
+    "vi": "B đúng. Effort quá thấp rốt cuộc có thể tốn hơn, vì việc dang dở kéo theo nhiều prompt nữa. Con số theo từng prompt chia chi phí đó thành những mẩu nhỏ trông có vẻ rẻ. Gộp mọi prompt thuộc cùng một tác vụ mới cho thấy một kết quả hoàn chỉnh tốn bao nhiêu ở mỗi mức. A cải thiện cách thống kê nhưng vẫn sai đơn vị, nên các prompt lặp lại vẫn trông như việc thêm giá rẻ. C trộn lẫn số tác vụ mỗi người làm, nên không nói được nhiều về mức effort. D đo thêm một thiết lập thứ ba vốn hay làm quá tay với việc đơn giản, và vẫn chưa giải quyết vấn đề đơn vị."
+   },
+   "lesson": "489407"
+  },
+  {
+   "id": "d3-q93",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "On the Usage page for Claude Tag, the organization total this month is $2,610, but the rows for all channels add up to $2,140. No group DMs were used. Two weeks ago, a town council announced Claude Tag to all staff; many have no Claude account, and the member-access restriction is off. The finance officer suspects a billing error. What most likely makes up the difference?",
+    "vi": "Trên trang Usage của Claude Tag, tổng của tổ chức tháng này là 2.610 USD, nhưng các dòng của tất cả các kênh cộng lại chỉ được 2.140 USD. Không ai dùng group DM. Hai tuần trước, một hội đồng thị trấn giới thiệu Claude Tag cho toàn bộ nhân viên; nhiều người không có tài khoản Claude, và giới hạn quyền dùng theo thành viên đang tắt. Cán bộ tài chính nghi có lỗi tính tiền. Khoản chênh lệch nhiều khả năng đến từ đâu?"
+   },
+   "options": [
+    {
+     "en": "One-to-one messages from staff whose own Claude accounts are connected.",
+     "vi": "Tin nhắn riêng một-một từ nhân viên đã kết nối tài khoản Claude của chính họ."
+    },
+    {
+     "en": "The cost of reading posts in the channels where Claude Tag listens but does not reply.",
+     "vi": "Chi phí đọc bài đăng ở những kênh mà Claude Tag theo dõi nhưng không trả lời."
+    },
+    {
+     "en": "The gap between list price, used for the channel rows, and the discounted price, used for the total.",
+     "vi": "Chênh lệch giữa giá niêm yết dùng cho các dòng kênh và giá đã giảm dùng cho dòng tổng."
+    },
+    {
+     "en": "One-to-one messages from staff who have not connected a Claude account.",
+     "vi": "Tin nhắn riêng một-một từ nhân viên chưa kết nối tài khoản Claude nào."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. For a limited time, people without a Claude account can message Claude Tag directly, and the organization pays. That usage counts toward the organization's total but has no row in the channel breakdown, so the sum of the rows falls short. The announcement to staff without accounts fits the timing. A is billed to each person's own seat and never reaches this total. B is wrong because reading a channel is not billed; only the work that Claude starts is. C mixes up two pages: everything on the Usage page is shown at list price, and a discount would make the total lower, not higher.",
+    "vi": "D đúng. Trong một thời gian giới hạn, người chưa có tài khoản Claude vẫn nhắn riêng được cho Claude Tag và tổ chức trả tiền. Phần dùng này tính vào tổng của tổ chức nhưng không có dòng nào trong bảng theo kênh, nên tổng các dòng bị thiếu. Việc giới thiệu cho nhân viên chưa có tài khoản cũng khớp về thời điểm. A được tính vào suất của chính người đó và không bao giờ vào tổng này. B sai vì đọc kênh không bị tính tiền; chỉ phần việc Claude khởi động mới bị tính. C nhầm hai trang với nhau: mọi số trên trang Usage đều theo giá niêm yết, và nếu có giảm giá thì tổng phải thấp hơn chứ không cao hơn."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d3-q94",
+   "skill": "d3s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A security analyst at a publisher measures how Claude Tag changes pages in the company wiki. She filters the wiki's audit log on Claude Tag's service account and finds 210 edits in a month. In the Slack channels, however, Claude Tag reports 264 completed wiki edits. The missing ones all come from tasks where the requester had allowed Claude Tag to use their own wiki connector. How should she fix the analysis?",
+    "vi": "Một chuyên viên bảo mật ở nhà xuất bản đo xem Claude Tag thay đổi các trang trong wiki công ty thế nào. Cô lọc audit log của wiki theo tài khoản dịch vụ của Claude Tag và thấy 210 lần chỉnh sửa trong một tháng. Tuy nhiên, trong các kênh Slack, Claude Tag báo đã hoàn tất 264 lần chỉnh sửa wiki. Các lần còn thiếu đều thuộc những tác vụ mà người yêu cầu cho phép Claude Tag dùng connector wiki của chính họ. Cô nên sửa phân tích thế nào?"
+   },
+   "options": [
+    {
+     "en": "Wait a few days and run the same filter again.",
+     "vi": "Đợi vài ngày rồi chạy lại đúng bộ lọc đó."
+    },
+    {
+     "en": "Take the full list from the Activity page, which records all edits made with any connector.",
+     "vi": "Lấy danh sách đầy đủ từ trang Activity, nơi ghi lại mọi chỉnh sửa thực hiện bằng bất kỳ connector nào."
+    },
+    {
+     "en": "Also match those tasks to the requesters' own names in the wiki's log.",
+     "vi": "Đối chiếu thêm các tác vụ đó với tên của chính người yêu cầu trong log của wiki."
+    },
+    {
+     "en": "Report 210 as the true figure, because an edit that is not under the service account was never made.",
+     "vi": "Báo cáo 210 là con số đúng, vì chỉnh sửa không đứng tên tài khoản dịch vụ thì chưa từng diễn ra."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Which name appears in a tool's log depends on whose access was used. Work done through the channel's own connection is recorded under Claude Tag's account, but work that uses a member's personal connector is recorded under that member. The analysis has to cover both, using the Slack threads to link them. A expects time to fix a filter that looks for the wrong account name. B credits the Activity page with a task log that it does not keep. D mistakes a different label for a missing event, although the wiki pages did change.",
+    "vi": "C đúng. Tên xuất hiện trong log của công cụ phụ thuộc vào quyền truy cập của ai được dùng. Việc làm qua kết nối riêng của kênh được ghi dưới tài khoản của Claude Tag, còn việc dùng connector cá nhân của thành viên được ghi dưới tên thành viên đó. Phân tích phải bao gồm cả hai, dùng các luồng Slack để nối chúng. A mong thời gian sẽ sửa được một bộ lọc đang tìm sai tên tài khoản. B gán cho trang Activity một nhật ký tác vụ mà nó không hề lưu. D nhầm một nhãn khác với một sự kiện không tồn tại, trong khi các trang wiki thật sự đã thay đổi."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d3-q95",
+   "skill": "d3s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "Each morning a tech lead finds about 40 finished Claude Code runs. Some are short sessions that an engineer followed on screen. Others ran overnight or in CI with nobody watching. Every run ends with a tidy written summary. The lead has two hours for checks and wants to spend them where hidden problems are most likely. Which TWO rules should guide the checking? (Choose TWO.)",
+    "vi": "Mỗi sáng, một tech lead có khoảng 40 lượt chạy Claude Code đã xong. Một số là phiên ngắn có kỹ sư theo dõi trên màn hình. Số khác chạy qua đêm hoặc trong CI mà không ai quan sát. Lượt chạy nào cũng kết thúc bằng một bản tóm tắt gọn gàng. Tech lead có hai giờ để kiểm tra và muốn dùng vào chỗ dễ có vấn đề ẩn nhất. HAI nguyên tắc nào nên định hướng việc kiểm tra? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Give each of the 40 runs the same three minutes, so that no type of run is favored.",
+     "vi": "Dành cho mỗi lượt trong 40 lượt đúng ba phút như nhau, để không ưu ái loại nào."
+    },
+    {
+     "en": "Spend most of the time on the runs that nobody supervised, both overnight and in CI.",
+     "vi": "Dành phần lớn thời gian cho những lượt không ai giám sát, cả chạy đêm lẫn trong CI."
+    },
+    {
+     "en": "Skip the overnight runs in auto mode, since its classifier has already judged their code.",
+     "vi": "Bỏ qua các lượt chạy đêm ở auto mode, vì classifier đã đánh giá code của chúng rồi."
+    },
+    {
+     "en": "Read the summaries first, and open the code only where the text admits a difficulty.",
+     "vi": "Đọc bản tóm tắt trước, và chỉ mở code khi phần chữ thừa nhận có khó khăn."
+    },
+    {
+     "en": "Begin with the diff, and look for changed files that were never part of the plan.",
+     "vi": "Bắt đầu từ diff, và tìm những file bị sửa mà không hề nằm trong kế hoạch."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. The depth of a check should follow how little was seen of the run: a glance is enough for a session somebody watched, while an unattended one has to be reconstructed afterwards. That reconstruction starts from what actually changed, because a file outside the plan shows up in the diff and rarely in a neat write-up. A spreads the time evenly over unequal risk. C misreads auto mode: its classifier looks for dangerous actions and does not judge whether code is right. D trusts the one document that can read well while the change behind it is wrong.",
+    "vi": "B và E đúng. Mức độ kiểm tra nên đi theo việc lượt chạy được quan sát ít đến đâu: phiên đã có người theo dõi chỉ cần liếc qua, còn lượt không ai trông phải được dựng lại sau đó. Việc dựng lại bắt đầu từ những gì thực sự thay đổi, vì một file ngoài kế hoạch sẽ hiện ra trong diff mà hiếm khi được nhắc trong bản viết gọn gàng. A chia đều thời gian cho những rủi ro không đều. C hiểu sai auto mode: classifier tìm hành động nguy hiểm, không đánh giá code đúng hay sai. D đặt niềm tin vào đúng tài liệu có thể đọc rất ổn trong khi thay đổi phía sau bị sai."
+   },
+   "lesson": "489389"
+  },
+  {
+   "id": "d3-q96",
+   "skill": "d3s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A ticketing company has a detection script that compares each hourly reading with a 30-day baseline. It has caught every rise in the 5xx rate for months. The team copies it, unchanged, to watch the share of payments that succeed. On Friday that share falls from 97% to 71% for five hours. The script runs each hour and reports no breach. What should the team fix?",
+    "vi": "Một công ty bán vé có script phát hiện, so từng chỉ số theo giờ với đường cơ sở 30 ngày. Nhiều tháng nay nó bắt được mọi đợt tăng của tỷ lệ 5xx. Team sao chép nguyên script để theo dõi tỷ lệ thanh toán thành công. Hôm thứ Sáu, tỷ lệ này giảm từ 97% xuống 71% trong năm giờ. Script vẫn chạy mỗi giờ và báo không có vi phạm. Team nên sửa điều gì?"
+   },
+   "options": [
+    {
+     "en": "Shorten the baseline to one week, so that the script reacts to recent changes more quickly.",
+     "vi": "Rút đường cơ sở xuống một tuần, để script phản ứng nhanh hơn với thay đổi gần đây."
+    },
+    {
+     "en": "Let Claude read every hourly value and decide whether it looks normal for a Friday.",
+     "vi": "Để Claude đọc từng giá trị theo giờ và quyết định nó có bình thường với ngày thứ Sáu không."
+    },
+    {
+     "en": "Add rules for readings below the mean, since the copied ones only watch for a rise.",
+     "vi": "Thêm quy tắc cho giá trị dưới mức trung bình, vì các quy tắc sao chép chỉ canh lúc tăng."
+    },
+    {
+     "en": "Remove the drift rules, because five hours is too short for them to be of any use.",
+     "vi": "Bỏ các quy tắc trôi dần, vì năm giờ là quá ngắn để chúng có tác dụng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. For an error rate, only high values are bad, so the original script tests only whether readings sit above its lines. For a success rate the danger lies in the other direction, and a deep fall never crosses an upper limit. The bands need a lower side for this metric. A changes what the script compares with, but it would still ignore every drop. B puts a model into detection, which should stay deterministic and testable, when the actual error is one missing rule. D removes protection against slow changes and has nothing to do with the missed fall.",
+    "vi": "C đúng. Với tỷ lệ lỗi, chỉ giá trị cao mới xấu, nên script gốc chỉ kiểm tra xem chỉ số có nằm trên các ngưỡng hay không. Với tỷ lệ thành công, nguy hiểm nằm ở chiều ngược lại, và một cú giảm sâu không bao giờ vượt ngưỡng trên. Dải cho phép của chỉ số này cần có cạnh dưới. A đổi mốc so sánh, nhưng script vẫn bỏ qua mọi lần giảm. B đưa mô hình vào khâu phát hiện, vốn nên tất định và kiểm thử được, trong khi lỗi thật chỉ là thiếu một quy tắc. D bỏ lớp bảo vệ trước các thay đổi chậm và không liên quan đến cú giảm bị bỏ sót."
+   },
+   "lesson": "489381"
+  }
+ ]
+}

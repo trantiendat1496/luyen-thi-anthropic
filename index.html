@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 
 <footer class="band"><div class="wrap" id="foot"></div></footer>
 
-<script src="certs.js?v=9b2f9727"></script>
+<script src="certs.js?v=dec4fc8b"></script>
 <script src="firebase-config.js?v=5"></script>
 <script>
 {
@@ -278,7 +278,7 @@ const U = {
   check: ['Check answer', 'Kiểm tra'], next: ['Next', 'Câu tiếp'], prev: ['Previous', 'Câu trước'],
   correct: ['Correct', 'Chính xác'], incorrect: ['Not quite', 'Chưa đúng'], answer: ['Answer', 'Đáp án'],
   choose: ['Choose', 'Chọn'], domain: ['Domain', 'Domain'], skill: ['Skill', 'Kỹ năng'], status: ['Show', 'Hiển thị'],
-  all: ['All', 'Tất cả'], prep: ['Prep-path questions', 'Câu theo lộ trình prep'], unseen: ['Not attempted', 'Chưa làm'], wrong: ['Got wrong last time', 'Lần trước sai'],
+  all: ['All', 'Tất cả'], course: ['From the prep course', 'Theo khóa học'], extra: ['Extended (partly in the course)', 'Mở rộng (khóa chỉ dạy một phần)'], unseen: ['Not attempted', 'Chưa làm'], wrong: ['Got wrong last time', 'Lần trước sai'],
   start: ['Start', 'Bắt đầu'], submit: ['Submit exam', 'Nộp bài'], flag: ['Flag', 'Đánh dấu'], unflag: ['Unflag', 'Bỏ đánh dấu'],
   expand: ['Expand all', 'Mở tất cả'], collapse: ['Collapse', 'Thu gọn'], qs: ['questions', 'câu hỏi'],
   traps: ['Exam traps', 'Bẫy hay gặp'], rules: ['Golden rules', 'Quy tắc vàng'], mnemonic: ['Memory hook', 'Mẹo nhớ'],
@@ -301,29 +301,30 @@ const shuffle = (arr, seed) => { const a = arr.slice(), r = rng(seed); for (let 
 /* ---------- exam forms ---------- */
 let EXAM_N = 70, EXAM_MIN = 120;
 const quota = () => { const q = {}; let sum = 0; DOMS.forEach(d => { q[d.id] = Math.round(EXAM_N * d.weight / 100); sum += q[d.id]; }); if (DOMS.length) q[DOMS[1]?.id || DOMS[0].id] += EXAM_N - sum; return q; };
+/* when a bank is tied to course lessons (q.lesson), exams use only those questions; the rest stay in practice */
+let LESSONS = {}, FIXED = [];
+const examQs = d => { const qs = d.questions || []; return QS.some(q => q.lesson) ? qs.filter(q => q.lesson) : qs; };
 const buildForms = () => {
+  if (FIXED.length) return FIXED.map(f => f.slice());
   const quo = quota();
-  const nf = Math.max(1, Math.min(...DOMS.map(d => Math.floor((d.questions || []).filter(q => !q.set).length / (quo[d.id] || 1)))));
+  const nf = Math.max(1, Math.min(...DOMS.map(d => Math.floor(examQs(d).length / (quo[d.id] || 1)))));
   const forms = Array.from({length: nf}, () => []), spare = [];
   DOMS.forEach((d, di) => {
-    const pool = shuffle((d.questions || []).filter(q => !q.set), 1000 + di).map(q => q.id);
+    const qs = shuffle(examQs(d), 1000 + di);
+    const pool = qs.map(q => q.id);
     forms.forEach((f, fi) => { const take = pool.splice(0, quo[d.id]); f.push(...take); });
     spare.push(...pool);
   });
   const sp = shuffle(spare, 77);
   forms.forEach(f => { while (f.length < EXAM_N && sp.length) f.push(sp.shift()); });
-  const out = forms.map((f, i) => shuffle(f, 500 + i));
-  /* named sets (q.set, e.g. the prep-path form) come after the numbered forms so those never change */
-  const prep = QS.filter(q => q.set === 'prep').map(q => q.id);
-  if (prep.length) out.push(shuffle(prep, 900));
-  return out;
+  return forms.map((f, i) => shuffle(f, 500 + i));
 };
 /* smart form: per domain quota, never-seen first, then last-wrong, then least-recently seen */
 const smartForm = seed => {
   const quo = quota(), ids = [];
   const rank = q => { const h = hist[q.id]; return !h ? 0 : !h.last ? 1 : 2; };
   DOMS.forEach((d, di) => {
-    const qs = shuffle(d.questions || [], seed + di);
+    const qs = shuffle(examQs(d), seed + di);
     qs.sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? (hist[a.id].t || 0) - (hist[b.id].t || 0) : 0));
     ids.push(...qs.slice(0, quo[d.id]).map(q => q.id));
   });
@@ -331,8 +332,8 @@ const smartForm = seed => {
 };
 const randomForm = seed => {
   const quo = quota(), ids = [];
-  DOMS.forEach((d, di) => ids.push(...shuffle(d.questions || [], seed + di).slice(0, quo[d.id]).map(q => q.id)));
-  const rest = shuffle(QS.filter(q => !ids.includes(q.id)), seed + 99).map(q => q.id);
+  DOMS.forEach((d, di) => ids.push(...shuffle(examQs(d), seed + di).slice(0, quo[d.id]).map(q => q.id)));
+  const rest = shuffle(DOMS.flatMap(examQs).filter(q => !ids.includes(q.id)), seed + 99).map(q => q.id);
   while (ids.length < EXAM_N && rest.length) ids.push(rest.shift());
   return shuffle(ids, seed + 7);
 };
@@ -355,6 +356,7 @@ const dropStaleExam = () => { if (exam && !exam.done && exam.ids && exam.ids.som
 const useCert = id => {
   C = CBY[id];
   const D = (window.CERT_DATA || {})[id] || {domains: []};
+  LESSONS = D.lessons || {}; FIXED = D.forms || [];
   DOMS = D.domains.slice().sort((a, b) => a.num - b.num);
   QS = []; QBY = {}; SKBY = {};
   DOMS.forEach((d, i) => {
@@ -553,6 +555,9 @@ const viewCheat = () => `<section class="band"><div class="wrap">
   </div>`).join('')}</div>
 </div></section>`;
 
+/* which prep-course lesson a question is based on */
+const lessonRef = q => { const l = LESSONS[q.lesson]; return l ? `<p class="note">${bi('Prep lesson', 'Bài học trong khóa')}: <a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></p>` : ''; };
+
 /* question card */
 const qCard = (q, sel, shown, idx, total, opts = {}) => {
   const isMulti = q.type === 'multi' || (q.answer || []).length > 1;
@@ -563,7 +568,7 @@ const qCard = (q, sel, shown, idx, total, opts = {}) => {
     return `<button type="button" class="opt ${cls}" data-opt="${i}" aria-pressed="${sel.includes(i)}" ${shown ? 'disabled' : ''}><span class="k">${L(i)}</span><span>${tx(o)}</span></button>`;
   }).join('');
   const ok = shown && same(sel, q.answer);
-  const ex = shown && !opts.hideExpl ? `<div class="expl ${ok ? '' : 'no'}"><h4>${ok ? ui('correct') : ui('incorrect')} — ${ui('answer')}: ${q.answer.map(L).join(', ')}</h4>${tb(q.explanation)}</div>` : '';
+  const ex = shown && !opts.hideExpl ? `<div class="expl ${ok ? '' : 'no'}"><h4>${ok ? ui('correct') : ui('incorrect')} — ${ui('answer')}: ${q.answer.map(L).join(', ')}</h4>${tb(q.explanation)}${lessonRef(q)}</div>` : '';
   const sk = SKBY[q.skill];
   return `<div class="qmeta"><span>${idx != null ? `${idx + 1} / ${total}` : ''}</span><span class="tag" style="background:${q.dom.color};color:#0b1726">D${q.dom.num}</span>${sk ? `<span>${esc(tp(sk.title))}</span>` : ''}${isMulti ? `<span class="tag multi">${bi(`Choose ${need}`, `Chọn ${need}`)}</span>` : ''}<span>${'●'.repeat(q.difficulty || 1)}${'○'.repeat(3 - (q.difficulty || 1))}</span></div>
     <div class="stem">${tb(q.stem)}</div>
@@ -581,7 +586,8 @@ let pSel = [], pShown = false;
 const pracPool = () => {
   let pool = QS.filter(q => (prac.dom === 'all' || q.dom.id === prac.dom) && (prac.skill === 'all' || q.skill === prac.skill));
   if (prac.status === 'unseen') pool = pool.filter(q => !hist[q.id]);
-  if (prac.status === 'prep') pool = pool.filter(q => q.set === 'prep');
+  if (prac.status === 'course') pool = pool.filter(q => q.lesson);
+  if (prac.status === 'extra') pool = pool.filter(q => !q.lesson);
   if (prac.status === 'wrong') pool = pool.filter(q => hist[q.id] && !hist[q.id].last);
   return shuffle(pool, prac.seed);
 };
@@ -592,7 +598,7 @@ const viewPractice = () => {
   const dOpts = `<option value="all">${esc(tp({en: 'All domains', vi: 'Tất cả domain'}))}</option>` + DOMS.map(d => `<option value="${d.id}" ${prac.dom === d.id ? 'selected' : ''}>D${d.num} · ${esc(tp(d.title))}</option>`).join('');
   const skills = prac.dom === 'all' ? [] : (DOMS.find(d => d.id === prac.dom)?.skills || []);
   const sOpts = `<option value="all">${esc(tp({en: 'All skills', vi: 'Tất cả kỹ năng'}))}</option>` + skills.map(s => `<option value="${s.id}" ${prac.skill === s.id ? 'selected' : ''}>${esc(tp(s.title))}</option>`).join('');
-  const stOpts = [['all', 'all'], ['unseen', 'unseen'], ['wrong', 'wrong'], ...(QS.some(q => q.set === 'prep') ? [['prep', 'prep']] : [])].map(([v, k]) => `<option value="${v}" ${prac.status === v ? 'selected' : ''}>${esc(lang === 'en' ? U[k][0] : U[k][1])}</option>`).join('');
+  const stOpts = [['all', 'all'], ['unseen', 'unseen'], ['wrong', 'wrong'], ...(QS.some(q => q.lesson) ? [['course', 'course'], ['extra', 'extra']] : [])].map(([v, k]) => `<option value="${v}" ${prac.status === v ? 'selected' : ''}>${esc(lang === 'en' ? U[k][0] : U[k][1])}</option>`).join('');
   return `<section class="band"><div class="wrap qwrap">
     <h2>${ui('practice')}</h2>
     ${loginCta()}
@@ -614,8 +620,7 @@ const viewPractice = () => {
 /* exam */
 let showNav = false, confirmOpen = false, rvFilter = 'all';
 const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const isPrep = f => QBY[(FORMS[f] || [])[0]]?.set === 'prep';
-const formName = f => f === 'r' ? tp({en: 'Random form', vi: 'Đề ngẫu nhiên'}) : f === 's' ? tp({en: 'Smart form', vi: 'Đề thông minh'}) : isPrep(f) ? tp({en: `Form ${f + 1} · Prep path`, vi: `Đề ${f + 1} · Lộ trình prep`}) : tp({en: `Form ${f + 1}`, vi: `Đề ${f + 1}`});
+const formName = f => f === 'r' ? tp({en: 'Random form', vi: 'Đề ngẫu nhiên'}) : f === 's' ? tp({en: 'Smart form', vi: 'Đề thông minh'}) : tp({en: `Form ${f + 1}`, vi: `Đề ${f + 1}`});
 const bestOf = f => { const rs = results.filter(r => (r.rev || 0) === (C.formsRev || 0) && (r.form === f || r.form === undefined && f < 3 && new RegExp(`(Form|Đề) ${f + 1}(\\D|$)`).test(r.name))); return rs.length ? Math.max(...rs.map(r => r.pct)) : null; };
 const startExam = f => {
   const ids = f === 'r' ? randomForm(Date.now() % 100000) : f === 's' ? smartForm(Date.now() % 100000) : FORMS[f];
@@ -635,12 +640,12 @@ const finishExam = () => {
 const viewExamStart = () => `<section class="band"><div class="wrap">
   <h2>${ui('exam')}</h2>
   ${loginCta()}
-  <p class="muted" style="max-width:75ch">${bb(`${FORMS.length} fixed forms that never share a question (${FORMS.length * EXAM_N} of the ${QS.length} questions), plus a smart form and a random form. Each form has ${EXAM_N} questions split by the official domain weights, a ${EXAM_MIN}-minute timer and no feedback until you submit — like the real thing. Aim for 75% or more before you book.`, `${FORMS.length} đề cố định không trùng câu nào với nhau (${FORMS.length * EXAM_N}/${QS.length} câu), cộng đề thông minh và đề ngẫu nhiên. Mỗi đề ${EXAM_N} câu chia theo tỷ trọng domain chính thức, bấm giờ ${EXAM_MIN} phút, chỉ chấm khi nộp bài — giống đề thật. Nên đạt từ 75% trở lên trước khi đăng ký thi.`)}</p>
+  <p class="muted" style="max-width:75ch">${bb(`${FORMS.length} fixed forms that never share a question (${FORMS.length * EXAM_N} questions)${QS.some(q => q.lesson) ? ', every one based on a lesson of the official prep course' : ''}, plus a smart form and a random form. Each form has ${EXAM_N} questions split by the official domain weights, a ${EXAM_MIN}-minute timer and no feedback until you submit — like the real thing. Aim for 75% or more before you book.`, `${FORMS.length} đề cố định không trùng câu nào với nhau (${FORMS.length * EXAM_N} câu)${QS.some(q => q.lesson) ? ', câu nào cũng dựa trên một bài trong khóa prep chính thức' : ''}, cộng đề thông minh và đề ngẫu nhiên. Mỗi đề ${EXAM_N} câu chia theo tỷ trọng domain chính thức, bấm giờ ${EXAM_MIN} phút, chỉ chấm khi nộp bài — giống đề thật. Nên đạt từ 75% trở lên trước khi đăng ký thi.`)}</p>
   ${exam && !exam.done ? `<div class="panel"><b>${esc(exam.name)}</b> — ${Object.keys(exam.ans).length}/${exam.ids.length} · ${fmt(exam.end - Date.now())}<div class="row" style="margin-top:10px"><button class="btn or" type="button" id="e-resume">${ui('continueExam')}</button></div></div>` : ''}
   <div class="grid3" style="margin-top:18px">
-    ${FORMS.map((ids, f) => { const b = bestOf(f); return `<div class="card"><h3>${esc(formName(f))}</h3><p class="muted">${ids.length} ${ui('qs')} · ${EXAM_MIN}′${b !== null ? ` · <b>${bi('Best', 'Cao nhất')}: ${b}%</b>` : ''}</p>${isPrep(f) ? `<p class="muted">${bb('New questions on topics from the official prep courses.', 'Câu mới theo các chủ đề trong khóa prep chính thức.')}</p>` : ''}<button class="btn" type="button" data-start="${f}">${ui('start')}</button></div>`; }).join('')}
+    ${FORMS.map((ids, f) => { const b = bestOf(f); return `<div class="card"><h3>${esc(formName(f))}</h3><p class="muted">${ids.length} ${ui('qs')} · ${EXAM_MIN}′${b !== null ? ` · <b>${bi('Best', 'Cao nhất')}: ${b}%</b>` : ''}</p><button class="btn" type="button" data-start="${f}">${ui('start')}</button></div>`; }).join('')}
     <div class="card"><h3>${esc(formName('s'))}</h3><p class="muted">${bb('Picks questions you have never seen first, then ones you got wrong — the fastest way to cover the whole bank.', 'Ưu tiên câu bạn chưa làm, rồi đến câu làm sai — cách nhanh nhất để phủ hết ngân hàng câu.')}</p><button class="btn or" type="button" data-start="s">${ui('start')}</button></div>
-    <div class="card"><h3>${esc(formName('r'))}</h3><p class="muted">${bb('Weighted random draw from the whole bank (may repeat the fixed forms).', 'Rút ngẫu nhiên theo tỷ trọng từ toàn bộ ngân hàng câu (có thể trùng câu với các đề cố định).')}</p><button class="btn" type="button" data-start="r">${ui('start')}</button></div>
+    <div class="card"><h3>${esc(formName('r'))}</h3><p class="muted">${bb('Weighted random draw from the exam questions (may repeat the fixed forms).', 'Rút ngẫu nhiên theo tỷ trọng từ các câu thi (có thể trùng câu với các đề cố định).')}</p><button class="btn" type="button" data-start="r">${ui('start')}</button></div>
   </div>
   ${results.length ? `<h3 style="margin-top:28px">${ui('past')}</h3><div class="scroll"><table class="stack"><thead><tr><th>${bi('Date', 'Ngày')}</th><th>${bi('Form', 'Đề')}</th><th>${bi('Score', 'Điểm')}</th></tr></thead><tbody>${results.slice().reverse().map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td><b>${r.pct}%</b> (${r.c}/${r.n})</td></tr>`).join('')}</tbody></table></div>` : ''}
 </div></section>`;

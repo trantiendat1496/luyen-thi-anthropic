@@ -33,9 +33,6 @@ def build_cert(cert):
       for extra in sorted(glob.glob(os.path.join(base, f'{did}.*.json'))):
           try:
               x = json.load(open(extra, encoding='utf-8'))
-              for q in x.get('questions', []):
-                  if x.get('set'):
-                      q['set'] = x['set']   # named set = its own extra mock form, kept out of the numbered forms
               d.setdefault('questions', []).extend(x.get('questions', []))
               for s in d.get('skills', []):
                   s.setdefault('theory', []).extend(x.get('theory', {}).get(s['id'], []))
@@ -102,6 +99,25 @@ def build_cert(cert):
       print(f"{did}: {len(d.get('skills', []))} skills, {len(d.get('questions', []))} questions, {multi} multi, longest-correct {longest}/{len(singles)}, positions {dict(sorted(pos.items()))}")
       domains.append(d)
 
+  lp = os.path.join(base, 'lessons.json')   # prep-course lessons + which question each one grounds; only grounded questions enter exams
+  les = json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}
+  for d in domains:
+      for q in d.get('questions', []):
+          if not q.get('lesson') and q['id'] in les.get('map', {}):
+              q['lesson'] = les['map'][q['id']]
+          if q.get('lesson') and q['lesson'] not in les.get('lessons', {}):
+              problems.append(f"{q['id']}: unknown lesson {q['lesson']}")
+  fp = os.path.join(base, 'forms.json')   # hand-balanced fixed forms (lists of question ids), written by make_forms.py
+  forms = json.load(open(fp, encoding='utf-8')) if os.path.exists(fp) else []
+  byid = {q['id']: q for d in domains for q in d.get('questions', [])}
+  used = [i for f in forms for i in f]
+  if len(used) != len(set(used)):
+      problems.append('forms.json: a question appears twice')
+  for i in used:
+      if i not in byid:
+          problems.append(f'forms.json: unknown question {i}')
+      elif les and not byid[i].get('lesson'):
+          problems.append(f'forms.json: {i} has no course lesson')
   rp = os.path.join(base, 'removed.json')   # retired question ids: never reuse them, learners' saved history still refers to them
   gone = json.load(open(rp, encoding='utf-8')) if os.path.exists(rp) else []
   for d in domains:
@@ -117,7 +133,7 @@ def build_cert(cert):
   print(f'{cert["id"]} total: {len(domains)} domains, {total} questions\n')
   if not domains:
       return None
-  payload = json.dumps({'domains': domains}, ensure_ascii=False, separators=(',', ':'))
+  payload = json.dumps({'domains': domains, **({'forms': forms} if forms else {}), **({'lessons': {k: {'t': t, 'u': les['base'] + s + '/' + k} for k, (s, t) in les['lessons'].items()}} if les else {})}, ensure_ascii=False, separators=(',', ':'))
   ver = hashlib.md5(payload.encode()).hexdigest()[:8]
   with open(os.path.join(HERE, f'data-{cert["id"]}.js'), 'w', encoding='utf-8') as f:
       f.write(f'(window.CERT_DATA=window.CERT_DATA||{{}})["{cert["id"]}"]=')

@@ -1,0 +1,1250 @@
+{
+ "questions": [
+  {
+   "id": "d2-q113",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A port authority's scheduling agent answers fleet-wide questions with programmatic tool calling: Claude writes a script, the script runs in the code execution container, and it calls the team's get_berth_record tool dozens of times. The first response stops with tool_use as expected. The harness runs the requested calls and returns every tool_result with the correct IDs, yet the script never carries on from where it stopped. Logs show the follow-up request holds the full message history, the same tools and the results, and nothing else. What is the most likely defect?",
+    "vi": "Agent xếp lịch của một cảng vụ trả lời các câu hỏi về toàn bộ đội tàu bằng programmatic tool calling: Claude viết một script, script chạy trong container của code execution và gọi tool get_berth_record của nhóm hàng chục lần. Phản hồi đầu tiên dừng với tool_use đúng như mong đợi. Harness chạy các lời gọi được yêu cầu và trả về mọi tool_result với đúng ID, nhưng script không hề chạy tiếp từ chỗ đã dừng. Log cho thấy request kế tiếp có đủ lịch sử tin nhắn, cùng bộ tools và các kết quả, ngoài ra không có gì khác. Lỗi nhiều khả năng nằm ở đâu?"
+   },
+   "options": [
+    {
+     "en": "The results went back in one user message instead of one message for each call.",
+     "vi": "Các kết quả được gửi chung trong một user message thay vì mỗi lời gọi một message."
+    },
+    {
+     "en": "The harness should have summarized the results, because Claude reads each one in full.",
+     "vi": "Harness đáng lẽ phải tóm tắt kết quả, vì Claude đọc toàn bộ từng kết quả một."
+    },
+    {
+     "en": "The follow-up request leaves out the container ID that came back with the first response.",
+     "vi": "Request kế tiếp bỏ sót container ID đã được trả về cùng với phản hồi đầu tiên."
+    },
+    {
+     "en": "The response should have been handled as pause_turn, sending the content back with no results.",
+     "vi": "Phản hồi đáng lẽ phải xử lý như pause_turn, tức gửi lại nội dung mà không kèm kết quả."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The script lives in a container, so the harness must read the container's ID from each response that stops for a tool call and send it with the request that returns the results. Without it, the results cannot reach the waiting script. A is wrong because returning all results in one user message is the right pattern for several calls. B is wrong because in this mode results go to the script, and Claude reads only what the script prints. D is wrong because the stop reason was tool_use: your code owes results. Sending the content back on its own is for pause_turn.",
+    "vi": "C đúng. Script nằm trong container, nên harness phải đọc ID của container từ mỗi phản hồi dừng lại để gọi tool và gửi ID đó kèm request trả kết quả. Thiếu nó, kết quả không đến được script đang chờ. A sai vì trả mọi kết quả trong một user message chính là cách làm đúng khi có nhiều lời gọi. B sai vì ở chế độ này kết quả đi vào script, Claude chỉ đọc những gì script in ra. D sai vì stop reason là tool_use: code của bạn còn nợ kết quả. Chỉ gửi lại nội dung là cách xử lý pause_turn."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d2-q114",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A shipping insurer lets Claude use the web search tool to check whether ports named in a claim were closed on a given date. For simple claims the page shows a full answer. For claims with several ports, users see one opening sentence such as \"I'll check each port\" and nothing more. HTTP status is 200, the turn ended normally, and output token counts are far higher than the text shown. The display code reads the text of the first content block. What should the team change?",
+    "vi": "Một công ty bảo hiểm hàng hải cho Claude dùng web search tool để kiểm tra các cảng nêu trong hồ sơ bồi thường có đóng cửa vào một ngày nhất định hay không. Với hồ sơ đơn giản, trang hiển thị câu trả lời đầy đủ. Với hồ sơ có nhiều cảng, người dùng chỉ thấy một câu mở đầu kiểu \"Tôi sẽ kiểm tra từng cảng\" rồi hết. HTTP status là 200, lượt kết thúc bình thường, còn số output token cao hơn nhiều so với phần chữ hiển thị. Code hiển thị chỉ đọc text của content block đầu tiên. Nhóm nên thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Join the text of every text block in the response, since searches can sit between them.",
+     "vi": "Ghép phần chữ của mọi text block trong phản hồi, vì các lần tìm kiếm có thể nằm xen giữa."
+    },
+    {
+     "en": "Raise max_tokens for these claims, since the answer is being cut off after its opening sentence.",
+     "vi": "Tăng max_tokens cho các hồ sơ này, vì câu trả lời đang bị cắt ngay sau câu mở đầu."
+    },
+    {
+     "en": "Return a tool_result for each search, so that Claude can go on and finish its answer.",
+     "vi": "Trả về một tool_result cho mỗi lần tìm kiếm, để Claude có thể viết tiếp cho xong câu trả lời."
+    },
+    {
+     "en": "Retry the request until the first block of the response contains the complete answer.",
+     "vi": "Gửi lại request cho đến khi block đầu tiên của phản hồi chứa trọn câu trả lời."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. With web search, an answer can arrive as several text blocks with searches in between, so reading only the first block shows the opening sentence and drops the rest. The high output token count confirms that the text was produced. B is wrong because the turn ended normally; nothing was cut off. C is wrong because web search is a server tool that runs on Anthropic's infrastructure, so your code never sends a tool_result for it. D is wrong because the block layout is normal behavior, not a transient fault, so retries only add cost.",
+    "vi": "A đúng. Với web search, câu trả lời có thể đến thành nhiều text block, xen giữa là các lần tìm kiếm, nên chỉ đọc block đầu sẽ hiện câu mở đầu và bỏ mất phần còn lại. Số output token cao xác nhận phần chữ đó đã được tạo ra. B sai vì lượt kết thúc bình thường, không có gì bị cắt. C sai vì web search là server tool chạy trên hạ tầng của Anthropic, code của bạn không bao giờ gửi tool_result cho nó. D sai vì cách chia block này là hành vi bình thường, không phải lỗi thoáng qua, nên retry chỉ tốn thêm chi phí."
+   },
+   "lesson": "489366"
+  },
+  {
+   "id": "d2-q115",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489410",
+   "stem": {
+    "en": "A port authority's agent has one tool, which reads the water depth at a berth. When a pilot asks about three berths, Claude requests three calls in one response. The code runs them at the same time and collects each reading as it arrives. It then builds the reply by pairing the first reading with the first call, the second with the second, and so on. No call fails, but pilots sometimes get the depth of the wrong berth, mostly when one sensor is slow. What should the team change?",
+    "vi": "Agent của một cảng vụ có một tool đọc độ sâu nước tại cầu cảng. Khi hoa tiêu hỏi về ba cầu cảng, Claude yêu cầu ba lệnh gọi trong một phản hồi. Mã chạy chúng cùng lúc và gom từng số đo khi nó về tới. Sau đó mã dựng câu trả lời bằng cách ghép số đo thứ nhất với lệnh gọi thứ nhất, số thứ hai với lệnh thứ hai, và cứ thế. Không lệnh nào lỗi, nhưng đôi khi hoa tiêu nhận độ sâu của nhầm cầu cảng, chủ yếu khi có một cảm biến chậm. Nhóm nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Ask Claude in the system prompt to check that every depth is plausible for its berth.",
+     "vi": "Yêu cầu Claude trong system prompt kiểm tra xem mỗi độ sâu có hợp lý với cầu cảng đó không."
+    },
+    {
+     "en": "Rewrite the tool's description so that it says more clearly which berth each call is for.",
+     "vi": "Viết lại mô tả của tool để nói rõ hơn mỗi lệnh gọi dành cho cầu cảng nào."
+    },
+    {
+     "en": "Keep each call's id with its own reading, and use that id in the matching tool_result.",
+     "vi": "Giữ id của từng lệnh gọi đi cùng số đo của nó, và dùng id đó trong tool_result tương ứng."
+    },
+    {
+     "en": "Create a separate tool for each berth, so that no two calls in a response share a name.",
+     "vi": "Tạo một tool riêng cho mỗi cầu cảng, để không có hai lệnh gọi nào trong một phản hồi trùng tên."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Claude only requests the calls; the team's code runs them and must say which result belongs to which request. That link is the id of the tool call, repeated in the tool_result. Here readings arrive in a different order from the calls, so pairing by position attaches a correct reading to the wrong id. A asks Claude to detect a mix-up that it cannot see, because a depth can be wrong and still plausible. B improves how Claude chooses and fills in the tool, but the requests were already right. D adds many near-identical tools, and pairing by position would still attach readings to the wrong ids.",
+    "vi": "C đúng. Claude chỉ yêu cầu lệnh gọi; mã của nhóm mới chạy chúng và phải cho biết kết quả nào thuộc về yêu cầu nào. Mối nối đó là id của lệnh gọi tool, được lặp lại trong tool_result. Ở đây số đo về theo thứ tự khác với thứ tự lệnh gọi, nên ghép theo vị trí sẽ gắn một số đo đúng vào nhầm id. A bắt Claude phát hiện sự nhầm lẫn mà nó không thấy được, vì một độ sâu có thể sai mà vẫn hợp lý. B cải thiện cách Claude chọn và điền tham số cho tool, nhưng các yêu cầu vốn đã đúng. D thêm nhiều tool gần như giống nhau, và ghép theo vị trí thì vẫn gắn số đo vào nhầm id."
+   }
+  },
+  {
+   "id": "d2-q116",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum's loans desk switched its agent to streaming. The harness now watches events and starts the reserve_item tool as soon as it receives the first input_json_delta for the tool call, to save time. Some reservations fail with malformed input, and a few succeed for the wrong object number because the text received so far happened to parse. Staff still want to see what the agent is doing without delay. How should the team restructure the handler?",
+    "vi": "Bộ phận cho mượn hiện vật của một bảo tàng chuyển agent sang streaming. Harness giờ theo dõi các event và chạy tool reserve_item ngay khi nhận input_json_delta đầu tiên của lời gọi tool để tiết kiệm thời gian. Một số lượt đặt lỗi vì input sai định dạng, và vài lượt thành công nhưng sai số hiệu hiện vật do phần chữ nhận được đến lúc đó tình cờ parse được. Nhân viên vẫn muốn thấy ngay agent đang làm gì. Nhóm nên cấu trúc lại handler thế nào?"
+   },
+   "options": [
+    {
+     "en": "Go back to the non-streaming call, because tool input cannot be received safely in a stream.",
+     "vi": "Quay lại cách gọi không streaming, vì không thể nhận input của tool một cách an toàn qua stream."
+    },
+    {
+     "en": "Run the tool at content_block_start, since that event carries the name and the complete input.",
+     "vi": "Chạy tool tại content_block_start, vì event đó mang cả tên lẫn toàn bộ input."
+    },
+    {
+     "en": "Keep the early start, but check that the partial text is valid JSON before running the tool.",
+     "vi": "Vẫn chạy sớm, nhưng kiểm tra phần chữ nhận được là JSON hợp lệ trước khi chạy tool."
+    },
+    {
+     "en": "Show a status when the tool block opens, but run the tool only from the finished response.",
+     "vi": "Hiện trạng thái khi block của tool mở ra, nhưng chỉ chạy tool từ phản hồi đã hoàn chỉnh."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A streamed tool call gives the name first and the input in pieces. The opening event is enough to tell staff what is happening, while the tool itself needs the whole input, which the finished message provides. The rest of the loop can stay as it was. A is wrong because streaming delivers the same finished response at the end; the fault is acting too early. B is wrong because the opening event has the tool's name but an empty input. C is wrong because the scenario already shows partial text that parses and still names the wrong object.",
+    "vi": "D đúng. Lời gọi tool qua stream đưa tên trước và input theo từng mẩu. Event mở đầu đủ để cho nhân viên biết chuyện gì đang diễn ra, còn bản thân tool cần trọn input, thứ mà message hoàn chỉnh cung cấp. Phần còn lại của vòng lặp giữ nguyên. A sai vì streaming vẫn trả về đúng phản hồi hoàn chỉnh ở cuối; lỗi nằm ở chỗ hành động quá sớm. B sai vì event mở đầu có tên tool nhưng input còn rỗng. C sai vì tình huống đã cho thấy phần chữ dở dang vẫn parse được mà lại chỉ sai hiện vật."
+   },
+   "lesson": "489411"
+  },
+  {
+   "id": "d2-q117",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489392",
+   "stem": {
+    "en": "A regional library network has just launched Claude Tag. The Slack workspace is paired, the usage balance is funded, and both spend limits are far away. Even so, every mention in every channel gets a short reply saying that Claude is unavailable, and direct messages get the same reply. No task has ever started. The project lead points out that the libraries do not plan to use any recurring work, only questions in channels. What should be checked first?",
+    "vi": "Một mạng lưới thư viện khu vực vừa ra mắt Claude Tag. Workspace Slack đã được ghép nối, số dư sử dụng đã được nạp, và cả hai hạn mức chi tiêu còn rất xa. Dù vậy, mọi lần nhắc tên ở mọi kênh đều nhận một câu trả lời ngắn rằng Claude không khả dụng, và tin nhắn trực tiếp cũng vậy. Chưa có công việc nào được bắt đầu. Trưởng dự án nói rằng các thư viện không định dùng việc định kỳ, chỉ hỏi đáp trong kênh. Nên kiểm tra điều gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Whether the Scheduled tasks capability is on for the Claude organization, as Claude Tag depends on it.",
+     "vi": "Scheduled tasks đã được bật cho tổ chức Claude hay chưa, vì Claude Tag cần nó."
+    },
+    {
+     "en": "Whether an access bundle with at least one connection has been attached to each of the channels.",
+     "vi": "Đã có access bundle chứa ít nhất một kết nối được gắn vào từng kênh trong số đó hay chưa."
+    },
+    {
+     "en": "Whether the workspace should be disconnected and paired again with a freshly generated code.",
+     "vi": "Có nên ngắt kết nối workspace rồi ghép nối lại bằng một mã vừa được tạo mới hay không."
+    },
+    {
+     "en": "Whether Respond automatically is on in the channels, since it controls who gets an answer.",
+     "vi": "Respond automatically đã được bật ở các kênh hay chưa, vì nó quyết định ai được trả lời."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Claude Tag requires the Scheduled tasks feature at organization level, even for teams that never plan recurring work. Until an admin turns it on, mentions and direct messages alike are answered with an unavailable notice, which is exactly this pattern. B is wrong because a channel with no connections can still talk; it just cannot reach outside systems. C is wrong because the pairing works, as the replies show, and disconnecting starts deleting the workspace's Claude Tag data. D is wrong because that switch only affects replies without a mention; a mention would be answered either way.",
+    "vi": "A đúng. Claude Tag cần tính năng Scheduled tasks ở cấp tổ chức, kể cả với nhóm không bao giờ định dùng việc định kỳ. Khi quản trị viên chưa bật, cả lần nhắc tên lẫn tin nhắn trực tiếp đều nhận thông báo không khả dụng, đúng như hiện tượng này. B sai vì kênh không có kết nối nào vẫn trò chuyện được; nó chỉ không chạm tới hệ thống bên ngoài. C sai vì việc ghép nối vẫn hoạt động, bằng chứng là có câu trả lời, và ngắt kết nối sẽ bắt đầu xóa dữ liệu Claude Tag của workspace. D sai vì công tắc đó chỉ ảnh hưởng đến trả lời khi không được nhắc tên; đã nhắc tên thì đằng nào cũng được trả lời."
+   }
+  },
+  {
+   "id": "d2-q118",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489411",
+   "stem": {
+    "en": "A theatre's booking assistant now streams its responses. On every content_block_start event, the handler reads the tool name from the block and shows a matching status, such as \"Checking seats...\". In tests, where Claude always called a tool at once, this worked. In production the handler crashes in about a third of conversations, always at the start of a block and before any tool has run. In those conversations Claude first writes a sentence to the customer. What is the right fix?",
+    "vi": "Trợ lý đặt vé của một nhà hát nay stream các phản hồi. Ở mỗi event content_block_start, trình xử lý đọc tên tool từ block và hiện trạng thái tương ứng, như \"Đang kiểm tra ghế...\". Khi thử nghiệm, Claude luôn gọi tool ngay nên việc này chạy tốt. Trên production, trình xử lý bị sập ở khoảng một phần ba số hội thoại, luôn vào lúc một block bắt đầu và trước khi có tool nào chạy. Trong các hội thoại đó, Claude viết một câu cho khách trước. Cách sửa đúng là gì?"
+   },
+   "options": [
+    {
+     "en": "Wait for content_block_stop before showing a status, because the name is complete only then.",
+     "vi": "Đợi content_block_stop rồi mới hiện trạng thái, vì đến lúc đó tên tool mới đầy đủ."
+    },
+    {
+     "en": "Read the tool name from the input_json_delta events, which arrive only for tool calls.",
+     "vi": "Đọc tên tool từ các event input_json_delta, vốn chỉ xuất hiện với lệnh gọi tool."
+    },
+    {
+     "en": "Tell Claude in the system prompt to call its tools without writing any text beforehand.",
+     "vi": "Dặn Claude trong system prompt gọi tool ngay mà không viết chữ nào trước đó."
+    },
+    {
+     "en": "Check that the opened block has the type tool_use, and only then look up its name.",
+     "vi": "Kiểm tra block vừa mở có type là tool_use, rồi mới tra tên của nó."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A response is a series of blocks, and each one opens with the same kind of event, whether it holds text, thinking or a tool call. Only a tool_use block has a tool name, so the handler must test the type first. It breaks exactly when Claude opens with a sentence. A is wrong because the name is already present when a tool block opens; waiting delays the status, and text blocks also have a stop event without a name. B is wrong because those events carry pieces of the input, not the name. C hides the defect behind an instruction that Claude may not always follow, and thinking blocks could still trigger the crash.",
+    "vi": "D đúng. Một phản hồi là chuỗi các block, và block nào cũng mở bằng cùng một loại event, dù chứa văn bản, phần suy nghĩ hay lệnh gọi tool. Chỉ block tool_use mới có tên tool, nên trình xử lý phải xét type trước. Nó hỏng đúng lúc Claude mở đầu bằng một câu văn. A sai vì tên đã có sẵn ngay khi block của tool mở ra; chờ thêm chỉ làm trạng thái chậm hiện, và block văn bản cũng có event kết thúc mà không có tên. B sai vì các event đó mang từng mẩu của input, không mang tên. C che lỗi sau một chỉ dẫn mà Claude có thể không luôn làm theo, và block suy nghĩ vẫn có thể gây sập."
+   }
+  },
+  {
+   "id": "d2-q119",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "lesson": "489392",
+   "stem": {
+    "en": "During a security review, an Owner at a shipping company on an Enterprise plan turns off Claude Tag for one paired Slack workspace. Within an hour, mentions in almost all of its channels stop working. In the dispatch channel, however, Claude Tag still answers every new mention. The company tried Claude Tag in that channel first, months before the rest of the workspace. What explains this, and what should the Owner do?",
+    "vi": "Trong một đợt rà soát bảo mật, một Owner tại công ty vận tải biển dùng gói Enterprise tắt Claude Tag cho một workspace Slack đã ghép nối. Trong vòng một giờ, việc nhắc tên ở hầu hết các kênh ngừng hoạt động. Tuy nhiên, ở kênh điều phối, Claude Tag vẫn trả lời mọi lần nhắc tên mới. Công ty đã dùng thử Claude Tag ở kênh đó trước, nhiều tháng trước phần còn lại của workspace. Điều gì giải thích hiện tượng này, và Owner nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Its bundle still grants access there; detach the bundle, and the replies will stop.",
+     "vi": "Bundle của kênh vẫn cấp quyền ở đó; gỡ bundle ra thì các câu trả lời sẽ dừng."
+    },
+    {
+     "en": "The channel has its own On setting, which outlives the change above; set it to Inherit.",
+     "vi": "Kênh có thiết lập On riêng, vẫn giữ nguyên khi cấp trên đổi; hãy đưa nó về Inherit."
+    },
+    {
+     "en": "Running threads keep their original settings; the replies will end with those threads.",
+     "vi": "Các thread đang chạy giữ thiết lập ban đầu; trả lời sẽ hết khi các thread đó kết thúc."
+    },
+    {
+     "en": "Respond automatically is still on in that channel; turn it off to stop the replies there.",
+     "vi": "Respond automatically vẫn bật ở kênh đó; tắt nó đi để dừng các câu trả lời tại đây."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A switch at a wider scope is only passed down to scopes that follow it. A channel that was given its own On stays on when the workspace is turned off, and the early trial explains why this channel has one. Setting it back to Inherit makes it follow the workspace again. A is wrong because bundles decide what Claude Tag can touch, not where it answers; without the bundle it would still reply. C is wrong because new mentions are being answered, not only old threads, and it is instructions, skills and plugins that a thread keeps. D is wrong because that switch concerns replies without a mention; mentions would still be answered.",
+    "vi": "B đúng. Công tắc ở phạm vi rộng hơn chỉ truyền xuống những phạm vi đi theo nó. Kênh đã được đặt On riêng thì vẫn bật khi workspace bị tắt, và đợt dùng thử sớm giải thích vì sao kênh này có thiết lập riêng. Đưa về Inherit thì kênh lại đi theo workspace. A sai vì bundle quyết định Claude Tag chạm được vào đâu, không quyết định nó trả lời ở đâu; bỏ bundle thì nó vẫn trả lời. C sai vì các lần nhắc tên mới cũng được trả lời chứ không chỉ thread cũ, và thứ mà thread giữ lại là instructions, skill và plugin. D sai vì công tắc đó liên quan đến trả lời khi không được nhắc tên; đã nhắc tên thì vẫn được trả lời."
+   }
+  },
+  {
+   "id": "d2-q120",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A land registry runs two Claude features on the same web server. The first labels an incoming form with one tool call and answers in seconds; its loop contains custom business rules at every step. The second reorganizes scanned deeds: it runs for hours, writes many files, and has to be restarted from zero whenever the server restarts or the network drops. The team has one engineer for a reliability project. Which plan fits best?",
+    "vi": "Một cơ quan đăng ký đất đai chạy hai tính năng Claude trên cùng web server. Tính năng đầu gắn nhãn một biểu mẫu gửi đến bằng một lời gọi tool và trả lời trong vài giây; vòng lặp của nó có quy tắc nghiệp vụ riêng ở mọi bước. Tính năng thứ hai sắp xếp lại các văn tự đã quét: chạy nhiều giờ, ghi nhiều tệp, và phải làm lại từ đầu mỗi khi server khởi động lại hoặc mạng rớt. Nhóm chỉ có một kỹ sư cho dự án nâng độ tin cậy. Kế hoạch nào phù hợp nhất?"
+   },
+   "options": [
+    {
+     "en": "Move both features to Managed Agents, so that the team has only one execution model to maintain.",
+     "vi": "Chuyển cả hai tính năng sang Managed Agents, để từ nay nhóm chỉ còn phải duy trì một mô hình thực thi duy nhất."
+    },
+    {
+     "en": "Keep both loops in the team's code, and add more retries around each API call of the deeds job.",
+     "vi": "Giữ cả hai vòng lặp trong code của nhóm, và thêm retry quanh mỗi lời gọi API của việc xử lý văn tự."
+    },
+    {
+     "en": "Move the deeds job to Managed Agents, and keep the labeling loop in the team's own code for now.",
+     "vi": "Chuyển việc xử lý văn tự sang Managed Agents, và tạm giữ vòng lặp gắn nhãn trong code của chính nhóm."
+    },
+    {
+     "en": "Move the labeling loop to Managed Agents first, because it is the smaller and safer of the two.",
+     "vi": "Chuyển vòng lặp gắn nhãn sang Managed Agents trước, vì nó nhỏ và an toàn hơn trong hai cái."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Delegating the loop, sandbox and resumability pays off when work runs for a very long time, touches many files and must survive a hiccup, which describes the deeds job. A hand-written loop is still the right shape where the team wants full control, as with the labeling rules. A is wrong because it gives up that control for a task that has no reliability problem. B is wrong because retries around single calls do not bring back hours of lost state after a server restart. D is wrong because it spends the only engineer on the feature that is not failing.",
+    "vi": "C đúng. Giao phó vòng lặp, sandbox và khả năng chạy tiếp có lợi khi công việc kéo dài, đụng đến nhiều tệp và phải sống sót qua trục trặc, đúng như việc xử lý văn tự. Vòng lặp tự viết vẫn phù hợp khi nhóm cần toàn quyền kiểm soát, như với quy tắc gắn nhãn. A sai vì từ bỏ quyền kiểm soát đó cho một việc vốn không có vấn đề về độ tin cậy. B sai vì retry quanh từng lời gọi không lấy lại được nhiều giờ trạng thái đã mất sau khi server khởi động lại. D sai vì dồn kỹ sư duy nhất vào tính năng không hề hỏng."
+   },
+   "lesson": "489373"
+  },
+  {
+   "id": "d2-q121",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489366",
+   "stem": {
+    "en": "A trade magazine adds the web search tool to its fact-checking service. The engineer follows the pattern of the service's other tools: she writes a function that calls a commercial search vendor, and a branch in the tool loop that runs it whenever Claude asks for web_search. In tests, answers cite current pages and list their addresses, yet her function is never called. She suspects a fault in the loop and has booked two days to find it. What should she be told?",
+    "vi": "Một tạp chí chuyên ngành thêm tool web search vào dịch vụ kiểm chứng thông tin. Kỹ sư làm theo mẫu của các tool khác trong dịch vụ: cô viết một hàm gọi nhà cung cấp tìm kiếm thương mại, và một nhánh trong vòng lặp tool để chạy hàm đó mỗi khi Claude yêu cầu web_search. Khi thử, câu trả lời dẫn các trang mới và liệt kê địa chỉ, nhưng hàm của cô không bao giờ được gọi. Cô nghi vòng lặp có lỗi và đã dành hai ngày để tìm. Nên nói gì với cô?"
+   },
+   "options": [
+    {
+     "en": "The description of the tool is too thin; expand it so that Claude chooses her function.",
+     "vi": "Mô tả của tool quá sơ sài; hãy viết đầy đủ hơn để Claude chọn hàm của cô."
+    },
+    {
+     "en": "Nothing is broken: the search runs on Anthropic's side, so the function can be removed.",
+     "vi": "Không có gì hỏng: việc tìm kiếm chạy ở phía Anthropic, nên có thể bỏ hàm đó đi."
+    },
+    {
+     "en": "Claude is answering from training; force the tool call so that her function is used.",
+     "vi": "Claude đang trả lời từ dữ liệu huấn luyện; hãy ép gọi tool để hàm của cô được dùng."
+    },
+    {
+     "en": "The loop drops the call; log every response and return a tool_result for each search.",
+     "vi": "Vòng lặp làm rơi lệnh gọi; hãy ghi log mọi phản hồi và trả tool_result cho mỗi lần tìm."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Web search is a server tool: one entry in the tools list is enough, Anthropic's infrastructure runs the searches, and the finished answer normally comes back from the same request. There is no handler to write and no result to send back, so a function that never runs is the expected outcome. A is wrong because that description work is for tools that the team defines itself. C is wrong because the answers cite current pages with addresses, so searches did take place. D is wrong because no call reached the loop to be dropped, and returning a tool_result applies only to tools that the team's own code executes.",
+    "vi": "B đúng. Web search là server tool: chỉ cần một mục trong danh sách tools, hạ tầng của Anthropic chạy việc tìm kiếm, và câu trả lời hoàn chỉnh thường về ngay trong cùng yêu cầu. Không có trình xử lý nào phải viết và không có kết quả nào phải gửi lại, nên việc hàm không bao giờ chạy là đúng như dự kiến. A sai vì việc viết mô tả là dành cho tool do nhóm tự định nghĩa. C sai vì câu trả lời dẫn các trang mới kèm địa chỉ, nên việc tìm kiếm đã diễn ra. D sai vì không có lệnh gọi nào tới vòng lặp để mà bị rơi, và việc trả tool_result chỉ áp dụng cho tool do mã của nhóm chạy."
+   }
+  },
+  {
+   "id": "d2-q122",
+   "skill": "d2s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A pension fund runs claude -p in dontAsk mode in its production pipeline. Release, status and rollback are exposed as separate MCP tools, and a PreToolUse hook checks for an approved change ticket. During a drill, the hook script was missing on one runner, and an unapproved release went straight through, because all three tools were on the allowlist. The fund wants releases to stop when the hook cannot run, without slowing down recovery. Which TWO choices achieve that? (Choose TWO.)",
+    "vi": "Một quỹ hưu trí chạy claude -p ở chế độ dontAsk trong pipeline production. Release, status và rollback được đưa ra thành các MCP tool riêng, và một PreToolUse hook kiểm tra xem đã có change ticket được duyệt chưa. Trong một buổi diễn tập, một runner thiếu script của hook, và một bản release chưa duyệt đi thẳng ra ngoài, vì cả ba tool đều nằm trong allowlist. Quỹ muốn release dừng lại khi hook không chạy được, mà không làm chậm việc khôi phục. HAI lựa chọn nào đạt được điều đó? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Take release off the allowlist, so that only an allow decision from the hook can let it run.",
+     "vi": "Bỏ release khỏi allowlist, để chỉ quyết định allow từ hook mới có thể cho nó chạy."
+    },
+    {
+     "en": "Take rollback off the allowlist too, so that both tools follow the same ticket rule.",
+     "vi": "Bỏ cả rollback khỏi allowlist, để hai tool cùng theo một quy tắc ticket."
+    },
+    {
+     "en": "Leave the allowlist as it is, and tell Claude in the prompt to stop if the hook is missing.",
+     "vi": "Giữ nguyên allowlist, và dặn Claude trong prompt phải dừng nếu thiếu hook."
+    },
+    {
+     "en": "Keep rollback on the allowlist, as a runbook that was approved in advance.",
+     "vi": "Giữ rollback trong allowlist, như một runbook đã được duyệt từ trước."
+    },
+    {
+     "en": "Switch the job to bypass permissions, so that the hook's decision is the only check left.",
+     "vi": "Chuyển job sang bypass permissions, để quyết định của hook là lớp kiểm tra duy nhất còn lại."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. In dontAsk mode, a call that is not pre-approved is denied unless a hook allows it. With release off the allowlist, a missing hook means no release: the gate fails closed. Rollback stays pre-approved because recovery should not wait for a new ticket. B is wrong because it slows down exactly the path that must be fast. C is wrong because a prompt is a request, not enforcement, and the allowlist would still let the call through. E is wrong because bypass skips the permission checks, so a missing hook would again leave nothing in the way.",
+    "vi": "A và D đúng. Ở chế độ dontAsk, lời gọi không được duyệt trước sẽ bị từ chối trừ khi có hook cho phép. Khi release nằm ngoài allowlist, thiếu hook nghĩa là không release: cổng này đóng lại khi hỏng. Rollback vẫn được duyệt trước vì khôi phục không nên chờ một ticket mới. B sai vì làm chậm đúng con đường cần nhanh. C sai vì prompt là lời đề nghị, không phải cưỡng chế, và allowlist vẫn cho lời gọi đi qua. E sai vì bypass bỏ qua các kiểm tra quyền, nên thiếu hook thì lại chẳng còn gì ngăn cản."
+   },
+   "lesson": "489367"
+  },
+  {
+   "id": "d2-q123",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A food-delivery company's staging job lets Claude call a release tool and then write the release notes. The tool returns a release ID as soon as the rollout finishes, and the notes say \"released successfully\". Twice this month, one endpoint started returning 5xx errors about three minutes later, and nobody noticed until the next morning. The same MCP server also offers a status tool and a rollback tool. Which change to the job best closes this gap?",
+    "vi": "Job staging của một công ty giao đồ ăn cho Claude gọi tool release rồi viết ghi chú phát hành. Tool trả về release ID ngay khi rollout xong, và ghi chú viết \"phát hành thành công\". Tháng này đã hai lần một endpoint bắt đầu trả lỗi 5xx khoảng ba phút sau đó, và không ai biết cho đến sáng hôm sau. Cùng MCP server ấy còn có tool status và tool rollback. Thay đổi nào ở job khép lại khoảng hở này tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Have the job call the release tool twice, and compare the two release IDs before it writes the notes.",
+     "vi": "Cho job gọi tool release hai lần, và so sánh hai release ID trước khi viết ghi chú phát hành."
+    },
+    {
+     "en": "Ask Claude to read the diff again after the release, and to rate how risky the change looks to it.",
+     "vi": "Yêu cầu Claude đọc lại diff sau khi phát hành, và đánh giá thay đổi đó trông rủi ro đến mức nào."
+    },
+    {
+     "en": "Require an engineer to approve every staging release, so that someone is watching when it goes out.",
+     "vi": "Bắt buộc một kỹ sư duyệt mọi bản phát hành staging, để luôn có người theo dõi khi nó ra ngoài."
+    },
+    {
+     "en": "Have the job check each endpoint's error rate after a wait, and roll back above a set limit.",
+     "vi": "Cho job kiểm tra tỷ lệ lỗi từng endpoint sau một khoảng chờ, và rollback nếu vượt ngưỡng đã đặt."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A finished rollout says that the version is live, not that it is healthy. Measuring each endpoint's 5xx rate over a window after the release, against a fixed limit, and rolling back when it is exceeded catches faults that appear minutes later. A is wrong because a second release adds another deployment and says nothing about health. B is wrong because reading the diff gives an opinion, while the fault shows in measured error rates. C is wrong because approval happens before the fault appears, and it puts a person on the path of every staging release.",
+    "vi": "D đúng. Rollout xong chỉ cho biết phiên bản đã chạy, không cho biết nó khỏe mạnh. Đo tỷ lệ 5xx của từng endpoint trong một khoảng thời gian sau khi phát hành, so với ngưỡng cố định, rồi rollback khi vượt ngưỡng sẽ bắt được lỗi xuất hiện vài phút sau. A sai vì phát hành lần hai chỉ thêm một lần deploy và không nói gì về sức khỏe hệ thống. B sai vì đọc diff cho ra một ý kiến, còn lỗi thể hiện ở tỷ lệ lỗi đo được. C sai vì việc duyệt diễn ra trước khi lỗi xuất hiện, lại đặt một người vào đường đi của mọi bản phát hành staging."
+   },
+   "lesson": "489367"
+  },
+  {
+   "id": "d2-q124",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "lesson": "489392",
+   "stem": {
+    "en": "A game studio wants Claude Tag to work on a new repository called map-tools. An Owner adds it to the bundle of the level-design channel, and the bundle's page lists it. When a designer starts a new thread there and asks for a fix, Claude Tag says that it cannot reach the repository. Requests for two older repositories of the same GitHub organization work in that channel. The designer can open map-tools on GitHub herself. Where is the problem most likely to be?",
+    "vi": "Một studio game muốn Claude Tag làm việc trên repo mới tên map-tools. Một Owner thêm repo vào bundle của kênh thiết kế màn chơi, và trang của bundle có liệt kê nó. Khi một nhà thiết kế mở thread mới ở đó và nhờ sửa lỗi, Claude Tag nói rằng nó không truy cập được repo. Yêu cầu với hai repo cũ hơn của cùng tổ chức GitHub vẫn chạy trong kênh đó. Bản thân nhà thiết kế mở được map-tools trên GitHub. Vấn đề nhiều khả năng nằm ở đâu?"
+   },
+   "options": [
+    {
+     "en": "In the scope: a repository has to be granted to the workspace before any channel can use it.",
+     "vi": "Ở phạm vi: repo phải được cấp cho workspace trước thì kênh mới dùng được."
+    },
+    {
+     "en": "In the requester's rights: her GitHub account has to be linked to the channel's bundle.",
+     "vi": "Ở quyền của người yêu cầu: tài khoản GitHub của cô phải được liên kết với bundle của kênh."
+    },
+    {
+     "en": "In the thread: it keeps the repositories it began with, so a newer thread is needed.",
+     "vi": "Ở thread: nó giữ các repo có từ lúc bắt đầu, nên cần một thread mới hơn."
+    },
+    {
+     "en": "In the Claude GitHub App: its installation on GitHub does not include this repository.",
+     "vi": "Ở Claude GitHub App: bản cài đặt của nó trên GitHub không bao gồm repo này."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. A bundle can add repositories for a channel, but it cannot go beyond what the Claude GitHub App installation was allowed to see. That selection is made on GitHub, upstream of every bundle. The older repositories are inside it; the new one was probably never added, so a GitHub owner has to extend the selection. A is wrong because narrower scopes may add their own repositories on top of the workspace's. B is wrong because in a channel Claude Tag works through its own GitHub App, not through the asker's account. C is wrong because the designer already used a new thread, opened after the bundle was changed.",
+    "vi": "D đúng. Bundle có thể thêm repo cho một kênh, nhưng không thể vượt quá những gì bản cài đặt Claude GitHub App được phép thấy. Lựa chọn đó được thực hiện trên GitHub, ở phía trên mọi bundle. Các repo cũ nằm trong đó; repo mới có lẽ chưa từng được thêm, nên một owner bên GitHub phải mở rộng danh sách. A sai vì phạm vi hẹp hơn được phép thêm repo của riêng nó ngoài phần của workspace. B sai vì trong kênh, Claude Tag làm việc qua GitHub App của chính nó, không qua tài khoản của người hỏi. C sai vì nhà thiết kế đã dùng thread mới, mở sau khi bundle được sửa."
+   }
+  },
+  {
+   "id": "d2-q125",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A shipyard's planning assistant holds one conversation per vessel for weeks. Conversations work well for a long time and then every new message fails. The error handler treats this like a network fault: it waits and sends the same request again, which fails each time, until a planner gives up and starts over with none of the earlier decisions. Usage logs show that input size grew steadily up to the failure. Which change addresses the cause while keeping conversations going?",
+    "vi": "Trợ lý lập kế hoạch của một xưởng đóng tàu giữ một hội thoại cho mỗi con tàu trong nhiều tuần. Hội thoại chạy tốt một thời gian dài rồi mọi tin nhắn mới đều lỗi. Bộ xử lý lỗi coi đây như sự cố mạng: chờ rồi gửi lại đúng request đó, lần nào cũng lỗi, cho đến khi người lập kế hoạch bỏ cuộc và bắt đầu lại mà mất hết các quyết định trước đó. Log sử dụng cho thấy kích thước đầu vào tăng đều cho đến lúc lỗi. Thay đổi nào xử lý đúng nguyên nhân mà vẫn duy trì được hội thoại?"
+   },
+   "options": [
+    {
+     "en": "Increase the waiting time between retries, so that the service has time to recover.",
+     "vi": "Tăng thời gian chờ giữa các lần retry, để dịch vụ có thời gian hồi phục."
+    },
+    {
+     "en": "Cache the message history, so that old turns stop filling the window.",
+     "vi": "Cache lịch sử tin nhắn, để các lượt cũ thôi chiếm context window."
+    },
+    {
+     "en": "Turn on server-side compaction, which summarizes old turns past a threshold.",
+     "vi": "Bật server-side compaction, tính năng tóm tắt các lượt cũ khi vượt một ngưỡng."
+    },
+    {
+     "en": "Load every design document at the start, so that later turns need fewer tool calls.",
+     "vi": "Nạp sẵn mọi tài liệu thiết kế ngay từ đầu, để các lượt sau cần ít lời gọi tool hơn."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. A request fails once the context window is full, and steady growth up to the failure points there. Compaction summarizes older turns when the input crosses a threshold, so the conversation continues with its decisions in shortened form. A is wrong because the same oversized request will fail however long you wait. B is wrong because caching lowers the cost of repeated content; that content is still part of what Claude sees and still fills the window. D is wrong because loading everything up front fills the window sooner, the opposite of loading only what is needed now.",
+    "vi": "C đúng. Request sẽ lỗi khi context window đã đầy, và việc đầu vào tăng đều cho đến lúc lỗi chỉ đúng vào đó. Compaction tóm tắt các lượt cũ khi đầu vào vượt ngưỡng, nên hội thoại chạy tiếp với các quyết định ở dạng rút gọn. A sai vì cùng một request quá lớn thì chờ bao lâu cũng lỗi. B sai vì caching giảm chi phí của nội dung lặp lại; nội dung ấy vẫn là thứ Claude nhìn thấy và vẫn chiếm chỗ trong window. D sai vì nạp hết từ đầu làm window đầy sớm hơn, ngược với cách chỉ nạp thứ đang cần."
+   },
+   "lesson": "489374"
+  },
+  {
+   "id": "d2-q126",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489390",
+   "stem": {
+    "en": "A facilities company wants its assistant to use a ticketing vendor's remote MCP server through the Messages API. The engineer adds an entry under mcp_servers with the type, the server's URL, a name and a valid token. The tools list still holds only two in-house tools. The integration does not work, and Claude never uses a ticketing tool. The vendor confirms that the server is healthy and that other customers use it in the same way. What is missing?",
+    "vi": "Một công ty quản lý tòa nhà muốn trợ lý của mình dùng MCP server từ xa của nhà cung cấp phần mềm ticket qua Messages API. Kỹ sư thêm một mục dưới mcp_servers gồm type, URL của server, tên và token hợp lệ. Danh sách tools vẫn chỉ có hai tool nội bộ. Phần tích hợp không hoạt động, và Claude không bao giờ dùng tool ticket. Nhà cung cấp xác nhận server vẫn khỏe và các khách hàng khác dùng theo cùng cách. Còn thiếu gì?"
+   },
+   "options": [
+    {
+     "en": "A handwritten JSON schema in the tools list for every tool that the vendor's server offers.",
+     "vi": "Một JSON schema viết tay trong danh sách tools cho từng tool mà server của nhà cung cấp có."
+    },
+    {
+     "en": "A handler in the tool loop that forwards each ticketing call from Claude to the vendor's API.",
+     "vi": "Một trình xử lý trong vòng lặp tool để chuyển từng lệnh gọi ticket của Claude tới API của nhà cung cấp."
+    },
+    {
+     "en": "An mcp_toolset entry in the tools list that refers to the server by the name it was given.",
+     "vi": "Một mục mcp_toolset trong danh sách tools, trỏ tới server bằng đúng tên đã đặt cho nó."
+    },
+    {
+     "en": "A sentence in the system prompt that names the server and asks Claude to connect to it.",
+     "vi": "Một câu trong system prompt nêu tên server và yêu cầu Claude kết nối tới đó."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Two parts work together: mcp_servers declares the connection, and an mcp_toolset entry in the tools list grants Claude the tools of the server with that name. Here only the first part exists. A is wrong because Claude learns the tools and their schemas from the server itself; avoiding handwritten schemas is one of the benefits of MCP. B is wrong because it would rebuild the vendor's integration as in-house code, which the company would then have to maintain. D is wrong because a prompt cannot grant tools; access is configured in the request.",
+    "vi": "C đúng. Hai phần phải đi cùng nhau: mcp_servers khai báo kết nối, còn một mục mcp_toolset trong danh sách tools cấp cho Claude các tool của server mang tên đó. Ở đây mới chỉ có phần thứ nhất. A sai vì Claude tự biết các tool và schema từ chính server; không phải viết schema bằng tay là một lợi ích của MCP. B sai vì như vậy là dựng lại phần tích hợp của nhà cung cấp thành mã nội bộ, rồi công ty phải tự bảo trì. D sai vì prompt không cấp được tool; quyền truy cập được cấu hình trong yêu cầu."
+   }
+  },
+  {
+   "id": "d2-q127",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A news-monitoring firm wants a standby for its research agent. The agent runs on the Claude API and depends on the web search tool and on programmatic tool calling to keep long lookups cheap. The plan is to switch to the same model on a different cloud platform during an outage. The runbook covers credentials and endpoints, and its author argues that nothing else can differ because the model is the same. What should the team add before relying on this plan?",
+    "vi": "Một công ty theo dõi tin tức muốn có phương án dự phòng cho agent nghiên cứu. Agent chạy trên Claude API và phụ thuộc vào web search tool cùng programmatic tool calling để các chuỗi tra cứu dài không tốn kém. Kế hoạch là chuyển sang cùng model trên một nền tảng cloud khác khi có sự cố. Runbook đã có phần credential và endpoint, và tác giả cho rằng không thể có gì khác nữa vì model giống nhau. Nhóm nên bổ sung gì trước khi trông cậy vào kế hoạch này?"
+   },
+   "options": [
+    {
+     "en": "A larger retry budget on the main platform, so that a switch to the standby is needed less often.",
+     "vi": "Hạn mức retry lớn hơn trên nền tảng chính, để bớt phải chuyển sang nền tảng dự phòng."
+    },
+    {
+     "en": "A check that the standby platform offers both features, with a plan for whatever is missing.",
+     "vi": "Bước kiểm tra nền tảng dự phòng có đủ hai tính năng, kèm phương án cho phần thiếu."
+    },
+    {
+     "en": "A prompt note telling Claude to use its own knowledge whenever search is missing.",
+     "vi": "Ghi chú trong prompt bảo Claude dùng kiến thức sẵn có mỗi khi thiếu tính năng tìm kiếm."
+    },
+    {
+     "en": "A stronger model on the standby side, to make up for any tools that do not work there.",
+     "vi": "Một model mạnh hơn ở phía dự phòng, để bù cho những tool không chạy được ở đó."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. Features belong to the platform as well as to the model: some cloud platforms have no web search, and programmatic tool calling runs only on some of them. The standby must be checked for both, and the gaps planned for, before an outage. A is wrong because it only delays the switch and leaves the untested gap in place. C is wrong because Claude does not know anything newer than its training, which is exactly what a news agent needs to look up. D is wrong because a more capable model still cannot call a tool that the platform does not provide.",
+    "vi": "B đúng. Tính năng gắn với nền tảng chứ không chỉ với model: không phải nền tảng cloud nào cũng có web search, và programmatic tool calling chỉ chạy trên một số nền tảng. Phải kiểm tra phía dự phòng cho cả hai và tính trước phần còn thiếu, trước khi sự cố xảy ra. A sai vì chỉ trì hoãn việc chuyển đổi, khoảng hở chưa kiểm tra vẫn còn đó. C sai vì Claude không biết những gì mới hơn dữ liệu huấn luyện, mà đó đúng là thứ một agent tin tức cần tra cứu. D sai vì model mạnh hơn vẫn không gọi được tool mà nền tảng không cung cấp."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d2-q128",
+   "skill": "d2s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "lesson": "489367",
+   "stem": {
+    "en": "A payroll provider's pipeline lets Claude Code release to staging through an MCP server defined in the project's .mcp.json. Central IT then puts managed settings on every runner, with allowManagedHooksOnly and allowManagedMcpServersOnly turned on. The team had already moved its release hook into the managed settings, and that hook is active. Since the change, however, the job reports that it has no deployment tools at all. The .mcp.json file and the staging token are unchanged. What should be done?",
+    "vi": "Pipeline của một nhà cung cấp dịch vụ tính lương cho Claude Code phát hành lên staging qua một MCP server khai báo trong .mcp.json của dự án. Sau đó IT trung tâm đặt managed settings lên mọi runner, bật allowManagedHooksOnly và allowManagedMcpServersOnly. Nhóm đã kịp chuyển hook phát hành vào managed settings, và hook đó đang hoạt động. Tuy nhiên, từ khi thay đổi, job báo rằng nó không có tool triển khai nào. File .mcp.json và token staging không đổi. Nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Have IT add the staging deployment server to the allowlist in the managed settings.",
+     "vi": "Nhờ IT thêm server triển khai staging vào allowlist trong managed settings."
+    },
+    {
+     "en": "List each of the server's tools in the job's --allowedTools option and run the job again.",
+     "vi": "Liệt kê từng tool của server trong tùy chọn --allowedTools của job rồi chạy lại."
+    },
+    {
+     "en": "Issue a new staging token, because managed settings make the earlier tokens invalid.",
+     "vi": "Cấp token staging mới, vì managed settings làm cho các token trước đó hết hiệu lực."
+    },
+    {
+     "en": "Move the server's definition into a hook, since only hooks are read on these runners.",
+     "vi": "Chuyển phần khai báo server vào một hook, vì các runner này chỉ còn đọc hook."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The two settings are separate locks. The team satisfied the one for hooks, but with managed MCP servers only, a server defined in the project counts only if it is also on the managed allowlist. Until IT adds it there, its tools never appear. B is wrong because that option pre-approves calls to tools that exist; it cannot bring back a server that policy has excluded. C is wrong because these settings do not touch tokens, and a bad token would cause refused calls, not missing tools. D is wrong because a hook reacts to events and cannot provide deployment tools.",
+    "vi": "A đúng. Hai thiết lập này là hai ổ khóa riêng. Nhóm đã đáp ứng ổ khóa về hook, nhưng khi chỉ cho phép MCP server được quản lý, server khai báo trong dự án chỉ được tính nếu cũng có trong allowlist của managed settings. IT chưa thêm vào thì các tool của nó không xuất hiện. B sai vì tùy chọn đó duyệt trước lệnh gọi tới những tool đang có; nó không đưa lại được một server đã bị chính sách loại ra. C sai vì các thiết lập này không động đến token, và token hỏng sẽ khiến lệnh gọi bị từ chối chứ không làm mất tool. D sai vì hook phản ứng với sự kiện, không cung cấp được tool triển khai."
+   }
+  },
+  {
+   "id": "d2-q129",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "At a sportswear retailer, Claude Tag in the merchandising channel begins to answer requests with a note that it has to pause for a short, stated wait. It happens in busy hours and clears by itself within minutes. The Usage page shows the channel at 41% of its monthly limit and the organization at 38%. A manager has asked an Owner to double the channel's spend limit. What should the Owner conclude?",
+    "vi": "Tại một hãng bán lẻ đồ thể thao, Claude Tag trong kênh ngành hàng bắt đầu trả lời các yêu cầu bằng ghi chú rằng nó phải tạm dừng trong một khoảng chờ ngắn được nêu rõ. Chuyện này xảy ra vào giờ cao điểm và tự hết sau vài phút. Trang Usage cho thấy kênh mới dùng 41% hạn mức tháng và cả tổ chức mới dùng 38%. Một quản lý đề nghị Owner tăng gấp đôi hạn mức chi tiêu của kênh. Owner nên kết luận thế nào?"
+   },
+   "options": [
+    {
+     "en": "The channel limit is binding, so doubling it will let the requests go through at once.",
+     "vi": "Hạn mức của kênh đang là ràng buộc, nên tăng gấp đôi sẽ cho các yêu cầu đi qua ngay."
+    },
+    {
+     "en": "A throughput limit is binding, so more spend headroom will not remove the pauses.",
+     "vi": "Giới hạn throughput đang là ràng buộc, nên nới hạn mức chi tiêu không làm hết các lần tạm dừng."
+    },
+    {
+     "en": "The usage balance is empty, so the organization has to buy more credits before peak hours.",
+     "vi": "Số dư sử dụng đã cạn, nên tổ chức phải mua thêm credit trước giờ cao điểm."
+    },
+    {
+     "en": "The organization limit is binding, so raise that one and leave the channel limit alone.",
+     "vi": "Hạn mức của tổ chức đang là ràng buộc, nên hãy nâng nó và giữ nguyên hạn mức của kênh."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. A reply that names a short wait, during busy hours and with both budgets far from full, points to the separate throughput limit. Raising a spend limit does not clear it. A is wrong because the channel stands at 41%, and a spend limit would block new work until it is raised or the month resets, not for a few minutes. C is wrong because an empty balance leaves Claude Tag silent until it is funded; it does not recover by itself. D is wrong for the same reason as A: at 38%, the organization limit is not what stops the work.",
+    "vi": "B đúng. Phản hồi nêu một khoảng chờ ngắn, vào giờ cao điểm, khi cả hai ngân sách còn xa mức đầy, chỉ đến giới hạn throughput riêng biệt. Nâng hạn mức chi tiêu không gỡ được nó. A sai vì kênh mới ở mức 41%, và hạn mức chi tiêu sẽ chặn việc mới cho đến khi được nâng hoặc sang tháng, chứ không chỉ vài phút. C sai vì hết số dư thì Claude Tag im lặng cho đến khi được nạp tiền, không tự hồi phục. D sai cùng lý do với A: ở mức 38%, hạn mức tổ chức không phải thứ chặn công việc."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d2-q130",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An airline caterer gives every Slack channel that uses Claude Tag its own monthly spend limit. On the 24th, Claude Tag declines new work in the menu-planning channel, which has used only 30% of its limit. Two hours later the logistics channel, at 55%, is refused as well. The number of channels has tripled since the limits were first set, and nobody has changed any limit since. Requesters are told that a limit was reached. Where should the admin look first?",
+    "vi": "Một công ty cung cấp suất ăn hàng không đặt hạn mức chi tiêu tháng riêng cho mỗi kênh Slack có dùng Claude Tag. Ngày 24, Claude Tag từ chối việc mới ở kênh lên thực đơn, dù kênh này mới dùng 30% hạn mức. Hai giờ sau, kênh hậu cần đang ở mức 55% cũng bị từ chối. Số kênh đã tăng gấp ba kể từ khi đặt hạn mức lần đầu, và từ đó chưa ai đổi hạn mức nào. Người yêu cầu được báo rằng đã chạm một hạn mức. Quản trị viên nên xem ở đâu trước tiên?"
+   },
+   "options": [
+    {
+     "en": "The limits of the two channels, which are set too low for month-end work.",
+     "vi": "Hạn mức của hai kênh đó, vốn đặt quá thấp so với khối lượng cuối tháng."
+    },
+    {
+     "en": "The Respond automatically switch, which stops replies once a channel gets busy.",
+     "vi": "Công tắc Respond automatically, thứ ngừng trả lời khi kênh trở nên bận rộn."
+    },
+    {
+     "en": "The access bundles of the two channels, which may have lost a credential.",
+     "vi": "Các access bundle của hai kênh đó, vốn có thể đã mất một credential."
+    },
+    {
+     "en": "The organization-wide limit, which the spend of every channel counts toward.",
+     "vi": "Hạn mức toàn tổ chức, nơi chi tiêu của mọi kênh đều được tính vào."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Each channel's spend is measured twice, against its own limit and against the organization's, and new work is declined when either is reached. Channels well under their own limits that are refused on the same day, after the channel count tripled, point to the shared ceiling. A is wrong because 30% and 55% show that neither channel limit is binding. B is wrong because that switch decides whether Claude Tag replies without a mention; it does not produce a limit message. C is wrong because a missing credential would make a tool call fail, not cause a refusal that names a limit.",
+    "vi": "D đúng. Chi tiêu của kênh được tính vào hai hạn mức cùng lúc, của chính kênh và của tổ chức, và việc mới bị từ chối khi chạm một trong hai. Các kênh còn xa hạn mức riêng mà bị từ chối trong cùng ngày, sau khi số kênh tăng gấp ba, chỉ đến cái trần dùng chung. A sai vì mức 30% và 55% cho thấy hạn mức kênh chưa phải là ràng buộc. B sai vì công tắc đó quyết định Claude Tag có trả lời khi không được mention hay không, chứ không tạo ra thông báo về hạn mức. C sai vì thiếu credential sẽ làm lời gọi tool lỗi, không gây ra lời từ chối nêu hạn mức."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d2-q131",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "lesson": "489392",
+   "stem": {
+    "en": "A logistics group on an Enterprise plan uses Claude Tag. The only Owner is away this week, and Rosa, who holds the built-in Admin role, covers for her. On Monday the customs channel stops taking new work because it has reached its own monthly limit, although the organization's limit has plenty of room. The same team also needs a new access bundle attached to its channel. A colleague, Emil, has a custom role with the Claude Tag Admin permission. Which TWO statements should guide Rosa? (Choose TWO.)",
+    "vi": "Một tập đoàn logistics dùng gói Enterprise có triển khai Claude Tag. Owner duy nhất vắng mặt tuần này, và Rosa, người giữ vai trò Admin có sẵn, thay cô ấy. Sáng thứ Hai, kênh hải quan ngừng nhận việc mới vì đã chạm hạn mức tháng của riêng kênh, dù hạn mức của tổ chức còn nhiều. Cùng nhóm đó cũng cần gắn một access bundle mới vào kênh. Một đồng nghiệp, Emil, có vai trò tùy chỉnh với quyền Claude Tag Admin. HAI nhận định nào nên định hướng cho Rosa? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Rosa can raise the customs channel's limit herself, on the Usage page.",
+     "vi": "Rosa có thể tự nâng hạn mức của kênh hải quan, trên trang Usage."
+    },
+    {
+     "en": "Rosa can attach the bundle herself, since the Admin role covers access settings as well.",
+     "vi": "Rosa có thể tự gắn bundle, vì vai trò Admin cũng bao gồm các thiết lập truy cập."
+    },
+    {
+     "en": "The channel's members can raise their limit from the Configure link in a reply.",
+     "vi": "Thành viên kênh có thể nâng hạn mức của mình từ link Configure trong một câu trả lời."
+    },
+    {
+     "en": "Emil can attach the new bundle, so this does not have to wait for the Owner.",
+     "vi": "Emil có thể gắn bundle mới, nên việc này không phải đợi Owner quay lại."
+    },
+    {
+     "en": "Both changes have to wait, because Claude Tag settings can only be changed by an Owner.",
+     "vi": "Cả hai thay đổi đều phải đợi, vì chỉ Owner mới đổi được thiết lập của Claude Tag."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A and D are correct. Spend limits are the exception among Claude Tag controls: an Admin as well as an Owner can set them on the Usage page, so Rosa can unblock the channel. Access bundles are outside the built-in Admin role, but on Enterprise a person with the Claude Tag Admin permission can create and attach them, so Emil can do it. B is wrong because the built-in Admin role cannot manage bundles. C is wrong because the Configure page holds that channel's behavior, instructions and plugins, not its budget. E is wrong because some controls do stay with Owners, such as pairing a workspace, but neither of these two is among them.",
+    "vi": "A và D đúng. Hạn mức chi tiêu là ngoại lệ trong các quyền kiểm soát của Claude Tag: cả Admin lẫn Owner đều đặt được trên trang Usage, nên Rosa có thể gỡ nghẽn cho kênh. Access bundle nằm ngoài vai trò Admin có sẵn, nhưng trên gói Enterprise, người có quyền Claude Tag Admin tạo và gắn được, nên Emil làm được. B sai vì vai trò Admin có sẵn không quản lý được bundle. C sai vì trang Configure chứa cách ứng xử, instructions và plugin của kênh, không chứa ngân sách. E sai vì đúng là có vài quyền chỉ thuộc về Owner, như ghép nối workspace, nhưng hai việc này không nằm trong số đó."
+   }
+  },
+  {
+   "id": "d2-q132",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A railway's incident-chatter channel carries about 2,000 messages a day, mostly status updates between people. Claude Tag is active there, and the channel has used up its monthly limit by the 12th twice in a row. Analytics shows that nearly all the spend comes from sessions that Claude Tag started on its own, and staff say that few of those replies were useful. Requests that mention Claude directly are rare but valued. Which step should the channel's owner take first?",
+    "vi": "Kênh trao đổi sự cố của một công ty đường sắt có khoảng 2.000 tin nhắn mỗi ngày, phần lớn là cập nhật giữa người với người. Claude Tag đang hoạt động ở đó, và kênh đã dùng hết hạn mức tháng vào ngày 12 trong hai tháng liền. Analytics cho thấy gần như toàn bộ chi tiêu đến từ các session do Claude Tag tự khởi động, và nhân viên nói rất ít phản hồi trong số đó hữu ích. Các yêu cầu mention Claude trực tiếp thì hiếm nhưng được đánh giá cao. Người phụ trách kênh nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Turn off Respond automatically, so that Claude Tag works there only when it is mentioned.",
+     "vi": "Tắt Respond automatically, để Claude Tag chỉ làm việc ở đó khi được mention."
+    },
+    {
+     "en": "Raise the channel's limit, so that mentions still get answers late in the month.",
+     "vi": "Nâng hạn mức của kênh, để các mention vẫn được trả lời vào cuối tháng."
+    },
+    {
+     "en": "Remove Claude Tag from the channel, because the message volume there is too high for an agent.",
+     "vi": "Gỡ Claude Tag khỏi kênh, vì lượng tin nhắn ở đó quá lớn đối với một agent."
+    },
+    {
+     "en": "Mute each noisy thread as it appears, so that the unneeded sessions end sooner.",
+     "vi": "Tắt tiếng từng luồng ồn ào khi nó xuất hiện, để các session không cần thiết kết thúc sớm hơn."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. The spend comes from sessions that Claude Tag starts by following every message. In a busy channel whose automatic replies help few people, switching them off is the first lever, before the limit, and a mention still gets a reply. B is wrong because it funds the same low-value sessions and leaves the cause in place. C is wrong because it also removes the direct requests that staff value. D is wrong because muting works per thread and after a session has already started, so in a channel with 2,000 messages a day it never catches up.",
+    "vi": "A đúng. Chi tiêu đến từ các session mà Claude Tag tự khởi động khi theo dõi mọi tin nhắn. Nơi khối lượng lớn mà giá trị thấp, tắt trả lời tự động là đòn bẩy đầu tiên, trước cả hạn mức, và mention vẫn được trả lời. B sai vì chỉ rót tiền cho chính những session ít giá trị đó, nguyên nhân vẫn còn. C sai vì bỏ luôn cả các yêu cầu trực tiếp mà nhân viên đánh giá cao. D sai vì tắt tiếng chỉ áp dụng cho từng luồng và sau khi session đã khởi động, nên trong kênh 2.000 tin mỗi ngày sẽ không bao giờ theo kịp."
+   },
+   "lesson": "489392"
+  },
+  {
+   "id": "d2-q133",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489392",
+   "stem": {
+    "en": "A travel agency on a Team plan sets up Claude Tag in an afternoon. The pairing code is accepted, the public channels are selected, and the launch completes. To save time, the Owner skips one setup screen that asks for a payment, planning to return to it later. The next morning, staff mention Claude in four different channels. Nothing comes back: no answer, no error and no notice of any kind. What is the most likely cause?",
+    "vi": "Một công ty du lịch dùng gói Team thiết lập Claude Tag trong một buổi chiều. Mã ghép nối được chấp nhận, các kênh công khai được chọn, và bước ra mắt hoàn tất. Để tiết kiệm thời gian, Owner bỏ qua một màn hình thiết lập yêu cầu thanh toán, định quay lại sau. Sáng hôm sau, nhân viên nhắc tên Claude ở bốn kênh khác nhau. Không có gì trả về: không câu trả lời, không lỗi và không thông báo nào. Nguyên nhân nhiều khả năng nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "The channels have reached their default monthly limit, so new work is being declined.",
+     "vi": "Các kênh đã chạm hạn mức tháng mặc định, nên việc mới đang bị từ chối."
+    },
+    {
+     "en": "No tool has been connected yet, and Claude Tag stays quiet until it has a connection.",
+     "vi": "Chưa có công cụ nào được kết nối, và Claude Tag im lặng cho đến khi có kết nối."
+    },
+    {
+     "en": "The pairing code expired overnight, so the workspace has to be paired a second time.",
+     "vi": "Mã ghép nối đã hết hạn qua đêm, nên phải ghép nối workspace thêm một lần nữa."
+    },
+    {
+     "en": "The organization's usage balance is empty, and channel work draws on that balance.",
+     "vi": "Số dư sử dụng của tổ chức đang trống, mà việc trong kênh trừ vào đó."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Channel work is paid from the organization's usage balance. The credits screen may be skipped during setup, but on a Team plan Claude Tag then answers nothing in channels while the balance is empty, and the fix is to load credits on the Usage page. A is wrong because nothing has been spent yet, and at a limit Claude Tag tells the requester in the thread. B is wrong because it can answer without outside connections; it just cannot reach those tools. C is wrong because the code only has to be fresh at the moment it is redeemed; once accepted, the pairing stays.",
+    "vi": "D đúng. Công việc trong kênh được trả từ số dư sử dụng của tổ chức. Có thể bỏ qua màn hình nạp tiền khi thiết lập, nhưng trên gói Team, Claude Tag sẽ im lặng trong các kênh cho đến khi số dư được nạp, và cách sửa là nạp tiền trên trang Usage. A sai vì chưa có gì được chi, và khi chạm hạn mức thì Claude Tag báo cho người yêu cầu ngay trong thread. B sai vì nó vẫn trả lời được khi không có kết nối bên ngoài; nó chỉ không chạm tới các công cụ đó. C sai vì mã chỉ cần còn hạn vào lúc được nhập; đã được chấp nhận thì việc ghép nối vẫn giữ nguyên."
+   }
+  },
+  {
+   "id": "d2-q134",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A publishing house has an Enterprise agreement with pooled consumption. Eight groups have monthly spend caps; the new audio-production group was added in a hurry without one. In its first month, that group ran long agentic jobs and used 60% of the pool, and leaders of other groups now worry about their own work. Someone suggests that buying more member seats would enlarge each group's share. What most directly protects the other groups?",
+    "vi": "Một nhà xuất bản có thỏa thuận Enterprise với mức tiêu thụ dùng chung. Tám nhóm có hạn mức chi tiêu tháng; nhóm sản xuất âm thanh mới được thêm vội nên chưa có. Ngay tháng đầu, nhóm này chạy các tác vụ agentic dài và dùng 60% phần chung, khiến trưởng các nhóm khác lo cho công việc của mình. Có người đề xuất mua thêm seat để phần của mỗi nhóm lớn hơn. Biện pháp nào bảo vệ các nhóm khác trực tiếp nhất?"
+   },
+   "options": [
+    {
+     "en": "Buy more seats for the smaller groups, since each seat reserves part of the pool.",
+     "vi": "Mua thêm seat cho các nhóm nhỏ, vì mỗi seat giữ trước một phần của mức dùng chung."
+    },
+    {
+     "en": "Add an organization instruction asking for shorter answers.",
+     "vi": "Thêm chỉ dẫn cấp tổ chức, đề nghị trả lời ngắn hơn."
+    },
+    {
+     "en": "Lower the caps of the other eight groups, so that more of the pool stays free.",
+     "vi": "Hạ hạn mức của tám nhóm còn lại, để phần dùng chung còn trống nhiều hơn."
+    },
+    {
+     "en": "Set a spend cap for the audio group, since an uncapped level is unlimited.",
+     "vi": "Đặt hạn mức chi tiêu cho nhóm âm thanh, vì cấp nào không đặt thì không giới hạn."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Consumption is pooled across the organization, so one group's heavy month draws from everyone. Caps are optional, and a level without one is unlimited, so the missing cap is the gap to close. A is wrong because seats are a per-member platform fee; consumption, not headcount, drives usage, and a seat reserves nothing. B is wrong because instructions are soft steering, not a limit, and the load here comes from long agentic jobs. C is wrong because it restricts the groups that need protection while the uncapped one can still drain the pool.",
+    "vi": "D đúng. Mức tiêu thụ được dùng chung trong toàn tổ chức, nên một nhóm dùng nhiều sẽ rút vào phần của tất cả. Hạn mức là tùy chọn, cấp nào không đặt thì không giới hạn, nên hạn mức còn thiếu chính là lỗ hổng cần bịt. A sai vì seat là phí nền tảng theo thành viên; thứ quyết định mức dùng là lượng tiêu thụ chứ không phải đầu người, và seat không giữ trước phần nào. B sai vì chỉ dẫn chỉ định hướng mềm, không phải giới hạn, mà tải ở đây đến từ tác vụ agentic dài. C sai vì siết đúng các nhóm cần được bảo vệ, trong khi nhóm không có hạn mức vẫn rút cạn được."
+   },
+   "lesson": "489382"
+  },
+  {
+   "id": "d2-q135",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "For the third month running, a hospital group's claims-coding team has hit its Claude spend cap and asked for more. The budget owner has approved each request within an hour because the team's work matters. Volume of coded claims has been flat all year. The budget owner now wants a rule for what to check before this fourth increase is approved. Which TWO checks belong in that rule? (Choose TWO.)",
+    "vi": "Tháng thứ ba liên tiếp, đội mã hóa hồ sơ bồi thường của một tập đoàn bệnh viện chạm hạn mức chi tiêu Claude và xin thêm. Người phụ trách ngân sách lần nào cũng duyệt trong vòng một giờ vì công việc của đội quan trọng. Khối lượng hồ sơ được mã hóa cả năm không đổi. Giờ người này muốn có quy tắc về những gì cần kiểm tra trước khi duyệt lần tăng thứ tư. HAI bước kiểm tra nào nên có trong quy tắc? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Whether routine work runs on the top model or at a high effort level.",
+     "vi": "Việc thường ngày có đang chạy trên model cao nhất hoặc ở mức effort cao hay không."
+    },
+    {
+     "en": "Whether the team's requests were approved before, which shows that the need is real.",
+     "vi": "Các yêu cầu trước của đội có được duyệt không, vì điều đó cho thấy nhu cầu là thật."
+    },
+    {
+     "en": "Whether the shared pool still has room this month to absorb the increase.",
+     "vi": "Mức dùng chung của tổ chức tháng này có còn đủ chỗ cho phần tăng thêm hay không."
+    },
+    {
+     "en": "Whether the request comes from a manager who is senior enough to sign for the amount.",
+     "vi": "Yêu cầu có đến từ một quản lý đủ thẩm quyền để ký cho số tiền đó hay không."
+    },
+    {
+     "en": "Whether the cap was set below what the team's real work needs, and should be re-based.",
+     "vi": "Hạn mức có được đặt thấp hơn nhu cầu công việc thật của đội và cần đặt lại hay không."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "A and E are correct. A repeated increase has two possible causes. Usage may be the symptom: with flat volume, an expensive default model or effort level on routine work is a prime suspect, and changing the setting fixes it. Or the cap was simply too low and blocks real work, in which case it should be re-based once. B is wrong because past approvals were automatic, so they prove nothing. C is wrong because room in the pool shows that the increase can be paid for, not why it is needed. D is wrong because seniority shows who asks, not whether the spend is justified.",
+    "vi": "A và E đúng. Việc xin tăng lặp lại có hai nguyên nhân khả dĩ. Mức dùng có thể là triệu chứng: khi khối lượng không đổi, model mặc định đắt tiền hoặc effort cao cho việc thường ngày là nghi can hàng đầu, và đổi cài đặt sẽ khắc phục. Hoặc hạn mức đơn giản là quá thấp và chặn việc thật, khi đó nên đặt lại một lần cho đúng. B sai vì các lần duyệt trước là tự động nên không chứng minh gì. C sai vì mức dùng chung còn chỗ chỉ cho thấy có thể chi trả, không cho biết vì sao cần tăng. D sai vì cấp bậc cho biết ai xin, không cho biết khoản chi có chính đáng không."
+   },
+   "lesson": "489382"
+  },
+  {
+   "id": "d2-q136",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489384",
+   "stem": {
+    "en": "A ship registry's agent answers questions about vessels with one tool, get_vessel. Each call returns the whole record: more than ninety fields, including inspection notes. Most questions need two or three of these fields, and a typical run looks up twenty vessels. Claude picks the right tool and passes valid vessel numbers, but the team is close to its input-token ceiling, and tool results make up most of the input. What should the team change about the tool?",
+    "vi": "Agent của một cơ quan đăng ký tàu trả lời câu hỏi về tàu bằng một tool là get_vessel. Mỗi lệnh gọi trả về toàn bộ hồ sơ: hơn chín mươi trường, gồm cả ghi chú kiểm tra. Phần lớn câu hỏi chỉ cần hai hoặc ba trường, và một lượt chạy điển hình tra hai mươi tàu. Claude chọn đúng tool và truyền số hiệu tàu hợp lệ, nhưng nhóm sắp chạm trần token đầu vào, và kết quả tool chiếm phần lớn đầu vào. Nhóm nên thay đổi gì ở tool này?"
+   },
+   "options": [
+    {
+     "en": "Split it into several small tools that return one fact each, so that every result is short.",
+     "vi": "Tách thành nhiều tool nhỏ, mỗi tool trả về một dữ kiện, để kết quả nào cũng ngắn."
+    },
+    {
+     "en": "Add a parameter that lets Claude name the fields it needs, and return only those fields.",
+     "vi": "Thêm một tham số để Claude nêu các trường cần lấy, và chỉ trả về những trường đó."
+    },
+    {
+     "en": "Cut its description to one line, so that each request carries fewer tokens to begin with.",
+     "vi": "Rút mô tả của tool còn một dòng, để mỗi yêu cầu mang ít token hơn ngay từ đầu."
+    },
+    {
+     "en": "Lower max_tokens on each request, so that long vessel records no longer fit in the reply.",
+     "vi": "Giảm max_tokens ở mỗi yêu cầu, để các hồ sơ tàu dài không còn nằm vừa trong phản hồi."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The load comes from what the tool returns, so the tool should return less. A parameter with a list of allowed fields lets Claude ask for the two or three facts in question, and the description can say to leave it out when the full record is needed. A is wrong because thin tools that each return one fact overlap, make Claude guess between them, and need several calls for one question. C is wrong because the description is a small part of the input, and shortening it harms tool choice, which works well today. D is wrong because max_tokens limits what Claude writes, not the size of the results that it is sent.",
+    "vi": "B đúng. Phần nặng đến từ những gì tool trả về, nên tool phải trả về ít hơn. Một tham số kèm danh sách trường được phép giúp Claude chỉ hỏi hai hoặc ba dữ kiện cần thiết, và mô tả có thể dặn bỏ trống khi cần cả hồ sơ. A sai vì các tool mỏng chỉ trả một dữ kiện sẽ chồng lấn nhau, khiến Claude phải đoán và cần nhiều lệnh gọi cho một câu hỏi. C sai vì mô tả chỉ là phần nhỏ của đầu vào, và rút ngắn nó làm hại việc chọn tool, vốn đang tốt. D sai vì max_tokens giới hạn những gì Claude viết ra, không giới hạn kích thước kết quả được gửi cho nó."
+   }
+  },
+  {
+   "id": "d2-q137",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A tax-preparation firm uses a self-serve Enterprise plan. On the busiest day of the season, Claude usage stopped for every group at the same moment. No group or member had reached a cap, and no setting had been changed. The operations lead, who came from a company with a sales-assisted contract, had expected any extra usage to appear on the next monthly bill. What should the firm do to plan capacity for the next peak?",
+    "vi": "Một công ty khai thuế dùng gói Enterprise tự phục vụ. Vào ngày bận rộn nhất mùa thuế, việc dùng Claude dừng lại với mọi nhóm cùng một lúc. Không nhóm hay thành viên nào chạm hạn mức, và không ai đổi cài đặt nào. Trưởng bộ phận vận hành, từng làm ở một công ty có hợp đồng qua đội bán hàng, cứ nghĩ phần dùng thêm sẽ nằm trong hóa đơn tháng sau. Công ty nên làm gì để lập kế hoạch năng lực cho đợt cao điểm tới?"
+   },
+   "options": [
+    {
+     "en": "Forecast the peak from past usage, and buy enough prepaid credits before it begins.",
+     "vi": "Dự báo đợt cao điểm từ mức dùng trước đây, và mua đủ credit trả trước khi nó bắt đầu."
+    },
+    {
+     "en": "Raise every group's cap, since a cap that is set too low stops all of the groups.",
+     "vi": "Nâng hạn mức của mọi nhóm, vì hạn mức đặt quá thấp sẽ làm tất cả các nhóm dừng lại."
+    },
+    {
+     "en": "Remove all caps for the season, so that the extra usage moves to the next bill.",
+     "vi": "Bỏ hết hạn mức trong mùa cao điểm, để phần dùng thêm được chuyển sang hóa đơn sau."
+    },
+    {
+     "en": "Add member seats before the peak, since the platform fee also covers the consumption.",
+     "vi": "Thêm seat trước đợt cao điểm, vì phí nền tảng cũng bao gồm phần tiêu thụ."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. On self-serve Enterprise, consumption is prepaid with credits and usage pauses when they run out. A stop for everyone at once, with no cap reached, fits an empty shared pool, so the remedy is to forecast and fund it in advance. B is wrong because no cap was reached, and a group's cap stops only that group. C is wrong because monthly billing in arrears belongs to sales-assisted contracts; without caps the credits would only drain faster. D is wrong because the member fee and the pooled consumption are charged separately, so seats add no usage.",
+    "vi": "A đúng. Với Enterprise tự phục vụ, mức tiêu thụ được trả trước bằng credit và việc sử dụng tạm dừng khi hết credit. Mọi người cùng dừng một lúc mà không chạm hạn mức nào khớp với việc phần dùng chung đã cạn, nên cách xử lý là dự báo và nạp trước. B sai vì chưa chạm hạn mức nào, và hạn mức của một nhóm chỉ dừng nhóm đó. C sai vì tính tiền sau theo tháng là của hợp đồng qua đội bán hàng; bỏ hạn mức chỉ khiến credit cạn nhanh hơn. D sai vì phí thành viên và mức tiêu thụ chung được tính riêng, thêm seat không thêm lượng dùng."
+   },
+   "lesson": "489382"
+  },
+  {
+   "id": "d2-q138",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "lesson": "489367",
+   "stem": {
+    "en": "At a telecom company, forty builds fail each day, and the on-call engineer used to be paged for nearly all of them. For a month, a pipeline job has had Claude read each failed build's log and post a cause. The platform lead must now report two figures: one that shows early whether the job takes work off people, and one that shows later whether software delivery as a whole improves. She wants both from systems that already record them. Which TWO should she choose? (Choose TWO.)",
+    "vi": "Tại một công ty viễn thông, mỗi ngày có bốn mươi bản build lỗi, và trước đây kỹ sư trực bị gọi cho gần như tất cả. Một tháng nay, một job trong pipeline cho Claude đọc log của từng bản build lỗi và đăng nguyên nhân. Trưởng nhóm nền tảng phải báo cáo hai số liệu: một số cho thấy sớm liệu job có đỡ việc cho con người không, và một số cho thấy về sau liệu việc phân phối phần mềm nói chung có tốt lên không. Cô muốn cả hai lấy từ hệ thống đã ghi sẵn. Cô nên chọn HAI số liệu nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "The number of times per day that the job started Claude, as counted by the CI platform.",
+     "vi": "Số lần mỗi ngày job khởi chạy Claude, theo số đếm của nền tảng CI."
+    },
+    {
+     "en": "The DORA measures, read from the tools that already build and deploy the software.",
+     "vi": "Các chỉ số DORA, đọc từ những công cụ vốn đã build và triển khai phần mềm."
+    },
+    {
+     "en": "The average length of the cause that Claude posts, taken from the comment history.",
+     "vi": "Độ dài trung bình của phần nguyên nhân Claude đăng, lấy từ lịch sử bình luận."
+    },
+    {
+     "en": "The engineers' opinion of the tool, collected in a survey at the end of the year.",
+     "vi": "Ý kiến của kỹ sư về công cụ, thu thập bằng một khảo sát vào cuối năm."
+    },
+    {
+     "en": "The proportion of broken builds explained with no engineer called, read from run logs.",
+     "vi": "Tỷ lệ bản build lỗi được giải thích mà không phải gọi kỹ sư, đọc từ log chạy."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "B and E are correct. The share of failures handled without paging a person moves first and measures exactly the work the job is meant to remove; the pipeline logs already hold it. The DORA measures move later and show whether delivery as a whole got better, and they can be read from systems that are in place anyway. A counts activity: the job starts on every failure, whether or not its answer helps. C describes the text, not its effect, and a longer explanation may be a worse one. D could be useful feedback, but it is neither early nor taken from a system that already records it.",
+    "vi": "B và E đúng. Tỷ lệ lỗi được xử lý mà không phải gọi người sẽ chuyển động trước và đo đúng phần việc mà job muốn gỡ bỏ; log pipeline đã có sẵn số này. Các chỉ số DORA chuyển động sau và cho thấy việc phân phối nói chung có tốt lên không, và có thể đọc từ những hệ thống vốn đã có. A đếm hoạt động: job chạy ở mọi lần lỗi, dù câu trả lời có giúp được hay không. C mô tả văn bản chứ không mô tả tác dụng, và lời giải thích dài hơn có thể lại tệ hơn. D có thể là phản hồi hữu ích, nhưng không sớm và cũng không lấy từ hệ thống đã ghi sẵn."
+   }
+  },
+  {
+   "id": "d2-q139",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489379",
+   "stem": {
+    "en": "A data team wants to install five plugins from its company marketplace on forty laptops. Last quarter a similar batch made sessions noticeably heavier from the first message, and the team had to remove plugins one by one to find the culprit. This time the lead wants to know, before anything is installed, roughly how much of the context each plugin will take. Where should she look?",
+    "vi": "Một nhóm dữ liệu muốn cài năm plugin từ marketplace của công ty lên bốn mươi laptop. Quý trước, một đợt tương tự làm các phiên nặng lên thấy rõ ngay từ tin nhắn đầu, và nhóm phải gỡ từng plugin một để tìm thủ phạm. Lần này trưởng nhóm muốn biết, trước khi cài bất cứ thứ gì, mỗi plugin sẽ chiếm khoảng bao nhiêu context. Cô nên xem ở đâu?"
+   },
+   "options": [
+    {
+     "en": "In each plugin's plugin.json, which has to state its name, version, author and token use.",
+     "vi": "Trong plugin.json của từng plugin, nơi bắt buộc ghi tên, phiên bản, tác giả và lượng token dùng."
+    },
+    {
+     "en": "In the marketplace itself, because a plugin is listed there only if its context use is low.",
+     "vi": "Ngay trên marketplace, vì plugin chỉ được đăng ở đó khi mức dùng context của nó thấp."
+    },
+    {
+     "en": "In each plugin's details in Claude Code, which show its contents and estimated context cost.",
+     "vi": "Trong phần chi tiết của plugin ở Claude Code, nơi hiện nội dung và lượng context ước tính."
+    },
+    {
+     "en": "In the usage page after a week of work, as context use cannot be known before installation.",
+     "vi": "Trong trang usage sau một tuần làm việc, vì không thể biết mức dùng context trước khi cài."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. Before installation, Claude Code shows what a plugin would add and estimates how much context it will cost. Reading the five details pages lets the lead compare the plugins and leave out a heavy one before it reaches any laptop. A is wrong because the manifest holds things like name, version, description and author, with only the name required, and it may be missing altogether. B is wrong because being listed says where a plugin can be found, not that it is light or has been checked. D repeats last quarter's method: it finds the cost only after forty people have paid it.",
+    "vi": "C đúng. Trước khi cài, Claude Code cho thấy plugin sẽ thêm những gì và ước tính nó tốn bao nhiêu context. Đọc năm trang chi tiết giúp trưởng nhóm so sánh và loại plugin nặng trước khi nó tới laptop nào. A sai vì manifest chứa những thứ như tên, phiên bản, mô tả và tác giả, trong đó chỉ có tên là bắt buộc, và có thể không có manifest. B sai vì được đăng chỉ cho biết tìm plugin ở đâu, không cho biết nó nhẹ hay đã được kiểm tra. D lặp lại cách của quý trước: chỉ biết chi phí sau khi bốn mươi người đã gánh nó."
+   }
+  },
+  {
+   "id": "d2-q140",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A patent-monitoring service calls Claude with the web search tool. Each question triggers several searches, and full pages of results enter the context although only a few paragraphs matter. The nightly run now hits its input-token ceiling after a third of the queue. The service is on an older version of the search tool, while its model supports the newer ones. Analysts say the sources are the right ones. Which change should the team test first?",
+    "vi": "Một dịch vụ theo dõi bằng sáng chế gọi Claude với web search tool. Mỗi câu hỏi kích hoạt nhiều lượt tìm kiếm, và nguyên các trang kết quả đi vào context dù chỉ vài đoạn là có ích. Lượt chạy hằng đêm giờ chạm trần input token khi mới xong một phần ba hàng đợi. Dịch vụ đang dùng phiên bản cũ của tool tìm kiếm, trong khi model của họ hỗ trợ các phiên bản mới hơn. Các chuyên viên nói rằng nguồn đã đúng. Nhóm nên thử thay đổi nào trước?"
+   },
+   "options": [
+    {
+     "en": "Cut allowed_domains down to a single site, so that each search brings back fewer and shorter pages.",
+     "vi": "Rút allowed_domains xuống còn đúng một trang, để mỗi lượt tìm kiếm mang về ít trang hơn và ngắn hơn."
+    },
+    {
+     "en": "Move to a search tool version with dynamic filtering, then compare input tokens per question.",
+     "vi": "Chuyển sang phiên bản tool tìm kiếm có dynamic filtering, rồi so sánh input token mỗi câu hỏi."
+    },
+    {
+     "en": "Write a handler that runs the searches, so that the results never enter the context.",
+     "vi": "Viết một handler tự chạy các lượt tìm kiếm, để kết quả không bao giờ đi vào context."
+    },
+    {
+     "en": "Start the nightly run with twice the workers, so that the queue is finished sooner.",
+     "vi": "Khởi động lượt chạy đêm với gấp đôi số worker, để hàng đợi xong sớm hơn."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The binding constraint is input made up of irrelevant search text. With dynamic filtering, Claude runs code that filters results so that only relevant content reaches the context, and the comparison shows whether it paid off. A is wrong because allowed_domains decides which sites may appear, not how much of a page is kept, and it would drop sources the analysts trust. C is wrong because web search is a server tool that needs no handler, and Claude still has to read whatever it answers from. D is wrong because more workers use the same ceiling faster.",
+    "vi": "B đúng. Điểm nghẽn là đầu vào chứa phần chữ tìm kiếm không liên quan. Với dynamic filtering, Claude chạy code lọc kết quả để chỉ nội dung liên quan đi vào context, và phép so sánh cho biết có hiệu quả hay không. A sai vì allowed_domains quyết định trang nào được xuất hiện, không quyết định giữ lại bao nhiêu phần của trang, lại loại mất nguồn mà chuyên viên tin dùng. C sai vì web search là server tool, không cần handler, và Claude vẫn phải đọc thứ mà nó dựa vào để trả lời. D sai vì thêm worker chỉ làm chạm cùng cái trần nhanh hơn."
+   },
+   "lesson": "489366"
+  },
+  {
+   "id": "d2-q141",
+   "skill": "d2s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489411",
+   "stem": {
+    "en": "A courier company's route assistant leaves drivers in front of a blank panel for up to ten seconds while Claude picks a tool and writes. The team wants to show a status line as soon as a tool is chosen. Its tool loop is well tested: it checks the stop reason, runs the tools and appends the turns, all from a finished response object. One engineer estimates three weeks to rebuild this loop around streaming events. How should the team make the change?",
+    "vi": "Trợ lý tuyến đường của một công ty chuyển phát để tài xế nhìn khung trống tới mười giây trong lúc Claude chọn tool và viết. Nhóm muốn hiện một dòng trạng thái ngay khi tool được chọn. Vòng lặp tool của họ đã được kiểm thử kỹ: nó xét stop reason, chạy tool và nối thêm các lượt, tất cả từ một đối tượng phản hồi hoàn chỉnh. Một kỹ sư ước tính cần ba tuần để dựng lại vòng lặp này quanh các event streaming. Nhóm nên thực hiện thay đổi thế nào?"
+   },
+   "options": [
+    {
+     "en": "Stream the request, show the status from events, and pass the final message to the same loop.",
+     "vi": "Stream yêu cầu, hiện trạng thái từ các event, rồi đưa final message vào chính vòng lặp cũ."
+    },
+    {
+     "en": "Rebuild the loop so that each step reacts to an event, since no finished response will exist.",
+     "vi": "Dựng lại vòng lặp để mỗi bước phản ứng với một event, vì sẽ không còn phản hồi hoàn chỉnh."
+    },
+    {
+     "en": "Send every request twice, once streamed for the screen and once unstreamed for the tool loop.",
+     "vi": "Gửi mỗi yêu cầu hai lần, một lần stream cho màn hình và một lần không stream cho vòng lặp tool."
+    },
+    {
+     "en": "Keep the request as it is, and show a timed series of status lines while the driver waits.",
+     "vi": "Giữ nguyên yêu cầu, và hiện lần lượt các dòng trạng thái theo thời gian trong khi tài xế chờ."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "A is correct. Streaming changes only the step that sends the request. Events serve the screen while Claude writes, and at the end the SDK's get_final_message() returns the same kind of object that a normal request returns, so stop-reason checks, tool runs and history stay as they are. B is wrong because a finished response does exist once the stream ends, so rewriting tested code adds risk without benefit. C is wrong because it pays for each turn twice, and the two responses may not choose the same tool. D is wrong because the screen would show guesses: the code still would not know which tool was chosen until the response is finished.",
+    "vi": "A đúng. Streaming chỉ thay đổi bước gửi yêu cầu. Các event phục vụ màn hình trong lúc Claude viết, và khi kết thúc, get_final_message() của SDK trả về cùng loại đối tượng như một yêu cầu thường, nên phần xét stop reason, chạy tool và lịch sử giữ nguyên. B sai vì khi stream kết thúc vẫn có phản hồi hoàn chỉnh, nên viết lại đoạn mã đã kiểm thử chỉ thêm rủi ro. C sai vì phải trả tiền hai lần cho mỗi lượt, và hai phản hồi có thể chọn tool khác nhau. D sai vì màn hình sẽ chỉ hiện phỏng đoán: mã vẫn không biết tool nào được chọn cho đến khi phản hồi hoàn chỉnh."
+   }
+  },
+  {
+   "id": "d2-q142",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "At an elevator manufacturer, engineers each run three Claude Code sessions in separate worktrees, but output has hardly risen. Telemetry shows that sessions spend most of their time waiting for someone to approve commands such as make build, make test and git status. Review queues are short, and model usage is well below its limits. The security lead insists that production releases must keep a human approval. Which change raises throughput and respects that rule?",
+    "vi": "Tại một hãng sản xuất thang máy, mỗi kỹ sư chạy ba session Claude Code trong các worktree riêng, nhưng sản lượng hầu như không tăng. Telemetry cho thấy các session dành phần lớn thời gian chờ ai đó duyệt những lệnh như make build, make test và git status. Hàng đợi review ngắn, và mức dùng model còn xa giới hạn. Trưởng nhóm bảo mật yêu cầu việc phát hành production phải giữ bước phê duyệt của con người. Thay đổi nào tăng throughput mà vẫn tôn trọng quy tắc đó?"
+   },
+   "options": [
+    {
+     "en": "Add three more sessions per engineer, so that some are working while others wait.",
+     "vi": "Thêm ba session cho mỗi kỹ sư, để có session làm việc trong khi session khác chờ."
+    },
+    {
+     "en": "Run every session with bypass permissions, and remind engineers about releases.",
+     "vi": "Chạy mọi session với bypass permissions, và nhắc kỹ sư lưu ý về việc phát hành."
+    },
+    {
+     "en": "Pre-approve the safe build commands, and keep the ask at the release step.",
+     "vi": "Duyệt trước các lệnh build an toàn, và giữ bước hỏi ở khâu phát hành."
+    },
+    {
+     "en": "Buy a higher usage limit, so that sessions catch up faster.",
+     "vi": "Mua hạn mức sử dụng cao hơn, để session bắt kịp nhanh hơn."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "C is correct. The binding constraint is people answering prompts, not model capacity or review. Pre-approving harmless commands removes that wait, while the human gate stays where the risk is, at the release. An approval inside the build phase puts a person on the critical path of all parallel sessions. A is wrong because more sessions create more prompts for the same person. B is wrong because bypass skips all checks and belongs only in isolated environments, and a reminder is not a gate. D is wrong because usage is already well below its limits.",
+    "vi": "C đúng. Điểm nghẽn là con người trả lời các lời nhắc, không phải năng lực model hay khâu review. Duyệt trước các lệnh vô hại sẽ bỏ được khoảng chờ này, còn cổng phê duyệt của con người vẫn ở nơi có rủi ro là khâu phát hành. Bước duyệt nằm trong giai đoạn build sẽ đặt một người vào đường găng của mọi session song song. A sai vì thêm session là thêm lời nhắc cho cùng một người. B sai vì bypass bỏ qua mọi kiểm tra và chỉ hợp với môi trường cách ly, còn lời nhắc nhở không phải là cổng chặn. D sai vì mức dùng vốn còn xa giới hạn."
+   },
+   "lesson": "489398"
+  },
+  {
+   "id": "d2-q143",
+   "skill": "d2s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A clinic group's records service sends updates every night to a partner laboratory whose old interface accepts only six connections at a time, a ceiling the laboratory cannot raise. A coding agent, asked to make the nightly job finish sooner, raised the number of parallel workers from four to forty. The laboratory refused most of the traffic, and the release was rolled back. Nothing in the repository mentions the ceiling. Which TWO actions best prevent a similar change from getting through again? (Choose TWO.)",
+    "vi": "Mỗi đêm, dịch vụ hồ sơ của một chuỗi phòng khám gửi dữ liệu cập nhật tới một phòng xét nghiệm đối tác, nơi có giao diện cũ chỉ nhận sáu kết nối cùng lúc, mức trần mà phòng xét nghiệm không nâng được. Một coding agent được yêu cầu làm cho job đêm xong sớm hơn đã tăng số worker song song từ bốn lên bốn mươi. Phòng xét nghiệm từ chối phần lớn lưu lượng, và bản phát hành phải rollback. Trong repository không có chỗ nào nhắc đến mức trần này. HAI hành động nào ngăn tốt nhất một thay đổi tương tự lọt qua lần nữa? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Add retries to the nightly job, so that refused updates get through eventually.",
+     "vi": "Thêm retry cho job đêm, để các cập nhật bị từ chối cuối cùng cũng đi qua."
+    },
+    {
+     "en": "Write the connection ceiling and the reason for it into CLAUDE.md.",
+     "vi": "Ghi mức trần kết nối và lý do của nó vào CLAUDE.md."
+    },
+    {
+     "en": "Rely on the rollback runbook, since it already restored service that night.",
+     "vi": "Dựa vào runbook rollback, vì nó đã khôi phục dịch vụ ngay trong đêm đó."
+    },
+    {
+     "en": "Add an eval that repeats the same request, and fails any run that exceeds six workers.",
+     "vi": "Thêm một eval lặp lại đúng yêu cầu đó, và đánh trượt lượt chạy nào vượt quá sáu worker."
+    },
+    {
+     "en": "Move the agent to a stronger model, which will work out such limits from the code.",
+     "vi": "Chuyển agent sang model mạnh hơn, vốn sẽ tự suy ra các giới hạn này từ code."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "B and D are correct. The agent and the reviewers could not respect a limit that was written nowhere. Recording it gives both the authoring session and the review something to check against, and an eval built from the incident catches the regression each time the suite runs. A is wrong because retries add load to a system that is already refusing traffic. C is wrong because rollback limits the damage after release; it does not stop the change from passing. E is wrong because the ceiling is not in the code or the repository, so a more capable model has nothing to infer it from.",
+    "vi": "B và D đúng. Agent lẫn người review không thể tôn trọng một giới hạn không được ghi ở đâu. Ghi nó ra giúp cả session viết code lẫn khâu review có căn cứ để đối chiếu, còn eval dựng từ sự cố sẽ bắt được lỗi tái phát mỗi khi bộ eval chạy. A sai vì retry dồn thêm tải lên hệ thống đang từ chối lưu lượng. C sai vì rollback chỉ hạn chế thiệt hại sau khi phát hành, không ngăn thay đổi lọt qua. E sai vì mức trần không có trong code hay repository, nên model mạnh hơn cũng chẳng có gì để suy ra."
+   },
+   "lesson": "489381"
+  },
+  {
+   "id": "d2-q144",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ferry company wants Claude to look at a queue of new incident reports every ten minutes and label each one. The team already uses a cloud scheduled task for a nightly dependency check and likes having nothing to host, so an engineer plans to build this the same way. The reports sit in a system inside the company network, and the labels feed a script that needs structured data. Which approach fits these requirements?",
+    "vi": "Một công ty phà muốn Claude xem hàng đợi báo cáo sự cố mới mỗi mười phút và gắn nhãn từng báo cáo. Nhóm đang dùng một cloud scheduled task để kiểm tra dependency hằng đêm và thích việc không phải tự host gì, nên một kỹ sư định làm việc này theo cùng cách. Các báo cáo nằm trong một hệ thống bên trong mạng công ty, và nhãn được đưa vào một script cần dữ liệu có cấu trúc. Cách làm nào phù hợp với các yêu cầu này?"
+   },
+   "options": [
+    {
+     "en": "Build a cloud scheduled task with a ten-minute cron schedule for the queue.",
+     "vi": "Tạo một cloud scheduled task với lịch cron mười phút một lần để xử lý hàng đợi."
+    },
+    {
+     "en": "Create ten cloud scheduled tasks, each of which labels one report per night.",
+     "vi": "Tạo mười cloud scheduled task, mỗi cái gắn nhãn một báo cáo mỗi đêm."
+    },
+    {
+     "en": "Keep an interactive session open, and ask an engineer to prompt it when needed.",
+     "vi": "Giữ một session tương tác luôn mở, và nhờ một kỹ sư ra lệnh khi cần."
+    },
+    {
+     "en": "Run claude -p with a JSON schema for its output, started by the company's own scheduler.",
+     "vi": "Chạy claude -p kèm JSON schema cho đầu ra, do bộ lập lịch của chính công ty khởi động."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "D is correct. Three requirements decide it: a ten-minute interval, data inside the company's environment, and structured output. Non-interactive mode runs from your own scheduler, in your network, and can constrain its output to a schema that the script reads. A is wrong because a recurring cloud schedule runs at most hourly, and the job needs the company's own environment. B is wrong because nightly labels miss the ten-minute need, and ten reports a night does not match a live queue. C is wrong because it puts a person back in charge of starting recurring work.",
+    "vi": "D đúng. Ba yêu cầu quyết định lựa chọn: chu kỳ mười phút, dữ liệu nằm trong môi trường công ty, và đầu ra có cấu trúc. Chế độ non-interactive chạy từ bộ lập lịch của bạn, trong mạng của bạn, và có thể ép đầu ra theo schema mà script đọc được. A sai vì lịch định kỳ trên cloud chạy nhiều nhất mỗi giờ một lần, mà job lại cần môi trường của công ty. B sai vì gắn nhãn hằng đêm không đáp ứng chu kỳ mười phút, và mười báo cáo mỗi đêm không khớp với một hàng đợi liên tục. C sai vì lại bắt một người phải khởi động công việc lặp đi lặp lại."
+   },
+   "lesson": "489402"
+  },
+  {
+   "id": "d2-q145",
+   "skill": "d2s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "lesson": "489392",
+   "stem": {
+    "en": "A property manager uses Claude Tag in twelve channels of one workspace, all on the most capable model. One channel receives hundreds of short repair requests a day, and Claude Tag only sorts them by trade and urgency. A trial has shown that a smaller model sorts them equally well. The Owner wants that saving, but the other eleven channels do complex contract work and must keep their current model. What should the Owner do?",
+    "vi": "Một công ty quản lý bất động sản dùng Claude Tag ở mười hai kênh của một workspace, tất cả chạy trên model mạnh nhất. Một kênh nhận hàng trăm yêu cầu sửa chữa ngắn mỗi ngày, và Claude Tag chỉ phân loại theo nghề và mức khẩn. Một đợt thử cho thấy model nhỏ hơn phân loại tốt tương đương. Owner muốn khoản tiết kiệm đó, nhưng mười một kênh còn lại làm việc hợp đồng phức tạp và phải giữ model hiện tại. Owner nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Change the model for the whole organization, then tell the other channels to ask for more.",
+     "vi": "Đổi model cho cả tổ chức, rồi dặn các kênh khác tự yêu cầu model mạnh hơn."
+    },
+    {
+     "en": "Set the smaller model on that channel's own page, and let the others go on inheriting theirs.",
+     "vi": "Đặt model nhỏ hơn trên trang của riêng kênh đó, và để các kênh khác tiếp tục kế thừa như cũ."
+    },
+    {
+     "en": "Write in that channel's instructions that a smaller model should be used to sort requests.",
+     "vi": "Ghi vào instructions của kênh đó rằng nên dùng model nhỏ hơn để phân loại yêu cầu."
+    },
+    {
+     "en": "Move the repair requests into a second workspace, since a model applies to a whole workspace.",
+     "vi": "Chuyển các yêu cầu sửa chữa sang workspace thứ hai, vì model áp dụng cho cả một workspace."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "B is correct. The model is a setting of each scope. A channel can have its own value, and scopes without one inherit from above, so a single change on this channel's page leaves the other eleven alone. It applies to new sessions, so the check should be made in a new thread. A is wrong because every channel that inherits would change along with the organization. C is wrong because instructions guide what Claude does in a session; they do not select the model that the session starts on. D is wrong because the setting exists per channel, so a second workspace only adds work.",
+    "vi": "B đúng. Model là một thiết lập của từng phạm vi. Kênh có thể có giá trị riêng, và phạm vi nào không có thì kế thừa từ trên, nên chỉ một thay đổi trên trang của kênh này là đủ mà không động đến mười một kênh kia. Nó áp dụng cho phiên mới, nên hãy kiểm tra trong thread mới. A sai vì mọi kênh đang kế thừa sẽ đổi theo tổ chức. C sai vì instructions hướng dẫn việc Claude làm trong phiên; chúng không chọn model mà phiên khởi đầu. D sai vì thiết lập này có ở cấp kênh, nên thêm workspace thứ hai chỉ thêm việc."
+   }
+  }
+ ]
+}

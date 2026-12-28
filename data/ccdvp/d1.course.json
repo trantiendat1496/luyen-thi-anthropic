@@ -1,0 +1,1292 @@
+{
+ "questions": [
+  {
+   "id": "d1-q97",
+   "skill": "d1s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A hospital-supply distributor defined a custom recall-checker subagent for Claude Code. Its agent file says <code>tools: Read, Grep, Glob</code> and has no skills field. A lot-number skill must shape every check, while a cold-chain skill matters only for a few refrigerated products. Both skills sit in the repository's .claude/skills folder and work well in the main session. In 40 delegated checks neither skill was applied, even when the engineer had invoked both just before delegating. Which TWO changes to this setup fix the problem? (Choose TWO.)",
+    "vi": "Một nhà phân phối vật tư bệnh viện định nghĩa một subagent tùy chỉnh tên recall-checker cho Claude Code. File agent ghi <code>tools: Read, Grep, Glob</code> và không có trường skills. Skill về số lô phải chi phối mọi lần kiểm tra, còn skill về chuỗi lạnh chỉ cần cho một số ít sản phẩm bảo quản lạnh. Cả hai skill nằm trong thư mục .claude/skills của repo và chạy tốt ở phiên chính. Trong 40 lần kiểm tra được giao, không skill nào được áp dụng, kể cả khi kỹ sư vừa gọi cả hai ngay trước khi giao việc. HAI thay đổi nào khắc phục được vấn đề? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Invoke both skills again in the main session right before each delegation to the subagent.",
+     "vi": "Gọi lại cả hai skill ở phiên chính ngay trước mỗi lần giao việc cho subagent."
+    },
+    {
+     "en": "List the lot-number skill in the agent file's skills field.",
+     "vi": "Khai báo skill số lô trong trường skills của file agent."
+    },
+    {
+     "en": "Send these checks to the built-in Explore agent, since built-in agents preload project skills.",
+     "vi": "Chuyển việc kiểm tra cho agent Explore có sẵn, vì agent có sẵn nạp trước các skill của dự án."
+    },
+    {
+     "en": "Add the Skill tool to the agent file's tools list.",
+     "vi": "Thêm công cụ Skill vào danh sách tools của file agent."
+    },
+    {
+     "en": "Move both skills to a plugin so that every subagent inherits them at startup.",
+     "vi": "Chuyển cả hai skill vào một plugin để mọi subagent kế thừa chúng khi khởi động."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "The subagent starts with a fresh context, so skills invoked earlier in the main session never reach it. B preloads the rule that every check needs, and D lets the subagent find and invoke the occasional skill by itself. A repeats what already failed, because the main session's invocations stay in the main session. C is false: built-in agents do not preload skills, and only custom subagents can list them. E changes how the skills are distributed to people, not what a subagent loads when it starts.",
+    "vi": "Subagent khởi động với context mới, nên các skill đã gọi trước đó ở phiên chính không đến được với nó. B nạp sẵn quy tắc mà lần kiểm tra nào cũng cần, còn D cho phép subagent tự tìm và gọi skill thỉnh thoảng mới dùng. A lặp lại đúng cách đã thất bại, vì những skill gọi ở phiên chính chỉ có tác dụng trong phiên chính. C là sai: agent có sẵn không nạp trước skill, chỉ subagent tùy chỉnh mới khai báo được. E chỉ đổi cách phân phối skill đến người dùng, không đổi những gì subagent nạp khi khởi động."
+   },
+   "lesson": "489376"
+  },
+  {
+   "id": "d1-q98",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A payroll-software company runs a reviewer subagent after each feature. Its job is to look at what changed and report problems, and an engineer decides what to fix. The subagent has access to every tool. Twice last month it quietly rewrote a tax-rounding function during a review, and the engineer noticed only because the diff had grown. A colleague proposes giving it Read, Grep and Glob only, but in a trial that version could not tell which lines were new. Which tool set suits this subagent?",
+    "vi": "Một công ty phần mềm tính lương chạy một subagent review sau mỗi tính năng. Nhiệm vụ của nó là xem những gì đã thay đổi và báo cáo vấn đề, còn kỹ sư quyết định sửa gì. Subagent này có quyền dùng mọi công cụ. Tháng trước, đã hai lần nó lặng lẽ viết lại một hàm làm tròn thuế trong lúc review, và kỹ sư chỉ phát hiện vì diff phình ra. Một đồng nghiệp đề xuất chỉ cấp Read, Grep và Glob, nhưng khi chạy thử, bản đó không biết dòng nào là mới. Bộ công cụ nào phù hợp với subagent này?"
+   },
+   "options": [
+    {
+     "en": "Read, Grep and Glob only, with each changed file pasted in full.",
+     "vi": "Chỉ Read, Grep và Glob, kèm toàn văn từng file đã thay đổi được dán vào prompt của nó."
+    },
+    {
+     "en": "Every tool, plus a line in its system prompt that forbids changes to source files.",
+     "vi": "Mọi công cụ, kèm một dòng trong system prompt cấm thay đổi file mã nguồn."
+    },
+    {
+     "en": "The read and search tools plus Bash for git diff, without Edit or Write.",
+     "vi": "Các công cụ đọc và tìm kiếm cùng Bash để chạy git diff, không có Edit hay Write."
+    },
+    {
+     "en": "Edit and Write as well as Bash, so that it can fix the defects it finds and save a round.",
+     "vi": "Edit, Write và cả Bash, để nó tự sửa lỗi tìm được và tiết kiệm một vòng."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "A reviewer has to see the change, which needs Bash for git diff, but it has no reason to hold Edit or Write. C matches the tools to the job, removes the editing tools behind the silent rewrites and keeps the role clear. A still does not show which lines are new, since a full file is not a diff, and it bloats the prompt. B leaves the ability in place and only asks the model not to use it. D suits an agent whose purpose is to change code, while here an engineer decides what to fix.",
+    "vi": "Subagent review phải thấy được thay đổi, tức là cần Bash để chạy git diff, nhưng không có lý do gì để giữ Edit hay Write. C cấp đúng công cụ cho công việc, bỏ các công cụ chỉnh sửa đã gây ra việc viết lại âm thầm và giữ vai trò rõ ràng. A vẫn không cho thấy dòng nào là mới, vì toàn văn file không phải là diff, lại làm prompt phình to. B vẫn để nguyên khả năng chỉnh sửa và chỉ nhờ mô hình đừng dùng. D hợp với agent có mục đích sửa mã, trong khi ở đây kỹ sư mới là người quyết định sửa gì."
+   },
+   "lesson": "489369"
+  },
+  {
+   "id": "d1-q99",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ferry operator's developer spends 60 turns with Claude Code building a fare-refund module. She then asks the same session to review the module critically. The review says that the design is sound. A colleague later finds two missing edge cases that the session had discussed and dismissed at turn 20. The team wants a stronger review step that applies its written refund standards the same way every time. Which setup should it use?",
+    "vi": "Một lập trình viên của hãng phà dành 60 lượt làm việc với Claude Code để xây module hoàn tiền vé. Sau đó cô yêu cầu chính phiên này review module một cách khắt khe. Bản review nói thiết kế ổn. Về sau, một đồng nghiệp phát hiện hai trường hợp biên bị thiếu, mà phiên này từng bàn đến rồi gạt đi ở lượt 20. Nhóm muốn một bước review chặt chẽ hơn, áp dụng tiêu chuẩn hoàn tiền đã viết sẵn một cách nhất quán. Nên dùng cách thiết lập nào?"
+   },
+   "options": [
+    {
+     "en": "A reviewer subagent with fresh context and the refund standards in its system prompt.",
+     "vi": "Một subagent review có context mới, với tiêu chuẩn hoàn tiền nằm trong system prompt."
+    },
+    {
+     "en": "A fork of the build session, which knows the reason for each choice.",
+     "vi": "Một bản fork của phiên xây dựng, để bên review hiểu lý do đằng sau từng lựa chọn thiết kế."
+    },
+    {
+     "en": "The same session, prompted to act as a world-class refund auditor who doubts every decision.",
+     "vi": "Vẫn phiên đó, với prompt đóng vai kiểm toán viên hoàn tiền hàng đầu, nghi ngờ mọi quyết định."
+    },
+    {
+     "en": "The same session after compaction, so that the earlier debate is hidden.",
+     "vi": "Vẫn phiên đó sau khi compaction, để bản tóm tắt che đi cuộc tranh luận trước đó."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "The session helped write the code, so it judges it with the same assumptions. A gives the review a separate context that has not seen those arguments, and its system prompt carries the refund standards into every run. B copies the whole conversation, including the reasoning that dismissed the edge cases. C adds a persona, which brings no new knowledge and keeps the author's history. D still reviews from a summary that the author's session wrote, and nothing makes it apply the standards.",
+    "vi": "Phiên này đã tham gia viết mã nên đánh giá mã bằng chính các giả định cũ. A cho bước review một context riêng, chưa từng thấy những lập luận đó, và system prompt của nó mang tiêu chuẩn hoàn tiền vào mọi lần chạy. B sao chép toàn bộ hội thoại, gồm cả lập luận đã gạt bỏ các trường hợp biên. C chỉ thêm một vai diễn, không đem lại kiến thức mới và vẫn giữ lịch sử của người viết. D vẫn review từ bản tóm tắt do chính phiên viết mã tạo ra, và không có gì buộc nó áp dụng tiêu chuẩn."
+   },
+   "lesson": "489370"
+  },
+  {
+   "id": "d1-q100",
+   "skill": "d1s1",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A wind-farm operator investigates turbine faults with a multi-agent session on Claude Managed Agents. A coordinator delegates to three specialists for sensor data, maintenance history and weather. The sensor specialist parses a large vibration file and finds the time window that matters. The maintenance specialist then searches ten years of records, because nothing told it about that window, and the coordinator's summary mixes the two periods. The engineers had assumed that specialists in one session see each other's work. Which TWO changes fix the hand-off? (Choose TWO.)",
+    "vi": "Một đơn vị vận hành điện gió điều tra sự cố tua-bin bằng một phiên multi-agent trên Claude Managed Agents. Coordinator giao việc cho ba specialist: dữ liệu cảm biến, lịch sử bảo trì và thời tiết. Specialist cảm biến phân tích một file rung động lớn và tìm ra khung thời gian quan trọng. Sau đó, specialist bảo trì lại tra cứu mười năm hồ sơ vì không có gì cho nó biết khung thời gian đó, và bản tóm tắt của coordinator lẫn lộn hai giai đoạn. Các kỹ sư tưởng rằng các specialist trong cùng một phiên thấy được việc của nhau. HAI thay đổi nào khắc phục được khâu bàn giao? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Have the sensor specialist save the time window to a file on the shared file system.",
+     "vi": "Cho specialist cảm biến lưu khung thời gian vào một file trên hệ thống file chung."
+    },
+    {
+     "en": "Run the three specialists in separate sessions and compare their final reports at the end of the run.",
+     "vi": "Chạy ba specialist trong ba phiên riêng và so sánh báo cáo cuối của chúng khi kết thúc."
+    },
+    {
+     "en": "Raise the maintenance specialist's effort so that it works out the relevant window from its own records.",
+     "vi": "Tăng effort của specialist bảo trì để nó tự suy ra khung thời gian phù hợp từ hồ sơ của mình."
+    },
+    {
+     "en": "Tell each specialist in its system prompt to check what the other specialists have already concluded.",
+     "vi": "Ghi trong system prompt của từng specialist rằng phải xem các specialist khác đã kết luận gì."
+    },
+    {
+     "en": "Have the coordinator state the window when it delegates the records search.",
+     "vi": "Cho coordinator nêu rõ khung thời gian khi giao việc tra cứu hồ sơ."
+    }
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explanation": {
+    "en": "Specialists share a file system, but each one works in its own context window, so a finding stays private until someone passes it on. A uses the shared files, and E uses the coordinator's delegation. Those are the two channels that do exist. B removes even the shared file system, since each session gets its own container. C asks for more work without supplying the missing fact, which is in the sensor file. D asks them to look at contexts they cannot see, and no file holds the conclusion yet.",
+    "vi": "Các specialist dùng chung hệ thống file, nhưng mỗi bên làm việc trong context window riêng, nên một phát hiện vẫn là của riêng cho đến khi có ai chuyển đi. A dùng file chung, còn E dùng lời giao việc của coordinator. Đó là hai kênh thực sự tồn tại. B bỏ luôn cả hệ thống file chung, vì mỗi phiên có container riêng. C đòi làm nhiều hơn mà không cung cấp dữ kiện còn thiếu, vốn nằm trong file cảm biến. D yêu cầu chúng xem những context mà chúng không thấy được, trong khi chưa có file nào chứa kết luận."
+   },
+   "lesson": "489372"
+  },
+  {
+   "id": "d1-q101",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum's developers build its audio-guide app with Claude Code. In the same repository, they also ask it to write the spoken scripts for children. The scripts come back short, flat and technical, like notes for a programmer. In every session, someone pastes in a page about warmth, rhythm and a nine-year-old listener, and the tone slips again as soon as the talk returns to code. The facts in the scripts are always right. What is the best lasting arrangement?",
+    "vi": "Đội lập trình của một bảo tàng xây dựng ứng dụng thuyết minh bằng Claude Code. Trong cùng repository, họ cũng nhờ nó viết lời thuyết minh cho trẻ em. Lời viết ra ngắn, khô và nặng kỹ thuật, như ghi chú cho lập trình viên. Phiên nào cũng có người phải dán vào một trang hướng dẫn về sự ấm áp, nhịp điệu và người nghe chín tuổi, rồi giọng văn lại lệch đi ngay khi câu chuyện quay về code. Các dữ kiện trong lời thuyết minh luôn đúng. Cách sắp xếp lâu dài nào là tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "A subagent whose prompt says only that it is a world-famous children's author.",
+     "vi": "Một subagent có prompt chỉ ghi rằng nó là tác giả thiếu nhi nổi tiếng thế giới."
+    },
+    {
+     "en": "The page about tone copied into CLAUDE.md, so that every coding session reads it as well.",
+     "vi": "Chép trang hướng dẫn giọng văn vào CLAUDE.md để mọi phiên viết code cũng đọc nó."
+    },
+    {
+     "en": "A read-only subagent that collects facts about the exhibits before each script is written.",
+     "vi": "Một subagent chỉ đọc, thu thập dữ kiện về hiện vật trước khi viết mỗi lời thuyết minh."
+    },
+    {
+     "en": "A writing subagent whose system prompt sets out the audience, tone and style.",
+     "vi": "Một subagent viết lời có system prompt nêu rõ người nghe, giọng điệu và văn phong."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "Claude Code's default instructions favor brief, code-centered answers, which suits programming but not scripts for children. A custom subagent brings its own system prompt and a separate context, so D keeps the voice stable and out of the coding work. A is a title without instructions, and claiming expertise adds nothing that Claude lacks. B pushes a children's tone into every coding session and still competes with the default style. C improves the facts, which were never the problem.",
+    "vi": "Chỉ dẫn mặc định của Claude Code thiên về câu trả lời ngắn, xoay quanh code, hợp với lập trình nhưng không hợp với lời thuyết minh cho trẻ em. Một subagent tùy chỉnh có system prompt riêng và context riêng, nên D giữ giọng văn ổn định và tách khỏi việc viết code. A chỉ là một danh xưng không kèm chỉ dẫn, và việc tự nhận là chuyên gia không thêm điều gì Claude còn thiếu. B đưa giọng văn thiếu nhi vào mọi phiên viết code mà vẫn phải cạnh tranh với phong cách mặc định. C cải thiện dữ kiện, vốn chưa bao giờ là vấn đề."
+   },
+   "lesson": "489370"
+  },
+  {
+   "id": "d1-q102",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A customs-software team is refactoring about thirty files. Twice, an engineer let Claude start at once, and twice she stopped it after an hour: it had split a module that she wanted to keep whole, and each correction led to more cleaning up. She knows her constraints well, but she has mentioned them only after Claude broke one. For the third attempt she wants fewer surprises, and she cannot watch every step. What should she do first?",
+    "vi": "Một nhóm phần mềm hải quan đang refactor khoảng ba mươi file. Đã hai lần một kỹ sư để Claude bắt tay vào ngay, và cả hai lần cô phải dừng nó sau một giờ: nó đã tách một module mà cô muốn giữ nguyên, và mỗi lần chỉnh lại kéo theo thêm việc dọn dẹp. Cô nắm rõ các ràng buộc của mình, nhưng chỉ nói ra sau khi Claude đã vi phạm. Ở lần thứ ba, cô muốn ít bất ngờ hơn, và cô không thể theo dõi từng bước. Cô nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Let Claude start again, and interrupt it sooner whenever an edit looks wrong.",
+     "vi": "Để Claude bắt đầu lại, và ngắt sớm hơn mỗi khi thấy một chỉnh sửa có vẻ sai."
+    },
+    {
+     "en": "Have Claude research in plan mode, and correct its written plan before any edit.",
+     "vi": "Cho Claude nghiên cứu ở plan mode, và chỉnh bản kế hoạch trước khi có bất kỳ sửa đổi nào."
+    },
+    {
+     "en": "Let Claude edit freely in accept edits mode, and read the whole diff once at the end of the work.",
+     "vi": "Để Claude tự do sửa ở chế độ accept edits, rồi đọc toàn bộ diff một lần khi công việc kết thúc."
+    },
+    {
+     "en": "Start three sessions on the same refactoring, and keep the result that breaks the fewest constraints.",
+     "vi": "Mở ba phiên cùng làm phần refactor này, và giữ kết quả vi phạm ít ràng buộc nhất."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "In plan mode Claude reads the code and proposes the changes without touching source files. The engineer can see that a module would be split and correct it in the plan, which costs minutes instead of an hour of repairs, so B comes first. A repeats the pattern that failed twice and needs the constant attention she cannot give. C finds the same surprises even later. D triples the output to review, and none of the sessions knows the constraints that she has not stated.",
+    "vi": "Ở plan mode, Claude đọc code và đề xuất thay đổi mà không đụng đến file nguồn. Kỹ sư thấy được rằng một module sắp bị tách và chỉnh ngay trong kế hoạch, chỉ mất vài phút thay vì một giờ sửa chữa, nên B là bước đầu tiên. A lặp lại cách làm đã thất bại hai lần và đòi hỏi sự theo dõi liên tục mà cô không có. C phát hiện cùng những bất ngờ đó, nhưng còn muộn hơn. D nhân ba khối lượng phải review, trong khi không phiên nào biết những ràng buộc cô chưa nói ra."
+   },
+   "lesson": "489403"
+  },
+  {
+   "id": "d1-q103",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "At a seed-research institute, the main agent delegates literature searches to subagents and receives half-page summaries. One summary states that a gene variant has no effect on drought tolerance, which contradicts a result the team trusts. The lead scientist asks how the subagent reached that conclusion. The main conversation cannot say. An engineer suggests that from now on every subagent should return all pages and searches with its answer. What is the better response?",
+    "vi": "Tại một viện nghiên cứu giống cây trồng, agent chính giao việc tra cứu tài liệu cho các subagent và nhận về bản tóm tắt nửa trang. Một bản tóm tắt nói rằng một biến thể gen không ảnh hưởng đến khả năng chịu hạn, trái với một kết quả mà nhóm tin cậy. Nhà khoa học trưởng hỏi subagent đã đi đến kết luận đó bằng cách nào. Hội thoại chính không trả lời được. Một kỹ sư đề xuất từ nay mọi subagent phải trả về toàn bộ trang đã đọc và các lượt tìm kiếm kèm câu trả lời. Cách xử lý nào tốt hơn?"
+   },
+   "options": [
+    {
+     "en": "Accept the proposal, because a summary that cannot be traced back in the main conversation has no value.",
+     "vi": "Chấp nhận đề xuất, vì bản tóm tắt không truy vết được trong hội thoại chính thì không có giá trị."
+    },
+    {
+     "en": "Ask the main agent to explain the subagent's reasoning, since it wrote the task description.",
+     "vi": "Yêu cầu agent chính giải thích lập luận của subagent, vì chính nó viết mô tả nhiệm vụ."
+    },
+    {
+     "en": "Stop delegating literature searches and run them all in the main conversation from now on.",
+     "vi": "Ngừng giao việc tra cứu tài liệu và từ nay chạy tất cả trong hội thoại chính."
+    },
+    {
+     "en": "Open that subagent's saved transcript, and keep the short summaries for normal runs.",
+     "vi": "Mở transcript đã lưu của subagent đó, và vẫn giữ bản tóm tắt ngắn cho các lần chạy thường."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "Hidden intermediate work is the known price of a clean main context, and that work is not lost. D answers the question for the one doubtful case and leaves the isolation intact for all the others. A fills the main window with every page read, which is the cost delegation was meant to avoid. B invites a guess, because the main agent saw only the summary. C abandons the textbook use of subagents because of one result that can be checked.",
+    "vi": "Các bước trung gian bị ẩn là cái giá đã biết để giữ context chính gọn gàng, và phần việc đó không hề mất. D trả lời được câu hỏi cho đúng một trường hợp đáng ngờ và vẫn giữ sự cách ly cho mọi trường hợp khác. A lấp đầy window chính bằng mọi trang đã đọc, đúng cái giá mà việc giao cho subagent nhằm tránh. B chỉ dẫn đến phỏng đoán, vì agent chính chỉ thấy bản tóm tắt. C từ bỏ đúng loại việc hợp với subagent nhất chỉ vì một kết quả có thể kiểm tra được."
+   },
+   "lesson": "489368"
+  },
+  {
+   "id": "d1-q104",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A property insurer runs damage assessments as Claude Managed Agents sessions. Its worker already separates the two stop reasons on an idle event: it answers the pending call on requires_action, and it marks the assessment as complete on end_turn. An audit finds 31 completed assessments that have no report. In every one of them, a supervisor had pressed Stop in the app, which interrupts the session, and nobody had written to the session afterwards. What should the team change?",
+    "vi": "Một công ty bảo hiểm tài sản chạy việc đánh giá thiệt hại dưới dạng phiên Claude Managed Agents. Worker của họ đã phân biệt hai stop reason trên sự kiện idle: trả lời lệnh gọi đang chờ khi gặp requires_action, và đánh dấu đánh giá là hoàn tất khi gặp end_turn. Một đợt kiểm tra tìm thấy 31 đánh giá đã hoàn tất mà không có báo cáo. Ở tất cả các trường hợp đó, một giám sát viên đã bấm Stop trong ứng dụng, tức là ngắt phiên, và sau đó không ai gửi gì cho phiên nữa. Nhóm nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Treat end_turn as a sign of failure, and run every such assessment again from the beginning.",
+     "vi": "Coi end_turn là dấu hiệu thất bại, và chạy lại từ đầu mọi đánh giá như vậy."
+    },
+    {
+     "en": "Wait for a second idle event before closing, since the first one only announces a pause.",
+     "vi": "Chờ sự kiện idle thứ hai rồi mới đóng, vì sự kiện đầu chỉ báo tạm dừng."
+    },
+    {
+     "en": "Check that the report exists before closing, since an interruption also gives end_turn.",
+     "vi": "Kiểm tra báo cáo có tồn tại rồi mới đóng, vì khi bị ngắt cũng nhận được end_turn."
+    },
+    {
+     "en": "Answer end_turn with a tool result, in the same way as the worker answers requires_action.",
+     "vi": "Trả lời end_turn bằng một tool result, giống cách worker trả lời requires_action."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "The stop reason end_turn covers two situations: the agent finished its turn, or someone interrupted it. It cannot prove that the work was done, so C checks the output itself. A throws away the many assessments that did finish normally. B waits for an event that will not come, because an idle session is waiting for input and nobody sends any. D confuses the two cases: only requires_action means that a tool call is waiting for an answer.",
+    "vi": "Stop reason end_turn bao gồm hai tình huống: agent đã xong lượt của mình, hoặc có người ngắt nó. Nó không chứng minh được rằng công việc đã xong, nên C kiểm tra chính sản phẩm đầu ra. A bỏ đi rất nhiều đánh giá đã kết thúc bình thường. B chờ một sự kiện sẽ không đến, vì phiên idle đang đợi đầu vào mà không ai gửi gì. D nhầm hai trường hợp: chỉ requires_action mới có nghĩa là một lệnh gọi tool đang chờ câu trả lời."
+   },
+   "lesson": "489373"
+  },
+  {
+   "id": "d1-q105",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A film-restoration studio runs day-long Claude Code sessions. After an automatic compaction, the agent often forgets which reels it is working on. An engineer wrote a small script that prints the reel numbers and the colour settings in use, and registered it on the PostCompact event. The log proves that the script runs after every compaction and exits with code 0, yet the agent is as forgetful as before. What should the engineer change?",
+    "vi": "Một xưởng phục chế phim chạy các phiên Claude Code kéo dài cả ngày. Sau mỗi lần compaction tự động, agent thường quên mình đang làm những cuộn phim nào. Một kỹ sư viết một script nhỏ in ra số hiệu cuộn phim và thông số màu đang dùng và đăng ký nó ở sự kiện PostCompact. Log cho thấy script chạy sau mọi lần compaction và thoát với mã 0, nhưng agent vẫn hay quên như trước. Kỹ sư nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Register the script on SessionStart with the compact matcher, so that its output enters the context.",
+     "vi": "Đăng ký script ở SessionStart với matcher compact, để output của nó đi vào context."
+    },
+    {
+     "en": "Keep PostCompact, but make the script exit with code 2 so that its output is sent to the agent.",
+     "vi": "Giữ PostCompact nhưng cho script thoát với mã 2 để output được gửi đến agent."
+    },
+    {
+     "en": "Move the script to PreCompact, so that the reel details are printed before the summary is written.",
+     "vi": "Chuyển script sang PreCompact để thông tin cuộn phim được in ra trước khi bản tóm tắt được viết."
+    },
+    {
+     "en": "Register the script on SessionStart with the startup source, so that it primes the agent each morning.",
+     "vi": "Đăng ký script ở SessionStart với nguồn startup để chuẩn bị ngữ cảnh cho agent mỗi sáng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "Running after compaction is not the same as adding text to the context. Plain output from PostCompact does not reach the conversation, while SessionStart output does, and A makes it fire at the right moment. B misuses the blocking code: it reports an error, and this event is not the route back into context. C prints too early, and plain output from that event is ignored as well. D covers only fresh starts, while the loss happens in the middle of a running session.",
+    "vi": "Chạy sau compaction không đồng nghĩa với việc đưa được văn bản vào context. Output thường của PostCompact không vào hội thoại, còn output của SessionStart thì có, và A giúp nó chạy đúng thời điểm. B dùng sai mã chặn: nó báo lỗi, và sự kiện này không phải là đường đưa nội dung trở lại context. C in ra quá sớm, và output thường của sự kiện đó cũng bị bỏ qua. D chỉ áp dụng cho lần khởi động mới, trong khi việc quên xảy ra giữa phiên đang chạy."
+   },
+   "lesson": "489386"
+  },
+  {
+   "id": "d1-q106",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A bank's build engineers automate dependency upgrades with two pipeline jobs. The first runs <code>claude -p</code> with JSON output to study the repository and write a plan. After a person has looked at the plan, the second runs <code>claude -p \"carry out the plan\"</code>. The second job keeps asking what plan is meant, or invents a different one, and it reads the whole repository again. Both jobs run on the same build host. What is the simplest reliable fix?",
+    "vi": "Các kỹ sư build của một ngân hàng tự động hóa việc nâng cấp dependency bằng hai job trong pipeline. Job đầu chạy <code>claude -p</code> với output JSON để nghiên cứu repo và viết kế hoạch. Sau khi có người xem kế hoạch, job thứ hai chạy <code>claude -p \"carry out the plan\"</code>. Job thứ hai liên tục hỏi kế hoạch nào, hoặc tự nghĩ ra kế hoạch khác, và đọc lại cả repo. Cả hai job chạy trên cùng một build host. Cách sửa đơn giản mà đáng tin cậy nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "Add --bare to both jobs, so that each of them starts from an identical and predictable setup.",
+     "vi": "Thêm --bare vào cả hai job để chúng khởi động từ cùng một thiết lập dễ đoán."
+    },
+    {
+     "en": "Save the session ID from the first job's JSON, and pass it to --resume in the second.",
+     "vi": "Lưu session ID từ JSON của job đầu và truyền vào --resume ở job thứ hai."
+    },
+    {
+     "en": "Raise the effort level of the second job, so that it searches the repository harder for the plan.",
+     "vi": "Tăng mức effort của job thứ hai để nó tìm kế hoạch trong repo kỹ hơn."
+    },
+    {
+     "en": "Merge both jobs into one long prompt that plans and then executes.",
+     "vi": "Gộp hai job thành một prompt dài để việc lập kế hoạch và thực thi nằm trong một lần chạy."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Each plain -p call is a new one-shot run, so the second job has no memory of the first. B continues the same session with its full context, which is the intended pattern for a plan pass followed by an execution pass. A makes the setup consistent across machines but carries no conversation from one run to the next. C spends more on rereading and still lacks the plan, which lives in the first session. D keeps the context but removes the point at which a person looks at the plan.",
+    "vi": "Mỗi lời gọi -p thông thường là một lần chạy mới, nên job thứ hai không nhớ gì về job đầu. B tiếp tục đúng phiên cũ với toàn bộ context, đây là mẫu dùng cho một lượt lập kế hoạch rồi một lượt thực thi. A giúp thiết lập đồng nhất giữa các máy nhưng không mang hội thoại từ lần chạy này sang lần khác. C tốn thêm cho việc đọc lại mà vẫn không có kế hoạch, vốn nằm trong phiên đầu. D giữ được context nhưng làm mất bước để con người xem kế hoạch."
+   },
+   "lesson": "489402"
+  },
+  {
+   "id": "d1-q107",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A veterinary network gives its scheduling agent the memory tool through the Messages API. In testing, the agent recalled each clinic's preferences for weeks. In production, the service runs in containers that are replaced at every deployment, and the memory handler writes files to the container's own disk. After each release the agent behaves like a newcomer. Compliance also requires these notes to be encrypted at rest. What should the team do?",
+    "vi": "Một mạng lưới phòng khám thú y trang bị memory tool cho agent đặt lịch qua Messages API. Khi thử nghiệm, agent nhớ sở thích của từng phòng khám suốt nhiều tuần. Trên production, dịch vụ chạy trong các container bị thay mới ở mỗi lần triển khai, và memory handler ghi file vào đĩa của chính container. Sau mỗi bản phát hành, agent lại như người mới đến. Bộ phận tuân thủ còn yêu cầu các ghi chú này phải được mã hóa khi lưu trữ. Nhóm nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Ask Anthropic to keep the memory directory longer, since the API hosts it.",
+     "vi": "Đề nghị Anthropic lưu thư mục memory lâu hơn, vì API là nơi chứa nó."
+    },
+    {
+     "en": "Turn on server-side compaction, so that the clinics' preferences survive each release in summary form.",
+     "vi": "Bật server-side compaction để sở thích của các phòng khám tồn tại qua mỗi bản phát hành dưới dạng tóm tắt."
+    },
+    {
+     "en": "Cache the system prompt and the memory directory, so that new containers can read them back cheaply.",
+     "vi": "Cache system prompt và thư mục memory để container mới có thể đọc lại với chi phí thấp."
+    },
+    {
+     "en": "Point the memory handler at an encrypted store that lives outside the containers.",
+     "vi": "Trỏ memory handler đến một kho lưu trữ có mã hóa, nằm ngoài các container."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "With the memory tool, Claude only issues the read and write calls, and the application decides where the data lives. D fixes both problems in the one place the team controls, the storage behind the handler. A misplaces the data: the backend is implemented on the client side. B shortens one running conversation and stores nothing for later sessions. C lowers the price of a repeated prefix, but a cache is not durable storage.",
+    "vi": "Với memory tool, Claude chỉ phát ra các lời gọi đọc và ghi, còn ứng dụng quyết định dữ liệu nằm ở đâu. D giải quyết cả hai vấn đề tại đúng nơi nhóm kiểm soát, đó là phần lưu trữ phía sau handler. A hiểu sai nơi chứa dữ liệu: backend được triển khai ở phía client. B chỉ rút gọn một hội thoại đang chạy và không lưu gì cho các phiên sau. C giảm giá cho phần prefix lặp lại, nhưng cache không phải là nơi lưu trữ bền vững."
+   },
+   "lesson": "489374"
+  },
+  {
+   "id": "d1-q108",
+   "skill": "d1s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A forestry agency runs an agent at the end of each month on Claude Managed Agents to score the health of thirty plots from fresh drone images. Each run starts a new session. The scores are accurate, but rangers complain that every report reads like the first one ever written: it describes each plot and never says which ones are getting worse. New images must be examined every month, and nobody wants to keep a session open for weeks. Which TWO steps let the reports show how the plots are changing? (Choose TWO.)",
+    "vi": "Một cơ quan lâm nghiệp cuối mỗi tháng chạy một agent trên Claude Managed Agents để chấm điểm sức khỏe của ba mươi lô rừng từ ảnh drone mới chụp. Mỗi lần chạy mở một phiên mới. Điểm số chính xác, nhưng kiểm lâm phàn nàn rằng báo cáo nào cũng như báo cáo đầu tiên: mô tả từng lô mà không bao giờ nói lô nào đang xấu đi. Tháng nào cũng phải xem ảnh mới, và không ai muốn giữ một phiên mở suốt nhiều tuần. HAI bước nào giúp báo cáo cho thấy các lô rừng đang thay đổi ra sao? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Answer from the stored scores, so that the agent no longer has to examine the new images at all.",
+     "vi": "Trả lời từ điểm số đã lưu, để agent không cần xem ảnh mới nữa."
+    },
+    {
+     "en": "Keep one session open from month to month and rely on compaction to hold the earlier scores.",
+     "vi": "Giữ một phiên mở từ tháng này sang tháng khác và dựa vào compaction để giữ điểm số cũ."
+    },
+    {
+     "en": "Load the previous month's findings from a memory store before the agent looks at the images.",
+     "vi": "Nạp kết quả tháng trước từ memory store trước khi agent xem ảnh."
+    },
+    {
+     "en": "Add a grader whose rubric requires the report to mention at least one plot that changed.",
+     "vi": "Thêm một grader có rubric yêu cầu báo cáo nêu ít nhất một lô có thay đổi."
+    },
+    {
+     "en": "Save this month's findings to the memory store at the end of the run.",
+     "vi": "Lưu kết quả tháng này vào memory store khi kết thúc lần chạy."
+    }
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explanation": {
+    "en": "Each month is a separate session, so continuity has to come from a memory store. C gives the run its starting point, and E leaves that point behind for the next run. Without either half, there is nothing to compare. A replaces fresh evidence with old scores, and then no change can ever be detected. B is what the team ruled out, and a summary may drop exactly the figures needed. D demands a comparison without giving the agent last month's data, which invites an invented one.",
+    "vi": "Mỗi tháng là một phiên riêng, nên tính liên tục phải đến từ memory store. C cho lần chạy một điểm xuất phát, còn E để lại điểm đó cho lần sau. Thiếu một trong hai thì không có gì để so sánh. A thay bằng chứng mới bằng điểm số cũ, và khi đó không thể phát hiện thay đổi nào. B là điều nhóm đã loại trừ, và bản tóm tắt có thể làm rơi đúng những con số cần dùng. D đòi hỏi so sánh mà không cung cấp dữ liệu tháng trước, dễ khiến agent bịa ra."
+   },
+   "lesson": "489372"
+  },
+  {
+   "id": "d1-q109",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An auction house splits catalogue work into two Claude Managed Agents sessions that use the same agent and the same environment. The first session cleans 3,000 lot photos and writes them to its working folder. A minute later, the backend starts the second session with the message \"use the cleaned photos to write the lot descriptions.\" The second session reports that the folder does not exist. The operations team insists that both sessions ran in the same environment. What explains the failure, and what should change?",
+    "vi": "Một nhà đấu giá chia việc làm catalogue thành hai phiên Claude Managed Agents dùng chung một agent và một environment. Phiên đầu làm sạch 3.000 ảnh vật phẩm và ghi vào thư mục làm việc của nó. Một phút sau, backend mở phiên thứ hai với thông điệp \"dùng các ảnh đã làm sạch để viết mô tả\". Phiên thứ hai báo rằng thư mục không tồn tại. Đội vận hành khẳng định cả hai phiên chạy trong cùng một environment. Nguyên nhân là gì, và nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "The first session had not finished writing; add a ten-minute wait before the second session starts.",
+     "vi": "Phiên đầu chưa ghi xong; hãy thêm mười phút chờ trước khi mở phiên thứ hai."
+    },
+    {
+     "en": "The agent was reused; create a separate agent for each step.",
+     "vi": "Agent bị dùng lại; hãy tạo agent riêng cho từng bước."
+    },
+    {
+     "en": "Each session has its own sandbox; send the second step to the first session.",
+     "vi": "Mỗi phiên có sandbox riêng; hãy gửi bước thứ hai vào chính phiên đầu."
+    },
+    {
+     "en": "The environment has limited networking; switch it to unrestricted so that sessions can share folders.",
+     "vi": "Environment bị giới hạn mạng; hãy chuyển sang unrestricted để các phiên chia sẻ được thư mục."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "An environment is a reusable definition of where agents run, but every session gets a sandbox of its own, and files stay in that sandbox. C keeps the dependent step where its input already exists. A treats it as a timing problem, but no wait makes one sandbox visible in another. B blames the reuse, although one agent is meant to serve many sessions. D changes which hosts the sandbox may reach and has no effect on where files are kept.",
+    "vi": "Environment là định nghĩa dùng lại được về nơi agent chạy, nhưng mỗi phiên có sandbox riêng và file nằm lại trong sandbox đó. C giữ bước phụ thuộc ở đúng nơi đã có sẵn đầu vào. A coi đây là vấn đề thời gian, nhưng chờ bao lâu thì sandbox này cũng không thấy được sandbox kia. B đổ lỗi cho việc dùng lại, trong khi một agent vốn được thiết kế để phục vụ nhiều phiên. D chỉ đổi những host mà sandbox được truy cập, không ảnh hưởng đến nơi lưu file."
+   },
+   "lesson": "489373"
+  },
+  {
+   "id": "d1-q110",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A games developer works with Claude Code on a physics bug. After her fourth prompt, the conversation establishes three facts about how collisions are stored, which took an hour to learn. Her fifth prompt asks for a fix, and Claude rewrites nine files in a way that turns out to be wrong. She wants the files back as they were before that prompt, but she wants Claude to remember everything learned, including why this fix failed. Which action fits?",
+    "vi": "Một lập trình viên game dùng Claude Code để xử lý lỗi vật lý. Sau prompt thứ tư, hội thoại đã xác lập ba dữ kiện về cách lưu va chạm, mất cả giờ mới tìm ra. Prompt thứ năm của cô yêu cầu sửa lỗi, và Claude viết lại chín file theo hướng hóa ra là sai. Cô muốn các file trở về như trước prompt đó, nhưng muốn Claude vẫn nhớ mọi điều đã học được, kể cả lý do cách sửa này thất bại. Thao tác nào phù hợp?"
+   },
+   "options": [
+    {
+     "en": "Rewind to the fifth prompt and restore both the code and the conversation, so that the two stay in step.",
+     "vi": "Rewind về prompt thứ năm và khôi phục cả code lẫn hội thoại để hai bên khớp nhau."
+    },
+    {
+     "en": "Rewind to the fifth prompt and choose to restore the code only.",
+     "vi": "Rewind về prompt thứ năm và chọn chỉ khôi phục code."
+    },
+    {
+     "en": "Rewind to the fifth prompt and restore the conversation only, then ask for a different fix.",
+     "vi": "Rewind về prompt thứ năm, chỉ khôi phục hội thoại, rồi yêu cầu cách sửa khác."
+    },
+    {
+     "en": "Run /compact with a note to forget the wrong fix.",
+     "vi": "Chạy /compact kèm ghi chú quên cách sửa sai."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "Every user prompt creates a checkpoint, and the rewind menu can treat files and conversation separately. B returns the nine files to the state before the fifth prompt and leaves the discussion, including the failure, in context. A also erases the exchange that shows why the fix failed. C does the reverse: the wrong edits stay on disk and the lesson disappears. D only shortens the conversation; it does not touch the nine files.",
+    "vi": "Mỗi prompt của người dùng tạo một checkpoint, và menu rewind xử lý được file và hội thoại một cách riêng rẽ. B đưa chín file về trạng thái trước prompt thứ năm và vẫn giữ phần trao đổi, gồm cả thất bại, trong context. A xóa luôn cả đoạn trao đổi cho thấy vì sao cách sửa thất bại. C làm ngược lại: các chỉnh sửa sai vẫn nằm trên đĩa còn bài học thì biến mất. D chỉ rút gọn hội thoại, không hề đụng đến chín file."
+   },
+   "lesson": "489403"
+  },
+  {
+   "id": "d1-q111",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A ferry operator's engineer keeps a Claude Code session open and starts /loop at a fixed interval of two hours. The prompt checks whether a public timetable feed is back online and opens a ticket when that changes. The check runs well for a week. Then it stops, without an error, although the session is still open and the computer has never slept. The feed may stay offline for months. What is the best explanation and next step?",
+    "vi": "Một kỹ sư của hãng phà để mở một phiên Claude Code và chạy /loop với khoảng cách cố định hai giờ. Prompt kiểm tra xem một nguồn dữ liệu lịch trình công khai đã hoạt động lại chưa, và mở ticket khi trạng thái thay đổi. Việc kiểm tra chạy tốt trong một tuần. Sau đó nó dừng, không báo lỗi, dù phiên vẫn mở và máy chưa hề ngủ. Nguồn dữ liệu có thể còn ngừng nhiều tháng. Giải thích và bước tiếp theo nào là tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "The evaluator judged the condition to be met; write a stricter condition and start again.",
+     "vi": "Bộ đánh giá cho rằng điều kiện đã đạt; hãy viết điều kiện chặt hơn và chạy lại."
+    },
+    {
+     "en": "A fixed loop ends after seven days; move the check to a cloud scheduled task.",
+     "vi": "Loop cố định kết thúc sau bảy ngày; hãy chuyển việc kiểm tra sang cloud scheduled task."
+    },
+    {
+     "en": "The context window filled up; run /compact with instructions every morning to keep the loop alive.",
+     "vi": "Context window đã đầy; hãy chạy /compact kèm hướng dẫn mỗi sáng để loop tiếp tục."
+    },
+    {
+     "en": "Somebody pressed escape during a wait; start the loop again and lock the keyboard.",
+     "vi": "Ai đó đã bấm escape lúc loop đang chờ; hãy chạy lại loop và khóa bàn phím."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "A loop on a fixed interval runs until it is cancelled or until a week has gone by, which matches the silent stop after a week. A check that may be needed for months belongs in a cloud scheduled task, which needs no open session and can run every two hours, so B is right. A describes /goal, which has a completion condition; /loop has none. C does not fit a clean stop at exactly one week. D describes how a self-paced loop is stopped, not a fixed one.",
+    "vi": "Loop có khoảng cách cố định chạy cho đến khi có người yêu cầu Claude hủy hoặc khi đã đủ bảy ngày, khớp với việc dừng lặng lẽ sau một tuần. Một việc kiểm tra có thể kéo dài nhiều tháng nên đặt ở cloud scheduled task, vốn không cần phiên mở và chạy được mỗi hai giờ, nên B đúng. A mô tả /goal, lệnh có điều kiện hoàn thành; /loop không có điều kiện đó. C không khớp với việc dừng êm đúng sau một tuần. D mô tả cách dừng loop tự điều nhịp, không phải loop cố định."
+   },
+   "lesson": "489403"
+  },
+  {
+   "id": "d1-q112",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A public library consortium uses a cloud scheduled task that converts old catalogue records, one batch each night. The prompt tells Claude to continue from progress.json in the repository root and to update that file at the end. Every morning a new claude/ branch contains the same first batch and a progress.json that says \"batch 1 done.\" Nobody has merged any of these branches, because staff want to review them on Fridays. What is happening, and what is the best fix?",
+    "vi": "Một liên hiệp thư viện công dùng cloud scheduled task để chuyển đổi các biểu ghi thư mục cũ, mỗi đêm một lô. Prompt yêu cầu Claude tiếp tục từ progress.json ở thư mục gốc của repo và cập nhật file này khi xong. Sáng nào cũng có một nhánh claude/ mới chứa đúng lô đầu tiên và một progress.json ghi \"batch 1 done\". Chưa ai merge nhánh nào, vì nhân viên muốn review vào thứ Sáu. Chuyện gì đang xảy ra, và cách sửa tốt nhất là gì?"
+   },
+   "options": [
+    {
+     "en": "The runs overlap; move the task to a later hour so that each one can finish before the next begins.",
+     "vi": "Các lần chạy chồng lên nhau; hãy dời giờ để lần này xong trước khi lần sau bắt đầu."
+    },
+    {
+     "en": "The prompt is too weak; state firmly that Claude must never repeat a batch it has already converted.",
+     "vi": "Prompt quá yếu; hãy ghi rõ rằng Claude không bao giờ được lặp lại lô đã chuyển đổi."
+    },
+    {
+     "en": "The context was compacted; split each batch in two so that progress.json stays in the window.",
+     "vi": "Context đã bị compaction; hãy chia đôi mỗi lô để progress.json còn nằm trong window."
+    },
+    {
+     "en": "Runs begin from the default branch; keep progress in a connected tracker.",
+     "vi": "Mọi lần chạy bắt đầu từ nhánh mặc định; hãy lưu tiến độ ở tracker đã kết nối."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "Each run starts from a fresh clone of the default branch and pushes its work to a separate branch. The updated file therefore never reaches the next run. D puts the progress marker somewhere that every run can see. A does not fit the facts, because nightly runs of one batch each do not overlap. B gives an order that the run cannot follow, since its copy of the file shows no progress. C blames a summary inside one run, while the loss happens between runs.",
+    "vi": "Mỗi lần chạy bắt đầu từ một bản clone mới của nhánh mặc định và đẩy kết quả lên một nhánh riêng. Vì vậy file đã cập nhật không bao giờ đến được lần chạy sau. D đặt dấu mốc tiến độ ở nơi mà lần chạy nào cũng thấy. A không khớp dữ kiện, vì các lần chạy mỗi đêm một lô không hề chồng nhau. B đưa ra mệnh lệnh mà lần chạy không thể theo, vì bản sao file của nó không có tiến độ nào. C đổ lỗi cho việc tóm tắt trong một lần chạy, trong khi thông tin mất đi giữa các lần chạy."
+   },
+   "lesson": "489402"
+  },
+  {
+   "id": "d1-q113",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A recipe platform's assistant uses nine small functions that already exist in its TypeScript backend: unit conversion, pantry lookup and so on. Each request finishes in a few seconds, needs no approval and touches no files. The team wrote its own loop, and most of its bugs come from there: a JSON schema that no longer matches its function, a result that never reaches the messages array, a missing case for a new tool. Which option fits this assistant best?",
+    "vi": "Trợ lý của một nền tảng công thức nấu ăn dùng chín hàm nhỏ đã có sẵn trong backend TypeScript: đổi đơn vị, tra tủ bếp và các việc tương tự. Mỗi yêu cầu xong trong vài giây, không cần phê duyệt và không đụng đến file. Nhóm tự viết vòng lặp, và phần lớn lỗi đến từ đó: một JSON schema không còn khớp với hàm, một kết quả không được đưa vào mảng messages, một nhánh case bị thiếu cho công cụ mới. Lựa chọn nào phù hợp nhất với trợ lý này?"
+   },
+   "options": [
+    {
+     "en": "Move the assistant to managed agents, so that a hosted sandbox runs the nine functions.",
+     "vi": "Chuyển trợ lý sang managed agents để một sandbox được host sẵn chạy chín hàm này."
+    },
+    {
+     "en": "Wrap each function once and let the SDK's tool runner drive the loop.",
+     "vi": "Bọc mỗi hàm một lần và để tool runner của SDK điều khiển vòng lặp."
+    },
+    {
+     "en": "Keep the custom loop and add a verifier subagent that checks each response for missing results.",
+     "vi": "Giữ vòng lặp tự viết và thêm một subagent verifier kiểm tra kết quả bị thiếu ở mỗi phản hồi."
+    },
+    {
+     "en": "Write longer, more specific descriptions for all nine tools.",
+     "vi": "Viết mô tả dài và cụ thể hơn cho cả chín công cụ."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "All the bugs are in the boilerplate around the tools, not in the tools themselves. B removes that layer: each function is defined once with its schema, and the runner passes calls and results back and forth. A is built for long, file-touching work, which these few-second lookups are not. C adds a model to catch errors that disappear once the hand-written plumbing is gone. D addresses wrong tool choice, but here the calls are right and the loop drops them.",
+    "vi": "Mọi lỗi đều nằm ở phần mã lặp bao quanh công cụ, không phải ở bản thân công cụ. B bỏ đi lớp đó: mỗi hàm được định nghĩa một lần cùng schema, và runner tự chuyển lời gọi lẫn kết quả qua lại. A dành cho công việc dài và có thao tác file, không phải các lượt tra cứu vài giây này. C thêm một mô hình để bắt những lỗi vốn sẽ biến mất khi bỏ phần mã nối tự viết. D xử lý việc chọn sai công cụ, còn ở đây lời gọi đúng nhưng vòng lặp làm rơi."
+   },
+   "lesson": "489371"
+  },
+  {
+   "id": "d1-q114",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A translation bureau runs about 900 jobs a week on Claude Managed Agents. For every job, its code creates an agent, an environment and a session, although the model, the instructions, the tools and the sandbox settings never differ. The account now lists thousands of identical agents, and nobody dares to delete any. The files of each client must stay apart from those of all the others. How should the code be reorganized?",
+    "vi": "Một văn phòng dịch thuật chạy khoảng 900 việc mỗi tuần trên Claude Managed Agents. Với mỗi việc, code của họ tạo một agent, một environment và một session, dù model, chỉ dẫn, tool và cấu hình sandbox không bao giờ khác nhau. Tài khoản giờ liệt kê hàng nghìn agent giống hệt nhau, và không ai dám xóa cái nào. File của mỗi khách hàng phải tách biệt với file của mọi khách hàng khác. Nên tổ chức lại code như thế nào?"
+   },
+   "options": [
+    {
+     "en": "Keep one agent, one environment and one session, and send all the jobs into that session.",
+     "vi": "Giữ một agent, một environment và một session, rồi gửi mọi việc vào session đó."
+    },
+    {
+     "en": "Keep creating an agent for every job, but put the job number in its name for later clean-up.",
+     "vi": "Vẫn tạo một agent cho mỗi việc, nhưng ghi mã việc vào tên để dọn dẹp về sau."
+    },
+    {
+     "en": "Open one session first, then add a new agent to it whenever a job arrives.",
+     "vi": "Mở một session trước, rồi thêm một agent mới vào đó mỗi khi có việc."
+    },
+    {
+     "en": "Create the agent and the environment once, and start a new session for each job.",
+     "vi": "Tạo agent và environment một lần, rồi mở một session mới cho mỗi việc."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "The agent describes the persona and its tools, and it is meant to be used by many runs. The session is the single run, and every session has a sandbox of its own, so D removes the duplicates and still keeps clients' files apart. A puts all clients into one sandbox and one conversation. B makes the pile easier to search but goes on adding to it. C turns the order around: a session is started from an existing agent and environment, and sharing one would mix the files again.",
+    "vi": "Agent mô tả vai trò và bộ tool, và được thiết kế để dùng cho nhiều lần chạy. Session là một lần chạy, và mỗi session có sandbox riêng, nên D xóa bỏ sự trùng lặp mà vẫn tách file của từng khách hàng. A đưa mọi khách hàng vào một sandbox và một hội thoại. B giúp dễ tìm trong đống agent đó nhưng vẫn tiếp tục chất thêm. C đảo ngược trình tự: session được mở từ agent và environment đã có, và dùng chung một session lại làm lẫn file."
+   },
+   "lesson": "489373"
+  },
+  {
+   "id": "d1-q115",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A city office checks festival permit applications of about sixty pages, with one Claude call per application. Each document fits easily in the window. To save a few seconds, the team has switched thinking off for every call. Problems inside a single section are found reliably. However, the review misses conflicts between sections, such as a gate opening time in one chapter that the staffing table in another cannot cover. The officers care much more about these conflicts than about speed. Which change should the team test first?",
+    "vi": "Một cơ quan thành phố kiểm tra hồ sơ xin phép lễ hội dài khoảng sáu mươi trang, mỗi hồ sơ một lần gọi Claude. Tài liệu nào cũng nằm gọn trong window. Để tiết kiệm vài giây, nhóm đã tắt thinking ở mọi lần gọi. Các lỗi nằm trong một mục được tìm ra đều đặn. Tuy nhiên, việc kiểm tra bỏ sót mâu thuẫn giữa các mục, chẳng hạn giờ mở cổng ở một chương mà bảng phân ca ở chương khác không đáp ứng được. Các cán bộ coi trọng những mâu thuẫn này hơn tốc độ nhiều. Nhóm nên thử thay đổi nào trước?"
+   },
+   "options": [
+    {
+     "en": "Turn thinking on for the review call, so that Claude can reason across the sections.",
+     "vi": "Bật thinking cho lần gọi kiểm tra, để Claude suy luận xuyên suốt các mục."
+    },
+    {
+     "en": "Give each section to its own subagent, and join the separate lists of findings at the end.",
+     "vi": "Giao mỗi mục cho một subagent riêng, rồi ghép các danh sách phát hiện ở cuối."
+    },
+    {
+     "en": "Move the rules for each section into skills, so that each set loads only when it is needed.",
+     "vi": "Chuyển quy định của từng mục vào các skill, để mỗi bộ chỉ nạp khi cần."
+    },
+    {
+     "en": "Ask for shorter findings, which leaves more room in the window for the application.",
+     "vi": "Yêu cầu phát hiện viết ngắn hơn, để window còn nhiều chỗ hơn cho hồ sơ."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "All the evidence is already in front of Claude, but it answers without working through how the parts fit together. Thinking gives it that step, and it is what lets a reviewer connect facts from distant sections instead of listing problems one by one, so A is the first test. B makes the gap wider, because no subagent sees two sections together. C changes when rules load, not whether chapters are compared. D solves a space problem that does not exist, since the documents fit.",
+    "vi": "Mọi bằng chứng đã nằm trước mặt Claude, nhưng nó trả lời mà không suy xét các phần khớp với nhau thế nào. Thinking cho nó bước đó, và chính bước đó giúp người kiểm tra nối dữ kiện ở các mục xa nhau thay vì liệt kê từng lỗi, nên A là phép thử đầu tiên. B làm khoảng trống rộng thêm, vì không subagent nào thấy hai mục cùng lúc. C thay đổi thời điểm nạp quy định, chứ không giúp đối chiếu các chương. D giải quyết vấn đề thiếu chỗ vốn không tồn tại, vì tài liệu nằm gọn trong window."
+   },
+   "lesson": "489408"
+  },
+  {
+   "id": "d1-q116",
+   "skill": "d1s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A regional theatre compares two kinds of assistant. The first is personal: it works through the employee's own sign-in and starts from that one person's knowledge. The second is a multiplayer agent, with an account of its own, a memory that builds up across the whole team, and a view of the team's shared spaces. The budget covers the multiplayer agent for only two of five jobs, and the rest stay with personal assistants. Which TWO jobs gain the most from it? (Choose TWO.)",
+    "vi": "Một nhà hát địa phương so sánh hai loại trợ lý. Loại thứ nhất là trợ lý cá nhân: nó làm việc qua tài khoản của chính nhân viên đang dùng và chỉ dựa trên hiểu biết của người đó. Loại thứ hai là agent multiplayer, có tài khoản riêng, có bộ nhớ tích lũy từ cả nhóm, và nhìn thấy không gian chung của nhóm. Ngân sách chỉ đủ dùng agent multiplayer cho hai trong năm việc, phần còn lại vẫn dùng trợ lý cá nhân. HAI việc nào được lợi nhiều nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Tracking open tasks for a premiere across lighting, costume and stage staff.",
+     "vi": "Theo dõi việc còn dang dở cho buổi công diễn giữa tổ ánh sáng, phục trang và sân khấu."
+    },
+    {
+     "en": "Sorting one producer's private inbox before her holiday, through her own mail account.",
+     "vi": "Sắp xếp hộp thư riêng của một nhà sản xuất trước kỳ nghỉ, qua chính tài khoản thư của cô."
+    },
+    {
+     "en": "Rewording a designer's personal grant application, which he will paste in and finish today.",
+     "vi": "Sửa câu chữ đơn xin tài trợ cá nhân của một nhà thiết kế, anh sẽ dán vào và làm xong trong hôm nay."
+    },
+    {
+     "en": "Passing each shift's unsolved rehearsal problems on to the crew that comes next.",
+     "vi": "Chuyển các vấn đề tập diễn chưa giải quyết của mỗi ca cho tổ làm ca kế tiếp."
+    },
+    {
+     "en": "Preparing one manager for a confidential talk about the pay of an employee.",
+     "vi": "Giúp một quản lý chuẩn bị cho buổi trao đổi kín về lương của một nhân viên."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "A multiplayer agent pays off where several people work toward one goal and the knowledge must outlive any single person's conversation. A spans three groups, and D hands facts from one crew to another, so both use shared memory and shared context. B needs the producer's own access, which is exactly what a personal assistant has. C is short, belongs to one person and leaves nothing for others to reuse. E should stay with one person, and an agent whose memory serves the whole team is the wrong place for it.",
+    "vi": "Agent multiplayer phát huy tác dụng khi nhiều người cùng hướng tới một mục tiêu và kiến thức phải tồn tại lâu hơn hội thoại của bất kỳ ai. A trải qua ba tổ, còn D chuyển thông tin từ tổ này sang tổ khác, nên cả hai đều tận dụng bộ nhớ chung và context chung. B cần quyền truy cập của chính nhà sản xuất, đúng thứ mà trợ lý cá nhân có. C ngắn, thuộc về một người và không để lại gì cho người khác dùng lại. E nên giữ ở một người, và một agent có bộ nhớ phục vụ cả nhóm là nơi không phù hợp."
+   },
+   "lesson": "489393"
+  },
+  {
+   "id": "d1-q117",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A software house has eleven repositories. A platform engineer built an excellent set of skills, two subagents, a hook file and an MCP configuration in one of them, and other teams copied the folder. Four months later there are seven variants, nobody can say which one is current, and a corrected hook reached only three teams. The platform engineer wants every team to get the same setup and later updates with little effort. What should she do?",
+    "vi": "Một công ty phần mềm có mười một repo. Một kỹ sư platform đã xây một bộ rất tốt gồm các skill, hai subagent, một file hook và cấu hình MCP ở một repo, rồi các nhóm khác sao chép thư mục đó. Bốn tháng sau có bảy biến thể, không ai biết bản nào là mới nhất, và một hook đã sửa lỗi chỉ đến được ba nhóm. Kỹ sư này muốn mọi nhóm có cùng một bộ và nhận bản cập nhật về sau mà ít tốn công. Cô nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Ask each team to copy the folder again on the first Monday of every month, from the original repository.",
+     "vi": "Yêu cầu mỗi nhóm sao chép lại thư mục từ repo gốc vào thứ Hai đầu mỗi tháng."
+    },
+    {
+     "en": "Put the skills in a shared document, and let each team rebuild the hooks and subagents to its own taste.",
+     "vi": "Đưa các skill vào một tài liệu chung và để mỗi nhóm tự dựng lại hook và subagent theo ý mình."
+    },
+    {
+     "en": "Package it as a versioned plugin and publish it in a private marketplace.",
+     "vi": "Đóng gói thành một plugin có phiên bản và phát hành trong marketplace riêng."
+    },
+    {
+     "en": "Commit the folder to one repository and tell every team to pull it.",
+     "vi": "Commit thư mục vào .claude của một repo và bảo mọi nhóm pull repo đó."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "The parts belong together and serve many repositories, which is the case for one installable unit. C gives the setup a version, a single place to find it and a path for updates. A keeps the manual copying that produced seven variants. B guarantees more variants and shares only part of the setup. D works for people inside that repository, but it does not carry the setup into the other ten.",
+    "vi": "Các phần này đi cùng nhau và phục vụ nhiều repo, đúng trường hợp cần một đơn vị cài đặt duy nhất. C cho bộ thiết lập một phiên bản, một nơi duy nhất để tìm và một con đường để cập nhật. A vẫn giữ cách sao chép thủ công đã sinh ra bảy biến thể. B chắc chắn sinh thêm biến thể và chỉ chia sẻ được một phần của bộ. D chỉ có tác dụng với người làm trong repo đó, không đưa được bộ thiết lập sang mười repo còn lại."
+   },
+   "lesson": "489379"
+  },
+  {
+   "id": "d1-q118",
+   "skill": "d1s3",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "An engineer at a clinic-software company has two jobs to leave with Claude Code this evening. In the first, Claude should keep fixing linter errors, over as many turns as it takes, until the linter prints zero. In the second, a supplier will finish a deployment at an unknown hour; when its status page changes to \"live,\" Claude should run the smoke checks. He wants to start both with /goal, because \"both have an end.\" Which TWO pieces of advice should a colleague give him? (Choose TWO.)",
+    "vi": "Một kỹ sư ở công ty phần mềm phòng khám có hai việc muốn giao cho Claude Code tối nay. Ở việc thứ nhất, Claude cần sửa lỗi linter liên tục, qua bao nhiêu lượt cũng được, cho đến khi linter in ra số không. Ở việc thứ hai, một nhà cung cấp sẽ hoàn tất deploy vào giờ chưa biết; khi trang trạng thái của họ chuyển sang \"live\", Claude cần chạy các smoke check. Anh muốn khởi động cả hai bằng /goal, vì \"cả hai đều có điểm kết thúc\". Đồng nghiệp nên đưa ra HAI lời khuyên nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Use /goal for the deployment, because its evaluator can open the status page by itself.",
+     "vi": "Dùng /goal cho việc deploy, vì bộ đánh giá của nó tự mở được trang trạng thái."
+    },
+    {
+     "en": "Use /goal for the linter errors, which need turn after turn until a stated end is reached.",
+     "vi": "Dùng /goal cho lỗi linter, vì việc này cần nhiều lượt để tới một đích đã nêu."
+    },
+    {
+     "en": "Use /loop for the linter errors, because /goal stops the first time that Claude thinks it is finished.",
+     "vi": "Dùng /loop cho lỗi linter, vì /goal dừng ngay lần đầu Claude nghĩ rằng mình đã xong."
+    },
+    {
+     "en": "Use /loop for the deployment, so that the page is polled and the checks follow the change.",
+     "vi": "Dùng /loop cho việc deploy, để trang được thăm dò định kỳ và các check chạy khi có thay đổi."
+    },
+    {
+     "en": "Use one /loop at a fixed interval for both, because it ends by itself when the work is finished.",
+     "vi": "Dùng một /loop có khoảng cách cố định cho cả hai, vì nó tự kết thúc khi việc đã xong."
+    }
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explanation": {
+    "en": "The first job depends on Claude's own work, so a completion condition that keeps it going across turns fits: B. The second waits for something outside, which calls for a prompt that is repeated at intervals and acts when the state changes: D. A is wrong because the evaluator reads only the transcript and opens nothing. C reverses the facts: /goal exists so that Claude does not stop at its first impression of being done. E is wrong because a fixed loop does not know when work is finished; it goes on until it is cancelled or its time runs out.",
+    "vi": "Việc thứ nhất phụ thuộc vào chính công sức của Claude, nên một điều kiện hoàn thành giữ nó làm tiếp qua nhiều lượt là phù hợp: B. Việc thứ hai chờ một thứ bên ngoài, nên cần một prompt lặp lại theo khoảng thời gian và hành động khi trạng thái đổi: D. A sai vì bộ đánh giá chỉ đọc transcript chứ không mở gì cả. C nói ngược: /goal tồn tại chính là để Claude không dừng ở cảm giác đã xong đầu tiên. E sai vì loop cố định không biết khi nào việc đã xong; nó chạy cho đến khi bị hủy hoặc hết thời hạn."
+   },
+   "lesson": "489403"
+  },
+  {
+   "id": "d1-q119",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A tourism board plans to give its whole staff a skill that writes event notices. Its author reports that the output passed all five house rules on six realistic prompts, and he asks for approval to share it. A reviewer runs the same six prompts without the skill, and those results pass all five rules as well. The skill adds 900 words of instructions that someone will have to maintain. What should the reviewer conclude?",
+    "vi": "Một cơ quan du lịch định cấp cho toàn bộ nhân viên một skill viết thông báo sự kiện. Tác giả báo cáo rằng output đạt cả năm quy tắc nội bộ trên sáu prompt thực tế, và xin duyệt để chia sẻ. Một người review chạy đúng sáu prompt đó mà không dùng skill, và các kết quả này cũng đạt cả năm quy tắc. Skill bổ sung 900 từ chỉ dẫn mà sẽ phải có người bảo trì. Người review nên kết luận điều gì?"
+   },
+   "options": [
+    {
+     "en": "It is ready to share, because a perfect score on realistic prompts is the bar for shipping a skill.",
+     "vi": "Có thể chia sẻ, vì điểm tuyệt đối trên prompt thực tế là chuẩn để phát hành một skill."
+    },
+    {
+     "en": "The baseline run is invalid, because house rules can be judged only on output written with the skill.",
+     "vi": "Lần chạy nền không hợp lệ, vì quy tắc nội bộ chỉ áp dụng được cho output viết bằng skill."
+    },
+    {
+     "en": "It needs longer instructions, since it only matches the baseline.",
+     "vi": "Cần chỉ dẫn dài hơn, vì skill chỉ ngang mức nền."
+    },
+    {
+     "en": "Its value is unproven; hold it until some case that matters beats the baseline.",
+     "vi": "Giá trị chưa được chứng minh; hãy hoãn đến khi có ca quan trọng vượt mức nền."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "The useful question is not whether the output is good but whether it is better than what Claude produces alone. D follows from the comparison, because on these six cases the skill makes no measurable difference. A skips the baseline, and the bar is a meaningful gain over it, not a perfect score. B rejects the very comparison that shows what a skill contributes. C adds upkeep without naming a single case that Claude handles badly today.",
+    "vi": "Câu hỏi hữu ích không phải là output có tốt không, mà là có tốt hơn kết quả Claude tự làm hay không. D rút ra từ phép so sánh, vì trên sáu trường hợp này skill không tạo khác biệt đo được. A bỏ qua mức nền, mà chuẩn là phải cải thiện rõ so với nó chứ không phải điểm tuyệt đối. B bác bỏ đúng phép so sánh cho thấy skill đóng góp được gì. C tăng công bảo trì mà không chỉ ra được ca nào Claude đang xử lý kém."
+   },
+   "lesson": "489377"
+  },
+  {
+   "id": "d1-q120",
+   "skill": "d1s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An insurer's security office has written a skill for handling policyholder data, and it must apply in every repository on every engineer's machine. Several teams already have project skills with the same name and looser rules, and some engineers keep personal versions. In a trial, the security office committed its skill to three repositories, and results still varied from one machine to another. Which distribution method meets the requirement?",
+    "vi": "Phòng an ninh của một công ty bảo hiểm đã viết một skill về xử lý dữ liệu khách hàng, và nó phải áp dụng ở mọi repo trên máy của mọi kỹ sư. Một số nhóm đã có skill dự án trùng tên với quy tắc lỏng hơn, và vài kỹ sư giữ bản cá nhân. Khi chạy thử, phòng an ninh commit skill của mình vào ba repo, nhưng kết quả vẫn khác nhau giữa các máy. Cách phân phối nào đáp ứng yêu cầu?"
+   },
+   "options": [
+    {
+     "en": "Commit the skill to the .claude/skills folder of every repository and remind all teams to pull.",
+     "vi": "Commit skill vào thư mục .claude/skills của mọi repo và nhắc các nhóm pull."
+    },
+    {
+     "en": "Deploy the skill organization-wide through enterprise managed settings.",
+     "vi": "Triển khai skill cho toàn tổ chức qua managed settings cấp doanh nghiệp."
+    },
+    {
+     "en": "Publish the skill as a plugin in the marketplace and ask all engineers to install it this week.",
+     "vi": "Phát hành skill dưới dạng plugin trên marketplace và đề nghị mọi kỹ sư cài trong tuần này."
+    },
+    {
+     "en": "Put the rules in a custom subagent and ask teams to delegate to it.",
+     "vi": "Đưa quy tắc vào một subagent tùy chỉnh và đề nghị các nhóm giao việc cho nó."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "The word that decides this case is \"must\". B reaches the whole organization, and a skill deployed this way takes priority over personal and project skills that carry the same name. A suits project conventions, but the engineers' personal versions remain and results can still differ. C relies on each person to install it, and its namespaced copy sits beside the looser one. D covers only the work that someone remembers to delegate.",
+    "vi": "Từ quyết định trong tình huống này là \"phải\". B đến được toàn tổ chức, và skill triển khai theo cách này được ưu tiên hơn skill cá nhân và skill dự án trùng tên. A hợp với quy ước dự án, nhưng bản cá nhân của kỹ sư vẫn còn và kết quả vẫn có thể khác nhau. C phụ thuộc vào việc từng người tự cài, và bản có namespace chỉ nằm cạnh bản lỏng hơn. D chỉ bao phủ phần việc mà có người nhớ giao cho nó."
+   },
+   "lesson": "489376"
+  },
+  {
+   "id": "d1-q121",
+   "skill": "d1s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "A grain-trading firm has run its own agent loop for a year. Its team wrote code to mark cacheable prefixes, to request compaction, to fetch contract clauses only when they are needed, and to carry traders' preferences from one conversation to the next. The firm is now moving the agent to Claude Managed Agents. The lead wants to stop maintaining whatever the service does by default and to spend design time only on the rest. Which TWO concerns still need a design of their own? (Choose TWO.)",
+    "vi": "Một công ty giao dịch ngũ cốc đã tự chạy vòng lặp agent suốt một năm. Nhóm đã viết code để đánh dấu prefix có thể cache, để yêu cầu compaction, để chỉ lấy điều khoản hợp đồng khi cần, và để mang sở thích của các nhà giao dịch từ hội thoại này sang hội thoại khác. Công ty đang chuyển agent sang Claude Managed Agents. Trưởng nhóm muốn thôi bảo trì những gì dịch vụ đã làm mặc định và chỉ dành công thiết kế cho phần còn lại. HAI vấn đề nào vẫn cần thiết kế riêng? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "How the stable start of each request is marked, so that it is cheaper to read again.",
+     "vi": "Cách đánh dấu phần đầu ổn định của mỗi request để đọc lại rẻ hơn."
+    },
+    {
+     "en": "Which contract clauses are loaded at the start, and which ones a tool fetches later on.",
+     "vi": "Điều khoản hợp đồng nào được nạp ngay từ đầu, và điều khoản nào lấy qua tool."
+    },
+    {
+     "en": "When old turns are condensed, so that a long conversation does not fill the window.",
+     "vi": "Khi nào cô đọng các lượt cũ để hội thoại dài không làm đầy window."
+    },
+    {
+     "en": "Where the loop itself runs, so that a restart of the firm's server does not end a job.",
+     "vi": "Vòng lặp chạy ở đâu để việc server của công ty khởi động lại không làm hỏng công việc."
+    },
+    {
+     "en": "What the agent should save between sessions, and what it should look up again.",
+     "vi": "Agent nên lưu gì giữa các phiên, và nên tra cứu lại những gì."
+    }
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explanation": {
+    "en": "Managed Agents runs the loop on Anthropic's infrastructure and has caching and compaction switched on, so A, C and D no longer need code from the team. The other two are choices about content. Loading only what is needed is a design pattern, not a switch, so someone must decide which clauses come up front and which come through a tool: B. A memory store can keep notes across sessions, but which facts deserve a place in it depends on the traders' work: E.",
+    "vi": "Managed Agents chạy vòng lặp trên hạ tầng của Anthropic và đã bật sẵn caching cùng compaction, nên A, C và D không còn cần code của nhóm. Hai vấn đề còn lại là lựa chọn về nội dung. Chỉ nạp những gì cần là một mẫu thiết kế chứ không phải một công tắc, nên phải có người quyết định điều khoản nào nạp trước và điều khoản nào lấy qua tool: B. Memory store giữ được ghi chú qua các phiên, nhưng dữ kiện nào đáng lưu thì tùy vào công việc của các nhà giao dịch: E."
+   },
+   "lesson": "489374"
+  },
+  {
+   "id": "d1-q122",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A veterinary chain adds the memory tool to an assistant that it built directly on the Messages API, so that each clinic's habits survive from one conversation to the next. The plan has two work items. Item 1 is the code that stores memory files and returns them when Claude asks. Item 2 is a paragraph in the system prompt that tells Claude to look in its memory directory before it starts. There is time for only one item before the pilot. Which one should the team do, and why?",
+    "vi": "Một chuỗi phòng khám thú y thêm memory tool vào trợ lý được xây trực tiếp trên Messages API, để thói quen của từng phòng khám còn lại từ hội thoại này sang hội thoại khác. Kế hoạch có hai hạng mục. Hạng mục 1 là code lưu các file memory và trả lại khi Claude yêu cầu. Hạng mục 2 là một đoạn trong system prompt bảo Claude xem thư mục memory trước khi bắt đầu. Trước đợt thử nghiệm chỉ đủ thời gian cho một hạng mục. Nhóm nên làm hạng mục nào, và vì sao?"
+   },
+   "options": [
+    {
+     "en": "Item 2, because Claude ignores the directory until the team's prompt mentions it.",
+     "vi": "Hạng mục 2, vì Claude bỏ qua thư mục cho đến khi prompt của nhóm nhắc tới nó."
+    },
+    {
+     "en": "Item 1, because storage is the team's part and that instruction is added automatically.",
+     "vi": "Hạng mục 1, vì lưu trữ là phần của nhóm còn chỉ dẫn kia được thêm tự động."
+    },
+    {
+     "en": "Neither, because Anthropic stores the files and also tells Claude to read them.",
+     "vi": "Không hạng mục nào, vì Anthropic vừa lưu các file vừa bảo Claude đọc chúng."
+    },
+    {
+     "en": "Item 2, because code for storage is needed only when the notes must be encrypted.",
+     "vi": "Hạng mục 2, vì chỉ cần code lưu trữ khi các ghi chú phải được mã hóa."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "With the memory tool, Claude asks for reads and writes, and the application carries them out in storage that the team chooses. Without item 1 there is nothing behind the calls. The hint to look in the directory before work begins is supplied by Anthropic, so item 2 can wait or be dropped: B. A assumes that this hint is missing. C is half right, since the instruction is automatic but the storage is not. D is wrong because the team must provide a backend in every case; encryption is only one reason to prefer a certain kind.",
+    "vi": "Với memory tool, Claude yêu cầu đọc và ghi, còn ứng dụng thực hiện trên nơi lưu trữ do nhóm chọn. Thiếu hạng mục 1 thì không có gì đứng sau các lệnh gọi. Lời nhắc xem thư mục trước khi làm việc do Anthropic cung cấp, nên hạng mục 2 có thể để sau hoặc bỏ hẳn: B. A cho rằng lời nhắc này chưa có. C chỉ đúng một nửa, vì chỉ dẫn là tự động nhưng nơi lưu trữ thì không. D sai vì trường hợp nào nhóm cũng phải cung cấp backend; mã hóa chỉ là một lý do để chọn loại nào đó."
+   },
+   "lesson": "489374"
+  },
+  {
+   "id": "d1-q123",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A five-person charity works with an agent that has its own account and can read the team's channel and folders. It answers well about anything written there this week. Older threads are archived out of its reach. At the start of every conversation, somebody has to explain again the three goals of the year, the agreed style of donor letters and the corrections that colleagues gave it last month. Which missing capability explains this best, and what would it change?",
+    "vi": "Một tổ chức từ thiện năm người làm việc với một agent có tài khoản riêng và đọc được kênh cùng thư mục chung của nhóm. Nó trả lời tốt về mọi thứ được viết ở đó trong tuần này. Các thread cũ đã được lưu trữ ngoài tầm với của nó. Đầu mỗi hội thoại, lại phải có người giải thích ba mục tiêu của năm, văn phong đã thống nhất cho thư gửi nhà tài trợ và những chỉnh sửa mà đồng nghiệp góp cho nó tháng trước. Năng lực còn thiếu nào giải thích điều này rõ nhất, và nó sẽ thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Its own identity: with separate credentials, it would not depend on one person's access.",
+     "vi": "Danh tính riêng: có thông tin đăng nhập riêng, nó sẽ không phụ thuộc quyền truy cập của một người."
+    },
+    {
+     "en": "Shared context: a view of the channel would tell it what the team is discussing now.",
+     "vi": "Context chung: nhìn thấy kênh thì nó sẽ biết nhóm đang bàn gì."
+    },
+    {
+     "en": "Shared memory: what each colleague teaches it would carry over to later conversations.",
+     "vi": "Bộ nhớ chung: điều mỗi đồng nghiệp dạy nó sẽ theo sang các hội thoại sau."
+    },
+    {
+     "en": "A larger context window: it could then hold a whole year of messages at the same time.",
+     "vi": "Context window lớn hơn: khi đó nó chứa được cùng lúc tin nhắn của cả một năm."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "A team agent rests on three things: an identity of its own, memory and context that the team shares. Here the first and the last are in place, because it has an account and reads the current channel. What it lacks is memory, so lessons from one conversation vanish before the next: C. A names something that it already has. B does too, and it explains why this week's topics cause no trouble. D would enlarge a single conversation, but each new one would still begin without the goals and corrections.",
+    "vi": "Một agent của nhóm dựa trên ba điều: danh tính riêng, bộ nhớ và context mà nhóm chia sẻ. Ở đây điều thứ nhất và điều cuối đã có, vì nó có tài khoản và đọc được kênh hiện tại. Thứ nó thiếu là bộ nhớ, nên bài học của hội thoại này biến mất trước hội thoại sau: C. A nêu một thứ nó đã có. B cũng vậy, và điều đó giải thích vì sao các chủ đề trong tuần không gặp trở ngại. D chỉ mở rộng một hội thoại, còn mỗi hội thoại mới vẫn bắt đầu mà không có mục tiêu và các chỉnh sửa."
+   },
+   "lesson": "489393"
+  },
+  {
+   "id": "d1-q124",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A city parks team shares an agent that has its own account, remembers earlier work and reads the team's channel and documents. On Monday it drafts a planting schedule for the north meadow. The team had given up that meadow on Friday, in a conversation in the corridor between four people. The draft agrees with the newest project document and with every message in the channel. A coordinator now proposes a more capable model. What should the team change instead?",
+    "vi": "Một nhóm quản lý công viên thành phố dùng chung một agent có tài khoản riêng, nhớ công việc trước đây và đọc được kênh cùng tài liệu của nhóm. Thứ Hai, nó soạn lịch trồng cây cho bãi cỏ phía bắc. Nhóm đã bỏ bãi cỏ này từ thứ Sáu, trong một cuộc nói chuyện ngoài hành lang giữa bốn người. Bản nháp khớp với tài liệu dự án mới nhất và với mọi tin nhắn trong kênh. Một điều phối viên đề xuất dùng model mạnh hơn. Thay vào đó, nhóm nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Write spoken decisions down in the shared channel, where the agent can read them.",
+     "vi": "Ghi lại các quyết định nói miệng vào kênh chung, nơi agent đọc được."
+    },
+    {
+     "en": "Clear the agent's memory every Friday, so that plans from the past week cannot return.",
+     "vi": "Xóa bộ nhớ của agent mỗi thứ Sáu để kế hoạch của tuần qua không quay lại."
+    },
+    {
+     "en": "Extend the agent's access to private messages, where such decisions may be mentioned.",
+     "vi": "Mở rộng quyền của agent sang tin nhắn riêng, nơi có thể nhắc đến các quyết định đó."
+    },
+    {
+     "en": "Have the agent draft every schedule twice, and compare the two versions before use.",
+     "vi": "Cho agent soạn mỗi lịch hai lần và so sánh hai bản trước khi dùng."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "The agent used everything that it could see, and all of it said that the meadow was still planned. The decision existed only in the memory of four people. Shared context stays current only if the team puts decisions into the shared space, so A removes the cause, and it helps absent colleagues too. B deletes useful knowledge, while the outdated plan also stands in the project document. C widens access without reason, since a talk in a corridor is in no message at all. D produces two drafts from the same outdated facts.",
+    "vi": "Agent đã dùng mọi thứ nó thấy được, và tất cả đều cho biết bãi cỏ vẫn nằm trong kế hoạch. Quyết định chỉ tồn tại trong đầu bốn người. Context chung chỉ luôn mới nếu nhóm đưa các quyết định vào không gian chung, nên A loại bỏ nguyên nhân, đồng thời giúp cả đồng nghiệp vắng mặt. B xóa mất kiến thức hữu ích, trong khi kế hoạch lỗi thời vẫn còn trong tài liệu dự án. C mở rộng quyền mà không có lý do, vì cuộc nói chuyện ngoài hành lang không nằm trong tin nhắn nào. D tạo ra hai bản nháp từ cùng những dữ kiện lỗi thời."
+   },
+   "lesson": "489393"
+  },
+  {
+   "id": "d1-q125",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "At an engineering consultancy, staff keep one chat with Claude open for weeks. The finance team notices that one-line questions such as \"what is the metric size for a half-inch bolt?\" cost many times more in these chats than in new ones. The staff object that they typed only ten words. Most of the questions have nothing to do with the earlier discussion. What explains the cost, and what should staff be told?",
+    "vi": "Tại một công ty tư vấn kỹ thuật, nhân viên giữ một đoạn chat với Claude mở suốt nhiều tuần. Bộ phận tài chính nhận thấy các câu hỏi một dòng như \"bu lông nửa inch tương đương cỡ hệ mét nào?\" tốn gấp nhiều lần trong các đoạn chat này so với chat mới. Nhân viên phản đối rằng họ chỉ gõ mười từ. Phần lớn câu hỏi không liên quan gì đến phần trao đổi trước đó. Điều gì giải thích chi phí này, và nên dặn nhân viên điều gì?"
+   },
+   "options": [
+    {
+     "en": "Claude thinks longer in older chats; add \"answer briefly\" to every short question.",
+     "vi": "Claude suy nghĩ lâu hơn trong chat cũ; hãy thêm \"trả lời ngắn gọn\" vào mỗi câu hỏi ngắn."
+    },
+    {
+     "en": "Written memory fills up over the weeks; delete the memory notes before asking a short question.",
+     "vi": "Bộ nhớ ghi chép đầy dần theo tuần; hãy xóa các ghi chú trước khi hỏi câu ngắn."
+    },
+    {
+     "en": "Each turn sends the whole history again; start a new chat for an unrelated question.",
+     "vi": "Mỗi lượt gửi lại toàn bộ lịch sử; hãy mở chat mới cho câu hỏi không liên quan."
+    },
+    {
+     "en": "The model was trained before the question was asked; attach a conversion table to each message.",
+     "vi": "Mô hình được huấn luyện trước khi có câu hỏi; hãy đính kèm bảng quy đổi vào mỗi tin nhắn."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "Every message sends the entire conversation again, including the hidden system prompt and old tool results, so the ten words are a tiny part of the bill. C removes history that the question does not need. A trims the reply, but the cost comes from the input sent before it. B blames short notes that new chats also load, although new chats are cheap. D adds more input to every turn for a fact that Claude can recall from training.",
+    "vi": "Mỗi thông điệp gửi lại toàn bộ hội thoại, gồm cả system prompt ẩn và các kết quả công cụ cũ, nên mười từ kia chỉ là một phần rất nhỏ của chi phí. C bỏ đi phần lịch sử mà câu hỏi không cần. A rút gọn câu trả lời, nhưng chi phí đến từ phần đầu vào gửi kèm trước đó. B đổ lỗi cho những ghi chú ngắn mà chat mới cũng nạp, trong khi chat mới vẫn rẻ. D thêm đầu vào ở mỗi lượt cho một dữ kiện mà Claude nhớ được từ huấn luyện."
+   },
+   "lesson": "489375"
+  },
+  {
+   "id": "d1-q126",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "An engineer at a satellite company has been in one Claude Code session all day. The first three hours were environment setup: failed installs, version checks and long logs. Everything since her eleventh prompt has been careful implementation work, and she needs those exchanges word for word for the next step. The context window is now almost full. Which action frees space while protecting what she needs?",
+    "vi": "Một kỹ sư ở công ty vệ tinh làm việc trong một phiên Claude Code cả ngày. Ba giờ đầu là thiết lập môi trường: cài đặt thất bại, kiểm tra phiên bản và log dài. Mọi thứ từ prompt thứ mười một trở đi là phần triển khai cẩn thận, và cô cần giữ nguyên văn các trao đổi đó cho bước tiếp theo. Context window giờ gần đầy. Thao tác nào giải phóng chỗ mà vẫn bảo vệ được phần cô cần?"
+   },
+   "options": [
+    {
+     "en": "Open rewind at the eleventh prompt and pick \"Summarize from here\", which condenses the session.",
+     "vi": "Mở rewind tại prompt thứ mười một và chọn \"Summarize from here\" để cô đọng phiên."
+    },
+    {
+     "en": "Open rewind at the eleventh prompt and pick \"Summarize up to here\".",
+     "vi": "Mở rewind tại prompt thứ mười một và chọn \"Summarize up to here\"."
+    },
+    {
+     "en": "Run /compact with an instruction to keep the implementation.",
+     "vi": "Chạy /compact kèm chỉ dẫn giữ lại phần triển khai."
+    },
+    {
+     "en": "Open rewind at the eleventh prompt and restore the conversation, so that only the setup is undone.",
+     "vi": "Mở rewind tại prompt thứ mười một và khôi phục hội thoại để chỉ hoàn tác phần thiết lập."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "The rewind menu can summarize on one side of a checkpoint only. The disposable part here is everything before the eleventh prompt. B compresses the setup phase and leaves the implementation exchanges as they are. A summarizes the wrong side: the implementation shrinks and the setup logs stay. C steers the summary well, but it still replaces the exchanges she needs word for word. D goes back to that point and discards everything after it, which is the valuable part.",
+    "vi": "Menu rewind có thể tóm tắt riêng một phía của checkpoint. Phần bỏ được ở đây là mọi thứ trước prompt thứ mười một. B nén giai đoạn thiết lập và giữ nguyên các trao đổi về phần triển khai. A tóm tắt nhầm phía: phần triển khai bị rút gọn còn log thiết lập vẫn nằm lại. C định hướng bản tóm tắt khá tốt, nhưng vẫn thay thế các trao đổi mà cô cần nguyên văn. D quay về thời điểm đó và bỏ mọi thứ phía sau, đúng phần có giá trị."
+   },
+   "lesson": "489403"
+  },
+  {
+   "id": "d1-q127",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A chemicals company defines a custom document-checker subagent and lists fourteen skills in its skills field, so that it is ready for anything. Its tools list includes Skill. Traces show that each run begins with a very large context before the first file is read, and that a typical run uses two skills: the citation rules, which apply every time, and one of the other thirteen. How should the team change the definition?",
+    "vi": "Một công ty hóa chất định nghĩa subagent tùy chỉnh document-checker và khai báo mười bốn skill trong trường skills để nó sẵn sàng cho mọi việc. Danh sách tools của nó có Skill. Trace cho thấy mỗi lần chạy bắt đầu với một context rất lớn trước cả khi đọc file đầu tiên, và một lần chạy điển hình chỉ dùng hai skill: quy tắc trích dẫn, lần nào cũng cần, và một trong mười ba skill còn lại. Nhóm nên sửa định nghĩa này thế nào?"
+   },
+   "options": [
+    {
+     "en": "Preload only the citation rules, and let it invoke the others through the Skill tool.",
+     "vi": "Chỉ nạp trước quy tắc trích dẫn, và để nó gọi các skill khác qua công cụ Skill."
+    },
+    {
+     "en": "Keep the list, because listed skills load only their descriptions until the subagent invokes one.",
+     "vi": "Giữ nguyên danh sách, vì skill khai báo chỉ nạp mô tả cho đến khi subagent gọi."
+    },
+    {
+     "en": "Remove the skills field and the Skill tool, and invoke what is needed in the main session first.",
+     "vi": "Bỏ trường skills và công cụ Skill, rồi gọi trước những gì cần ở phiên chính."
+    },
+    {
+     "en": "Merge the fourteen skills into one, so that the subagent has a single file to load at startup.",
+     "vi": "Gộp mười bốn skill thành một để subagent chỉ phải nạp một file khi khởi động."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "Skills named in the skills field load in full when the subagent starts, whether or not they are used. A pays that price only for the rules that always apply, and the rest load on demand. B describes the main conversation, not preloading, which brings in the full text at startup. C leaves the subagent with no skills, since it does not see those invoked in the main session. D loads the same amount of text under one name.",
+    "vi": "Các skill khai báo trong trường skills được nạp toàn văn khi subagent khởi động, dù có dùng hay không. A chỉ trả giá đó cho các quy tắc luôn cần, phần còn lại được nạp khi cần đến. B mô tả cách ở hội thoại chính, không phải nạp trước, vốn đưa toàn văn vào ngay khi khởi động. C khiến subagent không có skill nào, vì nó không thấy các skill đã gọi ở phiên chính. D vẫn nạp đúng chừng ấy văn bản dưới một cái tên."
+   },
+   "lesson": "489376"
+  },
+  {
+   "id": "d1-q128",
+   "skill": "d1s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "The bill for a museum's collection agent has tripled, and the team has four competing explanations: a long system prompt, too many tools, large tool results, and visitors who ask more questions per session. Each engineer wants to start with a different fix, and a two-week project to shorten the system prompt is about to begin. Nobody has looked at individual requests. What should the team do first?",
+    "vi": "Chi phí của agent tra cứu bộ sưu tập ở một bảo tàng đã tăng gấp ba, và nhóm có bốn cách giải thích trái nhau: system prompt dài, quá nhiều công cụ, kết quả công cụ lớn, và khách tham quan hỏi nhiều hơn trong mỗi phiên. Mỗi kỹ sư muốn bắt đầu bằng một cách sửa khác nhau, và một dự án hai tuần để rút gọn system prompt sắp khởi động. Chưa ai xem từng request riêng lẻ. Nhóm nên làm gì trước tiên?"
+   },
+   "options": [
+    {
+     "en": "Go ahead with the shorter system prompt, since it is sent with every request of every visitor.",
+     "vi": "Tiếp tục rút gọn system prompt, vì nó được gửi trong mọi request của mọi khách."
+    },
+    {
+     "en": "Switch on programmatic tool calling for all tools, because tool results are the usual cause.",
+     "vi": "Bật programmatic tool calling cho mọi công cụ, vì kết quả công cụ thường là nguyên nhân."
+    },
+    {
+     "en": "Compare monthly invoices for the past year to see when the increase began.",
+     "vi": "So sánh hóa đơn từng tháng trong năm qua để xem mức tăng bắt đầu từ khi nào."
+    },
+    {
+     "en": "Log input tokens for each request, and compare the first request of a run with a late one.",
+     "vi": "Ghi token đầu vào của từng request và so sánh request đầu với một request muộn trong lần chạy."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "Different sources of tokens need different remedies, so the first step is to find out which part grows. D does this cheaply: the first request shows the fixed part, and a late one shows what has been added. A could spend two weeks on a part that may be a small share of the total. B may prove right later, but it helps only if results dominate and the calls are independent. C dates the change but cannot show which part of a request is growing.",
+    "vi": "Mỗi nguồn token cần một cách xử lý khác nhau, nên bước đầu là tìm ra phần nào đang tăng. D làm được điều này với chi phí thấp: request đầu cho thấy phần cố định, request muộn cho thấy phần đã cộng thêm. A có thể tốn hai tuần cho một phần chỉ chiếm tỷ lệ nhỏ trong tổng. B về sau có thể đúng, nhưng chỉ có ích khi kết quả công cụ chiếm phần lớn và các lời gọi độc lập. C xác định được thời điểm nhưng không cho thấy phần nào của request đang tăng."
+   },
+   "lesson": "489409"
+  },
+  {
+   "id": "d1-q129",
+   "skill": "d1s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 1,
+   "stem": {
+    "en": "A hotel group keeps forty small reservation services in one repository. An engineer wants Claude Code to hand two side jobs to built-in subagents, so that neither fills his main conversation. The first is a hunt for the services that still call an old currency library. The second must find every test that depends on a fixed date and change it to use a test clock. He plans to use Explore for both, because \"both begin with a search.\" Which assignment fits the two jobs?",
+    "vi": "Một tập đoàn khách sạn giữ bốn mươi service đặt phòng nhỏ trong một repository. Một kỹ sư muốn Claude Code giao hai việc phụ cho các subagent có sẵn, để không việc nào làm đầy hội thoại chính. Việc thứ nhất là tìm xem những service nào còn gọi một thư viện tiền tệ cũ. Việc thứ hai là tìm mọi test phụ thuộc vào một ngày cố định và sửa chúng để dùng đồng hồ giả lập. Anh định dùng Explore cho cả hai, vì \"cả hai đều bắt đầu bằng tìm kiếm\". Cách phân công nào phù hợp?"
+   },
+   "options": [
+    {
+     "en": "Explore for both jobs, since the second one also starts by searching the code.",
+     "vi": "Explore cho cả hai việc, vì việc thứ hai cũng bắt đầu bằng tìm kiếm trong code."
+    },
+    {
+     "en": "Plan for the first job and Explore for the second, since edits need research first.",
+     "vi": "Plan cho việc thứ nhất và Explore cho việc thứ hai, vì muốn sửa thì phải nghiên cứu trước."
+    },
+    {
+     "en": "Explore for the first job, and the general-purpose subagent for the second.",
+     "vi": "Explore cho việc thứ nhất, và subagent general-purpose cho việc thứ hai."
+    },
+    {
+     "en": "The general-purpose subagent for the first job, and Plan for the second.",
+     "vi": "Subagent general-purpose cho việc thứ nhất, và Plan cho việc thứ hai."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "The first job is pure search, which is what Explore is for. The second mixes searching with changing files, and the general-purpose subagent is the built-in choice for work that needs both, so C fits. A looks only at how the second job starts and forgets that tests must be edited. B gives the editing job to the search helper and uses Plan, which researches a codebase before a plan is presented, for a simple lookup. D also misuses Plan: nobody asked for a plan, and the tests would stay unchanged.",
+    "vi": "Việc thứ nhất chỉ là tìm kiếm, đúng mục đích của Explore. Việc thứ hai vừa tìm vừa sửa file, và subagent general-purpose là lựa chọn có sẵn cho loại việc cần cả hai, nên C phù hợp. A chỉ nhìn vào bước đầu của việc thứ hai mà quên rằng phải sửa test. B giao việc sửa file cho trợ thủ tìm kiếm, còn Plan, vốn để nghiên cứu codebase trước khi trình bày kế hoạch, lại dùng cho một lần tra cứu đơn giản. D cũng dùng sai Plan: không ai yêu cầu kế hoạch, và các test vẫn giữ nguyên."
+   },
+   "lesson": "489368"
+  },
+  {
+   "id": "d1-q130",
+   "skill": "d1s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "In a new Claude Code session, a logistics engineer sends one long prompt: rename the depot fields, move the tariff tables, then rewrite the label printer. After ninety minutes, the first two parts are good and the third is wrong throughout. She opens the rewind menu and finds a single checkpoint, taken before the whole prompt. Restoring the code from it would also throw away the two good parts. How should she run work like this next time, so that she can undo one part alone?",
+    "vi": "Trong một phiên Claude Code mới, một kỹ sư logistics gửi một prompt dài: đổi tên các trường của kho, chuyển các bảng cước, rồi viết lại phần in nhãn. Sau chín mươi phút, hai phần đầu tốt còn phần thứ ba sai toàn bộ. Cô mở menu rewind và chỉ thấy một checkpoint, được tạo trước cả prompt đó. Khôi phục code từ đây sẽ bỏ luôn hai phần đã tốt. Lần sau cô nên chạy loại việc này thế nào để có thể hoàn tác riêng một phần?"
+   },
+   "options": [
+    {
+     "en": "Give each part its own prompt, so that a checkpoint exists before every part.",
+     "vi": "Cho mỗi phần một prompt riêng, để trước mỗi phần đều có một checkpoint."
+    },
+    {
+     "en": "Ask Claude, inside the same long prompt, to remember how the files looked after each part.",
+     "vi": "Yêu cầu Claude, ngay trong prompt dài đó, ghi nhớ trạng thái các file sau mỗi phần."
+    },
+    {
+     "en": "Pick \"Summarize from here\" in the menu, which drops the bad part and keeps the rest.",
+     "vi": "Chọn \"Summarize from here\" trong menu để bỏ phần hỏng và giữ phần còn lại."
+    },
+    {
+     "en": "Restore only the conversation, because the files then return to their last good state.",
+     "vi": "Chỉ khôi phục hội thoại, vì khi đó các file sẽ trở về trạng thái tốt gần nhất."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "Checkpoints are created by user prompts, so one prompt gives one point to return to, however much work it starts. With A, a wrong label printer can be undone to the moment before its own prompt, and the earlier parts stay. B relies on Claude's recollection, which is not a restore point. C condenses part of the conversation to free space and does not change files. D rolls back the chat alone, so the wrong code would stay on disk.",
+    "vi": "Checkpoint được tạo theo prompt của người dùng, nên một prompt chỉ cho một điểm quay lại, dù nó khởi động bao nhiêu việc. Với A, phần in nhãn sai có thể được hoàn tác về ngay trước prompt của chính nó, còn các phần trước vẫn giữ nguyên. B dựa vào trí nhớ của Claude, vốn không phải là điểm khôi phục. C cô đọng một phần hội thoại để lấy chỗ trống chứ không đổi file. D chỉ lùi phần trò chuyện, nên code sai vẫn nằm trên đĩa."
+   },
+   "lesson": "489403"
+  }
+ ]
+}

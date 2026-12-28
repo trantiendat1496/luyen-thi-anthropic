@@ -1,0 +1,532 @@
+{
+ "questions": [
+  {
+   "id": "d8-q57",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A weather service runs four Claude Code sessions in parallel, each in its own worktree. No session has overwritten another's files. Still, merging takes two hours every evening. In each case the conflicts come from the same pair of tasks, which both rewrite the alert-formatting module, while the other two tasks merge cleanly. The lead wants to keep the gain from parallel work. What should change when the next batch of tasks is planned?",
+    "vi": "Một cơ quan khí tượng chạy bốn phiên Claude Code song song, mỗi phiên trong một worktree riêng. Chưa phiên nào ghi đè file của phiên khác. Dù vậy, tối nào việc merge cũng mất hai giờ. Lần nào xung đột cũng đến từ cùng một cặp tác vụ, đều viết lại module định dạng cảnh báo, còn hai tác vụ kia merge êm. Trưởng nhóm muốn giữ lợi ích của việc chạy song song. Lần lập kế hoạch tới nên thay đổi điều gì?"
+   },
+   "options": [
+    {
+     "en": "Put all four sessions in one checkout, so that each one sees the others' edits as they are made.",
+     "vi": "Đưa cả bốn phiên về một checkout, để mỗi phiên thấy ngay các thay đổi của phiên khác."
+    },
+    {
+     "en": "Tell each session in <code>CLAUDE.md</code> to agree on shared files with the other sessions first.",
+     "vi": "Yêu cầu trong <code>CLAUDE.md</code> rằng mỗi phiên phải thống nhất với các phiên khác về file dùng chung trước."
+    },
+    {
+     "en": "Use the plan to spot tasks that share files, and run those in one session, one after another.",
+     "vi": "Dựa vào bản kế hoạch để tìm các tác vụ dùng chung file, và chạy chúng trong một phiên, lần lượt từng cái."
+    },
+    {
+     "en": "Add two more sessions, so that the time saved elsewhere makes up for the time lost on conflicts.",
+     "vi": "Thêm hai phiên nữa, để thời gian tiết kiệm ở nơi khác bù cho thời gian mất vì xung đột."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Worktrees keep sessions from colliding on files, but they do not make overlapping tasks independent. The plan shows which files each task touches. Tasks that share files run one after another in a single session, and the rest stay parallel. <b>A</b> brings back collisions on disk, which the worktrees prevent. <b>B</b> cannot work, because independent sessions know nothing about one another. <b>D</b> adds output to review and does not touch the overlap.",
+    "vi": "<b>C</b> đúng. Worktree giúp các phiên không va chạm trên file, nhưng không biến các tác vụ chồng lấn thành độc lập. Bản kế hoạch cho thấy mỗi tác vụ động vào file nào. Tác vụ dùng chung file thì chạy lần lượt trong một phiên, phần còn lại vẫn song song. <b>A</b> đưa trở lại việc va chạm trên đĩa mà worktree đang ngăn. <b>B</b> không khả thi, vì các phiên độc lập không biết gì về nhau. <b>D</b> tạo thêm thứ phải review mà không giải quyết phần chồng lấn."
+   },
+   "lesson": "489398"
+  },
+  {
+   "id": "d8-q58",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "At an e-learning company, every feature task ends in the same way: Claude opens the lesson player, takes a sample quiz as a learner, and lists anything that looks wrong. Engineers paste these steps into each session by hand, and their versions have drifted apart. The long output of the check also fills the context of the session that wrote the code. What is the best way to organize this recurring check?",
+    "vi": "Ở một công ty e-learning, tác vụ tính năng nào cũng kết thúc giống nhau: Claude mở trình phát bài học, làm một bài quiz mẫu trong vai học viên, rồi liệt kê những chỗ có vẻ sai. Kỹ sư dán các bước này vào từng phiên bằng tay, và mỗi người giờ có một phiên bản khác nhau. Đầu ra dài của bước kiểm tra còn làm đầy context của phiên viết code. Nên tổ chức việc kiểm tra lặp lại này thế nào cho tốt nhất?"
+   },
+   "options": [
+    {
+     "en": "Define it as a subagent in <code>.claude/agents/</code> with the few tools it needs, and check the file into Git.",
+     "vi": "Định nghĩa nó thành subagent trong <code>.claude/agents/</code> với vài tool cần thiết, và đưa file vào Git."
+    },
+    {
+     "en": "Open one more parallel session that waits for the others and checks what they built.",
+     "vi": "Mở thêm một phiên song song để chờ các phiên khác xong rồi kiểm tra kết quả."
+    },
+    {
+     "en": "Keep the steps in a shared document, and remind engineers each week to paste the latest version into their sessions.",
+     "vi": "Giữ các bước trong một tài liệu chung, và nhắc kỹ sư mỗi tuần dán phiên bản mới nhất vào phiên của mình."
+    },
+    {
+     "en": "Tell the main session that it is a senior QA expert, so that it knows how to test each lesson without written steps.",
+     "vi": "Nói với phiên chính rằng nó là chuyên gia QA cao cấp, để nó biết cách kiểm thử từng bài học mà không cần các bước viết sẵn."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. A job that recurs across tasks suits a subagent: it has its own context window and tool limits, so the main session receives a short report. With the definition in Git, the whole team runs the same check. <b>B</b> expects a session to follow the others, but parallel sessions are unaware of each other. <b>C</b> still depends on copying by hand and leaves the output in the main context. <b>D</b> adds a persona without new ability and removes the shared steps.",
+    "vi": "<b>A</b> đúng. Việc lặp lại qua nhiều tác vụ hợp với subagent: nó có context window và giới hạn tool riêng, nên phiên chính chỉ nhận một báo cáo ngắn. Định nghĩa nằm trong Git thì cả nhóm chạy cùng một bước kiểm tra. <b>B</b> mong một phiên theo dõi các phiên khác, nhưng các phiên song song không biết về nhau. <b>C</b> vẫn phụ thuộc vào việc chép tay và để đầu ra nằm trong context chính. <b>D</b> chỉ thêm vai diễn mà không thêm năng lực, lại bỏ mất các bước dùng chung."
+   },
+   "lesson": "489398"
+  },
+  {
+   "id": "d8-q59",
+   "skill": "d8s1",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A tunnel-engineering software team reports after one quarter of parallel agent work that sessions per engineer rose from two to five and merged changes per engineer grew by 60%. The director wants to announce a 60% productivity gain. A staff engineer notes that many recent pull requests repair changes that were merged a week or two earlier. Which reading of the data should come before the announcement?",
+    "vi": "Sau một quý làm việc với agent song song, một nhóm phần mềm thiết kế hầm báo cáo rằng số phiên mỗi kỹ sư tăng từ hai lên năm và số thay đổi được merge trên mỗi kỹ sư tăng 60%. Giám đốc muốn công bố năng suất tăng 60%. Một staff engineer nhận thấy nhiều pull request gần đây là để sửa các thay đổi mới merge một hai tuần trước. Cần đọc dữ liệu theo cách nào trước khi công bố?"
+   },
+   "options": [
+    {
+     "en": "Report sessions per engineer instead, because telemetry counts them exactly.",
+     "vi": "Báo cáo số phiên trên mỗi kỹ sư, vì telemetry đếm được chính xác."
+    },
+    {
+     "en": "Use the total tokens spent per engineer, since more tokens mean that more work was completed.",
+     "vi": "Dùng tổng token mỗi kỹ sư đã tiêu, vì nhiều token hơn nghĩa là hoàn thành nhiều việc hơn."
+    },
+    {
+     "en": "Keep merged changes as the only figure, because the branch rules let only correct changes through.",
+     "vi": "Giữ số thay đổi được merge làm con số duy nhất, vì quy tắc nhánh chỉ cho thay đổi đúng đi qua."
+    },
+    {
+     "en": "Read merged changes together with the rework rate, taken from the pull request history.",
+     "vi": "Đọc số thay đổi được merge cùng với tỷ lệ làm lại, lấy từ lịch sử pull request."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. Merged changes count output, and a repair counts as one more change. Reading the number next to the rework rate shows how much of the rise is new value and how much is the fleet fixing itself. <b>A</b> measures activity, and it means something only while review quality holds. <b>B</b> measures cost; tokens spent on repairs would even look like progress. <b>C</b> contradicts the evidence that merged changes needed repair soon after.",
+    "vi": "<b>D</b> đúng. Số thay đổi được merge chỉ đếm sản lượng, và một lần sửa lại cũng được đếm thêm một. Đọc con số này cạnh tỷ lệ làm lại mới thấy bao nhiêu phần tăng là giá trị mới và bao nhiêu là các agent tự sửa lỗi của mình. <b>A</b> đo mức hoạt động, và chỉ có ý nghĩa khi chất lượng review vẫn được giữ. <b>B</b> đo chi phí; token tiêu cho việc sửa lại thậm chí trông như tiến bộ. <b>C</b> trái với bằng chứng rằng nhiều thay đổi đã merge phải sửa lại ngay sau đó."
+   },
+   "lesson": "489398"
+  },
+  {
+   "id": "d8-q60",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A publisher of tide tables asks Claude to fix a rounding bug. Claude changes the code, then writes a test, and the test passes. Two weeks later the same bug is reported again. When an engineer runs that test against the old code, it passes there too, so it never exercised the bug. How should bug-fix tasks be run from now on, so that a passing test proves the fix?",
+    "vi": "Một nhà xuất bản bảng thủy triều nhờ Claude sửa lỗi làm tròn. Claude sửa code, sau đó viết test, và test qua. Hai tuần sau, chính lỗi đó lại được báo. Khi kỹ sư chạy test ấy trên code cũ thì nó cũng qua, tức là nó chưa từng chạm tới lỗi. Từ nay nên thực hiện các tác vụ sửa lỗi thế nào để test qua chứng minh được lỗi đã hết?"
+   },
+   "options": [
+    {
+     "en": "Have Claude write three tests after every fix instead of one, so that at least one of them is likely to cover the bug.",
+     "vi": "Yêu cầu Claude viết ba test sau mỗi lần sửa thay vì một, để ít nhất một test có khả năng chạm tới lỗi."
+    },
+    {
+     "en": "Have Claude first write a test that fails because of the bug, commit it, and then fix the code without editing the test.",
+     "vi": "Yêu cầu Claude trước hết viết test thất bại vì chính lỗi đó, commit lại, rồi sửa code mà không động vào test."
+    },
+    {
+     "en": "Let Claude adjust the test while it works on the fix, so that the test always matches the behavior of the final code.",
+     "vi": "Cho Claude chỉnh test trong lúc sửa lỗi, để test luôn khớp với hành vi của code cuối cùng."
+    },
+    {
+     "en": "Have Claude run the full suite twice after each fix and paste both results into the pull request for the reviewer.",
+     "vi": "Yêu cầu Claude chạy toàn bộ bộ test hai lần sau mỗi lần sửa và dán cả hai kết quả vào pull request cho reviewer."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. A test that failed for the expected reason before the fix, and that the agent could not rewrite, is evidence that the bug is gone. The second half can be enforced with a hook that refuses changes to the tests while the fix is under way. <b>A</b> adds tests that were never seen to fail, so none of them is proof. <b>C</b> allows the agent to weaken the check on its own work. <b>D</b> repeats a suite that does not contain the bug.",
+    "vi": "<b>B</b> đúng. Một test đã thất bại đúng lý do trước khi sửa, và agent không thể viết lại, là bằng chứng rằng lỗi đã hết. Hook chặn sửa file test trong lúc làm tác vụ có thể cưỡng chế nửa sau. <b>A</b> thêm những test chưa từng được thấy là thất bại, nên không test nào là bằng chứng. <b>C</b> cho phép agent làm yếu đi bước kiểm tra chính công việc của nó. <b>D</b> chỉ lặp lại một bộ test không hề chứa lỗi đó."
+   },
+   "lesson": "489399"
+  },
+  {
+   "id": "d8-q61",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A river authority must be able to show old gauge readings to its regulator. The approved <code>plan.md</code> in the repository therefore says that a retired station is archived and never deleted. A merged pull request added a \"retire station\" button that deletes the station with all its readings, and three years of data had to be restored from backup. The AI review of that pull request ran two passes from <code>REVIEW.md</code>, for bugs and for security, and reported nothing. What should the team change in the review?",
+    "vi": "Một cơ quan quản lý sông phải xuất trình được số liệu đo mực nước cũ cho cơ quan giám sát. Vì vậy <code>plan.md</code> đã duyệt trong repository ghi rằng trạm ngừng hoạt động thì được lưu trữ, không bao giờ bị xóa. Một pull request đã merge lại thêm nút \"ngừng trạm\" xóa luôn trạm cùng toàn bộ số liệu, và dữ liệu ba năm phải khôi phục từ bản sao lưu. AI review của pull request đó chạy hai lượt theo <code>REVIEW.md</code>, về lỗi và về bảo mật, và không báo gì. Nhóm nên thay đổi gì trong phần review?"
+   },
+   "options": [
+    {
+     "en": "Run the same two passes on every push, so that the change is examined several times.",
+     "vi": "Chạy hai lượt đó ở mỗi lần push, để thay đổi được xem xét nhiều lần."
+    },
+    {
+     "en": "Raise the limit on nits, so that small remarks about database calls are no longer cut.",
+     "vi": "Nâng giới hạn số nit, để các nhận xét nhỏ về lời gọi cơ sở dữ liệu không còn bị cắt."
+    },
+    {
+     "en": "Add a compliance pass that checks each change against the committed spec and plan.",
+     "vi": "Thêm một lượt kiểm tra tuân thủ, đối chiếu mỗi thay đổi với spec và plan đã commit."
+    },
+    {
+     "en": "Let the review approve clean pull requests, so that its verdict carries more weight.",
+     "vi": "Cho phép AI review phê duyệt các pull request sạch, để kết luận của nó có trọng lượng hơn."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. The code was neither broken nor insecure; it departed from what had been agreed. Only a pass that reads the plan can see that, just as a reviewer who has only the diff open would miss it. <b>A</b> repeats passes that never look at the plan. <b>B</b> adds minor remarks; a breach of the plan is not a nit, and nothing was cut here. <b>D</b> gives authority to a review that missed the problem and removes the human approval.",
+    "vi": "<b>C</b> đúng. Code không hỏng cũng không kém an toàn; nó đi chệch điều đã thống nhất. Chỉ lượt review có đọc plan mới thấy được, cũng như reviewer chỉ mở mỗi diff thì sẽ bỏ sót. <b>A</b> lặp lại các lượt vốn không hề nhìn vào plan. <b>B</b> chỉ thêm nhận xét vụn; vi phạm plan không phải là nit, và ở đây cũng không có gì bị cắt. <b>D</b> trao quyền cho một review đã bỏ sót vấn đề và bỏ mất phê duyệt của con người."
+   },
+   "lesson": "489400"
+  },
+  {
+   "id": "d8-q62",
+   "skill": "d8s2",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A bank's engineering group wants three things from Claude on GitHub. When a reviewer writes <code>@claude</code> in a comment, Claude should make the change and push it. Every Monday, a job should summarize open pull requests in its log. All model calls must go through the bank's existing cloud agreement. One team proposes to enable the managed Code Review service for this. What should the group use?",
+    "vi": "Bộ phận kỹ thuật của một ngân hàng muốn ba điều từ Claude trên GitHub. Khi reviewer viết <code>@claude</code> trong bình luận, Claude phải thực hiện thay đổi và push. Mỗi thứ Hai, một job tóm tắt các pull request đang mở vào log. Mọi lời gọi model phải đi qua hợp đồng cloud sẵn có của ngân hàng. Một nhóm đề xuất bật dịch vụ Code Review được quản lý để làm việc này. Bộ phận nên dùng gì?"
+   },
+   "options": [
+    {
+     "en": "Managed Code Review set to run on every push, because it then applies its own suggestions.",
+     "vi": "Code Review được quản lý, đặt chạy ở mỗi lần push, vì khi đó nó tự áp dụng các gợi ý."
+    },
+    {
+     "en": "The GitHub Action, with one workflow for mentions, one for the schedule, and sign-in through the bank's cloud account.",
+     "vi": "GitHub Action, với một workflow cho lượt mention, một cho lịch chạy, và đăng nhập bằng tài khoản cloud của ngân hàng."
+    },
+    {
+     "en": "Managed Code Review with a <code>REVIEW.md</code> that authorizes it to push changes and names the cloud provider for its model calls.",
+     "vi": "Code Review được quản lý, kèm <code>REVIEW.md</code> cho phép nó push thay đổi và nêu nhà cung cấp cloud cho các lời gọi model."
+    },
+    {
+     "en": "The <code>/code-review</code> command with <code>--fix</code>, run by each engineer, because it reacts to comments on the pull request in the same way.",
+     "vi": "Lệnh <code>/code-review</code> với <code>--fix</code> do từng kỹ sư chạy, vì nó cũng phản hồi bình luận trên pull request theo cách tương tự."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. Two of the needs go beyond review, and the third is control over where model calls run. The action covers all of them: it can push commits on a mention, run on a cron trigger, and sign in to a cloud provider. Managed review can still be added where only findings are wanted. <b>A</b> is wrong because the service posts findings and never pushes fixes, whatever its timing. <b>C</b> expects a review policy to add abilities; the file decides what is reported, and the service runs on Anthropic's infrastructure. <b>D</b> describes a local command that a person starts on their own diff, not a response to comments or a schedule.",
+    "vi": "<b>B</b> đúng. Hai nhu cầu vượt ra ngoài review, nhu cầu thứ ba là kiểm soát nơi các lời gọi model chạy. Action đáp ứng cả ba: push commit khi được nhắc, chạy theo cron và đăng nhập vào nhà cung cấp cloud. Vẫn có thể thêm dịch vụ review ở nơi chỉ cần các phát hiện. <b>A</b> sai vì dịch vụ chỉ đăng phát hiện và không bao giờ push bản sửa, dù chạy lúc nào. <b>C</b> mong một chính sách review thêm được năng lực; file này chỉ quyết định báo cáo gì, và dịch vụ chạy trên hạ tầng của Anthropic. <b>D</b> mô tả một lệnh cục bộ do người chạy trên diff của mình, không phải phản hồi bình luận hay lịch chạy."
+   },
+   "lesson": "489401"
+  },
+  {
+   "id": "d8-q63",
+   "skill": "d8s2",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 2,
+   "stem": {
+    "en": "In a car-rental company's repository, checking a change takes five commands and some environment settings that two people know by heart. Claude finishes tasks, reports them as done, and leaves the checking to whoever picks up the pull request. Those engineers now spend their mornings finding simple failures. The team wants each session to catch its own mistakes before anyone looks. Which TWO changes help most? (Choose TWO.)",
+    "vi": "Trong repository của một công ty cho thuê xe, kiểm tra một thay đổi cần năm lệnh và vài thiết lập môi trường mà chỉ hai người thuộc lòng. Claude làm xong tác vụ, báo hoàn thành và để việc kiểm tra cho người nhận pull request. Các kỹ sư này giờ mất cả buổi sáng để tìm những lỗi đơn giản. Nhóm muốn mỗi phiên tự bắt lỗi của mình trước khi có người xem. HAI thay đổi nào giúp nhiều nhất? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Wrap the sequence in one command that exits non-zero on failure, and list it in <code>CLAUDE.md</code>.",
+     "vi": "Gói chuỗi lệnh thành một lệnh duy nhất thoát với mã khác 0 khi lỗi, và ghi nó vào <code>CLAUDE.md</code>."
+    },
+    {
+     "en": "Ask Claude to state how confident it is in each change, and have engineers check only those with low confidence.",
+     "vi": "Yêu cầu Claude nêu mức tự tin cho từng thay đổi, và kỹ sư chỉ kiểm tra những thay đổi có mức tự tin thấp."
+    },
+    {
+     "en": "Run the five commands in a nightly job, and send the failures to the engineers at the start of the next day.",
+     "vi": "Chạy năm lệnh trong một job ban đêm, và gửi các lỗi cho kỹ sư vào đầu ngày hôm sau."
+    },
+    {
+     "en": "Give each task a measurable target that Claude can check, such as a named test file passing.",
+     "vi": "Đặt cho mỗi tác vụ một mục tiêu đo được mà Claude tự kiểm tra được, như một file test cụ thể phải qua."
+    },
+    {
+     "en": "Move the sessions to the most capable model, so that simple failures become too rare to need a separate check.",
+     "vi": "Chuyển các phiên sang model mạnh nhất, để lỗi đơn giản hiếm tới mức không cần bước kiểm tra riêng."
+    }
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>D</b> are correct. A session can iterate only on a check that it is able to run and read. <b>A</b> turns private knowledge into one command with a clear result, and <b>D</b> says what counts as finished, so Claude keeps working until the check passes. <b>B</b> replaces evidence from the toolchain with the agent's opinion of itself. <b>C</b> keeps the signal late and still hands it to a person. <b>E</b> may lower the error rate, but the session still has no way to verify its work.",
+    "vi": "<b>A</b> và <b>D</b> đúng. Phiên chỉ có thể lặp lại và sửa dựa trên bước kiểm tra mà nó chạy và đọc được. <b>A</b> biến kiến thức riêng thành một lệnh có kết quả rõ ràng, còn <b>D</b> nói rõ thế nào là xong, nên Claude tiếp tục làm cho tới khi kiểm tra qua. <b>B</b> thay bằng chứng từ công cụ bằng ý kiến của agent về chính nó. <b>C</b> vẫn để tín hiệu đến muộn và vẫn giao cho con người. <b>E</b> có thể giảm tỷ lệ lỗi, nhưng phiên vẫn không có cách nào tự kiểm chứng."
+   },
+   "lesson": "489399"
+  },
+  {
+   "id": "d8-q64",
+   "skill": "d8s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A botanical garden uses a cloud scheduled task to update plant records in its GitHub repository every night. The task's prompt was edited last week to name a branch, and the next run pushed straight to <code>release</code>. The team had assumed that such runs could never leave a <code>claude/</code> branch. The GitHub access connected to the task belongs to a repository admin who may bypass branch rules. What will reliably keep these runs off <code>release</code>?",
+    "vi": "Một vườn thực vật dùng cloud scheduled task để cập nhật hồ sơ cây trong repository GitHub mỗi đêm. Tuần trước, prompt của tác vụ được sửa để nêu tên một nhánh, và lần chạy kế tiếp push thẳng vào <code>release</code>. Nhóm vẫn tưởng các lần chạy như vậy không bao giờ ra khỏi nhánh <code>claude/</code>. Quyền GitHub gắn với tác vụ thuộc về một admin repository được phép bỏ qua quy tắc nhánh. Điều gì chắc chắn giữ các lần chạy này khỏi <code>release</code>?"
+   },
+   "options": [
+    {
+     "en": "The original prompt without a branch name, which returns runs to a <code>claude/</code> branch.",
+     "vi": "Prompt ban đầu không nêu tên nhánh, để các lần chạy về lại nhánh <code>claude/</code>."
+    },
+    {
+     "en": "A GitHub rule that protects <code>release</code>, with the current access kept so that the admin can still fix urgent problems.",
+     "vi": "Quy tắc GitHub bảo vệ <code>release</code>, giữ nguyên quyền hiện tại để admin vẫn sửa được các sự cố khẩn cấp."
+    },
+    {
+     "en": "A line in the repository's <code>CLAUDE.md</code> that forbids pushing to <code>release</code>, since each run starts from a fresh clone.",
+     "vi": "Một dòng trong <code>CLAUDE.md</code> của repository cấm push vào <code>release</code>, vì mỗi lần chạy bắt đầu từ bản clone mới."
+    },
+    {
+     "en": "A GitHub rule that protects <code>release</code>, with the task connected through access that cannot bypass it.",
+     "vi": "Quy tắc GitHub bảo vệ <code>release</code>, và tác vụ kết nối bằng quyền không thể bỏ qua quy tắc đó."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. The <code>claude/</code> branch is only the default, and a prompt can name another one. What a run may push is controlled on GitHub, and GitHub applies its rules to the access that was connected. Both halves are needed. <b>A</b> restores a default, and last week showed that one edit to the prompt undoes it. <b>B</b> is half the answer: a rule that the connected access can bypass does not block the push. <b>C</b> will be read on each run, but it is advice and not a barrier.",
+    "vi": "<b>D</b> đúng. Nhánh <code>claude/</code> chỉ là mặc định, và prompt có thể nêu nhánh khác. Việc lần chạy được push vào đâu do GitHub kiểm soát, và GitHub áp quy tắc lên chính quyền đã kết nối. Cần cả hai nửa. <b>A</b> chỉ khôi phục mặc định, và tuần trước đã cho thấy một lần sửa prompt là mất tác dụng. <b>B</b> mới là một nửa: quy tắc mà quyền đang kết nối bỏ qua được thì không chặn được lần push. <b>C</b> sẽ được đọc ở mỗi lần chạy, nhưng đó là lời khuyên chứ không phải rào chắn."
+   },
+   "lesson": "489402"
+  },
+  {
+   "id": "d8-q65",
+   "skill": "d8s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A museum network with 2,000 staff lets everyone build skills in Claude, and members like sharing them with close colleagues. Lately, untested skills have appeared in the organization library, and other teams assumed that someone had checked them. The network has a small group of champions who are willing to vet skills. It does not want to slow down people who build for themselves. Which settings fit this posture?",
+    "vi": "Một mạng lưới bảo tàng với 2.000 nhân viên cho phép mọi người tự xây skill trong Claude, và các thành viên thích chia sẻ chúng với đồng nghiệp gần gũi. Gần đây, nhiều skill chưa được kiểm thử xuất hiện trong thư viện của tổ chức, và các nhóm khác tưởng rằng đã có người kiểm tra. Mạng lưới có một nhóm nhỏ champion sẵn sàng thẩm định skill và không muốn làm chậm những người xây cho riêng mình. Thiết lập nào phù hợp với chủ trương này?"
+   },
+   "options": [
+    {
+     "en": "Skill sharing on and Publishing set to \"Requires review\", with the champions as approvers.",
+     "vi": "Bật chia sẻ skill và đặt Publishing là \"Requires review\", với nhóm champion là người duyệt."
+    },
+    {
+     "en": "Skill sharing off and Publishing set to \"Off\", with Owners uploading each skill that staff may use.",
+     "vi": "Tắt chia sẻ skill và đặt Publishing là \"Off\", để Owner tải lên từng skill mà nhân viên được dùng."
+    },
+    {
+     "en": "Skill sharing on and Publishing set to \"Open\", with a request that authors test their skills first.",
+     "vi": "Bật chia sẻ skill và đặt Publishing là \"Open\", kèm đề nghị tác giả tự kiểm thử skill trước."
+    },
+    {
+     "en": "Skill sharing off and Publishing set to \"Open\", so that all skills sit in one library.",
+     "vi": "Tắt chia sẻ skill và đặt Publishing là \"Open\", để mọi skill nằm trong một thư viện."
+    }
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": {
+    "en": "<b>A</b> is correct. The problem lies in the step from a builder to the whole organization, so that is where the gate belongs. Members keep building and sharing directly, and nothing they submit reaches the library until a reviewer other than the author approves it. <b>B</b> is the centralized posture, which needs a staffed team and ends the sharing that members value. <b>C</b> keeps the present gap, because submissions can still reach everyone without a review. <b>D</b> stops the harmless small-scale sharing and leaves the wide path unchecked.",
+    "vi": "<b>A</b> đúng. Vấn đề nằm ở bước đi từ người xây tới toàn tổ chức, nên cổng kiểm soát phải đặt ở đó. Thành viên vẫn xây và chia sẻ trực tiếp, còn skill gửi lên chỉ vào thư viện khi một người duyệt không phải tác giả đồng ý. <b>B</b> là chủ trương tập trung, cần một đội chuyên trách và chấm dứt việc chia sẻ mà các thành viên ưa thích. <b>C</b> giữ nguyên lỗ hổng hiện tại, vì skill gửi lên vẫn tới được mọi người mà không qua thẩm định. <b>D</b> chặn việc chia sẻ nhỏ vô hại mà lại để đường lan rộng không được kiểm soát."
+   },
+   "lesson": "489404"
+  },
+  {
+   "id": "d8-q66",
+   "skill": "d8s4",
+   "type": "multi",
+   "select": 2,
+   "difficulty": 3,
+   "stem": {
+    "en": "A wind farm operator assigns a plugin to its maintenance group. It bundles a skill that runs a script over turbine readings and a connector to the spare-parts system. The plugin appears in the group's list. Yet nobody in the group can use the skill, and Claude has no access to the spare-parts system for them, although other groups work with that connector daily. The plugin's files are sound. Which TWO things should the administrator check? (Choose TWO.)",
+    "vi": "Một đơn vị vận hành điện gió gán một plugin cho nhóm bảo trì. Plugin gồm một skill chạy script trên số liệu tuabin và một connector tới hệ thống phụ tùng. Plugin có hiện trong danh sách của nhóm. Vậy mà không ai trong nhóm dùng được skill, và Claude cũng không truy cập được hệ thống phụ tùng khi làm việc cho họ, dù các nhóm khác vẫn dùng connector đó hằng ngày. Các file của plugin đều ổn. Quản trị viên nên kiểm tra HAI điều nào? (Chọn HAI.)"
+   },
+   "options": [
+    {
+     "en": "Whether the code execution setting that skills depend on is switched on for the organization.",
+     "vi": "Thiết lập chạy code mà skill phụ thuộc vào đã được bật cho tổ chức hay chưa."
+    },
+    {
+     "en": "Whether the organization instructions mention the plugin, since skills load only when named there.",
+     "vi": "Chỉ dẫn của tổ chức có nhắc tới plugin không, vì skill chỉ được nạp khi được nêu tên ở đó."
+    },
+    {
+     "en": "Whether the group's own role includes the connector, since a plugin cannot grant access to it.",
+     "vi": "Vai trò của chính nhóm này có bao gồm connector không, vì plugin không thể cấp quyền truy cập."
+    },
+    {
+     "en": "Whether Publishing is set to \"Open\", since plugins for one group run only under that setting.",
+     "vi": "Publishing có được đặt là \"Open\" không, vì plugin cho một nhóm chỉ chạy với thiết lập đó."
+    },
+    {
+     "en": "Whether \"Public projects\" is on, since scripts can read data only from inside a public project.",
+     "vi": "\"Public projects\" có đang bật không, vì script chỉ đọc được dữ liệu từ trong một project công khai."
+    }
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": {
+    "en": "<b>A</b> and <b>C</b> are correct. Installing a customization does not switch on what it relies on. Skills need the code execution setting, and while it is off no member can use one (<b>A</b>). A plugin works with the access a group already has, so a connector that other groups use stays closed here until this group's role includes it (<b>C</b>). <b>B</b> is wrong because what loads a skill is a matching task, not a mention in the organization instructions. <b>D</b> confuses two controls: Publishing governs how members submit to the library. <b>E</b> concerns who can see a project and has no effect on scripts.",
+    "vi": "<b>A</b> và <b>C</b> đúng. Cài một tùy chỉnh không tự bật những gì nó dựa vào. Skill cần thiết lập chạy code, và khi thiết lập này tắt thì không thành viên nào dùng được skill (<b>A</b>). Plugin hoạt động với quyền mà nhóm đã có, nên connector mà nhóm khác đang dùng vẫn đóng ở đây cho tới khi vai trò của nhóm này bao gồm nó (<b>C</b>). <b>B</b> sai vì thứ khiến skill được nạp là một tác vụ phù hợp, không phải việc chỉ dẫn của tổ chức nêu tên. <b>D</b> nhầm lẫn hai cơ chế: Publishing chi phối cách thành viên gửi vào thư viện. <b>E</b> liên quan tới việc ai xem được project và không ảnh hưởng tới script."
+   },
+   "lesson": "489404"
+  },
+  {
+   "id": "d8-q67",
+   "skill": "d8s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A construction group's Owner uploaded a tender-pricing skill for the 40 people in the bid team. Within a day it showed up in the skills list of all 1,500 members, and site staff began to use it for rough quotes that it was never meant to produce. The group wants the bid team to have the skill without any effort, and nobody else to see it. Member groups already exist for every department. What should the Owner do?",
+    "vi": "Owner của một tập đoàn xây dựng tải lên một skill tính giá dự thầu cho 40 người trong nhóm đấu thầu. Chỉ trong một ngày, skill xuất hiện trong danh sách của cả 1.500 thành viên, và nhân viên công trường bắt đầu dùng nó để báo giá sơ bộ, việc mà nó không được thiết kế để làm. Tập đoàn muốn nhóm đấu thầu có sẵn skill mà không phải làm gì, còn người khác thì không thấy nó. Mỗi phòng ban đều đã có nhóm thành viên riêng. Owner nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Leave the skill where it is, and ask everyone outside the bid team to toggle it off in their own list.",
+     "vi": "Giữ nguyên skill, và đề nghị mọi người ngoài nhóm đấu thầu tự tắt nó trong danh sách của mình."
+    },
+    {
+     "en": "Turn skill sharing off for the organization, so that the skill can no longer travel beyond the bid team.",
+     "vi": "Tắt chia sẻ skill trên toàn tổ chức, để skill không thể lan ra ngoài nhóm đấu thầu nữa."
+    },
+    {
+     "en": "Remove the organization-wide upload, and assign the skill to the bid team's group inside a plugin.",
+     "vi": "Gỡ bản tải lên toàn tổ chức, và gán skill cho nhóm đấu thầu thông qua một plugin."
+    },
+    {
+     "en": "Take the Create skills capability away from every role except the one that the bid team holds.",
+     "vi": "Bỏ quyền Create skills khỏi mọi vai trò, trừ vai trò mà nhóm đấu thầu đang giữ."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. A skill that an Owner provisions goes to every member and is on by default, so the reach comes from the route that was chosen. A plugin can be assigned to one group, and then only that group sees the skill in it. <b>A</b> depends on 1,460 people acting, and the skill stays visible to them. <b>B</b> controls what members pass to colleagues; this skill spread through the Owner's upload. <b>D</b> decides who may build skills, not who sees an existing one.",
+    "vi": "<b>C</b> đúng. Skill do Owner cung cấp sẽ đến với mọi thành viên và được bật mặc định, nên phạm vi lan rộng là do kênh phân phối đã chọn. Một plugin có thể được gán cho một nhóm, và khi đó chỉ nhóm ấy thấy skill bên trong. <b>A</b> phụ thuộc vào việc 1.460 người tự thao tác, và họ vẫn thấy skill. <b>B</b> kiểm soát những gì thành viên chuyển cho đồng nghiệp; còn skill này lan ra qua bản tải lên của Owner. <b>D</b> quyết định ai được xây skill, không quyết định ai thấy một skill đã có."
+   },
+   "lesson": "489404"
+  },
+  {
+   "id": "d8-q68",
+   "skill": "d8s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "A vaccine manufacturer has a staffed tools team that designs, tests and releases every macro and template its employees use. Management wants skills for Claude to follow exactly the same path: this team builds them, nobody passes a skill to a colleague, and no employee can submit one to the organization library. The company accepts that new skills will spread more slowly. Which combination of settings puts this decision into practice?",
+    "vi": "Một hãng sản xuất vắc-xin có đội công cụ chuyên trách thiết kế, kiểm thử và phát hành mọi macro và mẫu mà nhân viên sử dụng. Ban quản lý muốn skill cho Claude cũng đi đúng con đường đó: đội này xây dựng, không ai chuyển skill cho đồng nghiệp, và không nhân viên nào gửi được skill vào thư viện của tổ chức. Công ty chấp nhận rằng skill mới sẽ lan tỏa chậm hơn. Tổ hợp thiết lập nào hiện thực hóa quyết định này?"
+   },
+   "options": [
+    {
+     "en": "Skill sharing on and Publishing set to \"Off\", with the tools team watching what colleagues send each other.",
+     "vi": "Bật chia sẻ skill và đặt Publishing là \"Off\", đội công cụ theo dõi những gì đồng nghiệp gửi cho nhau."
+    },
+    {
+     "en": "Skill sharing off and Publishing set to \"Requires review\", with the tools team approving each submission.",
+     "vi": "Tắt chia sẻ skill và đặt Publishing là \"Requires review\", đội công cụ phê duyệt từng bản gửi."
+    },
+    {
+     "en": "Skill sharing off and Publishing set to \"Open\", with a policy asking employees not to submit anything.",
+     "vi": "Tắt chia sẻ skill và đặt Publishing là \"Open\", kèm quy định đề nghị nhân viên không gửi gì."
+    },
+    {
+     "en": "Skill sharing off and Publishing set to \"Off\", with an Owner uploading what the tools team has released.",
+     "vi": "Tắt chia sẻ skill và đặt Publishing là \"Off\", để một Owner tải lên những gì đội công cụ đã phát hành."
+    }
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": {
+    "en": "<b>D</b> is correct. This is the centralized posture. With both member routes closed, skills reach people only through Owner provisioning, which still works when Publishing is off. <b>A</b> leaves direct sharing open, so untested skills can still pass between colleagues, and watching does not prevent it. <b>B</b> suits a company that lets members build and checks what spreads; here employees should not submit at all. <b>C</b> sets the library to accept submissions without review and depends on a written rule to stop what the setting allows.",
+    "vi": "<b>D</b> đúng. Đây là mô hình tập trung. Khi cả hai con đường của thành viên đều đóng, skill chỉ đến với mọi người qua việc Owner cung cấp, và cách này vẫn hoạt động khi Publishing tắt. <b>A</b> vẫn mở chia sẻ trực tiếp, nên skill chưa kiểm thử vẫn có thể truyền giữa đồng nghiệp, còn theo dõi thì không ngăn được. <b>B</b> hợp với công ty cho thành viên tự xây rồi kiểm tra những gì lan rộng; ở đây nhân viên hoàn toàn không được gửi. <b>C</b> để thư viện nhận bản gửi mà không cần duyệt, rồi trông chờ một quy định trên giấy ngăn điều mà thiết lập cho phép."
+   },
+   "lesson": "489404"
+  },
+  {
+   "id": "d8-q69",
+   "skill": "d8s3",
+   "type": "single",
+   "select": 1,
+   "difficulty": 3,
+   "stem": {
+    "en": "A theater ticketing company has a cloud scheduled task that starts whenever a pull request opens in its booking-app repository and writes a risk note. The task lists two repositories: a shared style guide first, then booking-app. The notes arrive on time but describe the code as it was before the pull request, and never mention the new lines. The trigger and the prompt are correct. What explains this, and what should the team change?",
+    "vi": "Một công ty bán vé nhà hát có một cloud scheduled task khởi chạy mỗi khi có pull request mới trong repository booking-app và viết ghi chú rủi ro. Task khai báo hai repository: đầu tiên là một repository quy chuẩn phong cách dùng chung, sau đó là booking-app. Ghi chú đến đúng giờ nhưng lại mô tả code như trước khi có pull request, và không bao giờ nhắc tới các dòng mới. Trigger và prompt đều đúng. Điều gì giải thích hiện tượng này, và nhóm nên thay đổi gì?"
+   },
+   "options": [
+    {
+     "en": "Scheduled tasks can never read an open pull request; run the note once a day, after the merges are done.",
+     "vi": "Scheduled task không bao giờ đọc được pull request đang mở; hãy chạy ghi chú mỗi ngày một lần sau khi merge."
+    },
+    {
+     "en": "The clone is kept from the previous run and has grown stale; add an instruction to delete it at the end.",
+     "vi": "Bản clone được giữ từ lần chạy trước nên đã cũ; hãy thêm chỉ dẫn xóa nó khi kết thúc."
+    },
+    {
+     "en": "Only the first repository listed starts from the pull request's code; put booking-app in first place.",
+     "vi": "Chỉ repository khai báo đầu tiên mới bắt đầu từ code của pull request; hãy đưa booking-app lên vị trí đầu."
+    },
+    {
+     "en": "The run works on a claude/ branch without the new lines; allow the task to push to the default branch.",
+     "vi": "Lần chạy làm việc trên nhánh claude/ không có các dòng mới; hãy cho phép task push vào nhánh mặc định."
+    }
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": {
+    "en": "<b>C</b> is correct. Runs normally begin from the default branch. A pull request event changes that for the repository of the pull request, but only if it is the first one in the task. Here the style guide holds that place, so booking-app is cloned as it stands on the default branch. Changing the order solves it. <b>A</b> is wrong because a pull request event is a supported trigger that can start from the proposed code. <b>B</b> is wrong because each run begins with a fresh clone. <b>D</b> concerns where a run may write, not which code it starts from, and it would loosen a useful limit.",
+    "vi": "<b>C</b> đúng. Bình thường, lần chạy bắt đầu từ nhánh mặc định. Sự kiện pull request thay đổi điều đó cho repository chứa pull request, nhưng chỉ khi nó đứng đầu trong task. Ở đây repository quy chuẩn chiếm vị trí ấy, nên booking-app được clone theo trạng thái trên nhánh mặc định. Đổi thứ tự là xong. <b>A</b> sai vì sự kiện pull request là trigger được hỗ trợ và có thể bắt đầu từ code đang đề xuất. <b>B</b> sai vì mỗi lần chạy đều bắt đầu bằng một bản clone mới. <b>D</b> nói về nơi được ghi chứ không phải code xuất phát, và còn nới lỏng một giới hạn hữu ích."
+   },
+   "lesson": "489402"
+  },
+  {
+   "id": "d8-q70",
+   "skill": "d8s4",
+   "type": "single",
+   "select": 1,
+   "difficulty": 2,
+   "stem": {
+    "en": "In a hotel group, Publishing is set to \"Requires review\". Two people may approve submissions: an Owner and Ines, whose role manages libraries. Ines wrote the group's check-in skill, which the Owner approved in spring. On Monday she submitted a corrected version. On Thursday, members still get the old text, and Ines finds no way to approve the item herself. She suspects a fault in the product. What is the right explanation, and what should she do?",
+    "vi": "Ở một tập đoàn khách sạn, Publishing được đặt là \"Requires review\". Hai người có thể phê duyệt bản gửi: một Owner và Ines, người có vai trò quản lý thư viện. Ines đã viết skill nhận phòng của tập đoàn, được Owner phê duyệt hồi mùa xuân. Thứ Hai, cô gửi một phiên bản đã sửa. Đến thứ Năm, thành viên vẫn nhận nội dung cũ, và Ines không tìm được cách tự phê duyệt. Cô nghi sản phẩm bị lỗi. Giải thích đúng là gì, và cô nên làm gì?"
+   },
+   "options": [
+    {
+     "en": "Approved skills cannot be changed any more; she should publish the correction as a new skill with another name.",
+     "vi": "Skill đã duyệt không thể thay đổi nữa; cô nên publish bản sửa thành một skill mới với tên khác."
+    },
+    {
+     "en": "New versions also wait for review, and authors cannot approve their own; she should ask the Owner to review it.",
+     "vi": "Phiên bản mới cũng phải chờ duyệt, và tác giả không được tự duyệt; cô nên nhờ Owner xem xét."
+    },
+    {
+     "en": "New versions go live at once, but members keep old copies; she should ask everyone to install the skill again.",
+     "vi": "Phiên bản mới có hiệu lực ngay, nhưng thành viên giữ bản cũ; cô nên nhờ mọi người cài lại skill."
+    },
+    {
+     "en": "Only Owners are able to approve skills at all; she should ask to be made an Owner and then approve the item.",
+     "vi": "Chỉ Owner mới phê duyệt được skill; cô nên xin được cấp quyền Owner rồi tự phê duyệt."
+    }
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": {
+    "en": "<b>B</b> is correct. The review rule covers each later version as well as the first submission, so the correction waits while the approved text stays in use. Ines may approve other people's work, but nobody approves their own, which guarantees a second pair of eyes. The Owner has to act. <b>A</b> is wrong, since new versions are allowed, and a second skill would only create a near duplicate. <b>C</b> is wrong because nothing goes live before approval, so installing again brings back the same old text. <b>D</b> is wrong twice: a role that manages libraries can approve, and becoming an Owner would not let her approve her own work.",
+    "vi": "<b>B</b> đúng. Quy tắc duyệt áp dụng cho cả các phiên bản về sau chứ không chỉ bản gửi đầu tiên, nên bản sửa phải chờ trong khi nội dung đã duyệt vẫn được dùng. Ines có thể duyệt bài của người khác, nhưng không ai duyệt bài của chính mình, nhờ đó luôn có người thứ hai xem lại. Owner là người cần hành động. <b>A</b> sai vì vẫn được phép có phiên bản mới, còn skill thứ hai chỉ tạo ra bản gần như trùng lặp. <b>C</b> sai vì chưa duyệt thì chưa có gì được áp dụng, nên cài lại vẫn ra nội dung cũ. <b>D</b> sai ở hai điểm: vai trò quản lý thư viện vẫn duyệt được, và có thành Owner thì cô cũng không được duyệt bài của mình."
+   },
+   "lesson": "489404"
+  }
+ ]
+}
